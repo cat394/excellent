@@ -428,7 +428,7 @@ Private Sub ApplyClass(target As Range, node As Object)
                 target.WrapText = True
             Case className = "align-top"
                 target.VerticalAlignment = xlTop
-            Case className = "align-center"
+            Case className = "align-middle"
                 target.VerticalAlignment = xlCenter
             Case className = "align-bottom"
                 target.VerticalAlignment = xlBottom

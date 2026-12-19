@@ -62,8 +62,8 @@
     <cell address="H15">見えない</cell>
     <cell address="C15" class="border">H列が非表示になっている（G列の次がI列）</cell>
 
-    <cell address="A16" class="label align-center">行の高さ</cell>
-    <cell address="C16" class="border align-center">16行目だけ高くなっている（60px）</cell>
+    <cell address="A16" class="label align-middle">行の高さ</cell>
+    <cell address="C16" class="border align-middle">16行目だけ高くなっている（60px）</cell>
 
     <cell address="A18" class="label">画像（元の大きさ）</cell>
     <cell address="C18" class="border">B18に青い長方形（横長）が表示される</cell>
@@ -93,7 +93,7 @@
       <tr><td>text-[#C00000]</td><td class="text-[#C00000]">文字色</td><td>文字が赤になる</td></tr>
       <tr><td>後のクラスが優先</td><td class="bg-[#FFF2CC] bg-[#DDEBF7]">背景</td><td>背景が後に書いた薄い青になる</td></tr>
       <tr><td>align-top</td><td class="align-top">上</td><td>セルの上にそろう</td></tr>
-      <tr><td>align-center</td><td class="align-center">中央</td><td>セルの縦の中央にそろう</td></tr>
+      <tr><td>align-middle</td><td class="align-middle">中央</td><td>セルの縦の中央にそろう</td></tr>
       <tr><td>align-bottom</td><td class="align-bottom">下</td><td>セルの下にそろう</td></tr>
       <tr><td>def-class（status-ok）</td><td class="status-ok">OK</td><td>背景が薄い緑、文字が濃い緑になる</td></tr>
       <tr><td>def-class と元のクラス</td><td class="status-ng font-bold">NG</td><td>背景が薄い赤、文字が濃い赤の太字になる</td></tr>
