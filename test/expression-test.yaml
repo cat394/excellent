@@ -1,0 +1,19 @@
+# 式を確かめるためのデータ
+# CreateXml でこのファイルを選ぶと expression-test.rendered.xml ができるので、expression-test.expected.xml と比べる
+# 確かめること: + - * / % の計算、( )、比べる（== != < > <= >=）、リストの件数（.length）、{{:else if}}、
+#               {{#each}} の番号に1を足す、type で表示を変えるコンポーネント、表の件数で下に置く場所を決める
+# ログの最後は「終了 …（問題 0 件）」になる
+template: expression-test.xml
+kind: total
+price: 1000
+tax: 100
+days: 10
+
+items:
+  - name: りんご
+    price: 1200
+  - name: バナナ
+    price: 800
+  - name: みかん
+    price: 500
+empty_list:
