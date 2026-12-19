@@ -116,7 +116,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
             ProcessNode sheet, node, "column row freeze", imageFolder
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head or self::img)]")
-            ProcessNode sheet, node, "cell range table", imageFolder
+            ProcessNode sheet, node, "cell table", imageFolder
         Next
         For Each node In sheetNode.selectNodes("img")
             ProcessNode sheet, node, "img", imageFolder
@@ -230,13 +230,9 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             ' address はセル1つだけ。結合するときは colspan / rowspan で広げる
             Set target = sheet.Range(ReadAttribute(node, "address"))
             If target.CountLarge > 1 Then
-                Err.Raise ERROR_INVALID_INPUT, , "<cell>のaddressにはセルを1つだけ書きます。結合はcolspan / rowspan、範囲のスタイルは<range>を使ってください。"
+                Err.Raise ERROR_INVALID_INPUT, , "<cell>のaddressにはセルを1つだけ書きます。結合はcolspan / rowspanで書いてください。"
             End If
             WriteCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
-        Case "range"
-            ' 範囲にスタイルだけを付ける。値は書かず、結合もしない
-            If node.text <> "" Then LogProblem "<range>には値を書けません。値は<cell>に書いてください。", node.xml
-            ApplyClass sheet.Range(ReadAttribute(node, "address")), node
         Case "table"
             WriteTable sheet.Range(ReadAttribute(node, "address")).Cells(1, 1), node
         Case "img"

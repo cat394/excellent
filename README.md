@@ -59,7 +59,6 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
 | `<head><freeze>` | `address` | ウィンドウ枠の固定。書いたセルより上の行と左の列を固定します（`A2` で1行目、`B1` でA列、`B2` で両方）。セルは1つだけ書けます |
 | `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class` | 1つのセル。`<br/>` で改行。`address` にはセルを1つだけ書きます（[結合](#セルの結合colspan--rowspan)は `colspan` / `rowspan`） |
-| `<range>` | `address`, `class` | 範囲（`B3:D5` など）にスタイルだけを付けます。値は書けず、結合もしません。罫線の格子や入力欄の枠に使います |
 | `<table>` | `address`, `class` | 左上のセルから表を書き込みます。中には `<tr>` を直接書きます（`<thead>` / `<tbody>` は使えません） |
 | `<tr>` | `class` | 行 |
 | `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class` | セル |
@@ -82,7 +81,7 @@ HTMLと同じく、`colspan`（何列分か）と `rowspan`（何行分か）で
 
 - 表の中では、左や上のセルが広がった分だけ、後ろのセルがずれます（上の例の「税抜」は、1列目ではなく2列目に入ります）。
 - 広げたセルがほかのセルと重なるときは、そのセルを書かずにログに残します。
-- 結合しないで範囲にスタイルを付けるときは、`<range address="B3:D5" class="border" />` を使います。
+- 結合しないで範囲に罫線などを付けるときは、空のセルを並べた表を使います（`<table address="B3" class="border">` の中に `<tr><td/><td/><td/></tr>` を3行など）。
 
 ### type属性
 

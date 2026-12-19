@@ -47,10 +47,6 @@
       </tr>
     </table>
 
-    <cell address="A14" class="label">range（範囲にスタイルだけ）</cell>
-    <range address="B14:B15" class="border bg-[#FFF2CC]" />
-    <cell address="C14" class="border">B14とB15に格子と薄い黄色の背景が付く。結合はされず、値も入らない</cell>
-
     <cell address="A15" class="label">列幅0（非表示）</cell>
     <cell address="H15">見えない</cell>
     <cell address="C15" class="border">H列が非表示になっている（G列の次がI列）</cell>
