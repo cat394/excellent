@@ -64,11 +64,27 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `text-center` | 中央ぞろえ |
 | `wrap` | 折り返して全体を表示 |
 | `align-top` / `align-middle` / `align-bottom` | 縦の位置を上・中央・下にそろえる |
-| `border` | 格子の罫線 |
+| `border` | 格子の罫線（範囲の外枠と内側の線） |
+| `border-outer` | 範囲の外枠だけ |
+| `border-t` / `border-b` / `border-l` / `border-r` | 上・下・左・右の線だけ |
+| `border-2` / `border-4` | 線を中くらいの太さ・太線にする |
+| `border-dashed` / `border-dotted` / `border-double` | 破線・点線・二重線にする |
+| `border-[#C00000]` | 線の色 |
+| `border-0` | 線を消す |
 | `bg-[#DDEBF7]` | 背景色 |
 | `text-[#1F4E79]` | 文字の色 |
 
 表のスタイルは「表全体 → 行 → セル」の順に適用され、内側の指定が優先されます。
+
+罫線のクラスは組み合わせて使います。1つの `class` の中では、太さ・種類・色は、そこに書いた位置のすべてに適用されます（例: `class="border-b border-double"` で下に二重線）。太さ・種類・色だけを書いても線は引かれないので、`border` や `border-b` などの位置と一緒に書いてください。`border-0` は、同じ `class` のほかの位置より先に適用されます。
+
+```xml
+<table address="A4" class="border">                     <!-- 表全体を格子にする -->
+  <tr class="font-bold border-b border-2">…</tr>         <!-- 見出しの下を中くらいの太さに -->
+  …
+  <tr class="font-bold border-t border-double">…</tr>   <!-- 合計の上を二重線に -->
+</table>
+```
 
 ## テンプレートとYAML
 
