@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 式を確かめる。値は expression-test.yaml から埋め込む -->
+<!-- 式を確かめる。値は expression.yaml から埋め込む -->
 <book>
   <head>
     <import name="line-row" src="components/line-row.xml" />

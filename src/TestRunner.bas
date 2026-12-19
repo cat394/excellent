@@ -2,9 +2,10 @@ Attribute VB_Name = "TestRunner"
 Option Explicit
 
 ' test フォルダーのテストをまとめて実行し、結果を「テスト」シートに一覧にする
-'   テンプレートのテスト: 値を埋め込んだXMLを「名前.expected.xml」と比べる（「名前.rendered.xml」も保存する）
-'   param-check: ログに出た問題を、param-check.expected.txt に書いた順と比べる
-'   all-features: ブックを作り、問題が0件かを確かめる。見た目は、できたブックの各シートで見比べる
+' test の下のフォルダーが1つのテスト。フォルダーと同じ名前のファイルで、するテストを決める
+'   名前.yaml と 名前.expected.xml: 値を埋め込んだXMLを比べる（名前.rendered.xml も保存する）
+'   名前.yaml と 名前.expected.txt: ログに出た問題を、書いた順と比べる
+'   名前.xml（名前.yaml がない）: ブックを作り、問題が0件かを確かめる。見た目は、できたブックで見比べる
 ' test フォルダーは、このブックと同じフォルダーの test を使う。なければ選んでもらう
 
 Private Const RESULT_SHEET_NAME As String = "テスト"
@@ -12,17 +13,15 @@ Private Const STATUS_OK As String = "OK"
 Private Const STATUS_NG As String = "NG"
 Private Const STATUS_CHECK As String = "目で確認"
 
-' テンプレートのテスト（「名前.yaml」と「名前.expected.xml」を比べる）
-Private Const TEMPLATE_TESTS As String = "template-test component-test expression-test scope-test"
-
 Private m_sheet As Worksheet
 Private m_row As Long
 Private m_okCount As Long
 Private m_ngCount As Long
 
 Public Sub RunTests()
+    Dim fso As Object
     Dim testFolder As String
-    Dim testName As Variant
+    Dim folder As Object
     Dim summary As String
 
     testFolder = FindTestFolder()
@@ -31,11 +30,10 @@ Public Sub RunTests()
     PrepareResultSheet testFolder
     XmlToBook.SetQuiet True
 
-    For Each testName In Split(TEMPLATE_TESTS, " ")
-        TestTemplate testFolder, CStr(testName)
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    For Each folder In fso.GetFolder(testFolder).SubFolders
+        RunTest fso, folder.Path & "\", folder.Name
     Next
-    TestParamCheck testFolder
-    TestAllFeatures testFolder
 
     XmlToBook.SetQuiet False
 
@@ -57,7 +55,7 @@ End Sub
 
 ' このブックと同じフォルダーの test を使う。なければ選んでもらう
 Private Function FindTestFolder() As String
-    If CreateObject("Scripting.FileSystemObject").FileExists(ThisWorkbook.Path & "\test\template-test.yaml") Then
+    If CreateObject("Scripting.FileSystemObject").FolderExists(ThisWorkbook.Path & "\test") Then
         FindTestFolder = ThisWorkbook.Path & "\test\"
         Exit Function
     End If
@@ -67,6 +65,26 @@ Private Function FindTestFolder() As String
         If .Show Then FindTestFolder = .SelectedItems(1) & "\"
     End With
 End Function
+
+' フォルダーにあるファイルで、するテストを決める
+Private Sub RunTest(fso As Object, folderPath As String, testName As String)
+    Dim basePath As String
+
+    basePath = folderPath & testName
+    If fso.FileExists(basePath & ".yaml") Then
+        If fso.FileExists(basePath & ".expected.xml") Then
+            TestTemplate folderPath, testName
+        ElseIf fso.FileExists(basePath & ".expected.txt") Then
+            TestProblems folderPath, testName
+        Else
+            AddResult testName, "期待する結果のファイルがある", STATUS_NG, testName & ".expected.xml か " & testName & ".expected.txt を置いてください。"
+        End If
+    ElseIf fso.FileExists(basePath & ".xml") Then
+        TestBook folderPath, testName
+    Else
+        AddResult testName, "テストのファイルがある", STATUS_NG, "フォルダーと同じ名前の " & testName & ".yaml か " & testName & ".xml を置いてください。"
+    End If
+End Sub
 
 ' 値を埋め込んだXMLを「名前.expected.xml」と比べる
 Private Sub TestTemplate(testFolder As String, testName As String)
@@ -96,9 +114,8 @@ Failed:
     AddResult testName, "テストを実行できる", STATUS_NG, Err.Description
 End Sub
 
-' わざと間違えたYAMLで、期待した問題がその順にログに出るかを確かめる
-Private Sub TestParamCheck(testFolder As String)
-    Const TEST_NAME As String = "param-check"
+' わざと間違えたYAMLで、期待した問題がその順にログに出るかを「名前.expected.txt」と比べる
+Private Sub TestProblems(testFolder As String, testName As String)
     Dim yamlPath As String
     Dim xmlText As String
     Dim templateFolder As String
@@ -107,12 +124,12 @@ Private Sub TestParamCheck(testFolder As String)
     Dim message As Variant
 
     On Error GoTo Failed
-    yamlPath = testFolder & TEST_NAME & ".yaml"
+    yamlPath = testFolder & testName & ".yaml"
 
     XmlToBook.StartLog yamlPath
     If Not YamlTemplate.RenderYaml(yamlPath, xmlText, templateFolder, reason) Then
         XmlToBook.Abort reason
-        AddResult TEST_NAME, "値を埋め込める", STATUS_NG, reason
+        AddResult testName, "値を埋め込める", STATUS_NG, reason
         Exit Sub
     End If
     XmlToBook.Finish "XML", yamlPath
@@ -120,17 +137,16 @@ Private Sub TestParamCheck(testFolder As String)
     For Each message In XmlToBook.ProblemMessages()
         actualText = actualText & message & vbLf
     Next
-    AddComparison TEST_NAME, "ログの問題が " & TEST_NAME & ".expected.txt と同じ（同じ順）", _
-                  FindDifference(actualText, XmlToBook.ReadUtf8(testFolder & TEST_NAME & ".expected.txt"))
+    AddComparison testName, "ログの問題が " & testName & ".expected.txt と同じ（同じ順）", _
+                  FindDifference(actualText, XmlToBook.ReadUtf8(testFolder & testName & ".expected.txt"))
     Exit Sub
 
 Failed:
-    AddResult TEST_NAME, "テストを実行できる", STATUS_NG, Err.Description
+    AddResult testName, "テストを実行できる", STATUS_NG, Err.Description
 End Sub
 
-' all-features.xml からブックを作り、問題が0件かを確かめる
-Private Sub TestAllFeatures(testFolder As String)
-    Const TEST_NAME As String = "all-features"
+' 「名前.xml」からブックを作り、問題が0件かを確かめる
+Private Sub TestBook(testFolder As String, testName As String)
     Dim xmlPath As String
     Dim savePath As String
     Dim xmlText As String
@@ -138,12 +154,17 @@ Private Sub TestAllFeatures(testFolder As String)
     Dim book As Workbook
 
     On Error GoTo Failed
-    xmlPath = testFolder & TEST_NAME & ".xml"
-    savePath = testFolder & TEST_NAME & ".xlsx"
+    xmlPath = testFolder & testName & ".xml"
+    savePath = testFolder & testName & ".xlsx"
 
     ' 前に作ったブックが開いていたり、残っていたりすると、確認が出て止まるので、先に閉じて消す
+    ' 別の場所の同じ名前のブックは、作業中かもしれないので閉じない
     For Each book In Workbooks
-        If LCase(book.Name) = LCase(TEST_NAME & ".xlsx") Then
+        If LCase(book.Name) = LCase(testName & ".xlsx") Then
+            If LCase(book.FullName) <> LCase(savePath) Then
+                AddResult testName, "ブックを作れる", STATUS_NG, "同じ名前のブック（" & book.FullName & "）が開いているので、閉じてから実行してください。"
+                Exit Sub
+            End If
             book.Close SaveChanges:=False
             Exit For
         End If
@@ -153,23 +174,23 @@ Private Sub TestAllFeatures(testFolder As String)
     XmlToBook.StartLog xmlPath
     If Not YamlTemplate.RenderXml(xmlPath, xmlText, reason) Then
         XmlToBook.Abort reason
-        AddResult TEST_NAME, "値を埋め込める", STATUS_NG, reason
+        AddResult testName, "値を埋め込める", STATUS_NG, reason
         Exit Sub
     End If
     XmlToBook.BuildBook xmlText, savePath, testFolder
 
     If CreateObject("Scripting.FileSystemObject").FileExists(savePath) Then
-        AddResult TEST_NAME, "ブックを作って保存できる", STATUS_OK, savePath
+        AddResult testName, "ブックを作って保存できる", STATUS_OK, savePath
     Else
-        AddResult TEST_NAME, "ブックを作って保存できる", STATUS_NG, "「ログ」シートを見てください。"
+        AddResult testName, "ブックを作って保存できる", STATUS_NG, "「ログ」シートを見てください。"
     End If
-    AddProblemCheck TEST_NAME
-    AddResult TEST_NAME, "各シートの「結果」と「期待する結果」が同じ", STATUS_CHECK, _
-              "できたブック（" & TEST_NAME & ".xlsx）は開いたままにしています。各シートを見比べてください。"
+    AddProblemCheck testName
+    AddResult testName, "各シートの「結果」と「期待する結果」が同じ", STATUS_CHECK, _
+              "できたブック（" & testName & ".xlsx）は開いたままにしています。各シートを見比べてください。"
     Exit Sub
 
 Failed:
-    AddResult TEST_NAME, "テストを実行できる", STATUS_NG, Err.Description
+    AddResult testName, "テストを実行できる", STATUS_NG, Err.Description
 End Sub
 
 ' StartLog からログに残した問題が0件かを、結果に書く
