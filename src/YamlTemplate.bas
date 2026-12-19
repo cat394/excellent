@@ -16,7 +16,8 @@ Option Explicit
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
-'   {{#each}}と{{#if}}は入れ子にできる。{{ と }} の内側の前後にはスペースを入れてもよい
+'   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
+'   {{ と }} の内側の前後にはスペースを入れてもよい
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
@@ -29,32 +30,34 @@ Private Const TOKEN_IF As Long = 3        ' {{#if …}}
 Private Const TOKEN_ELSE As Long = 4      ' {{:else}}
 Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 
-' YAMLファイルを読み、templateで指定したテンプレートに値を埋め込んだXMLを返す
+' 選んだファイルを読み、XMLの文字列を返す。templateFolderには、テンプレート(XML)のフォルダーを入れる
+' YAMLなら、templateで指定したテンプレートに値を埋め込む。XMLなら、そのまま読む
 ' 進められないときはFalseを返し、理由をreasonに入れる
-Public Function RenderYamlTemplate(yamlPath As String, xmlText As String, templateFolder As String, reason As String) As Boolean
+Public Function ReadSource(sourcePath As String, xmlText As String, templateFolder As String, reason As String) As Boolean
     Dim fso As Object
     Dim data As Object
     Dim templatePath As String
 
     On Error GoTo Failed
-
     Set fso = CreateObject("Scripting.FileSystemObject")
-    Set data = ParseYaml(ReadUtf8(yamlPath))
 
-    If Not data.Exists(TEMPLATE_KEY) Then Err.Raise ERROR_TEMPLATE, , "YAMLに" & TEMPLATE_KEY & "がありません。"
-    If IsObject(data(TEMPLATE_KEY)) Then Err.Raise ERROR_TEMPLATE, , TEMPLATE_KEY & "にはファイル名を書いてください。"
+    Select Case LCase(fso.GetExtensionName(sourcePath))
+        Case "yaml", "yml"
+            Set data = ParseYaml(ReadUtf8(sourcePath))
+            If Not data.Exists(TEMPLATE_KEY) Then Err.Raise ERROR_TEMPLATE, , "YAMLに" & TEMPLATE_KEY & "がありません。"
+            If IsObject(data(TEMPLATE_KEY)) Then Err.Raise ERROR_TEMPLATE, , TEMPLATE_KEY & "にはファイル名を書いてください。"
 
-    ' テンプレートの場所は、YAMLファイルのフォルダーが基準
-    templatePath = data(TEMPLATE_KEY)
-    If Not (Mid(templatePath, 2, 1) = ":" Or Left(templatePath, 2) = "\\") Then
-        templatePath = fso.BuildPath(fso.GetParentFolderName(yamlPath), templatePath)
-    End If
-    templatePath = fso.GetAbsolutePathName(templatePath)
-    If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
+            ' テンプレートの場所は、YAMLファイルのフォルダーが基準
+            templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(sourcePath) & "\", data(TEMPLATE_KEY))
+            If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
+            xmlText = Render(RemoveXmlDeclaration(ReadUtf8(templatePath)), data)
+        Case Else
+            templatePath = sourcePath
+            xmlText = RemoveXmlDeclaration(ReadUtf8(sourcePath))
+    End Select
 
-    xmlText = Render(RemoveXmlDeclaration(ReadUtf8(templatePath)), data)
     templateFolder = fso.GetParentFolderName(templatePath) & "\"
-    RenderYamlTemplate = True
+    ReadSource = True
     Exit Function
 
 Failed:
@@ -213,22 +216,29 @@ End Function
 ' テンプレートをトークンに分け、トークンの数を返す
 ' kinds(i)はトークンの種類、texts(i)は文字列・名前・{{#each}}や{{#if}}の後ろの部分
 Private Function Tokenize(template As String, kinds() As Long, texts() As String) As Long
+    Dim pieces As Variant
+    Dim index As Long
+    Dim closePosition As Long
     Dim tokenCount As Long
-    Dim position As Long
-    Dim tagStart As Long
-    Dim tagEnd As Long
-    Dim content As String
     Dim kind As Long
     Dim text As String
 
-    position = 1
-    Do While FindTag(template, position, tagStart, tagEnd, content)
-        If tagStart > position Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(template, position, tagStart - position)
-        ClassifyTag content, kind, text
+    If template = "" Then Exit Function
+
+    ' 「{{」で区切ると、2つ目からのかけらは必ず「タグの中身}}後ろの文字列」になる
+    pieces = Split(template, "{{")
+    If pieces(0) <> "" Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, CStr(pieces(0))
+
+    For index = 1 To UBound(pieces)
+        closePosition = InStr(pieces(index), "}}")
+        If closePosition = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません: {{" & Left(pieces(index), 30)
+
+        ClassifyTag Trim(Left(pieces(index), closePosition - 1)), kind, text
         AddToken kinds, texts, tokenCount, kind, text
-        position = tagEnd + 1
-    Loop
-    If position <= Len(template) Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(template, position)
+        If closePosition + 2 <= Len(pieces(index)) Then
+            AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(pieces(index), closePosition + 2)
+        End If
+    Next
 
     Tokenize = tokenCount
 End Function
@@ -240,20 +250,6 @@ Private Sub AddToken(kinds() As Long, texts() As String, tokenCount As Long, kin
     texts(tokenCount) = text
     tokenCount = tokenCount + 1
 End Sub
-
-' startPositionから後ろで最初の {{…}} を探す。見つかればTrueを返し、
-' 位置(tagStartは最初の「{」、tagEndは最後の「}」)と、前後のスペースを除いた中身を返す
-Private Function FindTag(text As String, startPosition As Long, tagStart As Long, tagEnd As Long, content As String) As Boolean
-    tagStart = InStr(startPosition, text, "{{")
-    If tagStart = 0 Then Exit Function
-
-    tagEnd = InStr(tagStart + 2, text, "}}")
-    If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません。"
-
-    content = Trim(Mid(text, tagStart + 2, tagEnd - tagStart - 2))
-    tagEnd = tagEnd + 1
-    FindTag = True
-End Function
 
 ' {{…}} の中身から、トークンの種類を決める
 Private Sub ClassifyTag(content As String, kind As Long, text As String)
@@ -377,7 +373,6 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
     Dim indexName As String
     Dim list As Variant
     Dim item As Object
-    Dim innerScope As Object
     Dim index As Long
     Dim result As String
 
@@ -392,15 +387,21 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
         Exit Function
     End If
 
-    For Each item In list
-        ' 外側の名前を引き継ぎ、同じ名前は内側で上書きする
-        Set innerScope = CopyScope(scope)
-        Set innerScope(itemName) = item
-        If indexName <> "" Then innerScope(indexName) = CStr(index)
+    ' 外側の{{#each}}と同じ名前にすると、外側の値を戻す処理が要るので使えないことにする
+    If scope.Exists(itemName) Or scope.Exists(indexName) Or itemName = indexName Then
+        Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}の名前は、外側の{{#each}}で付けた名前や、番号の名前と重ならないようにしてください。"
+    End If
 
-        result = result & RenderRange(kinds, texts, first, last, data, innerScope)
+    For Each item In list
+        Set scope(itemName) = item
+        If indexName <> "" Then scope(indexName) = CStr(index)
+        result = result & RenderRange(kinds, texts, first, last, data, scope)
         index = index + 1
     Next
+
+    ' この{{#each}}の外では、付けた名前を使えないようにする
+    If scope.Exists(itemName) Then scope.Remove itemName
+    If scope.Exists(indexName) Then scope.Remove indexName
     RenderEach = result
 End Function
 
@@ -505,21 +506,6 @@ Private Sub AssignValue(target As Variant, source As Variant)
         target = source
     End If
 End Sub
-
-Private Function CopyScope(scope As Object) As Object
-    Dim copy As Object
-    Dim key As Variant
-
-    Set copy = NewDictionary()
-    For Each key In scope.Keys
-        If IsObject(scope(key)) Then
-            Set copy(key) = scope(key)
-        Else
-            copy(key) = scope(key)
-        End If
-    Next
-    Set CopyScope = copy
-End Function
 
 ' XMLで特別な意味を持つ文字をエスケープする
 Private Function EscapeXml(text As String) As String

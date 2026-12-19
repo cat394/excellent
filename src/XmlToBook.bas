@@ -3,7 +3,6 @@ Option Explicit
 
 Private Const POINTS_PER_PIXEL As Double = 0.75
 Private Const LOG_SHEET_NAME As String = "ログ"
-Private Const MAX_SHEET_NAME_LENGTH As Long = 31
 Private Const MAX_COLUMN_WIDTH As Double = 255
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
@@ -21,8 +20,6 @@ Public Sub CreateBook()
     Dim folderPath As String
     Dim imageFolder As String
     Dim xmlText As String
-    Dim isYaml As Boolean
-    Dim loaded As Boolean
     Dim xml As Object
     Dim rootNode As Object
     Dim sheetNodes As Object
@@ -30,7 +27,6 @@ Public Sub CreateBook()
     Dim node As Object
     Dim savePath As String
     Dim reason As String
-    Dim hint As String
     Dim book As Workbook
     Dim sheet As Worksheet
     Dim previousAlerts As Boolean
@@ -41,35 +37,23 @@ Public Sub CreateBook()
 
     m_problemCount = 0
     folderPath = Left(textPath, InStrRev(textPath, "\")) ' 保存先の基準
-    imageFolder = folderPath                              ' 画像の基準
     WriteLog "開始", CStr(textPath)
+
+    ' XMLもYAMLもUTF-8の文字列として読む。imageFolderには、テンプレート(XML)のフォルダーが入る
+    If Not ReadSource(CStr(textPath), xmlText, imageFolder, reason) Then
+        Abort reason
+        Exit Sub
+    End If
+
+    ' HTMLの書き方のうち、XMLでは使えないものを直す
+    xmlText = Replace(Replace(xmlText, "&nbsp;", "&#160;"), "<br>", "<br/>")
 
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
     xml.async = False
-
-    Select Case LCase(Mid(textPath, InStrRev(textPath, ".") + 1))
-        Case "yaml", "yml"
-            isYaml = True
-            If Not RenderYamlTemplate(CStr(textPath), xmlText, imageFolder, reason) Then
-                Abort reason
-                Exit Sub
-            End If
-            loaded = xml.loadXML(xmlText)
-        Case Else
-            loaded = xml.Load(textPath)
-    End Select
-
-    If Not loaded Then
-        If isYaml Then
-            ' 行番号は値を埋め込んだ後のもの。srcTextで場所を探してもらう
-            LogProblem "テンプレートに値を埋め込んだ結果の" & xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
-            hint = ParseErrorHint("", xml.parseError.srcText & "")
-        Else
-            LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
-            hint = ParseErrorHint(CStr(textPath), xml.parseError.srcText & "")
-        End If
-        If hint <> "" Then WriteLog "ヒント", hint
-        Abort "構文ミスのため、ブックを作成していません。" & vbLf & hint
+    If Not xml.loadXML(xmlText) Then
+        ' YAMLのときの行番号は、値を埋め込んだ後のもの。srcTextで場所を探してもらう
+        LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
+        Abort "構文ミスのため、ブックを作成していません。"
         Exit Sub
     End If
 
@@ -89,11 +73,6 @@ Public Sub CreateBook()
         Exit Sub
     End If
 
-    If Not ValidateSheetNames(sheetNodes, reason) Then
-        Abort reason
-        Exit Sub
-    End If
-
     If Not PrepareSavePath(rootNode, folderPath, savePath, reason) Then
         Abort reason
         Exit Sub
@@ -101,7 +80,7 @@ Public Sub CreateBook()
 
     Set book = Workbooks.Add(xlWBATWorksheet)
 
-    ' 個々のタグのエラーは各処理の中で記録して先へ進む。ここで拾うのは想定外のエラーだけ
+    ' 個々のタグのエラーはProcessNodeで記録して先へ進む。ここで拾うのは想定外のエラーだけ
     On Error GoTo Fatal
 
     For Each sheetNode In sheetNodes
@@ -111,37 +90,23 @@ Public Sub CreateBook()
         Else
             Set sheet = book.Worksheets.Add(After:=sheet)
         End If
-        ' 名前はValidateSheetNamesで確かめてある
-        sheet.Name = sheetNode.getAttribute("name")
 
-        ' 値を入れる前に、<head>の設定を先に処理する
+        ' 使えない文字・長さ・重複などはExcelに判断させる。不正なら作りかけのブックは捨てる
+        If Not TryNameSheet(sheet, sheetNode.getAttribute("name") & "") Then
+            book.Close SaveChanges:=False
+            Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
+            Exit Sub
+        End If
+
+        ' 値を入れる前に<head>の設定を、行の高さが決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
-            Select Case node.nodeName
-                Case "column"
-                    SetColumn sheet, node
-                Case "row"
-                    SetRow sheet, node
-                Case Else
-                    LogProblem "<head>には書けないタグです。", node.xml
-            End Select
+            ProcessNode sheet, node, "column row", imageFolder
         Next
-
-        For Each node In sheetNode.selectNodes("*")
-            Select Case node.nodeName
-                Case "cell"
-                    WriteCellNode sheet, node
-                Case "table"
-                    WriteTableNode sheet, node
-                Case "head", "img"
-                    ' 別のループで処理する
-                Case Else
-                    LogProblem "ここには書けないタグです。", node.xml
-            End Select
+        For Each node In sheetNode.selectNodes("*[not(self::head or self::img)]")
+            ProcessNode sheet, node, "cell table", imageFolder
         Next
-
-        ' 行の高さが決まってから、画像を配置する
         For Each node In sheetNode.selectNodes("img")
-            InsertImage sheet, node, imageFolder
+            ProcessNode sheet, node, "img", imageFolder
         Next
     Next
 
@@ -187,9 +152,8 @@ Private Function PrepareSavePath(rootNode As Object, folderPath As String, saveP
         Exit Function
     End If
 
-    ' 相対パスは、画像と同じくテキストファイルのフォルダーを基準にする
-    If Not (Mid(path, 2, 1) = ":" Or Left(path, 2) = "\\") Then path = folderPath & path
-    path = fso.GetAbsolutePathName(path)
+    ' 相対パスは、選んだファイルのフォルダーが基準
+    path = ResolvePath(folderPath, path)
 
     Select Case LCase(fso.GetExtensionName(path))
         Case "xlsx"
@@ -244,84 +208,49 @@ Private Function ReadNumber(node As Object, attributeName As String) As Double
     ReadNumber = CDbl(text)
 End Function
 
-' すべてのシート名がExcelの決まりに合うかを確かめる。合わないときはFalseを返し、理由をreasonに入れる
-Private Function ValidateSheetNames(sheetNodes As Object, reason As String) As Boolean
-    Dim usedNames As Object
-    Dim sheetNode As Object
-    Dim sheetName As String
-    Dim problem As String
-
-    Set usedNames = CreateObject("Scripting.Dictionary")
-    usedNames.CompareMode = vbTextCompare ' Excelのシート名は大文字と小文字を区別しない
-
-    For Each sheetNode In sheetNodes
-        sheetName = sheetNode.getAttribute("name") & ""
-        problem = SheetNameProblem(sheetName)
-        If problem = "" And usedNames.Exists(sheetName) Then problem = "ほかのシートと同じ名前です。"
-
-        If problem <> "" Then
-            LogProblem "シート名が不正です: " & problem, sheetName
-            reason = "シート名が不正です。" & vbLf & "「" & sheetName & "」: " & problem
-            Exit Function
-        End If
-        usedNames.Add sheetName, True
-    Next
-
-    ValidateSheetNames = True
-End Function
-
-' シート名がExcelの決まりに合わない理由を返す。問題がなければ空文字を返す
-Private Function SheetNameProblem(sheetName As String) As String
-    Dim invalidChar As Variant
-
-    If sheetName = "" Then
-        SheetNameProblem = "nameがありません。"
-        Exit Function
-    End If
-    If Len(sheetName) > MAX_SHEET_NAME_LENGTH Then
-        SheetNameProblem = MAX_SHEET_NAME_LENGTH & "文字以内にしてください。"
-        Exit Function
-    End If
-    For Each invalidChar In Array("\", "/", "?", "*", "[", "]", ":")
-        If InStr(sheetName, invalidChar) > 0 Then
-            SheetNameProblem = "\ / ? * [ ] : は使えません。"
-            Exit Function
-        End If
-    Next
-    If Left(sheetName, 1) = "'" Or Right(sheetName, 1) = "'" Then
-        SheetNameProblem = "先頭と末尾に ' は使えません。"
-        Exit Function
-    End If
-    If StrComp(sheetName, "History", vbTextCompare) = 0 Then
-        SheetNameProblem = "「History」はExcelの予約語なので使えません。"
-    End If
-End Function
-
-' <head><column>: 列の幅を設定する
-Private Sub SetColumn(sheet As Worksheet, node As Object)
+' シートに名前を付ける。Excelが受け付けない名前ならFalseを返す
+Private Function TryNameSheet(sheet As Worksheet, sheetName As String) As Boolean
     On Error GoTo Failed
-    SetColumnWidth sheet.Columns(ReadAttribute(node, "address")), ReadNumber(node, "width")
+    sheet.Name = sheetName
+    TryNameSheet = True
+    Exit Function
+
+Failed:
+    LogProblem "シート名が不正です: " & sheetName, Err.Description
+End Function
+
+' タグを1つ処理する。allowedTagsにないタグと、処理中のエラーは記録して先へ進む
+Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As String, imageFolder As String)
+    On Error GoTo Failed
+
+    If InStr(" " & allowedTags & " ", " " & node.nodeName & " ") = 0 Then
+        Err.Raise ERROR_INVALID_INPUT, , "<" & node.nodeName & ">はここには書けません。"
+    End If
+
+    Select Case node.nodeName
+        Case "column"
+            SetColumnWidth sheet.Columns(ReadAttribute(node, "address")), ReadNumber(node, "width")
+        Case "row"
+            SetRowHeight sheet.Rows(ReadAttribute(node, "address")), ReadNumber(node, "height")
+        Case "cell"
+            WriteCell sheet.Range(ReadAttribute(node, "address")), node
+        Case "table"
+            WriteTable sheet.Range(ReadAttribute(node, "address")).Cells(1, 1), node
+        Case "img"
+            InsertImage sheet.Range(ReadAttribute(node, "address")), node, imageFolder
+    End Select
     Exit Sub
 
 Failed:
     LogProblem Err.Description, node.xml
 End Sub
 
-' <head><row>: 行の高さを設定する
-Private Sub SetRow(sheet As Worksheet, node As Object)
-    Dim height As Double
-
-    On Error GoTo Failed
-
-    height = ReadNumber(node, "height") * POINTS_PER_PIXEL
-    If height < 0 Or height > MAX_ROW_HEIGHT Then
+' 行の高さをピクセルで設定する
+Private Sub SetRowHeight(target As Range, pixelHeight As Double)
+    If pixelHeight < 0 Or pixelHeight * POINTS_PER_PIXEL > MAX_ROW_HEIGHT Then
         Err.Raise ERROR_INVALID_INPUT, , "heightは0から" & Int(MAX_ROW_HEIGHT / POINTS_PER_PIXEL) & "までにしてください。"
     End If
-    sheet.Rows(ReadAttribute(node, "address")).RowHeight = height
-    Exit Sub
-
-Failed:
-    LogProblem Err.Description, node.xml
+    target.RowHeight = pixelHeight * POINTS_PER_PIXEL
 End Sub
 
 ' 列の幅をピクセルで設定する
@@ -347,26 +276,6 @@ Private Sub SetColumnWidth(target As Range, pixelWidth As Double)
         If newWidth > MAX_COLUMN_WIDTH Then newWidth = MAX_COLUMN_WIDTH
         target.ColumnWidth = newWidth
     Next
-End Sub
-
-' <cell>: 1つのセルを書き込む
-Private Sub WriteCellNode(sheet As Worksheet, node As Object)
-    On Error GoTo Failed
-    WriteCell sheet.Range(ReadAttribute(node, "address")), node
-    Exit Sub
-
-Failed:
-    LogProblem Err.Description, node.xml
-End Sub
-
-' <table>: 表を書き込む
-Private Sub WriteTableNode(sheet As Worksheet, node As Object)
-    On Error GoTo Failed
-    WriteTable sheet.Range(ReadAttribute(node, "address")).Cells(1, 1), node
-    Exit Sub
-
-Failed:
-    LogProblem Err.Description, node.xml
 End Sub
 
 ' 表の値とスタイルを左上のセルから順に書き込む
@@ -584,21 +493,15 @@ Private Function ConvertColor(colorCode As String) As Long
                        CLng("&H" & Mid(colorCode, 7, 2)))
 End Function
 
-' <img>: 画像をセルの左上に合わせて挿入する
-Private Sub InsertImage(sheet As Worksheet, node As Object, folderPath As String)
-    Dim fso As Object
-    Dim target As Range
+' 画像をセルの左上に合わせて挿入する
+Private Sub InsertImage(target As Range, node As Object, imageFolder As String)
     Dim imagePath As String
     Dim image As Shape
     Dim pixelWidth As String
     Dim pixelHeight As String
 
-    On Error GoTo Failed
-
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    Set target = sheet.Range(ReadAttribute(node, "address"))
-    imagePath = fso.GetAbsolutePathName(folderPath & ReadAttribute(node, "src"))
-    If Not fso.FileExists(imagePath) Then
+    imagePath = ResolvePath(imageFolder, ReadAttribute(node, "src"))
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(imagePath) Then
         Err.Raise ERROR_INVALID_INPUT, , "画像が見つかりません: " & imagePath
     End If
 
@@ -608,133 +511,20 @@ Private Sub InsertImage(sheet As Worksheet, node As Object, folderPath As String
     If pixelHeight <> "" And Not IsNumeric(pixelHeight) Then Err.Raise ERROR_INVALID_INPUT, , "heightは数値で書いてください: " & pixelHeight
 
     ' 幅と高さの -1 は、元の大きさで挿入する指定
-    Set image = sheet.Shapes.AddPicture(imagePath, msoFalse, msoTrue, target.Left, target.Top, -1, -1)
+    Set image = target.Worksheet.Shapes.AddPicture(imagePath, msoFalse, msoTrue, target.Left, target.Top, -1, -1)
 
     ' 幅と高さの両方が指定されたときだけ、縦横比の固定を外す
     If pixelWidth <> "" And pixelHeight <> "" Then image.LockAspectRatio = msoFalse
     If pixelWidth <> "" Then image.Width = CDbl(pixelWidth) * POINTS_PER_PIXEL
     If pixelHeight <> "" Then image.Height = CDbl(pixelHeight) * POINTS_PER_PIXEL
-    Exit Sub
-
-Failed:
-    LogProblem Err.Description, node.xml
 End Sub
 
-' 構文エラーの原因として多いものを調べ、直し方を返す
-Private Function ParseErrorHint(textPath As String, srcText As String) As String
-    Dim hint As String
-
-    If HasHtmlEntity(srcText) Then
-        hint = hint & "「&nbsp;」などHTMLの文字参照はXMLでは使えません。「&#160;」のように番号で書いてください。" & vbLf
-    End If
-    If InStr(1, srcText, "<br>", vbTextCompare) > 0 Then
-        hint = hint & "<br>は<br/>と書いてください。" & vbLf
-    End If
-    ' VBAのAndは両辺を評価するので、Ifを分けてファイル名が空のときは調べない
-    If textPath <> "" Then
-        If NeedsEncodingDeclaration(textPath) Then
-            hint = hint & "ファイルがUTF-8ではないようです。Shift_JISで保存したときは、1行目に" & _
-                   "<?xml version=""1.0"" encoding=""Shift_JIS""?>と書いてください。" & vbLf
-        End If
-    End If
-    ParseErrorHint = hint
+' 相対パスをbaseFolder(末尾は\)を基準にした絶対パスにする（YamlTemplateモジュールからも使う）
+Public Function ResolvePath(baseFolder As String, ByVal path As String) As String
+    If Not (Mid(path, 2, 1) = ":" Or Left(path, 2) = "\\") Then path = baseFolder & path
+    ResolvePath = CreateObject("Scripting.FileSystemObject").GetAbsolutePathName(path)
 End Function
 
-' XMLで使えない文字参照(&nbsp; など)が含まれているか
-Private Function HasHtmlEntity(text As String) As Boolean
-    Dim startPosition As Long
-    Dim endPosition As Long
-    Dim entityName As String
-
-    startPosition = InStr(text, "&")
-    Do While startPosition > 0
-        endPosition = InStr(startPosition, text, ";")
-        If endPosition = 0 Then Exit Function
-
-        entityName = Mid(text, startPosition + 1, endPosition - startPosition - 1)
-        If entityName Like "[A-Za-z]*" And Not entityName Like "*[!A-Za-z0-9]*" Then
-            Select Case entityName
-                Case "amp", "lt", "gt", "quot", "apos"
-                Case Else
-                    HasHtmlEntity = True
-                    Exit Function
-            End Select
-        End If
-        startPosition = InStr(startPosition + 1, text, "&")
-    Loop
-End Function
-
-' 文字コードの指定がなく、中身がUTF-8として読めないファイルか
-Private Function NeedsEncodingDeclaration(textPath As String) As Boolean
-    Dim fileNumber As Integer
-    Dim bytes() As Byte
-    Dim head As String
-    Dim index As Long
-
-    On Error GoTo Failed
-
-    fileNumber = FreeFile
-    Open textPath For Binary Access Read As #fileNumber
-    If LOF(fileNumber) = 0 Then
-        Close #fileNumber
-        Exit Function
-    End If
-    ReDim bytes(0 To LOF(fileNumber) - 1)
-    Get #fileNumber, , bytes
-    Close #fileNumber
-
-    ' BOMがあれば、MSXMLが文字コードを判別できる
-    If UBound(bytes) >= 1 Then
-        If (bytes(0) = &HFF And bytes(1) = &HFE) Or (bytes(0) = &HFE And bytes(1) = &HFF) Then Exit Function
-    End If
-    If UBound(bytes) >= 2 Then
-        If bytes(0) = &HEF And bytes(1) = &HBB And bytes(2) = &HBF Then Exit Function
-    End If
-
-    ' XML宣言にencodingがあれば、それに従って読まれる
-    For index = 0 To UBound(bytes)
-        If index >= 200 Or bytes(index) = 10 Then Exit For
-        If bytes(index) < &H80 Then head = head & Chr(bytes(index))
-    Next
-    If Left(head, 5) = "<?xml" And InStr(head, "encoding") > 0 Then Exit Function
-
-    NeedsEncodingDeclaration = Not IsValidUtf8(bytes)
-    Exit Function
-
-Failed:
-    ' 調べられないときはヒントを出さない
-    On Error Resume Next
-    Close #fileNumber
-End Function
-
-' バイト列がUTF-8として正しいか
-Private Function IsValidUtf8(bytes() As Byte) As Boolean
-    Dim index As Long
-    Dim followCount As Long
-    Dim offset As Long
-
-    index = LBound(bytes)
-    Do While index <= UBound(bytes)
-        If bytes(index) < &H80 Then
-            followCount = 0
-        ElseIf (bytes(index) And &HE0) = &HC0 Then
-            followCount = 1
-        ElseIf (bytes(index) And &HF0) = &HE0 Then
-            followCount = 2
-        ElseIf (bytes(index) And &HF8) = &HF0 Then
-            followCount = 3
-        Else
-            Exit Function
-        End If
-
-        If index + followCount > UBound(bytes) Then Exit Function
-        For offset = 1 To followCount
-            If (bytes(index + offset) And &HC0) <> &H80 Then Exit Function
-        Next
-        index = index + followCount + 1
-    Loop
-    IsValidUtf8 = True
-End Function
 
 ' 中止したことを記録して、ユーザーに知らせる
 Private Sub Abort(reason As String)
