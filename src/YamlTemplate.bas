@@ -19,6 +19,7 @@ Option Explicit
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
+'   {{#if 式}}…{{:else if 式}}…{{:else}}…{{/if}}   上から順に調べて、最初に合ったところだけを出す
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
@@ -606,6 +607,16 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
         If text = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の後ろに名前を書いてください。"
     ElseIf content = ":else" Then
         kind = TOKEN_ELSE
+        text = ""
+    ElseIf Left(content, 6) = ":else " Then
+        ' {{:else if …}}。text に条件を入れる
+        keyword = Trim(Mid(content, 7))
+        If keyword <> "if" And Left(keyword, 3) <> "if " Then
+            Err.Raise ERROR_TEMPLATE, , "対応していない書き方です: {{" & content & "}}。{{:else}}か{{:else if …}}を使ってください。"
+        End If
+        kind = TOKEN_ELSE
+        text = Trim(Mid(keyword, 3))
+        If text = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の後ろに条件を書いてください。"
     ElseIf Left(content, 1) = "/" Then
         kind = TOKEN_END
         text = Trim(Mid(content, 2))
@@ -637,21 +648,13 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
 
             Case TOKEN_EACH
                 FindBlockEnd kinds, texts, position, last, elsePosition, endPosition
-                If elsePosition >= 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & texts(position) & "}}の中に{{:else}}は書けません。"
+                If elsePosition >= 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & texts(position) & "}}の中に{{:else}}や{{:else if …}}は書けません。"
                 result = result & RenderEach(texts(position), kinds, texts, position + 1, endPosition, data, scope)
                 position = endPosition + 1
 
             Case TOKEN_IF
                 FindBlockEnd kinds, texts, position, last, elsePosition, endPosition
-                If IsTruthy(texts(position), data, scope) Then
-                    If elsePosition >= 0 Then
-                        result = result & RenderRange(kinds, texts, position + 1, elsePosition, data, scope)
-                    Else
-                        result = result & RenderRange(kinds, texts, position + 1, endPosition, data, scope)
-                    End If
-                ElseIf elsePosition >= 0 Then
-                    result = result & RenderRange(kinds, texts, elsePosition + 1, endPosition, data, scope)
-                End If
+                result = result & RenderIf(kinds, texts, position, endPosition, data, scope)
                 position = endPosition + 1
 
             Case TOKEN_COMPONENT
@@ -659,7 +662,7 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
                 position = position + 1
 
             Case TOKEN_ELSE
-                Err.Raise ERROR_TEMPLATE, , "{{:else}}に対応する{{#if …}}がありません。"
+                Err.Raise ERROR_TEMPLATE, , "{{:else}}か{{:else if …}}に対応する{{#if …}}がありません。"
 
             Case TOKEN_END
                 Err.Raise ERROR_TEMPLATE, , "{{/" & texts(position) & "}}に対応する{{#" & texts(position) & " …}}がありません。"
@@ -669,12 +672,55 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
     RenderRange = result
 End Function
 
+' {{#if}} から {{/if}} までのうち、条件が最初に合ったところだけを出す
+' {{:else if …}} は何個でも書ける。{{:else}} は条件なしで合う
+Private Function RenderIf(kinds() As Long, texts() As String, openPosition As Long, endPosition As Long, data As Object, scope As Object) As String
+    Dim branchPosition As Long
+    Dim nextPosition As Long
+    Dim position As Long
+    Dim depth As Long
+    Dim matched As Boolean
+
+    branchPosition = openPosition
+    Do While branchPosition < endPosition
+        ' 次の {{:else}} か {{:else if …}} を探す（入れ子の中のものは飛ばす）
+        nextPosition = endPosition
+        depth = 0
+        For position = branchPosition + 1 To endPosition - 1
+            Select Case kinds(position)
+                Case TOKEN_EACH, TOKEN_IF
+                    depth = depth + 1
+                Case TOKEN_END
+                    depth = depth - 1
+                Case TOKEN_ELSE
+                    If depth = 0 Then
+                        nextPosition = position
+                        Exit For
+                    End If
+            End Select
+        Next
+
+        If kinds(branchPosition) = TOKEN_ELSE And texts(branchPosition) = "" Then
+            matched = True
+        Else
+            matched = IsTruthy(texts(branchPosition), data, scope)
+        End If
+        If matched Then
+            RenderIf = RenderRange(kinds, texts, branchPosition + 1, nextPosition, data, scope)
+            Exit Function
+        End If
+
+        branchPosition = nextPosition
+    Loop
+End Function
+
 ' openPosition番目の{{#each}}か{{#if}}に対応する、{{:else}}と{{/…}}の位置を探す
 ' 入れ子になった{{#…}}{{/…}}は数えて読み飛ばす。{{:else}}がなければelsePositionは-1
 Private Sub FindBlockEnd(kinds() As Long, texts() As String, openPosition As Long, last As Long, elsePosition As Long, endPosition As Long)
     Dim keyword As String
     Dim depth As Long
     Dim position As Long
+    Dim plainElseFound As Boolean
 
     If kinds(openPosition) = TOKEN_EACH Then keyword = "each" Else keyword = "if"
     elsePosition = -1
@@ -684,9 +730,11 @@ Private Sub FindBlockEnd(kinds() As Long, texts() As String, openPosition As Lon
             Case TOKEN_EACH, TOKEN_IF
                 depth = depth + 1
             Case TOKEN_ELSE
+                ' elsePosition は最初の {{:else}} か {{:else if …}}
                 If depth = 0 Then
-                    If elsePosition >= 0 Then Err.Raise ERROR_TEMPLATE, , "{{#" & keyword & " " & texts(openPosition) & "}}の中に{{:else}}が2つあります。"
-                    elsePosition = position
+                    If plainElseFound Then Err.Raise ERROR_TEMPLATE, , "{{#" & keyword & " " & texts(openPosition) & "}}の中で、{{:else}}の後ろに{{:else}}か{{:else if …}}があります。{{:else}}は最後に書いてください。"
+                    If elsePosition < 0 Then elsePosition = position
+                    If texts(position) = "" Then plainElseFound = True
                 End If
             Case TOKEN_END
                 If depth = 0 Then
