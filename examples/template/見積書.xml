@@ -39,6 +39,7 @@
       <row address="3" height="26"/>
       <row address="5" height="48"/>
       <row address="10" height="40"/>
+      <row address="12:{{ items.length + 15 }}" height="24"/>
     </head>
 
     <!-- ロゴと見積番号 -->
@@ -62,7 +63,7 @@
           class="font-bold text-center align-middle text-[24px] text-[--brand] border border-[--brand]">=F{{ items.length + 15 }}</cell>
 
     <!-- 明細 -->
-    <table address="B12" class="border border-[#BFBFBF]">
+    <table address="B12" class="align-middle border border-[#BFBFBF]">
       <tr class="t-head"><th>No</th><th>品名</th><th>単価</th><th>数量</th><th>金額</th><th>区分</th></tr>
       {{#each items as item, i}}
       <tr class="stripe-{{ i % 2 }}">

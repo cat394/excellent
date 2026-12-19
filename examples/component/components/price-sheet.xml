@@ -23,10 +23,11 @@
       <column address="C" width="120"/>
       <row address="1" height="12"/>
       <row address="2" height="40"/>
+      <row address="5:{{ items.length + 6 }}" height="24"/>
     </head>
     <cell address="B2" colspan="2" class="font-bold align-middle text-[20px] text-[--accent] border-b border-4 border-[--accent]">{{ title }}</cell>
     <cell address="B3" colspan="2" class="text-[12px] text-[#595959]">{{ company }}</cell>
-    <table address="B5" class="border border-[#BFBFBF]">
+    <table address="B5" class="align-middle border border-[#BFBFBF]">
       <tr class="t-head"><th>品名</th><th>金額</th></tr>
       {{#each items as item}}
       <tr><td>{{ item.name }}</td><td type="number" format="#,##0">{{ item.price }}</td></tr>
