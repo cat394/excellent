@@ -16,18 +16,18 @@
       <tr class="font-bold text-center bg-[#DDEBF7] border">
         <th>品名</th><th>単価</th><th>数量</th><th>金額</th>
       </tr>
-      {{#items}}
+      {{#each items as item}}
       <tr class="border">
-        <td>{{.name}}</td><td type="number">{{.price}}</td><td type="number">{{.qty}}</td><td type="formula">=INDEX(B:B,ROW())*INDEX(C:C,ROW())</td>
+        <td>{{ item.name }}</td><td type="number">{{ item.price }}</td><td type="number">{{ item.qty }}</td><td type="formula">=INDEX(B:B,ROW())*INDEX(C:C,ROW())</td>
       </tr>
-      {{/items}}
+      {{/each}}
       <tr class="border font-bold">
         <td>合計</td><td></td><td></td><td type="formula">=SUM(D5:INDEX(D:D,ROW()-1))</td>
       </tr>
     </table>
 
-    {{#note}}
+    {{#if note}}
     <cell address="F4">備考: {{note}}</cell>
-    {{/note}}
+    {{/if}}
   </sheet>
 </workbook>

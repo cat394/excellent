@@ -1,7 +1,7 @@
 Attribute VB_Name = "YamlTemplate"
 Option Explicit
 
-' YAMLのデータを、口ひげ構文のテンプレートに埋め込む
+' YAMLのデータを、テンプレートに埋め込む
 '
 ' 対応するYAML
 '   キー: 値
@@ -10,15 +10,24 @@ Option Explicit
 '       キー: 値
 '   # コメント、"…" または '…' で囲んだ値
 '
-' 対応する口ひげ構文
-'   {{キー}}               一番上の値を入れる（& < > " ' はエスケープする）
-'   {{#キー}}…{{/キー}}    リストなら件数だけ繰り返す。値なら空でないときだけ表示する
-'   {{#キー, 名前}}         「名前」で、繰り返しの番号(0から)を {{名前}} として使えるようにする
-'   {{.キー}}              {{#…}}の中で、繰り返し中の項目の値を入れる
-'   {{ と }} の内側の前後には、スペースを入れてもよい
+' 対応するテンプレートの書き方
+'   {{名前}}                                 値を入れる（& < > " ' はエスケープする）
+'   {{名前.キー}}                            {{#each}}で付けた名前の項目から、キーの値を入れる
+'   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
+'   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
+'   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
+'   {{#each}}と{{#if}}は入れ子にできる。{{ と }} の内側の前後にはスペースを入れてもよい
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
+
+' トークンの種類
+Private Const TOKEN_TEXT As Long = 0      ' ただの文字列
+Private Const TOKEN_VARIABLE As Long = 1  ' {{名前}}
+Private Const TOKEN_EACH As Long = 2      ' {{#each …}}
+Private Const TOKEN_IF As Long = 3        ' {{#if …}}
+Private Const TOKEN_ELSE As Long = 4      ' {{:else}}
+Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 
 ' YAMLファイルを読み、templateで指定したテンプレートに値を埋め込んだXMLを返す
 ' 進められないときはFalseを返し、理由をreasonに入れる
@@ -189,56 +198,48 @@ Private Function NewDictionary() As Object
     Set NewDictionary = CreateObject("Scripting.Dictionary")
 End Function
 
-' ---------------------------------------------------------------- 口ひげ構文
+' ---------------------------------------------------------------- テンプレート
 
-' テンプレートに値を埋め込む
-Private Function Render(template As String, data As Object) As String
-    Dim result As String
+' テンプレートを {{…}} の前後で区切り、トークンの並びにしてから埋め込む
+Public Function Render(template As String, data As Object) As String
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
+
+    tokenCount = Tokenize(template, kinds, texts)
+    Render = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
+End Function
+
+' テンプレートをトークンに分け、トークンの数を返す
+' kinds(i)はトークンの種類、texts(i)は文字列・名前・{{#each}}や{{#if}}の後ろの部分
+Private Function Tokenize(template As String, kinds() As Long, texts() As String) As Long
+    Dim tokenCount As Long
     Dim position As Long
-    Dim searchPosition As Long
     Dim tagStart As Long
     Dim tagEnd As Long
-    Dim closeStart As Long
-    Dim closeEnd As Long
     Dim content As String
-    Dim name As String
-    Dim indexName As String
-    Dim closed As Boolean
+    Dim kind As Long
+    Dim text As String
 
     position = 1
-    searchPosition = 1
-    Do While FindTag(template, searchPosition, tagStart, tagEnd, content)
-        If Left(content, 1) = "#" Then
-            ReadSectionHeader content, name, indexName
-
-            ' 対応する {{/名前}} を探す
-            closed = False
-            searchPosition = tagEnd + 1
-            Do While FindTag(template, searchPosition, closeStart, closeEnd, content)
-                If Left(content, 1) = "#" Then
-                    Err.Raise ERROR_TEMPLATE, , "{{#" & name & "}}の中に、別の{{#…}}は書けません。"
-                ElseIf Left(content, 1) = "/" Then
-                    If Trim(Mid(content, 2)) <> name Then
-                        Err.Raise ERROR_TEMPLATE, , "{{#" & name & "}}を閉じるタグが{{" & content & "}}になっています。"
-                    End If
-                    closed = True
-                    Exit Do
-                End If
-                searchPosition = closeEnd + 1
-            Loop
-            If Not closed Then Err.Raise ERROR_TEMPLATE, , "テンプレートに{{/" & name & "}}がありません。"
-
-            result = result & ReplaceVariables(Mid(template, position, tagStart - position), Nothing, data, "", 0) _
-                            & RenderSection(name, indexName, Mid(template, tagEnd + 1, closeStart - tagEnd - 1), data)
-            position = closeEnd + 1
-            searchPosition = position
-        Else
-            searchPosition = tagEnd + 1
-        End If
+    Do While FindTag(template, position, tagStart, tagEnd, content)
+        If tagStart > position Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(template, position, tagStart - position)
+        ClassifyTag content, kind, text
+        AddToken kinds, texts, tokenCount, kind, text
+        position = tagEnd + 1
     Loop
+    If position <= Len(template) Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(template, position)
 
-    Render = result & ReplaceVariables(Mid(template, position), Nothing, data, "", 0)
+    Tokenize = tokenCount
 End Function
+
+Private Sub AddToken(kinds() As Long, texts() As String, tokenCount As Long, kind As Long, text As String)
+    ReDim Preserve kinds(0 To tokenCount)
+    ReDim Preserve texts(0 To tokenCount)
+    kinds(tokenCount) = kind
+    texts(tokenCount) = text
+    tokenCount = tokenCount + 1
+End Sub
 
 ' startPositionから後ろで最初の {{…}} を探す。見つかればTrueを返し、
 ' 位置(tagStartは最初の「{」、tagEndは最後の「}」)と、前後のスペースを除いた中身を返す
@@ -254,85 +255,270 @@ Private Function FindTag(text As String, startPosition As Long, tagStart As Long
     FindTag = True
 End Function
 
-' 「#キー」または「#キー, 名前」を、キーと番号の名前に分ける
-Private Sub ReadSectionHeader(content As String, name As String, indexName As String)
-    Dim header As String
-    Dim commaPosition As Long
+' {{…}} の中身から、トークンの種類を決める
+Private Sub ClassifyTag(content As String, kind As Long, text As String)
+    Dim keyword As String
+    Dim spacePosition As Long
 
-    header = Trim(Mid(content, 2))
-    commaPosition = InStr(header, ",")
-    If commaPosition = 0 Then
-        name = header
-        indexName = ""
+    If Left(content, 1) = "#" Then
+        ' {{#each …}} と {{#if …}}
+        spacePosition = InStr(content, " ")
+        If spacePosition = 0 Then spacePosition = Len(content) + 1
+        keyword = Mid(content, 2, spacePosition - 2)
+        text = Trim(Mid(content, spacePosition + 1))
+        Select Case keyword
+            Case "each"
+                kind = TOKEN_EACH
+            Case "if"
+                kind = TOKEN_IF
+            Case Else
+                Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}は使えません。{{#each …}}か{{#if …}}を使ってください。"
+        End Select
+        If text = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の後ろに名前を書いてください。"
+    ElseIf content = ":else" Then
+        kind = TOKEN_ELSE
+    ElseIf Left(content, 1) = "/" Then
+        kind = TOKEN_END
+        text = Trim(Mid(content, 2))
+    ElseIf content = "" Or Left(content, 1) Like "[:^>!&{]" Then
+        Err.Raise ERROR_TEMPLATE, , "対応していない書き方です: {{" & content & "}}"
     Else
-        name = Trim(Left(header, commaPosition - 1))
-        indexName = Trim(Mid(header, commaPosition + 1))
-        If indexName = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の「,」の後ろに、番号の名前を書いてください。"
+        kind = TOKEN_VARIABLE
+        text = content
     End If
-    If name = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}にキーがありません。"
 End Sub
 
-' {{#name}}…{{/name}} の中身を、リストなら件数だけ、値なら空でないときだけ出力する
-Private Function RenderSection(name As String, indexName As String, inner As String, data As Object) As String
+' first番目からlast番目の手前までのトークンを埋め込む
+Private Function RenderRange(kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
+    Dim result As String
+    Dim position As Long
+    Dim elsePosition As Long
+    Dim endPosition As Long
+
+    position = first
+    Do While position < last
+        Select Case kinds(position)
+            Case TOKEN_TEXT
+                result = result & texts(position)
+                position = position + 1
+
+            Case TOKEN_VARIABLE
+                result = result & EscapeXml(LookupText(texts(position), data, scope))
+                position = position + 1
+
+            Case TOKEN_EACH
+                FindBlockEnd kinds, texts, position, last, elsePosition, endPosition
+                If elsePosition >= 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & texts(position) & "}}の中に{{:else}}は書けません。"
+                result = result & RenderEach(texts(position), kinds, texts, position + 1, endPosition, data, scope)
+                position = endPosition + 1
+
+            Case TOKEN_IF
+                FindBlockEnd kinds, texts, position, last, elsePosition, endPosition
+                If IsTruthy(texts(position), data, scope) Then
+                    If elsePosition >= 0 Then
+                        result = result & RenderRange(kinds, texts, position + 1, elsePosition, data, scope)
+                    Else
+                        result = result & RenderRange(kinds, texts, position + 1, endPosition, data, scope)
+                    End If
+                ElseIf elsePosition >= 0 Then
+                    result = result & RenderRange(kinds, texts, elsePosition + 1, endPosition, data, scope)
+                End If
+                position = endPosition + 1
+
+            Case TOKEN_ELSE
+                Err.Raise ERROR_TEMPLATE, , "{{:else}}に対応する{{#if …}}がありません。"
+
+            Case TOKEN_END
+                Err.Raise ERROR_TEMPLATE, , "{{/" & texts(position) & "}}に対応する{{#" & texts(position) & " …}}がありません。"
+        End Select
+    Loop
+
+    RenderRange = result
+End Function
+
+' openPosition番目の{{#each}}か{{#if}}に対応する、{{:else}}と{{/…}}の位置を探す
+' 入れ子になった{{#…}}{{/…}}は数えて読み飛ばす。{{:else}}がなければelsePositionは-1
+Private Sub FindBlockEnd(kinds() As Long, texts() As String, openPosition As Long, last As Long, elsePosition As Long, endPosition As Long)
+    Dim keyword As String
+    Dim depth As Long
+    Dim position As Long
+
+    If kinds(openPosition) = TOKEN_EACH Then keyword = "each" Else keyword = "if"
+    elsePosition = -1
+
+    For position = openPosition + 1 To last - 1
+        Select Case kinds(position)
+            Case TOKEN_EACH, TOKEN_IF
+                depth = depth + 1
+            Case TOKEN_ELSE
+                If depth = 0 Then
+                    If elsePosition >= 0 Then Err.Raise ERROR_TEMPLATE, , "{{#" & keyword & " " & texts(openPosition) & "}}の中に{{:else}}が2つあります。"
+                    elsePosition = position
+                End If
+            Case TOKEN_END
+                If depth = 0 Then
+                    If texts(position) <> keyword Then
+                        Err.Raise ERROR_TEMPLATE, , "{{#" & keyword & " " & texts(openPosition) & "}}を閉じるタグが{{/" & texts(position) & "}}になっています。"
+                    End If
+                    endPosition = position
+                    Exit Sub
+                End If
+                depth = depth - 1
+        End Select
+    Next
+
+    Err.Raise ERROR_TEMPLATE, , "{{#" & keyword & " " & texts(openPosition) & "}}に対応する{{/" & keyword & "}}がありません。"
+End Sub
+
+' {{#each リスト as 名前, 番号の名前}} の中身を、リストの件数だけ出力する
+Private Function RenderEach(header As String, kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
+    Dim listName As String
+    Dim itemName As String
+    Dim indexName As String
+    Dim list As Variant
     Dim item As Object
+    Dim innerScope As Object
     Dim index As Long
     Dim result As String
 
-    If Not data.Exists(name) Then
-        XmlToBook.LogProblem "YAMLに「" & name & "」がないため、{{#" & name & "}}の中は出力しません。", ""
-    ElseIf IsObject(data(name)) Then
-        For Each item In data(name)
-            result = result & ReplaceVariables(inner, item, data, indexName, index)
-            index = index + 1
-        Next
-    ElseIf data(name) <> "" Then
-        result = ReplaceVariables(inner, Nothing, data, indexName, 0)
+    ReadEachHeader header, listName, itemName, indexName
+
+    If Not ResolveValue(listName, data, scope, list) Then
+        XmlToBook.LogProblem "「" & listName & "」の値がないため、{{#each}}の中は出力しません。", ""
+        Exit Function
     End If
-    RenderSection = result
+    If TypeName(list) <> "Collection" Then
+        XmlToBook.LogProblem "「" & listName & "」はリストではないため、{{#each}}の中は出力しません。", ""
+        Exit Function
+    End If
+
+    For Each item In list
+        ' 外側の名前を引き継ぎ、同じ名前は内側で上書きする
+        Set innerScope = CopyScope(scope)
+        Set innerScope(itemName) = item
+        If indexName <> "" Then innerScope(indexName) = CStr(index)
+
+        result = result & RenderRange(kinds, texts, first, last, data, innerScope)
+        index = index + 1
+    Next
+    RenderEach = result
 End Function
 
-' {{name}} を値に置き換える
-Private Function ReplaceVariables(text As String, item As Object, data As Object, indexName As String, index As Long) As String
-    Dim result As String
-    Dim position As Long
-    Dim tagStart As Long
-    Dim tagEnd As Long
-    Dim content As String
+' 「リスト as 名前」または「リスト as 名前, 番号の名前」を分ける
+Private Sub ReadEachHeader(header As String, listName As String, itemName As String, indexName As String)
+    Dim asPosition As Long
+    Dim names As String
+    Dim commaPosition As Long
 
-    position = 1
-    Do While FindTag(text, position, tagStart, tagEnd, content)
-        result = result & Mid(text, position, tagStart - position) & EscapeXml(LookupValue(content, item, data, indexName, index))
-        position = tagEnd + 1
-    Loop
+    asPosition = InStr(header, " as ")
+    If asPosition = 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each リスト as 名前}}の形で書いてください。"
 
-    ReplaceVariables = result & Mid(text, position)
-End Function
-
-' 名前に対応する値を探す。見つからなければログに残して空文字を返す
-' 番号の名前なら繰り返しの番号を、.で始まる名前なら繰り返し中の項目から、それ以外は一番上から探す
-Private Function LookupValue(name As String, item As Object, data As Object, indexName As String, index As Long) As String
-    Dim itemKey As String
-
-    If indexName <> "" And name = indexName Then
-        LookupValue = CStr(index)
-    ElseIf Left(name, 1) = "." Then
-        itemKey = Mid(name, 2)
-        If item Is Nothing Then
-            XmlToBook.LogProblem "{{" & name & "}}は、リストの{{#…}}の中でだけ使えます。", ""
-        ElseIf Not item.Exists(itemKey) Then
-            XmlToBook.LogProblem "リストの項目に「" & itemKey & "」がないため、空にしました。", ""
-        Else
-            LookupValue = item(itemKey)
-        End If
-    ElseIf Left(name, 1) Like "[/^>!&{]" Then
-        XmlToBook.LogProblem "対応していない書き方です: {{" & name & "}}", ""
-    ElseIf Not data.Exists(name) Then
-        XmlToBook.LogProblem "YAMLに「" & name & "」がないため、空にしました。", ""
-    ElseIf IsObject(data(name)) Then
-        XmlToBook.LogProblem "「" & name & "」はリストなので、{{#" & name & "}}…{{/" & name & "}}で囲んでください。", ""
+    listName = Trim(Left(header, asPosition - 1))
+    names = Trim(Mid(header, asPosition + 4))
+    commaPosition = InStr(names, ",")
+    If commaPosition = 0 Then
+        itemName = names
+        indexName = ""
     Else
-        LookupValue = data(name)
+        itemName = Trim(Left(names, commaPosition - 1))
+        indexName = Trim(Mid(names, commaPosition + 1))
+        If indexName = "" Then Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}の「,」の後ろに、番号の名前を書いてください。"
     End If
+
+    If listName = "" Or itemName = "" Or InStr(itemName, ".") > 0 Or InStr(indexName, ".") > 0 Then
+        Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each リスト as 名前}}の形で書いてください。"
+    End If
+End Sub
+
+' {{名前}} に入れる文字列を返す。見つからなければログに残して空文字を返す
+Private Function LookupText(path As String, data As Object, scope As Object) As String
+    Dim value As Variant
+
+    If Not ResolveValue(path, data, scope, value) Then
+        XmlToBook.LogProblem "「" & path & "」の値がないため、空にしました。", ""
+    ElseIf IsObject(value) Then
+        XmlToBook.LogProblem "「" & path & "」はリストか項目なので、そのままは書けません。", ""
+    Else
+        LookupText = value
+    End If
+End Function
+
+' {{#if 名前}} の条件が成り立つか。値がない・空・空のリスト・false・no のときは成り立たない
+Private Function IsTruthy(path As String, data As Object, scope As Object) As Boolean
+    Dim value As Variant
+
+    If Not ResolveValue(path, data, scope, value) Then Exit Function
+
+    If TypeName(value) = "Collection" Then
+        IsTruthy = (value.Count > 0)
+    ElseIf IsObject(value) Then
+        IsTruthy = True
+    Else
+        Select Case LCase(Trim(value))
+            Case "", "false", "no"
+            Case Else
+                IsTruthy = True
+        End Select
+    End If
+End Function
+
+' 「名前」または「名前.キー」の値をvalueに入れる。見つかればTrueを返す
+' 名前は、{{#each}}で付けた名前を先に探し、なければ一番上から探す
+Private Function ResolveValue(path As String, data As Object, scope As Object, value As Variant) As Boolean
+    Dim dotPosition As Long
+    Dim headName As String
+    Dim restName As String
+    Dim source As Variant
+
+    dotPosition = InStr(path, ".")
+    If dotPosition = 0 Then
+        headName = path
+    Else
+        headName = Left(path, dotPosition - 1)
+        restName = Mid(path, dotPosition + 1)
+    End If
+
+    If scope.Exists(headName) Then
+        AssignValue source, scope(headName)
+    ElseIf data.Exists(headName) Then
+        AssignValue source, data(headName)
+    Else
+        Exit Function
+    End If
+
+    If dotPosition = 0 Then
+        AssignValue value, source
+        ResolveValue = True
+    ElseIf TypeName(source) = "Dictionary" Then
+        If source.Exists(restName) Then
+            AssignValue value, source(restName)
+            ResolveValue = True
+        End If
+    End If
+End Function
+
+' オブジェクトにはSetが必要なので、値かどうかで代入の仕方を変える
+Private Sub AssignValue(target As Variant, source As Variant)
+    If IsObject(source) Then
+        Set target = source
+    Else
+        target = source
+    End If
+End Sub
+
+Private Function CopyScope(scope As Object) As Object
+    Dim copy As Object
+    Dim key As Variant
+
+    Set copy = NewDictionary()
+    For Each key In scope.Keys
+        If IsObject(scope(key)) Then
+            Set copy(key) = scope(key)
+        Else
+            copy(key) = scope(key)
+        End If
+    Next
+    Set CopyScope = copy
 End Function
 
 ' XMLで特別な意味を持つ文字をエスケープする

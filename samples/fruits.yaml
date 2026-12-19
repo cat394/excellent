@@ -1,8 +1,11 @@
-# コンポーネントを使う例。CreateBookでこのファイルを選びます
+# each と if、def-class を使う例。CreateBookでこのファイルを選びます
 template: fruits.xml
+title: 果物の一覧
+internal: yes          # no にすると「社外秘」を表示しない
 fruits:
     - name: apple
       color: red
+      note: 青森産
 
     - name: banana
       color: yellow

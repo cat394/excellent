@@ -11,6 +11,9 @@ Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 ' この実行で記録したエラーと警告の件数
 Private m_problemCount As Long
 
+' <def-class>で定義したクラスの別名 → 元のクラス
+Private m_classDefinitions As Object
+
 ' 選択したファイルからブックを作成する
 ' XMLはそのまま読み、YAMLはtemplateで指定したテンプレートに値を埋め込んでから読む
 Public Sub CreateBook()
@@ -38,7 +41,7 @@ Public Sub CreateBook()
 
     m_problemCount = 0
     folderPath = Left(textPath, InStrRev(textPath, "\")) ' 保存先の基準
-    imageFolder = folderPath                              ' 画像とコンポーネントの基準
+    imageFolder = folderPath                              ' 画像の基準
     WriteLog "開始", CStr(textPath)
 
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
@@ -70,18 +73,15 @@ Public Sub CreateBook()
         Exit Sub
     End If
 
-    ' <workbook>の<head>で登録したコンポーネントを、中身に置き換える
-    If Not ExpandComponents(xml, imageFolder, reason) Then
-        Abort reason
-        Exit Sub
-    End If
-
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
     If rootNode.nodeName <> "workbook" Then
         Abort "最上位のタグが<workbook>ではありません。"
         Exit Sub
     End If
+
+    ' <workbook>の<head>にある<def-class>を、クラスの別名として読む
+    LoadClassDefinitions rootNode
 
     Set sheetNodes = rootNode.selectNodes("sheet")
     If sheetNodes.Length = 0 Then
@@ -507,7 +507,7 @@ Private Sub ApplyClass(target As Range, node As Object)
     On Error GoTo Failed
 
     ' class属性がないときはNullになるので、& "" で空文字にする
-    For Each className In Split(node.getAttribute("class") & "", " ")
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
         Select Case True
             Case className = "font-bold"
                 target.Font.Bold = True
@@ -531,6 +531,47 @@ Failed:
     LogProblem Err.Description, node.xml
     Resume Next
 End Sub
+
+' <workbook><head><def-class name="別名" value="クラス …"/></head> を読む
+Private Sub LoadClassDefinitions(rootNode As Object)
+    Dim node As Object
+    Dim className As String
+    Dim value As String
+
+    Set m_classDefinitions = CreateObject("Scripting.Dictionary")
+
+    For Each node In rootNode.selectNodes("head/*")
+        className = node.getAttribute("name") & ""
+        value = Trim(node.getAttribute("value") & "")
+
+        If node.nodeName <> "def-class" Then
+            LogProblem "<workbook>の<head>には書けないタグです。", node.xml
+        ElseIf className = "" Or value = "" Then
+            LogProblem "<def-class>にはnameとvalueを書いてください。", node.xml
+        ElseIf InStr(className, " ") > 0 Then
+            LogProblem "<def-class>のnameにスペースは使えません: " & className, node.xml
+        ElseIf m_classDefinitions.Exists(className) Then
+            LogProblem "<def-class>の「" & className & "」が2回定義されています。後の定義は使いません。", node.xml
+        Else
+            m_classDefinitions.Add className, value
+        End If
+    Next
+End Sub
+
+' class属性に書かれた別名を、元のクラスに置き換える（別名の中の別名は置き換えない）
+Private Function ExpandClassNames(classText As String) As String
+    Dim className As Variant
+    Dim result As String
+
+    For Each className In Split(classText, " ")
+        If m_classDefinitions.Exists(className) Then
+            result = result & " " & m_classDefinitions(className)
+        Else
+            result = result & " " & className
+        End If
+    Next
+    ExpandClassNames = Trim(result)
+End Function
 
 ' カラーコード(例: [#DDEBF7])をExcelの色に変換する
 Private Function ConvertColor(colorCode As String) As Long

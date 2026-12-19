@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- 表の外枠。使う側の address などの属性は、この <table> に付きます -->
-<table class="border">
-    <slot/>
-</table>

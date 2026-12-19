@@ -1,24 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <workbook path="fruits.xlsx">
     <head>
-        <component name="my-table" src="./components/custom-table.xml" />
-        <component name="my-table-header" src="./components/custom-table-header.xml" />
-        <component name="my-table-body" src="./components/custom-table-body.xml" />
+        <def-class name="t-head" value="font-bold text-center bg-[#DDEBF7] border" />
+        <def-class name="t-body" value="border" />
+        <def-class name="color-red" value="text-[#C00000]" />
+        <def-class name="color-yellow" value="text-[#BF8F00]" />
     </head>
     <sheet name="hello">
-        <my-table address="B4">
+        <cell address="B2" class="font-bold">{{ title }}</cell>
+        {{#if internal}}
+        <cell address="E2" class="font-bold text-[#C00000]">社外秘</cell>
+        {{/if}}
+
+        <table address="B4">
             <tr>
-                <my-table-header>No</my-table-header>
-                <my-table-header>Name</my-table-header>
-                <my-table-header>Color</my-table-header>
+                <th class="t-head">No</th>
+                <th class="t-head">Name</th>
+                <th class="t-head">Color</th>
+                <th class="t-head">Note</th>
             </tr>
-            {{ #fruits, index }}
+            {{#each fruits as fruit, index}}
             <tr>
-                <my-table-body type="number">{{ index }}</my-table-body>
-                <my-table-body>{{ .name }}</my-table-body>
-                <my-table-body class="text-center">{{ .color }}</my-table-body>
+                <td class="t-body" type="number">{{ index }}</td>
+                <td class="t-body">{{ fruit.name }}</td>
+                <td class="t-body color-{{ fruit.color }}">{{ fruit.color }}</td>
+                <td class="t-body">{{#if fruit.note}}{{ fruit.note }}{{:else}}なし{{/if}}</td>
             </tr>
-            {{ /fruits }}
-        </my-table>
+            {{/each}}
+        </table>
     </sheet>
 </workbook>

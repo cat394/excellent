@@ -4,11 +4,11 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ## 使い方
 
-1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas`、`src/YamlTemplate.bas`、`src/Component.bas` の3つを取り込みます。
+1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込みます。
 2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。
 3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
 
-サンプルは `samples/sample.xml`（XMLを直接書く例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（コンポーネントを使う例）です。
+サンプルは `samples/sample.xml`（XMLを直接書く例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
@@ -78,6 +78,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 template: estimate.xml
 file: 見積書_A社
 customer: 株式会社A
+note: 納期は受注後2週間
 items:
   - name: 部品A
     price: 1200
@@ -91,16 +92,17 @@ items:
   <sheet name="見積書">
     <cell address="A1">{{customer}} 御中</cell>
     <table address="A3">
-      <tr><th>品名</th><th>単価</th></tr>
-      {{#items}}
-      <tr><td>{{.name}}</td><td type="number">{{.price}}</td></tr>
-      {{/items}}
+      <tr><th>No</th><th>品名</th><th>単価</th></tr>
+      {{#each items as item, index}}
+      <tr><td type="number">{{index}}</td><td>{{item.name}}</td><td type="number">{{item.price}}</td></tr>
+      {{/each}}
     </table>
+    {{#if note}}<cell address="A10">備考: {{note}}</cell>{{/if}}
   </sheet>
 </workbook>
 ```
 
-### 書ける内容
+### YAMLに書ける内容
 
 | YAML | 説明 |
 |---|---|
@@ -111,67 +113,51 @@ items:
 
 値はすべて文字列として扱います。数値や日付として書き込むときは、テンプレート側で `type` 属性を付けます。2段以上の入れ子、複数行の値（`|`）、`[a, b]` の形などは使えません。
 
+### テンプレートに書ける内容
+
 | テンプレート | 説明 |
 |---|---|
-| `{{キー}}` | 一番上の値を入れます。`{{#…}}` の中に書いても一番上の値です。`&` や `<` は自動でエスケープします |
-| `{{#キー}}…{{/キー}}` | リストなら件数だけ繰り返します。リストでない値なら、空でないときだけ中身を出力します |
-| `{{.キー}}` | `{{#…}}` の中で、繰り返し中の項目の値を入れます |
-| `{{#キー, 名前}}…{{/キー}}` | 繰り返しの番号（0から）を、中で `{{名前}}` として使えます。中では、一番上の同じ名前の値より優先されます |
+| `{{名前}}` | 値を入れます。`&` や `<` は自動でエスケープします |
+| `{{#each リスト as 名前}}…{{/each}}` | リストの件数だけ繰り返します。中では `{{名前.キー}}` で項目の値を使えます |
+| `{{#each リスト as 名前, 番号}}…{{/each}}` | 繰り返しの番号（0から）も、中で `{{番号}}` として使えます |
+| `{{#if 名前}}…{{:else}}…{{/if}}` | 値があるときは前半を、ないときは `{{:else}}` の後ろを出力します。`{{:else}}` は省略できます |
 
-- `{{ #items, index }}` のように、`{{` `}}` の内側にはスペースを入れられます。
-- `{{#…}}` の中に、別の `{{#…}}` は書けません。
-- 一番上の値とリストの項目に同じキーがあっても、`{{name}}` と `{{.name}}` で書き分けられます。
-- YAMLにないキーは空にして、ログに残します。
+- `{{#if}}` では、値がない、空、空のリスト、`false`、`no` のときを「ない」とみなします。`0` は「ある」とみなします。
+- `{{#if item.note}}` のように、`{{#each}}` で付けた名前の項目も条件に使えます。
+- `{{#each}}` と `{{#if}}` は入れ子にできます。
+- `as` で付けた名前は、その `{{#each}}` の中では、一番上の同じ名前の値より優先されます。
+- `{{ #each items as item }}` のように、`{{` `}}` の内側にはスペースを入れられます。
+- 値がないときは空にして、ログに残します。閉じタグの間違いなど、テンプレートの書き方の誤りは中止します。
 - テンプレートの場所はYAMLファイルのフォルダーが基準です。`<workbook path>` もYAMLファイルのフォルダーが基準で、`<img src>` はテンプレートのフォルダーが基準です。
 - YAMLとテンプレートはUTF-8で保存してください。
 - 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
 - 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます（`samples/estimate.xml` を参照）。
 
-## コンポーネント
+## クラスの別名（def-class）
 
-よく使う見た目を部品にして、自分で名前を付けたタグとして使えます。`<workbook>` の直下の `<head>` で、名前とファイルを登録します。
+よく使うクラスの組み合わせに名前を付けられます。`<workbook>` の直下の `<head>` に書きます。
 
 ```xml
-<!-- fruits.xml -->
 <workbook path="fruits.xlsx">
     <head>
-        <component name="my-table" src="./components/custom-table.xml" />
-        <component name="my-table-header" src="./components/custom-table-header.xml" />
+        <def-class name="t-head" value="font-bold text-center bg-[#DDEBF7] border" />
+        <def-class name="color-red" value="text-[#C00000]" />
+        <def-class name="color-yellow" value="text-[#BF8F00]" />
     </head>
     <sheet name="hello">
-        <my-table address="B4">
-            <tr>
-                <my-table-header>Name</my-table-header>
-            </tr>
-        </my-table>
+        <table address="B4">
+            <tr><th class="t-head">Name</th><th class="t-head">Color</th></tr>
+            {{#each fruits as fruit}}
+            <tr><td>{{fruit.name}}</td><td class="color-{{fruit.color}}">{{fruit.color}}</td></tr>
+            {{/each}}
+        </table>
     </sheet>
 </workbook>
 ```
 
-```xml
-<!-- components/custom-table.xml -->
-<table class="border"><slot/></table>
-
-<!-- components/custom-table-header.xml -->
-<th class="font-bold bg-[#DDEBF7]"><slot/></th>
-```
-
-置き換えた結果は次のとおりです。
-
-```xml
-<table class="border" address="B4">
-    <tr>
-        <th class="font-bold bg-[#DDEBF7]">Name</th>
-    </tr>
-</table>
-```
-
-- 使う側のタグの中身は、コンポーネントの `<slot/>` の位置に入ります。
-- 使う側の属性は、コンポーネントの一番外側のタグに付きます。同じ名前の属性は使う側の値で上書きし、`class` だけは後ろに足します（後ろのクラスが優先されます）。
-- コンポーネントファイルの一番外側のタグは1つにしてください。中で、ほかの登録済みコンポーネントを使うこともできます。
-- コンポーネントの名前は、英字で始まる英数字と `-` `_` です。`table` など元からあるタグの名前は使えません。
-- `src` はテンプレート(XML)のフォルダーが基準です。コンポーネントファイルもUTF-8で保存してください。
-- YAMLの値はコンポーネントファイルの中には埋め込まれません。使う側のタグの中身として渡します（例: `<my-table-body>{{ .name }}</my-table-body>`）。
+- `class="t-head border"` のように、別名と元からあるクラスを並べて書けます。並べた順に適用されるので、後ろに書いたクラスが優先されます。
+- `class="color-{{fruit.color}}"` のように、値から別名を作ると、値ごとに見た目を変えられます。定義していない名前になったときは、ログに残します。
+- 別名の `value` の中に、別の別名は書けません。
 
 ## 注意点
 
