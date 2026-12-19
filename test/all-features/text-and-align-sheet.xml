@@ -35,8 +35,8 @@
     </table>
     <cell address="A25">表全体 → 行 → セルの順に適用される: 表全体に格子、1行目だけ太字と青い背景</cell>
 
-    <cell address="A27" class="font-bold">merge（B27:C28）</cell>
-    <cell address="B27:C28" class="merge text-center align-middle border bg-[#FFF2CC]">結合</cell>
+    <cell address="A27" class="font-bold">結合（B27 に colspan="2" rowspan="2"）</cell>
+    <cell address="B27" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]">結合</cell>
     <cell address="A28">B27〜C28が1つのセルになり、まん中に「結合」</cell>
 
     <cell address="A30" class="font-bold">var（変数）: --brand は #1F4E79（濃い青）、--brand-light は #DDEBF7（薄い青）、--big は 24px</cell>
@@ -48,5 +48,17 @@
       <tr><td>border-b border-4 border-[--brand]</td><td class="border-b border-4 border-[--brand]">下線</td><td type="text">下に濃い青の太線</td></tr>
       <tr><td>class の中で var（brand-head）</td><td class="brand-head">見出し</td><td type="text">太字、薄い青の背景、濃い青の文字</td></tr>
     </table>
+
+    <cell address="A39" class="font-bold">表の中の結合（colspan / rowspan）</cell>
+    <table address="A40" class="border text-center">
+      <tr class="font-bold bg-[#DDEBF7]"><th rowspan="2">品名</th><th colspan="2">金額</th></tr>
+      <tr class="font-bold bg-[#DDEBF7]"><th>税抜</th><th>税込</th></tr>
+      <tr><td>部品A</td><td type="number">1000</td><td type="number">1100</td></tr>
+      <tr><td rowspan="2">部品B</td><td type="number">500</td><td type="number">550</td></tr>
+      <tr><td type="number">300</td><td type="number">330</td></tr>
+    </table>
+    <cell address="A46">期待する結果: A40〜A41の「品名」とB40〜C40の「金額」が結合されている</cell>
+    <cell address="A47">・「税抜」「税込」はB41とC41に入る</cell>
+    <cell address="A48">・A43〜A44の「部品B」が結合され、300と330はB44とC44に入る</cell>
   </sheet>
 </component>

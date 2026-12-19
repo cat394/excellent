@@ -11,7 +11,6 @@
     <var name="--brand-light" value="#DDEBF7" />
     <var name="--big" value="24px" />
 
-    <class name="label" value="font-bold bg-[#F2F2F2] border" />
     <class name="brand-head" value="font-bold bg-[--brand-light] text-[--brand]" />
     <class name="cell" value="border wrap align-top" />
     <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
