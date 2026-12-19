@@ -23,6 +23,7 @@ Option Explicit
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
+'   コンポーネントの<head>の<class>と<var>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
@@ -40,6 +41,13 @@ Private Const TOKEN_COMPONENT As Long = 6 ' <名前-名前 … />
 Private m_imports As Object
 ' 埋め込み中のファイルのパス（コンポーネントが自分自身を使っていないかを確かめる）
 Private m_renderingPaths As Object
+' <book>の<head>の<class>（名前 → 値）。コンポーネントの<var>を、<book>のクラスの中にも使うため
+Private m_bookClasses As Object
+' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
+Private m_scopedDefinitions As Object
+' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
+' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
+Private m_componentOutputs As Collection
 
 ' 式を計算している間に使う
 Private m_expression As String
@@ -207,6 +215,9 @@ End Function
 Private Function RenderTemplateFile(path As String, data As Object) As String
     Set m_renderingPaths = NewDictionary()
     Set m_imports = NewDictionary()
+    Set m_bookClasses = NewDictionary()
+    Set m_scopedDefinitions = NewDictionary()
+    Set m_componentOutputs = Nothing
     RenderTemplateFile = RenderFile(path, data, "book", "", "がYAMLにありません。")
 End Function
 
@@ -218,6 +229,12 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim xml As Object
     Dim node As Object
     Dim savedImports As Object
+    Dim savedOutputs As Collection
+    Dim classes As Object
+    Dim variables As Object
+    Dim hasScope As Boolean
+    Dim definitions As Variant
+    Dim rendered As String
     Dim errorNumber As Long
     Dim errorMessage As String
 
@@ -239,7 +256,21 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         Next
         ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
         text = TrimWhiteSpace(text)
-    ElseIf xml.parseError.errorCode <> 0 Then
+
+        ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
+        If Not m_scopedDefinitions.Exists(LCase(path)) Then
+            Set classes = NewDictionary()
+            Set variables = NewDictionary()
+            XmlToBook.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables
+            m_scopedDefinitions.Add LCase(path), Array(classes, variables)
+        End If
+        definitions = m_scopedDefinitions(LCase(path))
+        Set classes = definitions(0)
+        Set variables = definitions(1)
+        hasScope = (classes.Count + variables.Count > 0)
+    ElseIf xml.parseError.errorCode = 0 Then
+        ReadBookClasses xml.selectNodes("/book/head/class")
+    Else
         XmlToBook.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
     End If
 
@@ -250,9 +281,16 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
     End If
 
+    Set savedOutputs = m_componentOutputs
+    If hasScope Then Set m_componentOutputs = New Collection Else Set m_componentOutputs = Nothing
+
     m_renderingPaths.Add LCase(path), True
-    RenderFile = Render(text, data)
+    rendered = Render(text, data)
+    If hasScope Then rendered = ApplyScope(rendered, classes, variables, m_componentOutputs)
+    RenderFile = rendered
     m_renderingPaths.Remove LCase(path)
+
+    Set m_componentOutputs = savedOutputs
     Set m_imports = savedImports
     Exit Function
 
@@ -265,6 +303,84 @@ Failed:
 End Function
 
 ' <import name="名前-名前" src="ファイル"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
+' <book>の<head>の<class>を読む（書き方の誤りは、ブックを作るときにログに残す）
+Private Sub ReadBookClasses(classNodes As Object)
+    Dim node As Object
+    Dim className As String
+
+    For Each node In classNodes
+        className = node.getAttribute("name") & ""
+        If className <> "" And Not m_bookClasses.Exists(className) Then m_bookClasses.Add className, Trim(node.getAttribute("value") & "")
+    Next
+End Sub
+
+' コンポーネントの中のclass属性を、<head>の<class>と<var>で置き換える
+' 中で使ったコンポーネントの結果（目印に置き換えてある）は、置き換えずにそのまま戻す
+Private Function ApplyScope(text As String, classes As Object, variables As Object, outputs As Collection) As String
+    Dim fragment As Object
+    Dim element As Object
+    Dim node As Object
+    Dim result As String
+    Dim index As Long
+
+    Set fragment = XmlToBook.ParseXml("<scope>" & text & "</scope>", True)
+    If fragment.parseError.errorCode <> 0 Then
+        Err.Raise ERROR_TEMPLATE, , "<head>の<class>と<var>を使うために、値を埋め込んだ中身をXMLとして読もうとしましたが、読めませんでした（" & Trim(Replace(fragment.parseError.reason, vbCrLf, "")) & "）"
+    End If
+
+    For Each element In fragment.selectNodes("//*[@class]")
+        element.setAttribute "class", ExpandScopedClasses(element.getAttribute("class") & "", classes, variables)
+    Next
+
+    For Each node In fragment.documentElement.childNodes
+        result = result & node.xml
+    Next
+    For index = 1 To outputs.Count
+        result = Replace(result, ChrW(&HE000) & index & ChrW(&HE001), outputs(index))
+    Next
+    ApplyScope = result
+End Function
+
+' クラス名を1つずつ置き換える。コンポーネントの<class>を<book>の<class>より優先する
+' コンポーネントに<var>があるときは、<book>のクラスも中身に置き換えて、その中の変数にもコンポーネントの値を使う
+Private Function ExpandScopedClasses(classText As String, classes As Object, variables As Object) As String
+    Dim className As Variant
+    Dim expanded As String
+    Dim piece As Variant
+    Dim result As String
+
+    For Each className In Split(classText, " ")
+        If className <> "" Then
+            If classes.Exists(className) Then
+                expanded = classes(className)
+            ElseIf variables.Count > 0 And m_bookClasses.Exists(className) Then
+                expanded = m_bookClasses(className)
+            Else
+                expanded = className
+            End If
+            For Each piece In Split(expanded, " ")
+                If piece <> "" Then result = result & " " & ReplaceScopedVariable(CStr(piece), variables)
+            Next
+        End If
+    Next
+    ExpandScopedClasses = Trim(result)
+End Function
+
+' bg-[--brand] の --brand がコンポーネントの<var>にあれば、その値にする。なければ<book>の<var>を使うので、そのまま返す
+Private Function ReplaceScopedVariable(className As String, variables As Object) As String
+    Dim openPosition As Long
+    Dim variableName As String
+
+    ReplaceScopedVariable = className
+    openPosition = InStr(className, "[--")
+    If openPosition = 0 Or Right(className, 1) <> "]" Then Exit Function
+
+    variableName = Mid(className, openPosition + 1, Len(className) - openPosition - 1)
+    If variables.Exists(variableName) Then
+        ReplaceScopedVariable = Left(className, openPosition) & variables(variableName) & "]"
+    End If
+End Function
+
 Private Sub ReadImports(importNodes As Object, filePath As String)
     Dim node As Object
     Dim componentName As String
@@ -631,6 +747,7 @@ End Sub
 ' first番目からlast番目の手前までのトークンを埋め込む
 Private Function RenderRange(kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
     Dim result As String
+    Dim componentText As String
     Dim position As Long
     Dim elsePosition As Long
     Dim endPosition As Long
@@ -658,7 +775,14 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
                 position = endPosition + 1
 
             Case TOKEN_COMPONENT
-                result = result & RenderComponent(texts(position), data, scope)
+                componentText = RenderComponent(texts(position), data, scope)
+                If m_componentOutputs Is Nothing Then
+                    result = result & componentText
+                Else
+                    ' スコープのクラスを付けないように、目印に置き換えておく（ApplyScopeで戻す）
+                    m_componentOutputs.Add componentText
+                    result = result & ChrW(&HE000) & m_componentOutputs.Count & ChrW(&HE001)
+                End If
                 position = position + 1
 
             Case TOKEN_ELSE

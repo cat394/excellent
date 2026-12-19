@@ -17,6 +17,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます（シートは `test/all-features/` のコンポーネントに分けてあります）。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
 | テンプレートの埋め込み | マクロ `CreateXml` で `test/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `test/template-test.rendered.xml` に保存します。これを `test/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
 | コンポーネント | マクロ `CreateXml` で `test/component-test.yaml` を選び、`test/component-test.rendered.xml` を `test/component-test.expected.xml` と比べます |
+| コンポーネントの `<class>` と `<var>` | マクロ `CreateXml` で `test/scope-test.yaml` を選び、`test/scope-test.rendered.xml` を `test/scope-test.expected.xml` と比べます。`CreateBook` でブックにすると、「結果」と「期待する結果」を見比べられます |
 | 式 | マクロ `CreateXml` で `test/expression-test.yaml` を選び、`test/expression-test.rendered.xml` を `test/expression-test.expected.xml` と比べます。`CreateBook` でブックにすると、「式」シートの「結果」と「期待する結果」を見比べられます |
 | `<param>` とYAMLの照らし合わせ | マクロ `CreateXml` で `test/param-check.yaml` を選びます。わざと間違いを入れてあるので、YAMLの先頭のコメントに書いた10件が、その順にログに出ることを確かめます |
 
@@ -322,8 +323,37 @@ items:
 - 属性には、文字（`note="経費は税込"`）か `{{ 名前 }}` だけ（`items="{{ sales_items }}"`）を書きます。`{{ 名前 }}` ならリストもそのまま渡せます。`title="第{{ n }}期"` のように、文字と混ぜることはできません。
 - `{{#each}}` の中でも使えます（`<price-row name="{{ item.name }}" />` など）。コンポーネントの中で、さらにコンポーネントを使うこともできます。
 - タグは `<price-sheet … />` の形で書きます。中にタグは書けません。
-- `<class>` は、一番上の `<book>` の `<head>` に書けば、コンポーネントの中でも使えます。`<img src>` も、一番上のファイルのフォルダーが基準です。
+- 一番上の `<book>` の `<head>` に書いた `<class>` と `<var>` は、コンポーネントの中でも使えます。コンポーネントの中だけで使うものは、コンポーネントの `<head>` に書けます（[コンポーネントの中だけで使う class と var](#コンポーネントの中だけで使う-class-と-var)）。
+- `<img src>` は、一番上のファイルのフォルダーが基準です。
 - `<import>` にないタグ、見つからないファイル、自分自身を使うコンポーネントは、中止します。
+
+### コンポーネントの中だけで使う class と var
+
+コンポーネントの `<head>` に `<class>` と `<var>` を書くと、そのコンポーネントの中だけで使えます。ほかのコンポーネントや、コンポーネントの外のタグには影響しません。
+
+```xml
+<!-- components/task-table.xml -->
+<component>
+  <head>
+    <param name="items" type="list" />
+    <var name="--brand" value="#C00000" />
+    <class name="t-head" value="font-bold bg-[#FCE4D6]" />
+    <class name="status-ok" value="bg-[#C6EFCE]" />
+  </head>
+  <table address="A3" class="border">
+    <tr class="t-head">…</tr>                       <!-- このコンポーネントの t-head -->
+    {{#each items as item}}
+    <tr><td class="status-{{ item.status }}">…</td></tr>
+    {{/each}}
+  </table>
+</component>
+```
+
+- `<book>` の `<head>` と同じ名前のときは、コンポーネントの方を使います。
+- コンポーネントの `<var>` は、そのコンポーネントの中で使う `<book>` のクラスにも使われます。たとえば `<book>` の `<class name="brand-text" value="text-[--brand]">` をコンポーネントの中で使うと、`--brand` はコンポーネントの値になります。
+- コンポーネントの中で使ったコンポーネントには届きません。中のコンポーネントでは、`<book>` の `<class>` と `<var>`（または、そのコンポーネント自身の `<head>` のもの）を使います。
+- `class="status-{{ item.status }}"` のように、値から作った名前にも使えます。
+- 書き方の決まり（`name` と `value` が要る、`<var>` の `name` は `--` で始める、など）は、`<book>` の `<head>` と同じです。
 
 ## クラスの別名（class）
 
@@ -372,7 +402,7 @@ items:
 - クラスの `[…]` に `[--名前]` と書くと、`<var>` の値に置き換わります。`bg-[--brand]` は `bg-[#1F4E79]` と同じです。
 - `bg-[…]`、`text-[…]`、`border-[…]` で使えます。`<class>` の `value` の中でも使えるので、色を変えたいときは `<var>` を1行直すだけで済みます。
 - `name` は `--` で始めます。`value` には `[ ]` を付けずに書きます（`#1F4E79`、`24px`）。
-- コンポーネントの中でも、一番上の `<book>` の `<head>` に書いた `<var>` を使えます。
+- コンポーネントの中でも、一番上の `<book>` の `<head>` に書いた `<var>` を使えます。コンポーネントの `<head>` に書いた `<var>` は、そのコンポーネントの中だけで使えます（[コンポーネントの中だけで使う class と var](#コンポーネントの中だけで使う-class-と-var)）。
 - `{{…}}` の埋め込みや、`width` などの属性では使えません（見た目の値なので、クラスの中だけで使います）。
 - 定義していない変数を使ったとき、そのクラスは使わず、ログに残します。
 
