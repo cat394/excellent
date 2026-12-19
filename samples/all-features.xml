@@ -86,26 +86,26 @@
     <cell address="A1" class="font-bold">2. 文字と配置</cell>
     <table address="A3" class="border">
       <tr class="font-bold bg-[#DDEBF7]"><th>クラス</th><th>結果</th><th>期待する結果</th></tr>
-      <tr><td>font-bold</td><td class="font-bold">太字</td><td>太字になる</td></tr>
-      <tr><td>text-center</td><td class="text-center">中央</td><td>中央ぞろえになる</td></tr>
-      <tr><td>wrap</td><td class="wrap">折り返して全体を表示する長い文字</td><td>セルの幅で折り返される</td></tr>
-      <tr><td>bg-[#FFF2CC]</td><td class="bg-[#FFF2CC]">背景</td><td>背景が薄い黄色になる</td></tr>
-      <tr><td>text-[#C00000]</td><td class="text-[#C00000]">文字色</td><td>文字が赤になる</td></tr>
-      <tr><td>後のクラスが優先</td><td class="bg-[#FFF2CC] bg-[#DDEBF7]">背景</td><td>背景が後に書いた薄い青になる</td></tr>
-      <tr><td>align-top</td><td class="align-top">上</td><td>セルの上にそろう</td></tr>
-      <tr><td>align-middle</td><td class="align-middle">中央</td><td>セルの縦の中央にそろう</td></tr>
-      <tr><td>align-bottom</td><td class="align-bottom">下</td><td>セルの下にそろう</td></tr>
-      <tr><td>def-class（status-ok）</td><td class="status-ok">OK</td><td>背景が薄い緑、文字が濃い緑になる</td></tr>
-      <tr><td>def-class と元のクラス</td><td class="status-ng font-bold">NG</td><td>背景が薄い赤、文字が濃い赤の太字になる</td></tr>
-      <tr><td>text-left（数値）</td><td type="number" class="text-left">42</td><td>数値でも左にそろう</td></tr>
-      <tr><td>text-right</td><td class="text-right">右</td><td>右にそろう</td></tr>
-      <tr><td>text-[24px]</td><td class="text-[24px]">大</td><td>文字が大きくなる（18ポイント）</td></tr>
-      <tr><td>format="#,##0"</td><td type="number" format="#,##0">1234500</td><td>1,234,500</td></tr>
-      <tr><td>format="¥#,##0"</td><td type="number" format="¥#,##0">1234500</td><td>¥1,234,500</td></tr>
-      <tr><td>format='#,##0"円"'</td><td type="number" format='#,##0"円"'>1234500</td><td>1,234,500円</td></tr>
-      <tr><td>format="0.0%"</td><td type="number" format="0.0%">0.125</td><td>12.5%</td></tr>
-      <tr><td>format="yyyy年m月d日"</td><td type="date" format="yyyy年m月d日">2026/12/19</td><td>2026年12月19日</td></tr>
-      <tr><td>format="ggge年m月d日"</td><td type="date" format="ggge年m月d日">2026/12/19</td><td>令和8年12月19日</td></tr>
+      <tr><td>font-bold</td><td class="font-bold">太字</td><td type="text">太字になる</td></tr>
+      <tr><td>text-center</td><td class="text-center">中央</td><td type="text">中央ぞろえになる</td></tr>
+      <tr><td>wrap</td><td class="wrap">折り返して全体を表示する長い文字</td><td type="text">セルの幅で折り返される</td></tr>
+      <tr><td>bg-[#FFF2CC]</td><td class="bg-[#FFF2CC]">背景</td><td type="text">背景が薄い黄色になる</td></tr>
+      <tr><td>text-[#C00000]</td><td class="text-[#C00000]">文字色</td><td type="text">文字が赤になる</td></tr>
+      <tr><td>後のクラスが優先</td><td class="bg-[#FFF2CC] bg-[#DDEBF7]">背景</td><td type="text">背景が後に書いた薄い青になる</td></tr>
+      <tr><td>align-top</td><td class="align-top">上</td><td type="text">セルの上にそろう</td></tr>
+      <tr><td>align-middle</td><td class="align-middle">中央</td><td type="text">セルの縦の中央にそろう</td></tr>
+      <tr><td>align-bottom</td><td class="align-bottom">下</td><td type="text">セルの下にそろう</td></tr>
+      <tr><td>def-class（status-ok）</td><td class="status-ok">OK</td><td type="text">背景が薄い緑、文字が濃い緑になる</td></tr>
+      <tr><td>def-class と元のクラス</td><td class="status-ng font-bold">NG</td><td type="text">背景が薄い赤、文字が濃い赤の太字になる</td></tr>
+      <tr><td>text-left（数値）</td><td type="number" class="text-left">42</td><td type="text">数値でも左にそろう</td></tr>
+      <tr><td>text-right</td><td class="text-right">右</td><td type="text">右にそろう</td></tr>
+      <tr><td>text-[24px]</td><td class="text-[24px]">大</td><td type="text">文字が大きくなる（18ポイント）</td></tr>
+      <tr><td>format="#,##0"</td><td type="number" format="#,##0">1234500</td><td type="text">1,234,500</td></tr>
+      <tr><td>format="¥#,##0"</td><td type="number" format="¥#,##0">1234500</td><td type="text">¥1,234,500</td></tr>
+      <tr><td>format='#,##0"円"'</td><td type="number" format='#,##0"円"'>1234500</td><td type="text">1,234,500円</td></tr>
+      <tr><td>format="0.0%"</td><td type="number" format="0.0%">0.125</td><td type="text">12.5%</td></tr>
+      <tr><td>format="yyyy年m月d日"</td><td type="date" format="yyyy年m月d日">2026/12/19</td><td type="text">2026年12月19日</td></tr>
+      <tr><td>format="ggge年m月d日"</td><td type="date" format="ggge年m月d日">2026/12/19</td><td type="text">令和8年12月19日</td></tr>
     </table>
     <cell address="A25">表全体 → 行 → セルの順に適用される: 表全体に格子、1行目だけ太字と青い背景</cell>
 
