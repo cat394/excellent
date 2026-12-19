@@ -1,2 +1,0 @@
-# テンプレートの値を使わずに、XMLをそのままブックにする例。CreateBookでこのファイルを選びます
-template: sample.xml

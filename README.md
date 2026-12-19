@@ -5,10 +5,10 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 ## 使い方
 
 1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込みます。
-2. マクロ `CreateBook` を実行し、YAMLファイルを選びます。YAMLの `template` に書いたXMLに値を埋め込み、ブックを作ります。
+2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。XMLはそのままブックにし、YAMLは `template` に書いたXMLに値を埋め込んでからブックにします。
 3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
 
-サンプルは `samples/sample.yaml`（値を使わず、`sample.xml` をそのままブックにする例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
+サンプルは `samples/sample.xml`（XMLをそのままブックにする例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
@@ -36,7 +36,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 | タグ | 属性 | 説明 |
 |---|---|---|
-| `<workbook>` | `path`(必須) | 保存先。相対パスはYAMLファイルのフォルダーが基準。拡張子を省くと `.xlsx` を付けます |
+| `<workbook>` | `path`(必須) | 保存先。相対パスは選んだファイル（XMLかYAML）のフォルダーが基準。拡張子を省くと `.xlsx` を付けます |
 | `<sheet>` | `name`(必須) | シート名。Excelが受け付けない名前（使えない文字、31文字超え、重複など）のときは「シート名が不正です」と表示し、ブックを保存せずに中止します |
 | `<head><column>` | `address`, `width` | 列幅をピクセルで指定 |
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
@@ -71,7 +71,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ## テンプレートとYAML
 
-同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。値を使わないときも、`template: sample.xml` の1行だけのYAMLを用意します。
+同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。テンプレートのXMLを直接選ぶと、`{{…}}` はそのまま文字として書き込まれます。
 
 ```yaml
 # estimate_a.yaml
