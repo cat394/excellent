@@ -13,7 +13,7 @@
     <cell address="A2">備考<br/>2行目</cell>
     <cell address="D2" type="text">00123</cell>
 
-    <table address="A4" class="border">
+    <table address="A4" class="border border-outer border-2">
       <tr class="font-bold text-center bg-[#DDEBF7] border-b border-2">
         <th>品名</th><th>単価</th><th>数量</th><th>金額</th>
       </tr>

@@ -76,10 +76,10 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 表のスタイルは「表全体 → 行 → セル」の順に適用され、内側の指定が優先されます。
 
-罫線のクラスは組み合わせて使います。1つの `class` の中では、太さ・種類・色は、そこに書いた位置のすべてに適用されます（例: `class="border-b border-double"` で下に二重線）。太さ・種類・色だけを書いても線は引かれないので、`border` や `border-b` などの位置と一緒に書いてください。`border-0` は、同じ `class` のほかの位置より先に適用されます。
+罫線のクラスは、書いた順に適用します。位置のクラス（`border`、`border-outer`、`border-t` など）を書くと、その位置に細い黒の実線を引きます。その後ろに書いた太さ・種類・色は、直前の位置に適用します。たとえば `class="border border-outer border-2"` なら、細い格子を引いてから、外枠だけを中くらいの太さにします。`border-0` は、そこまでに引いた線も含めて範囲の線をすべて消します。
 
 ```xml
-<table address="A4" class="border">                     <!-- 表全体を格子にする -->
+<table address="A4" class="border border-outer border-2">  <!-- 細い格子と、中くらいの太さの外枠 -->
   <tr class="font-bold border-b border-2">…</tr>         <!-- 見出しの下を中くらいの太さに -->
   …
   <tr class="font-bold border-t border-double">…</tr>   <!-- 合計の上を二重線に -->
