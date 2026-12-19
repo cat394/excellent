@@ -14,6 +14,9 @@ Private m_problemCount As Long
 ' <class>で定義したクラスの別名 → 元のクラス
 Private m_classDefinitions As Object
 
+' <var>で定義した変数の名前(--名前) → 値
+Private m_variables As Object
+
 ' ボタンから呼ぶ。選んだファイルからブックを作成し、同じフォルダーに同じ名前の.xlsxで保存する
 ' YamlTemplateモジュールで値を埋め込み、コンポーネントを展開してから、BuildBookに渡す
 ' XMLを選んだときも、コンポーネントを展開するために通す（YAMLの値はないものとして埋め込む）
@@ -74,8 +77,8 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Exit Sub
     End If
 
-    ' <book>の<head>にある<class>を、クラスの別名として読む
-    LoadClassDefinitions rootNode
+    ' <book>の<head>にある<class>と<var>を読む
+    LoadHeadDefinitions rootNode
 
     Set sheetNodes = rootNode.selectNodes("sheet")
     If sheetNodes.Length = 0 Then
@@ -469,6 +472,7 @@ Private Sub ApplyClass(target As Range, node As Object)
 
     ' class属性がないときはNullになるので、& "" で空文字にする
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
         Select Case True
             Case className = "font-bold"
                 target.Font.Bold = True
@@ -599,32 +603,46 @@ Private Function HasBorderSide(target As Range, side As Variant) As Boolean
     End Select
 End Function
 
-' <book><head><class name="別名" value="クラス …"/></head> を読む
+' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>を読む
 ' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
-Private Sub LoadClassDefinitions(rootNode As Object)
+Private Sub LoadHeadDefinitions(rootNode As Object)
     Dim node As Object
-    Dim className As String
+    Dim definitionName As String
     Dim value As String
 
     Set m_classDefinitions = CreateObject("Scripting.Dictionary")
+    Set m_variables = CreateObject("Scripting.Dictionary")
 
     For Each node In rootNode.selectNodes("head/*")
-        className = node.getAttribute("name") & ""
+        definitionName = node.getAttribute("name") & ""
         value = Trim(node.getAttribute("value") & "")
 
-        If node.nodeName = "param" Or node.nodeName = "import" Then
-            ' YamlTemplateモジュールで使う
-        ElseIf node.nodeName <> "class" Then
-            LogProblem "<book>の<head>には書けないタグです。", node.xml
-        ElseIf className = "" Or value = "" Then
-            LogProblem "<class>にはnameとvalueを書いてください。", node.xml
-        ElseIf InStr(className, " ") > 0 Then
-            LogProblem "<class>のnameにスペースは使えません: " & className, node.xml
-        ElseIf m_classDefinitions.Exists(className) Then
-            LogProblem "<class>の「" & className & "」が2回定義されています。後の定義は使いません。", node.xml
-        Else
-            m_classDefinitions.Add className, value
-        End If
+        Select Case node.nodeName
+            Case "param", "import"
+                ' YamlTemplateモジュールで使う
+            Case "class"
+                If definitionName = "" Or value = "" Then
+                    LogProblem "<class>にはnameとvalueを書いてください。", node.xml
+                ElseIf InStr(definitionName, " ") > 0 Then
+                    LogProblem "<class>のnameにスペースは使えません: " & definitionName, node.xml
+                ElseIf m_classDefinitions.Exists(definitionName) Then
+                    LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
+                Else
+                    m_classDefinitions.Add definitionName, value
+                End If
+            Case "var"
+                If definitionName = "" Or value = "" Then
+                    LogProblem "<var>にはnameとvalueを書いてください。", node.xml
+                ElseIf Left(definitionName, 2) <> "--" Or InStr(definitionName, " ") > 0 Then
+                    LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
+                ElseIf m_variables.Exists(definitionName) Then
+                    LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
+                Else
+                    m_variables.Add definitionName, value
+                End If
+            Case Else
+                LogProblem "<book>の<head>には書けないタグです。", node.xml
+        End Select
     Next
 End Sub
 
@@ -641,6 +659,26 @@ Private Function ExpandClassNames(classText As String) As String
         End If
     Next
     ExpandClassNames = Trim(result)
+End Function
+
+' クラスの [--名前] を、<var>で定義した値に置き換える（例: bg-[--brand] → bg-[#1F4E79]）
+' 定義がないときは空を返し、ログに残す
+Private Function ExpandVariable(ByVal className As String, node As Object) As String
+    Dim openPosition As Long
+    Dim variableName As String
+
+    openPosition = InStr(className, "[--")
+    If openPosition = 0 Or Right(className, 1) <> "]" Then
+        ExpandVariable = className
+        Exit Function
+    End If
+
+    variableName = Mid(className, openPosition + 1, Len(className) - openPosition - 1)
+    If m_variables.Exists(variableName) Then
+        ExpandVariable = Left(className, openPosition) & m_variables(variableName) & "]"
+    Else
+        LogProblem "変数「" & variableName & "」は<var>で定義されていません: " & className, node.xml
+    End If
 End Function
 
 ' カラーコード(例: [#DDEBF7])をExcelの色に変換する

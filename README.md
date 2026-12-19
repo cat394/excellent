@@ -287,6 +287,31 @@ items:
 - `class="color-{{fruit.color}}"` のように、値から別名を作ると、値ごとに見た目を変えられます。定義していない名前になったときは、ログに残します。
 - 別名の `value` の中に、別の別名は書けません。
 
+## 変数（var）
+
+色や文字の大きさに名前を付けて、全体で使えます。`<book>` の直下の `<head>` に書きます。
+
+```xml
+<book>
+    <head>
+        <var name="--brand" value="#1F4E79" />
+        <var name="--brand-light" value="#DDEBF7" />
+        <var name="--title-size" value="24px" />
+
+        <class name="t-head" value="font-bold bg-[--brand-light] border border-[--brand]" />
+    </head>
+    <sheet name="見積書">
+        <cell address="A1" class="font-bold text-[--title-size] text-[--brand]">御見積書</cell>
+        …
+```
+
+- クラスの `[…]` に `[--名前]` と書くと、`<var>` の値に置き換わります。`bg-[--brand]` は `bg-[#1F4E79]` と同じです。
+- `bg-[…]`、`text-[…]`、`border-[…]` で使えます。`<class>` の `value` の中でも使えるので、色を変えたいときは `<var>` を1行直すだけで済みます。
+- `name` は `--` で始めます。`value` には `[ ]` を付けずに書きます（`#1F4E79`、`24px`）。
+- コンポーネントの中でも、一番上の `<book>` の `<head>` に書いた `<var>` を使えます。
+- `{{…}}` の埋め込みや、`width` などの属性では使えません（見た目の値なので、クラスの中だけで使います）。
+- 定義していない変数を使ったとき、そのクラスは使わず、ログに残します。
+
 ## 注意点
 
 - YAMLとテンプレート(XML)は、どちらもUTF-8で保存してください（XMLの `encoding` の指定は使いません）。

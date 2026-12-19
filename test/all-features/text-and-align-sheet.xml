@@ -38,5 +38,15 @@
     <cell address="A27" class="font-bold">merge（B27:C28）</cell>
     <cell address="B27:C28" class="merge text-center align-middle border bg-[#FFF2CC]">結合</cell>
     <cell address="A28">B27〜C28が1つのセルになり、まん中に「結合」</cell>
+
+    <cell address="A30" class="font-bold">var（変数）: --brand は #1F4E79（濃い青）、--brand-light は #DDEBF7（薄い青）、--big は 24px</cell>
+    <table address="A31" class="border">
+      <tr class="font-bold bg-[#DDEBF7]"><th>クラス</th><th>結果</th><th>期待する結果</th></tr>
+      <tr><td>bg-[--brand-light]</td><td class="bg-[--brand-light]">背景</td><td type="text">背景が薄い青になる</td></tr>
+      <tr><td>text-[--brand]</td><td class="text-[--brand]">文字色</td><td type="text">文字が濃い青になる</td></tr>
+      <tr><td>text-[--big]</td><td class="text-[--big]">大</td><td type="text">文字が大きくなる（18ポイント）</td></tr>
+      <tr><td>border-b border-4 border-[--brand]</td><td class="border-b border-4 border-[--brand]">下線</td><td type="text">下に濃い青の太線</td></tr>
+      <tr><td>class の中で var（brand-head）</td><td class="brand-head">見出し</td><td type="text">太字、薄い青の背景、濃い青の文字</td></tr>
+    </table>
   </sheet>
 </component>
