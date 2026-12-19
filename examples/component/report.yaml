@@ -1,0 +1,15 @@
+# report.xml に埋め込む値。CreateBook で選ぶと report.xlsx ができ、「売上」と「経費」の2つのシートが並ぶ
+template: report.xml
+company: 株式会社A
+sales_items:
+  - name: 部品A
+    price: 3600
+  - name: 部品B
+    price: 4000
+  - name: 部品C
+    price: 3000
+cost_items:
+  - name: 材料費
+    price: 5200
+  - name: 送料
+    price: 1100

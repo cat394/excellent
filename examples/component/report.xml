@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 同じ形のシートを、コンポーネントで2つ作る -->
+<book>
+  <head>
+    <param name="company" />
+    <param name="sales_items" type="list" />
+    <param name="cost_items" type="list" />
+    <import name="price-sheet" src="components/price-sheet.xml" />
+  </head>
+  <price-sheet title="売上" company="{{ company }}" items="{{ sales_items }}" />
+  <price-sheet title="経費" company="{{ company }}" items="{{ cost_items }}" note="経費は税込です。" />
+</book>

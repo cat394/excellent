@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 品名と金額の表のシート。title、company、items を受け取る -->
+<component>
+  <head>
+    <param name="title" />
+    <param name="company" />
+    <param name="note" value="" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+    </param>
+
+    <!-- このコンポーネントの中だけで使うクラス -->
+    <class name="t-head" value="font-bold text-center bg-[#FCE4D6] border-b" />
+  </head>
+
+  <sheet name="{{ title }}">
+    <head>
+      <column address="A" width="160"/>
+      <column address="B" width="100"/>
+    </head>
+    <cell address="A1" class="font-bold text-[16px]">{{ company }} {{ title }}</cell>
+    <table address="A3" class="border">
+      <tr class="t-head"><th>品名</th><th>金額</th></tr>
+      {{#each items as item}}
+      <tr><td>{{ item.name }}</td><td type="number" format="#,##0">{{ item.price }}</td></tr>
+      {{/each}}
+      <tr class="font-bold border-t border-double">
+        <td class="text-right">合計</td>
+        <td type="formula" format="#,##0">=SUM(B4:B{{ items.length + 3 }})</td>
+      </tr>
+    </table>
+    {{#if note}}<cell address="A{{ items.length + 6 }}">{{ note }}</cell>{{/if}}
+  </sheet>
+</component>

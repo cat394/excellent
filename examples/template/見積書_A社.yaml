@@ -1,0 +1,14 @@
+# 見積書.xml に埋め込む値。CreateBook で選ぶと 見積書_A社.xlsx ができる
+template: 見積書.xml
+customer: 株式会社A
+note: 納期は受注後2週間です。
+items:
+  - name: 部品A
+    price: 1200
+    qty: 3
+  - name: 部品B
+    price: 800
+    qty: 5
+  - name: 部品C
+    price: 300
+    qty: 10

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 見積書のテンプレート。見積書_A社.yaml などを CreateBook で選ぶと、値を埋め込んだブックができる -->
+<book>
+  <head>
+    <param name="customer" />
+    <param name="note" value="" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+      <param name="qty" type="number" />
+    </param>
+
+    <var name="--brand" value="#1F4E79" />
+    <class name="t-head" value="font-bold text-center bg-[#DDEBF7] border-b border-[--brand]" />
+    <class name="stripe-0" value="bg-[#FFFFFF]" />
+    <class name="stripe-1" value="bg-[#F2F2F2]" />
+  </head>
+
+  <sheet name="見積書">
+    <head>
+      <column address="A" width="48"/>
+      <column address="B" width="160"/>
+      <column address="C:F" width="90"/>
+      <row address="1" height="40"/>
+    </head>
+
+    <cell address="A1" colspan="6" class="font-bold text-center align-middle text-[20px] text-[--brand]">御見積書</cell>
+    <cell address="A3" colspan="3" class="font-bold text-[14px] border-b">{{ customer }} 御中</cell>
+
+    <table address="A5" class="border">
+      <tr class="t-head"><th>No</th><th>品名</th><th>単価</th><th>数量</th><th>金額</th><th>区分</th></tr>
+      {{#each items as item, i}}
+      <tr class="stripe-{{ i % 2 }}">
+        <td type="number" class="text-center">{{ i + 1 }}</td>
+        <td>{{ item.name }}</td>
+        <td type="number" format="#,##0">{{ item.price }}</td>
+        <td type="number">{{ item.qty }}</td>
+        <td type="number" format="#,##0">{{ item.price * item.qty }}</td>
+        {{#if item.price >= 1000}}<td class="text-center bg-[#FFC7CE]">高い</td>
+        {{:else if item.price >= 500}}<td class="text-center bg-[#FFEB9C]">ふつう</td>
+        {{:else}}<td class="text-center">安い</td>
+        {{/if}}
+      </tr>
+      {{/each}}
+      <tr class="font-bold border-t border-double">
+        <td colspan="4" class="text-right">合計</td>
+        <td type="formula" format="#,##0">=SUM(E6:E{{ items.length + 5 }})</td>
+        <td></td>
+      </tr>
+    </table>
+
+    {{#if note}}<cell address="A{{ items.length + 8 }}" colspan="6">備考: {{ note }}</cell>{{/if}}
+  </sheet>
+</book>

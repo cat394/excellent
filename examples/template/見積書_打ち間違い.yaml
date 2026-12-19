@@ -1,0 +1,7 @@
+# わざと間違えた値。CreateBook で選ぶと、ブックはできて、間違いが「ログ」シートに残る
+template: 見積書.xml
+custmer: 株式会社C        # customer の打ち間違い
+items:
+  - name: 部品A
+    price: 千二百円       # 数値でない
+    qty: 3

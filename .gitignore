@@ -3,3 +3,5 @@ test/**/*.xlsx
 ~$*
 # CreateXml で作られたXML
 test/**/*.rendered.xml
+examples/**/*.xlsx
+examples/**/*.rendered.xml
