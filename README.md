@@ -62,7 +62,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 |---|---|
 | `font-bold` | 太字 |
 | `text-center` | 中央ぞろえ |
-| `whitespace-normal` | 折り返して全体を表示 |
+| `wrap` | 折り返して全体を表示 |
+| `align-top` / `align-middle` / `align-bottom` | 縦の位置を上・中央・下にそろえる |
 | `border` | 格子の罫線 |
 | `bg-[#DDEBF7]` | 背景色 |
 | `text-[#1F4E79]` | 文字の色 |

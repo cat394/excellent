@@ -422,8 +422,14 @@ Private Sub ApplyClass(target As Range, node As Object)
                 target.Font.Bold = True
             Case className = "text-center"
                 target.HorizontalAlignment = xlCenter
-            Case className = "whitespace-normal"
+            Case className = "wrap"
                 target.WrapText = True
+            Case className = "align-top"
+                target.VerticalAlignment = xlTop
+            Case className = "align-middle"
+                target.VerticalAlignment = xlCenter
+            Case className = "align-bottom"
+                target.VerticalAlignment = xlBottom
             Case className = "border"
                 target.Borders.LineStyle = xlContinuous
             Case Left(className, 4) = "bg-["
