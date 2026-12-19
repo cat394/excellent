@@ -10,6 +10,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 サンプルは `samples/sample.xml`（XMLをそのままブックにする例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
 
+すべての機能をまとめて確かめるときは、`samples/all-features.yaml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。最後にログが「問題 0 件」になっていることも確かめます。
+
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
 > VS Codeでは、リポジトリの `.vscode/settings.json` により `.bas` / `.cls` をShift_JISで開くので文字化けしません。ほかのエディタでは、文字コードをShift_JISにして開いてください。

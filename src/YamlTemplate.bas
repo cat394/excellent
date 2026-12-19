@@ -121,14 +121,17 @@ Private Function ParseYaml(text As String) As Object
             RaiseYamlError lineIndex, "リストの「-」の後ろには半角スペースが必要です。"
         ElseIf Left(lineText, 1) <> " " Then
             ' 字下げなし: 一番上のキー
-            SplitKeyValue content, key, value, lineIndex
-            If data.Exists(key) Then RaiseYamlError lineIndex, "キー「" & key & "」が2回あります。"
-            If value = "" Then
-                Set currentList = New Collection
-                data.Add key, currentList
-            Else
+            ' 値を書いていないキーは、この下にリストが続く
+            If SplitKeyValue(content, key, value, lineIndex) Then
                 Set currentList = Nothing
+            Else
+                Set currentList = New Collection
+            End If
+            If data.Exists(key) Then RaiseYamlError lineIndex, "キー「" & key & "」が2回あります。"
+            If currentList Is Nothing Then
                 data.Add key, value
+            Else
+                data.Add key, currentList
             End If
             Set currentItem = Nothing
         Else
@@ -152,7 +155,8 @@ Private Sub AddItemValue(item As Object, content As String, lineIndex As Long)
 End Sub
 
 ' 「キー: 値」をキーと値に分ける。値の前後の引用符は外す
-Private Sub SplitKeyValue(content As String, key As String, value As String, lineIndex As Long)
+' 「:」の後ろに何も書いていなければFalseを返す（引用符で囲んだ空の値 "" はTrue）
+Private Function SplitKeyValue(content As String, key As String, value As String, lineIndex As Long) As Boolean
     Dim colonPosition As Long
 
     If InStr(content, vbTab) > 0 Then RaiseYamlError lineIndex, "タブは使えません。字下げは半角スペースにしてください。"
@@ -163,13 +167,14 @@ Private Sub SplitKeyValue(content As String, key As String, value As String, lin
 
     key = Trim(Left(content, colonPosition - 1))
     value = Trim(Mid(content, colonPosition + 1))
+    SplitKeyValue = (value <> "")
 
     If Len(value) >= 2 Then
         If (Left(value, 1) = """" And Right(value, 1) = """") Or (Left(value, 1) = "'" And Right(value, 1) = "'") Then
             value = Mid(value, 2, Len(value) - 2)
         End If
     End If
-End Sub
+End Function
 
 ' # から行末までのコメントを取り除く。引用符の中の # と、直前が空白でない # は残す
 Private Function RemoveComment(lineText As String) As String
