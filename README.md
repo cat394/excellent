@@ -16,6 +16,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 |---|---|
 | XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
 | テンプレートの埋め込み | マクロ `CreateXml` で `test/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `test/template-test.rendered.xml` に保存します。これを `test/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
+| `<param>` とYAMLの照らし合わせ | マクロ `CreateXml` で `test/param-check.yaml` を選びます。わざと間違いを入れてあるので、YAMLの先頭のコメントに書いた10件が、その順にログに出ることを確かめます |
 
 `CreateXml` で作ったXMLは、そのまま `CreateBook` で選んでブックにもできます。テンプレートの書き方を変えて、どんなXMLになるかを見たいときにも使えます。
 
@@ -137,6 +138,15 @@ items:
 ```xml
 <!-- 見積書.xml -->
 <workbook path="{{file}}.xlsx">
+  <head>
+    <param name="file" />
+    <param name="customer" />
+    <param name="note" value="" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+    </param>
+  </head>
   <sheet name="見積書">
     <cell address="A1">{{customer}} 御中</cell>
     <table address="A3">
@@ -149,6 +159,26 @@ items:
   </sheet>
 </workbook>
 ```
+
+### テンプレートで使う値の宣言（param）
+
+テンプレートの `<workbook>` の直下の `<head>` に、YAMLに書く値を `<param>` で並べておけます。テンプレートを開けば、YAMLに何を書けばよいかが分かります。
+
+| 属性 | 説明 |
+|---|---|
+| `name`(必須) | YAMLのキー |
+| `type` | `string`（省略したとき）/ `number` / `date` / `boolean`（true・false・yes・no）/ `list` |
+| `value` | YAMLで省略したときに入れる値。書いた `<param>` は、YAMLで省略できます |
+
+リストの項目のキーは、`<param type="list">` の中に `<param>` で書きます。中に `<param>` を書かないリストは、項目のキーを照らし合わせません。
+
+埋め込む前に、`<param>` とYAMLを照らし合わせ、次のときはログに残します（中止はしません）。
+
+- `value` のない `<param>` が、YAMLにない
+- YAMLのキー（`template` を除く）が、`<param>` にない（打ち間違いが見つかります）
+- 値が `type` に合わない（空の値は、どの `type` でもよいことにします）
+
+`<param>` を1つも書いていないテンプレートでは、照らし合わせをしません。テンプレートがXMLとして読めないとき（`<td {{#if x}}class="a"{{/if}}>` のように、タグの中に `{{…}}` のブロックを書いたときなど）も照らし合わせをせず、そのことをログに残します。`type` は値を確かめるためだけのもので、セルへの書き込み方は今までどおり `<td type="number">` などで決めます。
 
 ### YAMLに書ける内容
 
@@ -180,16 +210,16 @@ items:
 - 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
 - 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます。
 
-## クラスの別名（def-class）
+## クラスの別名（class）
 
 よく使うクラスの組み合わせに名前を付けられます。`<workbook>` の直下の `<head>` に書きます。
 
 ```xml
 <workbook path="fruits.xlsx">
     <head>
-        <def-class name="t-head" value="font-bold text-center bg-[#DDEBF7] border" />
-        <def-class name="color-red" value="text-[#C00000]" />
-        <def-class name="color-yellow" value="text-[#BF8F00]" />
+        <class name="t-head" value="font-bold text-center bg-[#DDEBF7] border" />
+        <class name="color-red" value="text-[#C00000]" />
+        <class name="color-yellow" value="text-[#BF8F00]" />
     </head>
     <sheet name="hello">
         <table address="B4">

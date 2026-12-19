@@ -65,6 +65,7 @@ Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder
     Dim fso As Object
     Dim data As Object
     Dim templatePath As String
+    Dim templateText As String
 
     On Error GoTo Failed
     Set fso = CreateObject("Scripting.FileSystemObject")
@@ -77,7 +78,9 @@ Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder
     templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(yamlPath) & "\", data(TEMPLATE_KEY))
     If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
 
-    xmlText = Render(XmlToBook.ReadUtf8(templatePath), data)
+    templateText = XmlToBook.ReadUtf8(templatePath)
+    CheckParams templateText, data
+    xmlText = Render(templateText, data)
     templateFolder = fso.GetParentFolderName(templatePath) & "\"
     RenderYaml = True
     Exit Function
@@ -85,6 +88,99 @@ Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder
 Failed:
     reason = Err.Description
 End Function
+
+' ---------------------------------------------------------------- <param>
+
+' テンプレートの<workbook><head>にある<param>と、YAMLの値を照らし合わせ、合わないものをログに残す
+' YAMLにない値は、<param>のvalueを入れる。<param>が1つもないテンプレートでは何もしない
+'   <param name="名前" type="string|number|date|boolean|list" value="省略したときの値"/>
+'   リストの項目のキーは、<param type="list">の中に<param>で書く
+Private Sub CheckParams(templateText As String, data As Object)
+    Dim xml As Object
+    Dim paramNodes As Object
+
+    Set xml = XmlToBook.ParseXml(templateText)
+    If xml.parseError.errorCode <> 0 Then
+        XmlToBook.LogProblem "テンプレートをXMLとして読めないため、<param>とYAMLの値を照らし合わせていません。", xml.parseError.srcText
+        Exit Sub
+    End If
+
+    Set paramNodes = xml.selectNodes("/workbook/head/param")
+    If paramNodes.Length > 0 Then CheckValues paramNodes, data, ""
+End Sub
+
+' paramNodesとvaluesを照らし合わせる。whereは、ログで場所を示す前置き（例: 「items」の1番目の）
+Private Sub CheckValues(paramNodes As Object, values As Object, where As String)
+    Dim paramNode As Object
+    Dim names As Object
+    Dim paramName As String
+    Dim paramType As String
+    Dim key As Variant
+
+    Set names = NewDictionary()
+
+    For Each paramNode In paramNodes
+        paramName = paramNode.getAttribute("name") & ""
+        paramType = paramNode.getAttribute("type") & ""
+        If paramType = "" Then paramType = "string"
+
+        If paramName = "" Then
+            XmlToBook.LogProblem "<param>にはnameを書いてください。", paramNode.xml
+        ElseIf names.Exists(paramName) Then
+            XmlToBook.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
+        ElseIf InStr(" string number date boolean list ", " " & paramType & " ") = 0 Then
+            names.Add paramName, True
+            XmlToBook.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
+        ElseIf values.Exists(paramName) Then
+            names.Add paramName, True
+            CheckValue paramNode, paramName, paramType, values(paramName), where
+        ElseIf paramType <> "list" And Not IsNull(paramNode.getAttribute("value")) Then
+            names.Add paramName, True
+            values.Add paramName, CStr(paramNode.getAttribute("value"))
+        Else
+            names.Add paramName, True
+            XmlToBook.LogProblem where & "「" & paramName & "」がYAMLにありません。", paramNode.xml
+        End If
+    Next
+
+    ' YAMLのtemplateは、<param>に書かなくてよい
+    For Each key In values.Keys
+        If Not names.Exists(key) And Not (where = "" And key = TEMPLATE_KEY) Then
+            XmlToBook.LogProblem where & "「" & key & "」は、テンプレートの<param>にありません。", ""
+        End If
+    Next
+End Sub
+
+' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
+Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String)
+    Dim item As Object
+    Dim itemNumber As Long
+
+    If paramType = "list" Then
+        If Not IsObject(value) Then
+            XmlToBook.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
+        ElseIf paramNode.selectNodes("param").Length > 0 Then
+            ' 中に<param>がないリストは、項目のキーを照らし合わせない
+            For Each item In value
+                itemNumber = itemNumber + 1
+                CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の"
+            Next
+        End If
+    ElseIf IsObject(value) Then
+        XmlToBook.LogProblem where & "「" & paramName & "」はリストではなく、「" & paramName & ": 値」と書いてください。", ""
+    ElseIf value <> "" Then
+        Select Case paramType
+            Case "number"
+                If Not IsNumeric(value) Then XmlToBook.LogProblem where & "「" & paramName & "」は数値で書いてください: " & value, ""
+            Case "date"
+                If Not IsDate(value) Then XmlToBook.LogProblem where & "「" & paramName & "」は日付で書いてください: " & value, ""
+            Case "boolean"
+                If InStr(" true false yes no ", " " & LCase(value) & " ") = 0 Then
+                    XmlToBook.LogProblem where & "「" & paramName & "」は true / false / yes / no のどれかで書いてください: " & value, ""
+                End If
+        End Select
+    End If
+End Sub
 
 ' UTF-8のテキストファイルとして保存する（同じ名前のファイルは上書きする）
 ' ADODB.StreamはUTF-8の先頭にBOMを付けるので、BOMの3バイトを除いて保存する
