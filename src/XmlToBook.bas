@@ -14,7 +14,7 @@ Private m_problemCount As Long
 ' <class>で定義したクラスの別名 → 元のクラス
 Private m_classDefinitions As Object
 
-' ボタンから呼ぶ。選んだファイルからブックを作成する
+' ボタンから呼ぶ。選んだファイルからブックを作成し、同じフォルダーに同じ名前の.xlsxで保存する
 ' YamlTemplateモジュールで値を埋め込み、コンポーネントを展開してから、BuildBookに渡す
 ' XMLを選んだときも、コンポーネントを展開するために通す（YAMLの値はないものとして埋め込む）
 Public Sub CreateBook()
@@ -29,7 +29,7 @@ Public Sub CreateBook()
     If VarType(sourcePath) = vbBoolean Then Exit Sub ' キャンセルしたとき
 
     StartLog CStr(sourcePath)
-    folderPath = Left(sourcePath, InStrRev(sourcePath, "\")) ' 保存先の基準（選んだファイルのフォルダー）
+    folderPath = Left(sourcePath, InStrRev(sourcePath, "\")) ' 選んだファイルのフォルダー
 
     If LCase(Right(sourcePath, 4)) = ".xml" Then
         rendered = YamlTemplate.RenderXml(CStr(sourcePath), xmlText, reason)
@@ -42,18 +42,17 @@ Public Sub CreateBook()
         Exit Sub
     End If
 
-    BuildBook xmlText, folderPath, imageFolder
+    BuildBook xmlText, Left(sourcePath, InStrRev(sourcePath, ".") - 1) & ".xlsx", imageFolder
 End Sub
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
-' saveFolderは<workbook>のpath、imageFolderは<img>のsrcの基準（どちらも末尾は\）
-Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder As String)
+' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
+Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String)
     Dim xml As Object
     Dim rootNode As Object
     Dim sheetNodes As Object
     Dim sheetNode As Object
     Dim node As Object
-    Dim savePath As String
     Dim reason As String
     Dim book As Workbook
     Dim sheet As Worksheet
@@ -70,12 +69,12 @@ Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder 
 
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
-    If rootNode.nodeName <> "workbook" Then
-        Abort "最上位のタグが<workbook>ではありません。"
+    If rootNode.nodeName <> "book" Then
+        Abort "最上位のタグが<book>ではありません。"
         Exit Sub
     End If
 
-    ' <workbook>の<head>にある<class>を、クラスの別名として読む
+    ' <book>の<head>にある<class>を、クラスの別名として読む
     LoadClassDefinitions rootNode
 
     Set sheetNodes = rootNode.selectNodes("sheet")
@@ -84,7 +83,7 @@ Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder 
         Exit Sub
     End If
 
-    If Not PrepareSavePath(rootNode, saveFolder, savePath, reason) Then
+    If Not CanSave(savePath, reason) Then
         Abort reason
         Exit Sub
     End If
@@ -127,7 +126,7 @@ Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder 
     book.Activate
     book.Worksheets(1).Activate
 
-    ' 上書きの確認はPrepareSavePathで済んでいるので、Excelの確認は出さない
+    ' 上書きの確認はCanSaveで済んでいるので、Excelの確認は出さない
     previousAlerts = Application.DisplayAlerts
     Application.DisplayAlerts = False
     On Error Resume Next
@@ -152,56 +151,29 @@ Fatal:
           "作成途中のブックは保存せずに開いたままにしています。"
 End Sub
 
-' 保存先のパスを決める。進められないときはFalseを返し、理由をreasonに入れる
-Private Function PrepareSavePath(rootNode As Object, folderPath As String, savePath As String, reason As String) As Boolean
+' 保存できるかを確かめる。進められないときはFalseを返し、理由をreasonに入れる
+Private Function CanSave(savePath As String, reason As String) As Boolean
     Dim fso As Object
-    Dim path As String
-    Dim fileName As String
     Dim openBook As Workbook
 
     Set fso = CreateObject("Scripting.FileSystemObject")
 
-    path = rootNode.getAttribute("path") & ""
-    If path = "" Then
-        reason = "<workbook>にpathがありません。"
-        Exit Function
-    End If
-
-    ' 相対パスは、選んだファイルのフォルダーが基準
-    path = ResolvePath(folderPath, path)
-
-    Select Case LCase(fso.GetExtensionName(path))
-        Case "xlsx"
-        Case ""
-            path = path & ".xlsx"
-        Case Else
-            reason = "保存先の拡張子は.xlsxにしてください: " & path
-            Exit Function
-    End Select
-
-    If Not fso.FolderExists(fso.GetParentFolderName(path)) Then
-        reason = "保存先のフォルダーがありません: " & fso.GetParentFolderName(path)
-        Exit Function
-    End If
-
     ' Excelは、フォルダーが違っても同じ名前のブックを同時に開けない
-    fileName = fso.GetFileName(path)
     For Each openBook In Application.Workbooks
-        If StrComp(openBook.Name, fileName, vbTextCompare) = 0 Then
+        If StrComp(openBook.Name, fso.GetFileName(savePath), vbTextCompare) = 0 Then
             reason = "同じ名前のブック「" & openBook.Name & "」が開いています。閉じてから実行してください。"
             Exit Function
         End If
     Next
 
-    If fso.FileExists(path) Then
-        If MsgBox(path & vbLf & "は既にあります。上書きしますか？", vbYesNo + vbQuestion) = vbNo Then
+    If fso.FileExists(savePath) Then
+        If MsgBox(savePath & vbLf & "は既にあります。上書きしますか？", vbYesNo + vbQuestion) = vbNo Then
             reason = "上書きしないことを選んだため、中止しました。"
             Exit Function
         End If
     End If
 
-    savePath = path
-    PrepareSavePath = True
+    CanSave = True
 End Function
 
 ' 必須の属性を読み取る。なければエラーにする
@@ -627,7 +599,7 @@ Private Function HasBorderSide(target As Range, side As Variant) As Boolean
     End Select
 End Function
 
-' <workbook><head><class name="別名" value="クラス …"/></head> を読む
+' <book><head><class name="別名" value="クラス …"/></head> を読む
 ' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
 Private Sub LoadClassDefinitions(rootNode As Object)
     Dim node As Object
@@ -643,7 +615,7 @@ Private Sub LoadClassDefinitions(rootNode As Object)
         If node.nodeName = "param" Or node.nodeName = "import" Then
             ' YamlTemplateモジュールで使う
         ElseIf node.nodeName <> "class" Then
-            LogProblem "<workbook>の<head>には書けないタグです。", node.xml
+            LogProblem "<book>の<head>には書けないタグです。", node.xml
         ElseIf className = "" Or value = "" Then
             LogProblem "<class>にはnameとvalueを書いてください。", node.xml
         ElseIf InStr(className, " ") > 0 Then

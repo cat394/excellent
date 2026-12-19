@@ -34,7 +34,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<workbook path="sample.xlsx">
+<book>
   <sheet name="見積書">
     <head>
       <column address="A" width="120"/>   <!-- 列幅(ピクセル)。0で非表示 -->
@@ -47,12 +47,12 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
     </table>
     <img address="E1" src="logo.png" width="100"/>
   </sheet>
-</workbook>
+</book>
 ```
 
 | タグ | 属性 | 説明 |
 |---|---|---|
-| `<workbook>` | `path`(必須) | 保存先。相対パスは選んだファイル（XMLかYAML）のフォルダーが基準。拡張子を省くと `.xlsx` を付けます |
+| `<book>` | | 一番外側のタグ。ブックは、選んだファイル（XMLかYAML）と同じフォルダーに、同じ名前の `.xlsx` で保存します（`見積書_A社.yaml` なら `見積書_A社.xlsx`） |
 | `<sheet>` | `name`(必須) | シート名。Excelが受け付けない名前（使えない文字、31文字超え、重複など）のときは「シート名が不正です」と表示し、ブックを保存せずに中止します |
 | `<head><column>` | `address`, `width` | 列幅をピクセルで指定 |
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
@@ -126,9 +126,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。テンプレートのXMLを直接選ぶと、値がないものとして埋め込みます（`{{名前}}` は空になり、ログに残ります）。
 
 ```yaml
-# 見積書_A社.yaml
+# 見積書_A社.yaml（ブックは 見積書_A社.xlsx になる）
 template: 見積書.xml
-file: 見積書_A社
 customer: 株式会社A
 note: 納期は受注後2週間
 items:
@@ -140,9 +139,8 @@ items:
 
 ```xml
 <!-- 見積書.xml -->
-<workbook path="{{file}}.xlsx">
+<book>
   <head>
-    <param name="file" />
     <param name="customer" />
     <param name="note" value="" />
     <param name="items" type="list">
@@ -160,12 +158,12 @@ items:
     </table>
     {{#if note}}<cell address="A10">備考: {{note}}</cell>{{/if}}
   </sheet>
-</workbook>
+</book>
 ```
 
 ### テンプレートで使う値の宣言（param）
 
-テンプレートの `<workbook>` の直下の `<head>` に、YAMLに書く値を `<param>` で並べておけます。テンプレートを開けば、YAMLに何を書けばよいかが分かります。
+テンプレートの `<book>` の直下の `<head>` に、YAMLに書く値を `<param>` で並べておけます。テンプレートを開けば、YAMLに何を書けばよいかが分かります。
 
 | 属性 | 説明 |
 |---|---|
@@ -209,7 +207,8 @@ items:
 - `as` で付けた名前は、その `{{#each}}` の中では、一番上の同じ名前の値より優先されます。
 - `{{ #each items as item }}` のように、`{{` `}}` の内側にはスペースを入れられます。
 - 値がないときは空にして、ログに残します。閉じタグの間違いなど、テンプレートの書き方の誤りは中止します。
-- テンプレートの場所はYAMLファイルのフォルダーが基準です。`<workbook path>` もYAMLファイルのフォルダーが基準で、`<img src>` はテンプレートのフォルダーが基準です。
+- テンプレートの場所はYAMLファイルのフォルダーが基準です。ブックはYAMLと同じフォルダーに保存し、`<img src>` はテンプレートのフォルダーが基準です。
+- データごとに別の名前のブックにしたいときは、YAMLのファイル名を変えます（`見積書_A社.yaml`、`見積書_B社.yaml` など）。
 - 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
 - 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます。
 
@@ -219,14 +218,14 @@ items:
 
 ```xml
 <!-- report.xml -->
-<workbook path="report.xlsx">
+<book>
   <head>
     <import name="price-sheet" src="components/price-sheet.xml" />
     …
   </head>
   <price-sheet title="{{ sales_title }}" company="{{ company }}" items="{{ sales_items }}" />
   <price-sheet title="{{ cost_title }}"  company="{{ company }}" items="{{ cost_items }}" note="経費は税込" />
-</workbook>
+</book>
 ```
 
 ```xml
@@ -259,15 +258,15 @@ items:
 - 属性には、文字（`note="経費は税込"`）か `{{ 名前 }}` だけ（`items="{{ sales_items }}"`）を書きます。`{{ 名前 }}` ならリストもそのまま渡せます。`title="第{{ n }}期"` のように、文字と混ぜることはできません。
 - `{{#each}}` の中でも使えます（`<price-row name="{{ item.name }}" />` など）。コンポーネントの中で、さらにコンポーネントを使うこともできます。
 - タグは `<price-sheet … />` の形で書きます。中にタグは書けません。
-- `<class>` は、一番上の `<workbook>` の `<head>` に書けば、コンポーネントの中でも使えます。`<img src>` も、一番上のファイルのフォルダーが基準です。
+- `<class>` は、一番上の `<book>` の `<head>` に書けば、コンポーネントの中でも使えます。`<img src>` も、一番上のファイルのフォルダーが基準です。
 - `<import>` にないタグ、見つからないファイル、自分自身を使うコンポーネントは、中止します。
 
 ## クラスの別名（class）
 
-よく使うクラスの組み合わせに名前を付けられます。`<workbook>` の直下の `<head>` に書きます。
+よく使うクラスの組み合わせに名前を付けられます。`<book>` の直下の `<head>` に書きます。
 
 ```xml
-<workbook path="fruits.xlsx">
+<book>
     <head>
         <class name="t-head" value="font-bold text-center bg-[#DDEBF7] border" />
         <class name="color-red" value="text-[#C00000]" />
@@ -281,7 +280,7 @@ items:
             {{/each}}
         </table>
     </sheet>
-</workbook>
+</book>
 ```
 
 - `class="t-head border"` のように、別名と元からあるクラスを並べて書けます。並べた順に適用されるので、後ろに書いたクラスが優先されます。

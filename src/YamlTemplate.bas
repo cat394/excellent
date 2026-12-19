@@ -194,14 +194,14 @@ Failed:
     reason = Err.Description
 End Function
 
-' 一番上のテンプレート(<workbook>)に値を埋め込む
+' 一番上のテンプレート(<book>)に値を埋め込む
 Private Function RenderTemplateFile(path As String, data As Object) As String
     Set m_renderingPaths = NewDictionary()
     Set m_imports = NewDictionary()
-    RenderTemplateFile = RenderFile(path, data, "workbook", "", "がYAMLにありません。")
+    RenderTemplateFile = RenderFile(path, data, "book", "", "がYAMLにありません。")
 End Function
 
-' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（workbook か component）
+' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
 ' where と missingMessage は、<param>と照らし合わせたときのログの書き方
 ' コンポーネントは、<component>の<head>を除いた中身に埋め込んで返す
 Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String) As String

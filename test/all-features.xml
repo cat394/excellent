@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- スタイルの機能を確かめる（YAMLは使わない）。シートは all-features フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
-<workbook path="all-features.xlsx">
+<book>
   <head>
     <import name="cell-values-sheet" src="all-features/cell-values-sheet.xml" />
     <import name="text-and-align-sheet" src="all-features/text-and-align-sheet.xml" />
@@ -17,4 +17,4 @@
   <text-and-align-sheet />
   <borders-sheet />
   <links-and-freeze-sheet />
-</workbook>
+</book>

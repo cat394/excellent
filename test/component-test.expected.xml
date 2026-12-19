@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントを確かめる。値は component-test.yaml から埋め込む -->
-<workbook path="component-test.xlsx">
+<book>
   <head>
     <import name="price-sheet" src="components/price-sheet.xml" />
 
@@ -36,4 +36,4 @@
     </table>
     <cell address="A10">経費は税込</cell>
   </sheet>
-</workbook>
+</book>
