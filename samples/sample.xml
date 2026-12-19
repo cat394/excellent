@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- path は、このファイルのフォルダーを基準にした相対パスでも書けます -->
+<workbook path="sample.xlsx">
+  <sheet name="見積書">
+    <head>
+      <column address="A" width="120"/>
+      <column address="B:D" width="90"/>
+      <row address="1" height="32"/>
+    </head>
+
+    <cell address="A1" class="font-bold text-[#1F4E79]">御見積書</cell>
+    <cell address="D1" type="date">2026/12/19</cell>
+    <cell address="A2">備考<br/>2行目</cell>
+    <cell address="D2" type="text">00123</cell>
+
+    <table address="A4">
+      <tr class="font-bold text-center bg-[#DDEBF7] border">
+        <th>品名</th><th>単価</th><th>数量</th><th>金額</th>
+      </tr>
+      <tr class="border">
+        <td>部品A</td><td type="number">1200</td><td type="number">3</td><td type="formula">=B5*C5</td>
+      </tr>
+      <tr class="border">
+        <td>部品B</td><td type="number">800</td><td type="number">5</td><td type="formula">=B6*C6</td>
+      </tr>
+      <tr class="border font-bold">
+        <td>合計</td><td></td><td></td><td type="formula">=SUM(D5:D6)</td>
+      </tr>
+    </table>
+  </sheet>
+</workbook>

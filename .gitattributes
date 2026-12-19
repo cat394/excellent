@@ -1,0 +1,4 @@
+# VBEはShift_JIS(CP932)とCRLFの.basしか正しく取り込めない。
+# リポジトリにはUTF-8で保存し、チェックアウト時にCP932・CRLFへ変換する。
+*.bas text working-tree-encoding=CP932 eol=crlf
+*.cls text working-tree-encoding=CP932 eol=crlf
