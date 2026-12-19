@@ -2,6 +2,8 @@
 
 HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値をテンプレートに埋め込んで、同じ形の帳票を何枚も作れます。
 
+---
+
 ## 使い方
 
 1. `excellent.xlsm` を開き、マクロを有効にします。
@@ -16,6 +18,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 - エラーや警告は「ログ」シートに残ります。書き方の誤りは中止し、値や見た目の誤りはログに残して続けます。
 - `.bas` を直したときは、古いモジュールを削除してから取り込み直します。
 - `.bas` はリポジトリではUTF-8で、`git clone` するとShift_JIS(CP932)になります。「Download ZIP」では変換されないので、`git clone` で取得してください。
+
+---
 
 ## XMLの書き方
 
@@ -93,75 +97,147 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 - `<var>` の名前は `--` で始めます。`bg-[…]`、`text-[…]`、`border-[…]` の中で `[--名前]` と書いて使います。
 - 定義していない名前を使ったときは、ログに残します。
 
+---
+
 ## テンプレートとYAML
 
 YAMLの `template` に書いたXMLに、値を埋め込んでからブックにします。ブックの名前はYAMLと同じになります（`見積書_A社.yaml` → `見積書_A社.xlsx`）。
 
 ```yaml
+# 見積書_A社.yaml
 template: 見積書.xml
 customer: 株式会社A
+note: 納期は受注後2週間
 items:
   - name: 部品A
     price: 1200
+    qty: 3
   - name: 部品B
     price: 800
+    qty: 5
 ```
+
+この節の例は、このYAMLを使います。
+
+- YAMLに書けるのは `キー: 値`、その下に `- キー: 値` を並べたリスト、`# コメント`、`"…"` か `'…'` で囲んだ値だけです。
+- 値は文字列として読むので、数値にしたいセルには `type="number"` を付けます。
+- `{{` `}}` の内側には、スペースを入れても入れなくてもかまいません。
+- `<!-- -->` のコメントは、埋め込む前に取り除きます。
+
+### 値を入れる `{{ 名前 }}`
 
 ```xml
-<book>
-  <head>
-    <param name="customer" />
-    <param name="note" value="" />
-    <param name="items" type="list">
-      <param name="name" />
-      <param name="price" type="number" />
-    </param>
-  </head>
-  <sheet name="見積書">
-    <cell address="A1">{{ customer }} 御中</cell>
-    <table address="A3">
-      {{#each items as item, i}}
-      <tr><td type="number">{{ i + 1 }}</td><td>{{ item.name }}</td><td type="number">{{ item.price }}</td></tr>
-      {{/each}}
-    </table>
-    {{#if note}}<cell address="A10">備考: {{ note }}</cell>{{/if}}
-  </sheet>
-</book>
+<cell address="A1">{{ customer }} 御中</cell>       <!-- 株式会社A 御中 -->
+<cell address="A2">全 {{ items.length }} 件</cell>   <!-- 全 2 件 -->
 ```
 
-| 書き方 | 説明 |
-|---|---|
-| `{{名前}}` / `{{名前.キー}}` | 値を入れます（`&` や `<` はエスケープします） |
-| `{{リスト.length}}` | リストの件数 |
-| `{{#each リスト as 名前, 番号}}…{{/each}}` | リストの件数だけ繰り返します。`, 番号`（0から）は省略できます |
-| `{{#if 式}}…{{:else if 式}}…{{:else}}…{{/if}}` | 最初に合ったところだけを出します。`:else if` と `:else` は省略できます |
-| `{{式}}` | 計算した値を入れます |
+- `{{ リスト.length }}` はリストの件数です。
+- `&` や `<` は自動でエスケープします。
+- 値がないときは空にして、ログに残します。
 
-- `{{#if}}` は、値がない・空・空のリスト・`false`・`no` のときに成り立ちません（`0` は成り立ちます）。
-- YAMLに書けるのは `キー: 値`、その下に `- キー: 値` を並べたリスト、`# コメント`、`"…"` か `'…'` で囲んだ値だけです。値は文字列として読むので、数値にしたいセルには `type="number"` を付けます。
-- `<!-- -->` のコメントは、埋め込む前に取り除きます。
+### 繰り返す `{{#each}}`
+
+```xml
+<table address="A3">
+  <tr><th>No</th><th>品名</th><th>単価</th></tr>
+  {{#each items as item, i}}
+  <tr><td type="number">{{ i + 1 }}</td><td>{{ item.name }}</td><td type="number">{{ item.price }}</td></tr>
+  {{/each}}
+</table>
+```
+
+| No | 品名 | 単価 |
+|---|---|---|
+| 1 | 部品A | 1200 |
+| 2 | 部品B | 800 |
+
+- `as item` で付けた名前で、`{{ item.キー }}` と項目の値を使います。
+- `, i` は繰り返しの番号（0から）です。要らなければ `{{#each items as item}}` と書きます。
+- 入れ子にするときは、外側と別の名前を付けます。
+
+### 切り替える `{{#if}}`
+
+```xml
+<!-- 値があるときだけ出す -->
+{{#if note}}<cell address="A10">備考: {{ note }}</cell>{{/if}}
+
+<!-- あるときとないときで変える -->
+{{#if note}}<cell address="A10">{{ note }}</cell>{{:else}}<cell address="A10">備考なし</cell>{{/if}}
+
+<!-- 上から順に調べて、最初に合ったところだけを出す -->
+{{#if item.price >= 1000}}<td class="bg-[#FFC7CE]">高い</td>
+{{:else if item.price >= 500}}<td class="bg-[#FFEB9C]">ふつう</td>
+{{:else}}<td>安い</td>
+{{/if}}
+```
+
+- 値がない・空・空のリスト・`false`・`no` のときは成り立ちません。`0` は成り立ちます。
+- `{{:else if}}` は何個でも書けます。`{{:else if}}` と `{{:else}}` は省略できます。
 
 ### 式
 
+`{{ }}` の中と `{{#if }}` の後ろには、計算や比べる式を書けます。
+
+```xml
+<td type="number">{{ i + 1 }}</td>                          <!-- No. を1から -->
+<td type="number">{{ item.price * item.qty }}</td>          <!-- 3600、4000 -->
+<cell address="A{{ items.length + 4 }}">備考</cell>          <!-- 表のすぐ下（A6）に置く -->
+<tr class="stripe-{{ i % 2 }}">…</tr>                       <!-- 1行おきに stripe-0 と stripe-1 -->
+
+{{#if customer == "株式会社A"}}<cell address="D1">特別価格</cell>{{/if}}
+{{#if 1000 > item.price}}<td>お買い得</td>{{/if}}            <!-- price が 1000 より小さい -->
+```
+
 | 書き方 | 説明 |
 |---|---|
-| `+` `-` `*` `/` `%` `( )` | 計算（`%` は余り。`i % 2 == 0` で偶数） |
-| `==` `!=` `>` `>=` | 比べる。「小さい」は左右を入れ替えて書きます（`500 > price`。`&lt;` も使えます） |
+| `+` `-` `*` `/` `%` `( )` | 計算。`%` は余り（`i % 2 == 0` で偶数） |
+| `==` `!=` `>` `>=` | 比べる。「小さい」は左右を入れ替えて書きます（`&lt;` も使えます） |
 | `123` / `"文字"` / `'文字'` / `名前` | 値 |
 
 - 数字でない値の計算と、0で割ったときは空にして、ログに残します。
 - 名前にハイフンは使えません（`unit-price` ではなく `unit_price`）。
-- ブックで値を直したら計算も変わるようにしたいときは、Excelの式（`type="formula"`）で書きます。
+- ブックで数量を直したら金額も変わるようにしたいときは、Excelの式（`<td type="formula">=B3*C3</td>`）で書きます。
 
 ### 値の宣言（param）
 
-`<head>` の `<param>` に、YAMLに書く値を並べます。YAMLと合わないとき（値がない、`<param>` にないキー、`type` に合わない値）はログに残します。
+テンプレートの `<head>` に、YAMLに書く値を `<param>` で並べます。テンプレートを開けば、YAMLに何を書けばよいかが分かります。
+
+```xml
+<book>
+  <head>
+    <param name="customer" />                <!-- YAMLに書く値 -->
+    <param name="note" value="" />           <!-- 省略すると空 -->
+    <param name="issued" type="date" />      <!-- 日付で書く -->
+    <param name="items" type="list">         <!-- リストと、項目のキー -->
+      <param name="name" />
+      <param name="price" type="number" />
+      <param name="qty" type="number" />
+    </param>
+  </head>
+  …
+</book>
+```
+
+```yaml
+template: 見積書.xml
+custmer: 株式会社A     # <param> にないキー → ログに残る（customer もないと残る）
+issued: 来週           # 日付でない → ログに残る
+items:
+  - name: 部品A
+    price: 千二百円    # 数値でない → ログに残る
+    qty: 3
+```
 
 | 属性 | 説明 |
 |---|---|
 | `name`(必須) | YAMLのキー |
-| `type` | `string`（省略時）/ `number` / `date` / `boolean` / `list` |
+| `type` | `string`（省略時）/ `number` / `date` / `boolean`（true・false・yes・no）/ `list` |
 | `value` | 省略したときの値。書くとYAMLで省略できます |
+
+- 合わないものはログに残し、ブックは作ります。
+- `<param>` を1つも書かなければ、照らし合わせません。
+
+---
 
 ## コンポーネント（import）
 
@@ -197,6 +273,8 @@ items:
 - 中で使えるのは、属性で渡した値だけです。コンポーネントの中で、さらにコンポーネントも使えます。
 - コンポーネントの `<head>` の `<class>` と `<var>` は、そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます。中で使ったコンポーネントには届きません。
 
+---
+
 ## 開発
 
 ### テスト
@@ -223,6 +301,8 @@ CheckEqual "#FF0000 は赤", XmlToBook.ConvertColor("[#FF0000]"), RGB(255, 0, 0)
 ```
 
 ほかのモジュールの関数を直接確かめるときは、その関数を `Public` にします。
+
+---
 
 ## 注意点
 
