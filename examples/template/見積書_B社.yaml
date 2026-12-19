@@ -1,17 +1,17 @@
 # 同じテンプレートに、別の値を埋め込む。CreateBook で選ぶと 見積書_B社.xlsx ができる
 # note を書かないので、備考は出ない
 template: 見積書.xml
+number: Q-2026-0043
+issued: 2026/12/19
 customer: 株式会社B
+subject: 会議室のモニター設置
 items:
-  - name: 部品A
-    price: 1200
-    qty: 10
-  - name: 部品D
-    price: 2500
+  - name: 55インチモニター
+    price: 89000
     qty: 2
-  - name: 部品E
-    price: 600
+  - name: 壁掛け金具
+    price: 7800
+    qty: 2
+  - name: HDMIケーブル（3m）
+    price: 1200
     qty: 4
-  - name: 部品F
-    price: 150
-    qty: 20

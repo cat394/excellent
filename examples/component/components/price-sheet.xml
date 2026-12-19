@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 品名と金額の表のシート。title、company、items を受け取る -->
+<!-- A列と1行目は余白。表は B列から書く -->
 <component>
   <head>
     <param name="title" />
@@ -10,26 +11,31 @@
       <param name="price" type="number" />
     </param>
 
-    <!-- このコンポーネントの中だけで使うクラス -->
-    <class name="t-head" value="font-bold text-center bg-[#FCE4D6] border-b" />
+    <!-- このコンポーネントの中だけで使うクラスと変数 -->
+    <var name="--accent" value="#C55A11" />
+    <class name="t-head" value="font-bold text-center text-[#FFFFFF] bg-[--accent] border border-[--accent]" />
   </head>
 
   <sheet name="{{ title }}">
     <head>
-      <column address="A" width="160"/>
-      <column address="B" width="100"/>
+      <column address="A" width="16"/>
+      <column address="B" width="200"/>
+      <column address="C" width="120"/>
+      <row address="1" height="12"/>
+      <row address="2" height="40"/>
     </head>
-    <cell address="A1" class="font-bold text-[16px]">{{ company }} {{ title }}</cell>
-    <table address="A3" class="border">
+    <cell address="B2" colspan="2" class="font-bold align-middle text-[20px] text-[--accent] border-b border-4 border-[--accent]">{{ title }}</cell>
+    <cell address="B3" colspan="2" class="text-[12px] text-[#595959]">{{ company }}</cell>
+    <table address="B5" class="border border-[#BFBFBF]">
       <tr class="t-head"><th>品名</th><th>金額</th></tr>
       {{#each items as item}}
       <tr><td>{{ item.name }}</td><td type="number" format="#,##0">{{ item.price }}</td></tr>
       {{/each}}
-      <tr class="font-bold border-t border-double">
+      <tr class="font-bold bg-[#FBE5D6] border-t border-double border-[--accent]">
         <td class="text-right">合計</td>
-        <td type="formula" format="#,##0">=SUM(B4:B{{ items.length + 3 }})</td>
+        <td type="formula" format="#,##0">=SUM(C6:C{{ items.length + 5 }})</td>
       </tr>
     </table>
-    {{#if note}}<cell address="A{{ items.length + 6 }}">{{ note }}</cell>{{/if}}
+    {{#if note}}<cell address="B{{ items.length + 8 }}" colspan="2" class="text-[12px] text-[#595959]">※ {{ note }}</cell>{{/if}}
   </sheet>
 </component>

@@ -1,14 +1,23 @@
 # 見積書.xml に埋め込む値。CreateBook で選ぶと 見積書_A社.xlsx ができる
 template: 見積書.xml
+number: Q-2026-0042
+issued: 2026/12/19
 customer: 株式会社A
-note: 納期は受注後2週間です。
+subject: 社内ネットワーク更新一式
+note: 納期は受注後2週間です。お見積りの有効期限は発行日から30日です。
 items:
-  - name: 部品A
-    price: 1200
-    qty: 3
-  - name: 部品B
-    price: 800
-    qty: 5
-  - name: 部品C
-    price: 300
-    qty: 10
+  - name: ネットワークスイッチ（24ポート）
+    price: 48000
+    qty: 2
+  - name: 無線LANアクセスポイント
+    price: 18500
+    qty: 6
+  - name: LANケーブル（5m）
+    price: 980
+    qty: 30
+  - name: 設定作業
+    price: 6000
+    qty: 8
+  - name: 出張費
+    price: 3000
+    qty: 2

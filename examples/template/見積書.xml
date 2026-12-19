@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 見積書のテンプレート。見積書_A社.yaml などを CreateBook で選ぶと、値を埋め込んだブックができる -->
+<!-- A列と1行目は余白。表は B列から書く -->
 <book>
   <head>
+    <param name="number" />
+    <param name="issued" type="date" />
     <param name="customer" />
+    <param name="subject" />
     <param name="note" value="" />
     <param name="items" type="list">
       <param name="name" />
@@ -11,44 +15,89 @@
     </param>
 
     <var name="--brand" value="#1F4E79" />
-    <class name="t-head" value="font-bold text-center bg-[#DDEBF7] border-b border-[--brand]" />
+    <var name="--brand-light" value="#DDEBF7" />
+    <var name="--sub" value="#595959" />
+    <class name="t-head" value="font-bold text-center text-[#FFFFFF] bg-[--brand] border border-[--brand]" />
+    <class name="label" value="font-bold text-center align-middle bg-[--brand-light]" />
+    <class name="small" value="text-[12px] text-[--sub]" />
     <class name="stripe-0" value="bg-[#FFFFFF]" />
-    <class name="stripe-1" value="bg-[#F2F2F2]" />
+    <class name="stripe-1" value="bg-[#F5F9FD]" />
   </head>
 
   <sheet name="見積書">
     <head>
-      <column address="A" width="48"/>
-      <column address="B" width="160"/>
-      <column address="C:F" width="90"/>
-      <row address="1" height="40"/>
+      <column address="A" width="16"/>
+      <column address="B" width="40"/>
+      <column address="C" width="220"/>
+      <column address="D" width="90"/>
+      <column address="E" width="60"/>
+      <column address="F" width="110"/>
+      <column address="G" width="70"/>
+      <column address="H" width="16"/>
+      <row address="1" height="12"/>
+      <row address="2" height="30"/>
+      <row address="3" height="26"/>
+      <row address="5" height="48"/>
+      <row address="10" height="40"/>
     </head>
 
-    <cell address="A1" colspan="6" class="font-bold text-center align-middle text-[20px] text-[--brand]">御見積書</cell>
-    <cell address="A3" colspan="3" class="font-bold text-[14px] border-b">{{ customer }} 御中</cell>
+    <!-- ロゴと見積番号 -->
+    <img address="B2" src="logo.png" width="180"/>
+    <cell address="E2" colspan="3" class="small text-right align-bottom">見積番号　{{ number }}</cell>
+    <cell address="E3" colspan="3" class="small text-right align-top">発行日　{{ issued }}</cell>
 
-    <table address="A5" class="border">
+    <!-- タイトルの帯 -->
+    <cell address="B5" colspan="6" class="font-bold text-center align-middle text-[28px] text-[#FFFFFF] bg-[--brand]">御 見 積 書</cell>
+
+    <!-- 宛先と、こちらの会社 -->
+    <cell address="B7" colspan="3" class="font-bold text-[18px] border-b border-2 border-[--brand]">{{ customer }} 御中</cell>
+    <cell address="B8" colspan="3" class="small">件名：{{ subject }}</cell>
+    <cell address="F7" colspan="2" class="font-bold text-right">サンプル商事株式会社</cell>
+    <cell address="F8" colspan="2" class="small text-right">東京都千代田区○○1-2-3</cell>
+    <cell address="F9" colspan="2" class="small text-right">TEL 03-0000-0000</cell>
+
+    <!-- 御見積金額（下の表の合計を表示する） -->
+    <cell address="B10" colspan="2" class="label text-[14px] border border-[--brand]">御見積金額（税込）</cell>
+    <cell address="D10" colspan="4" type="formula" format='"¥"#,##0"-"'
+          class="font-bold text-center align-middle text-[24px] text-[--brand] border border-[--brand]">=F{{ items.length + 15 }}</cell>
+
+    <!-- 明細 -->
+    <table address="B12" class="border border-[#BFBFBF]">
       <tr class="t-head"><th>No</th><th>品名</th><th>単価</th><th>数量</th><th>金額</th><th>区分</th></tr>
       {{#each items as item, i}}
       <tr class="stripe-{{ i % 2 }}">
         <td type="number" class="text-center">{{ i + 1 }}</td>
         <td>{{ item.name }}</td>
         <td type="number" format="#,##0">{{ item.price }}</td>
-        <td type="number">{{ item.qty }}</td>
+        <td type="number" class="text-center">{{ item.qty }}</td>
         <td type="number" format="#,##0">{{ item.price * item.qty }}</td>
-        {{#if item.price >= 1000}}<td class="text-center bg-[#FFC7CE]">高い</td>
-        {{:else if item.price >= 500}}<td class="text-center bg-[#FFEB9C]">ふつう</td>
-        {{:else}}<td class="text-center">安い</td>
+        {{#if item.price >= 10000}}<td class="text-center text-[#9C0006] bg-[#FFC7CE]">高額</td>
+        {{:else if item.price >= 3000}}<td class="text-center text-[#9C5700] bg-[#FFEB9C]">中</td>
+        {{:else}}<td class="text-center text-[#006100] bg-[#C6EFCE]">小</td>
         {{/if}}
       </tr>
       {{/each}}
-      <tr class="font-bold border-t border-double">
+      <tr>
+        <td colspan="4" class="text-right">小計</td>
+        <td type="formula" format="#,##0">=SUM(F13:F{{ items.length + 12 }})</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td colspan="4" class="text-right">消費税（10%）</td>
+        <td type="formula" format="#,##0">=ROUNDDOWN(F{{ items.length + 13 }}*0.1,0)</td>
+        <td></td>
+      </tr>
+      <tr class="font-bold bg-[--brand-light] border-t border-double border-[--brand]">
         <td colspan="4" class="text-right">合計</td>
-        <td type="formula" format="#,##0">=SUM(E6:E{{ items.length + 5 }})</td>
+        <td type="formula" format="#,##0">=F{{ items.length + 13 }}+F{{ items.length + 14 }}</td>
         <td></td>
       </tr>
     </table>
 
-    {{#if note}}<cell address="A{{ items.length + 8 }}" colspan="6">備考: {{ note }}</cell>{{/if}}
+    <!-- 備考 -->
+    {{#if note}}
+    <cell address="B{{ items.length + 17 }}" colspan="6" class="label text-left">備考</cell>
+    <cell address="B{{ items.length + 18 }}" colspan="6" rowspan="3" class="wrap align-top border-outer border-[#BFBFBF]">{{ note }}</cell>
+    {{/if}}
   </sheet>
 </book>
