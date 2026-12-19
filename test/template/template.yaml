@@ -1,7 +1,7 @@
 # テンプレートの機能を確かめるためのデータ
-# CreateXml でこのファイルを選ぶと template-test.rendered.xml ができるので、template-test.expected.xml と比べる
+# CreateXml でこのファイルを選ぶと template.rendered.xml ができるので、template.expected.xml と比べる
 # CreateBook で選ぶと、ブックの「結果」の列と「期待する結果」の列を見比べて確かめられる
-template: template-test.xml
+template: template.xml
 sheet_title: テンプレート
 
 title: 機能の確認

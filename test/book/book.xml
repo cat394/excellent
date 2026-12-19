@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- スタイルの機能を確かめる（YAMLは使わない）。シートは sheets フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
+<book>
+  <head>
+    <import name="cell-values-sheet" src="sheets/cell-values-sheet.xml" />
+    <import name="text-and-align-sheet" src="sheets/text-and-align-sheet.xml" />
+    <import name="borders-sheet" src="sheets/borders-sheet.xml" />
+    <import name="links-and-freeze-sheet" src="sheets/links-and-freeze-sheet.xml" />
+
+    <var name="--brand" value="#1F4E79" />
+    <var name="--brand-light" value="#DDEBF7" />
+    <var name="--big" value="24px" />
+
+    <class name="brand-head" value="font-bold bg-[--brand-light] text-[--brand]" />
+    <class name="cell" value="border wrap align-top" />
+    <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
+    <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
+  </head>
+
+  <cell-values-sheet />
+  <text-and-align-sheet />
+  <borders-sheet />
+  <links-and-freeze-sheet />
+</book>

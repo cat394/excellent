@@ -1,9 +1,9 @@
 # コンポーネントの <head> の <class> と <var> を確かめるためのデータ
-# CreateXml でこのファイルを選ぶと scope-test.rendered.xml ができるので、scope-test.expected.xml と比べる
+# CreateXml でこのファイルを選ぶと scope.rendered.xml ができるので、scope.expected.xml と比べる
 # 確かめること: コンポーネントの class と var は、そのコンポーネントの中だけで使われる。
 #               book と同じ名前のときはコンポーネントの方を使う。外のタグや、中で使ったコンポーネントには届かない
 # ログの最後は「終了 …（問題 0 件）」になる
-template: scope-test.xml
+template: scope.xml
 tasks:
   - name: 見積書の作成
     status: ok
