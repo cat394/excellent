@@ -10,6 +10,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 サンプルは `samples/sample.xml`（XMLをそのままブックにする例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
 
+すべての機能をまとめて確かめるときは、`samples/all-features.yaml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。最後にログが「問題 0 件」になっていることも確かめます。
+
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
 > VS Codeでは、リポジトリの `.vscode/settings.json` により `.bas` / `.cls` をShift_JISで開くので文字化けしません。ほかのエディタでは、文字コードをShift_JISにして開いてください。
@@ -40,10 +42,10 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `<sheet>` | `name`(必須) | シート名。Excelが受け付けない名前（使えない文字、31文字超え、重複など）のときは「シート名が不正です」と表示し、ブックを保存せずに中止します |
 | `<head><column>` | `address`, `width` | 列幅をピクセルで指定 |
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
-| `<cell>` | `address`, `type`, `class` | 1つのセル。`<br/>` で改行 |
+| `<cell>` | `address`, `type`, `format`, `class` | 1つのセル。`<br/>` で改行 |
 | `<table>` | `address`, `class` | 左上のセルから表を書き込みます。中には `<tr>` を直接書きます（`<thead>` / `<tbody>` は使えません） |
 | `<tr>` | `class` | 行 |
-| `<th>` / `<td>` | `type`, `class` | セル |
+| `<th>` / `<td>` | `type`, `format`, `class` | セル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。`src` はXML（テンプレート）のフォルダーが基準。幅か高さの片方だけなら縦横比を保ちます |
 
 ### type属性
@@ -56,18 +58,52 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `date` | 日付。読めないときは文字列で書き込み、ログに残します |
 | `formula` | 数式。関数名と区切り文字は英語版の書き方（例: `=SUM(A1:A3)`） |
 
+### format属性
+
+表示形式を、Excelの「セルの書式設定」→「表示形式」→「ユーザー定義」と同じ書き方で指定します。Excelが受け付けない書き方のときは、ログに残します。
+
+| 例 | 表示 |
+|---|---|
+| `format="#,##0"` | 1,234,500 |
+| `format="¥#,##0"` | ¥1,234,500 |
+| `format="0.0%"` | 12.5%（値は 0.125） |
+| `format="yyyy年m月d日"` | 2026年12月19日 |
+| `format="ggge年m月d日"` | 令和8年12月19日 |
+| `format='#,##0"円"'` | 1,234,500円 |
+
+`"` を含む形式は、`format='…'` のように属性をシングルクォートで囲みます。
+
 ### class属性
 
 | クラス | 効果 |
 |---|---|
 | `font-bold` | 太字 |
-| `text-center` | 中央ぞろえ |
-| `whitespace-normal` | 折り返して全体を表示 |
-| `border` | 格子の罫線 |
+| `text-left` / `text-center` / `text-right` | 左・中央・右にそろえる |
+| `wrap` | 折り返して全体を表示 |
+| `align-top` / `align-middle` / `align-bottom` | 縦の位置を上・中央・下にそろえる |
+| `border` | 格子の罫線（範囲の外枠と内側の線） |
+| `border-outer` | 範囲の外枠だけ |
+| `border-t` / `border-b` / `border-l` / `border-r` | 上・下・左・右の線だけ |
+| `border-2` / `border-4` | 線を中くらいの太さ・太線にする |
+| `border-dashed` / `border-dotted` / `border-double` | 破線・点線・二重線にする |
+| `border-[#C00000]` | 線の色 |
+| `border-0` | 線を消す |
 | `bg-[#DDEBF7]` | 背景色 |
 | `text-[#1F4E79]` | 文字の色 |
+| `text-[14px]` | 文字の大きさ（ピクセル。14px は 10.5ポイント、16px は 12ポイント） |
+| `merge` | セル範囲を結合する（`<cell>` だけ。値は左上のセルに入ります）。例: `<cell address="A1:D1" class="merge text-center">御見積書</cell>` |
 
 表のスタイルは「表全体 → 行 → セル」の順に適用され、内側の指定が優先されます。
+
+罫線のクラスは、書いた順に適用します。位置のクラス（`border`、`border-outer`、`border-t` など）を書くと、その位置に細い黒の実線を引きます。その後ろに書いた太さ・種類・色は、直前の位置に適用します。たとえば `class="border border-outer border-2"` なら、細い格子を引いてから、外枠だけを中くらいの太さにします。`border-0` は、そこまでに引いた線も含めて範囲の線をすべて消します。
+
+```xml
+<table address="A4" class="border border-outer border-2">  <!-- 細い格子と、中くらいの太さの外枠 -->
+  <tr class="font-bold border-b border-2">…</tr>         <!-- 見出しの下を中くらいの太さに -->
+  …
+  <tr class="font-bold border-t border-double">…</tr>   <!-- 合計の上を二重線に -->
+</table>
+```
 
 ## テンプレートとYAML
 

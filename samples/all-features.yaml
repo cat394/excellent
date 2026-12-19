@@ -1,0 +1,34 @@
+# すべての機能を確かめるためのデータ。CreateBookでこのファイルを選びます
+# できたブックの各シートで、「結果」の列が「期待する結果」の列と同じになっているかを確かめます
+template: all-features.xml
+file: all-features
+sheet_title: 4.テンプレート
+
+title: 機能の確認
+company: "A&B <株式会社>"          # & と < はエスケープされて、そのまま表示される
+note: "納期: 2週間 # 予定"           # 「: 」と「 #」を含む値は引用符で囲む
+quoted: 'シングルクォートの値'
+
+flag_yes: yes
+flag_no: no
+flag_false: false
+flag_empty: ""
+flag_zero: 0
+
+items:
+  - name: りんご
+    price: 120
+    status: ok
+    memo: 青森産
+
+  - name: バナナ
+    price: 80
+    status: ng
+
+# 字下げなしの「- 」でもリストになる
+sizes:
+- label: S
+- label: M
+- label: L
+
+empty_list:
