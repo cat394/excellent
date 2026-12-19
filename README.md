@@ -14,8 +14,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 | 確かめるもの | やり方 |
 |---|---|
-| XMLからブックを作る処理（スタイルなど） | `CreateBook` で `samples/all-features.xml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
-| テンプレートの埋め込み | マクロ `CreateXml` で `samples/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `samples/template-test.rendered.xml` に保存します。これを `samples/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
+| XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
+| テンプレートの埋め込み | マクロ `CreateXml` で `test/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `test/template-test.rendered.xml` に保存します。これを `test/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
 
 `CreateXml` で作ったXMLは、そのまま `CreateBook` で選んでブックにもできます。テンプレートの書き方を変えて、どんなXMLになるかを見たいときにも使えます。
 
