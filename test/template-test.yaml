@@ -2,7 +2,6 @@
 # CreateXml でこのファイルを選ぶと template-test.rendered.xml ができるので、template-test.expected.xml と比べる
 # CreateBook で選ぶと、ブックの「結果」の列と「期待する結果」の列を見比べて確かめられる
 template: template-test.xml
-file: template-test
 sheet_title: テンプレート
 
 title: 機能の確認

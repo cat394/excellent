@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- テンプレートの機能を確かめる。値は template-test.yaml から埋め込む -->
-<workbook path="template-test.xlsx">
+<book>
   <head>
     <!-- テンプレートで使う値。YAMLにはこれを書く -->
-    <param name="file" />
     <param name="sheet_title" />
     <param name="title" />
     <param name="company" />
@@ -80,4 +79,4 @@
     <cell address="A30">・2行目「1: バナナ（80円）」「0S 1M 2L」「ng / 備考なし」（赤の背景）</cell>
     <cell address="A32" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
   </sheet>
-</workbook>
+</book>
