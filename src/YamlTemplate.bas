@@ -87,15 +87,28 @@ Failed:
 End Function
 
 ' UTF-8のテキストファイルとして保存する（同じ名前のファイルは上書きする）
+' ADODB.StreamはUTF-8の先頭にBOMを付けるので、BOMの3バイトを除いて保存する
 Private Sub WriteUtf8(path As String, text As String)
+    Dim binaryStream As Object
+
+    Set binaryStream = CreateObject("ADODB.Stream")
+    binaryStream.Type = 1 ' バイナリ
+    binaryStream.Open
+
     With CreateObject("ADODB.Stream")
         .Type = 2 ' テキスト
         .Charset = "UTF-8"
         .Open
         .WriteText text
-        .SaveToFile path, 2 ' 上書き
+        .Position = 0
+        .Type = 1 ' 種類を変えるときは、位置を先頭にしておく
+        .Position = 3
+        .CopyTo binaryStream
         .Close
     End With
+
+    binaryStream.SaveToFile path, 2 ' 上書き
+    binaryStream.Close
 End Sub
 
 ' ---------------------------------------------------------------- YAML
