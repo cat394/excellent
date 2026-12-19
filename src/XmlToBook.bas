@@ -11,10 +11,15 @@ Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 ' この実行で記録したエラーと警告の件数
 Private m_problemCount As Long
 
-' 選択したテキストファイルからブックを作成する
+' 選択したファイルからブックを作成する
+' XMLはそのまま読み、YAMLはtemplateで指定したテンプレートに値を埋め込んでから読む
 Public Sub CreateBook()
     Dim textPath As Variant
     Dim folderPath As String
+    Dim imageFolder As String
+    Dim xmlText As String
+    Dim isYaml As Boolean
+    Dim loaded As Boolean
     Dim xml As Object
     Dim rootNode As Object
     Dim sheetNodes As Object
@@ -28,18 +33,38 @@ Public Sub CreateBook()
     Dim previousAlerts As Boolean
     Dim saveError As String
 
-    textPath = Application.GetOpenFilename("テキストファイル,*.xml;*.txt")
+    textPath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.txt;*.yaml;*.yml")
     If VarType(textPath) = vbBoolean Then Exit Sub ' キャンセルしたとき
 
     m_problemCount = 0
-    folderPath = Left(textPath, InStrRev(textPath, "\"))
+    folderPath = Left(textPath, InStrRev(textPath, "\")) ' 保存先の基準
+    imageFolder = folderPath                              ' 画像の基準
     WriteLog "開始", CStr(textPath)
 
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
     xml.async = False
-    If Not xml.Load(textPath) Then
-        LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
-        hint = ParseErrorHint(CStr(textPath), xml.parseError.srcText & "")
+
+    Select Case LCase(Mid(textPath, InStrRev(textPath, ".") + 1))
+        Case "yaml", "yml"
+            isYaml = True
+            If Not RenderYamlTemplate(CStr(textPath), xmlText, imageFolder, reason) Then
+                Abort reason
+                Exit Sub
+            End If
+            loaded = xml.loadXML(xmlText)
+        Case Else
+            loaded = xml.Load(textPath)
+    End Select
+
+    If Not loaded Then
+        If isYaml Then
+            ' 行番号は値を埋め込んだ後のもの。srcTextで場所を探してもらう
+            LogProblem "テンプレートに値を埋め込んだ結果の" & xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
+            hint = ParseErrorHint("", xml.parseError.srcText & "")
+        Else
+            LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
+            hint = ParseErrorHint(CStr(textPath), xml.parseError.srcText & "")
+        End If
         If hint <> "" Then WriteLog "ヒント", hint
         Abort "構文ミスのため、ブックを作成していません。" & vbLf & hint
         Exit Sub
@@ -110,7 +135,7 @@ Public Sub CreateBook()
 
         ' 行の高さが決まってから、画像を配置する
         For Each node In sheetNode.selectNodes("img")
-            InsertImage sheet, node, folderPath
+            InsertImage sheet, node, imageFolder
         Next
     Next
 
@@ -558,9 +583,12 @@ Private Function ParseErrorHint(textPath As String, srcText As String) As String
     If InStr(1, srcText, "<br>", vbTextCompare) > 0 Then
         hint = hint & "<br>は<br/>と書いてください。" & vbLf
     End If
-    If NeedsEncodingDeclaration(textPath) Then
-        hint = hint & "ファイルがUTF-8ではないようです。Shift_JISで保存したときは、1行目に" & _
-               "<?xml version=""1.0"" encoding=""Shift_JIS""?>と書いてください。" & vbLf
+    ' VBAのAndは両辺を評価するので、Ifを分けてファイル名が空のときは調べない
+    If textPath <> "" Then
+        If NeedsEncodingDeclaration(textPath) Then
+            hint = hint & "ファイルがUTF-8ではないようです。Shift_JISで保存したときは、1行目に" & _
+                   "<?xml version=""1.0"" encoding=""Shift_JIS""?>と書いてください。" & vbLf
+        End If
     End If
     ParseErrorHint = hint
 End Function
@@ -681,8 +709,8 @@ Private Sub Finish(savePath As String)
     End If
 End Sub
 
-' エラーや警告を記録し、件数を数える
-Private Sub LogProblem(message As String, detail As String)
+' エラーや警告を記録し、件数を数える（YamlTemplateモジュールからも使う）
+Public Sub LogProblem(message As String, detail As String)
     m_problemCount = m_problemCount + 1
     WriteLog message, detail
 End Sub
