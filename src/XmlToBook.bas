@@ -111,7 +111,7 @@ Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder 
 
         ' 値を入れる前に<head>の設定を、行の高さが決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
-            ProcessNode sheet, node, "column row", imageFolder
+            ProcessNode sheet, node, "column row freeze", imageFolder
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head or self::img)]")
             ProcessNode sheet, node, "cell table", imageFolder
@@ -122,6 +122,10 @@ Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder 
     Next
 
     On Error GoTo 0
+
+    ' ウィンドウ枠の固定でシートを切り替えているので、1枚目を開いた状態で保存する
+    book.Activate
+    book.Worksheets(1).Activate
 
     ' 上書きの確認はPrepareSavePathで済んでいるので、Excelの確認は出さない
     previousAlerts = Application.DisplayAlerts
@@ -243,6 +247,8 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             SetColumnWidth sheet.Columns(ReadAttribute(node, "address")), ReadNumber(node, "width")
         Case "row"
             SetRowHeight sheet.Rows(ReadAttribute(node, "address")), ReadNumber(node, "height")
+        Case "freeze"
+            FreezeAt sheet.Range(ReadAttribute(node, "address"))
         Case "cell"
             WriteCell sheet.Range(ReadAttribute(node, "address")), node
         Case "table"
@@ -397,6 +403,9 @@ Private Sub WriteCell(target As Range, node As Object)
             End If
     End Select
 
+    ' リンクを付けるとExcelのリンクの書式になるので、表示形式とクラスより先に付ける
+    AddLink target, node
+
     ' 表示形式はExcelの「セルの書式設定」の「ユーザー定義」と同じ書き方(例: #,##0)
     formatText = node.getAttribute("format") & ""
     If formatText <> "" Then SetNumberFormat target, formatText
@@ -420,7 +429,50 @@ Failed:
     Err.Raise ERROR_INVALID_INPUT, , "表示形式(format)が正しくありません: " & formatText
 End Sub
 
-' セルに入れる文字列を読み取る。<br>は改行にする
+' セルの中の<a href="…">のリンクを付ける。#で始まるものは、ブックの中の場所(例: #'シート名'!A1)
+' Excelのリンクはセル全体に付くので、1つのセルには1つだけ
+Private Sub AddLink(target As Range, node As Object)
+    Dim linkNodes As Object
+    Dim href As String
+
+    Set linkNodes = node.selectNodes(".//a")
+    If linkNodes.Length = 0 Then Exit Sub
+    If linkNodes.Length > 1 Then LogProblem "1つのセルに付けられるリンクは1つです。最初の<a>だけを使います。", node.xml
+
+    href = linkNodes.Item(0).getAttribute("href") & ""
+    If href = "" Then Err.Raise ERROR_INVALID_INPUT, , "<a>にはhrefを書いてください。"
+
+    ' 表示する文字は、書き込んだセルの値をそのまま使う
+    If Left(href, 1) = "#" Then
+        target.Worksheet.Hyperlinks.Add Anchor:=target, Address:="", SubAddress:=Mid(href, 2)
+    Else
+        target.Worksheet.Hyperlinks.Add Anchor:=target, Address:=href
+    End If
+End Sub
+
+' ウィンドウ枠を固定する。targetのセルより上の行と左の列が固定される
+' 固定はウィンドウの設定なので、シートを開いてから設定する
+Private Sub FreezeAt(target As Range)
+    If target.Rows.Count > 1 Or target.Columns.Count > 1 Then
+        Err.Raise ERROR_INVALID_INPUT, , "<freeze>のaddressには、セルを1つだけ書いてください。"
+    End If
+
+    ' ログのシートを作ると、マクロのブックが前に出ることがあるので、作成中のブックから開く
+    target.Worksheet.Parent.Activate
+    target.Worksheet.Activate
+    With ActiveWindow
+        .FreezePanes = False
+        .ScrollRow = 1
+        .ScrollColumn = 1
+        ' A1は固定する行も列もない
+        If target.Row = 1 And target.Column = 1 Then Exit Sub
+        .SplitColumn = target.Column - 1
+        .SplitRow = target.Row - 1
+        .FreezePanes = True
+    End With
+End Sub
+
+' セルに入れる文字列を読み取る。<br>は改行にし、<a>は中の文字にする
 Private Function ReadCellText(node As Object) As String
     Dim childNode As Object
     Dim cellText As String
