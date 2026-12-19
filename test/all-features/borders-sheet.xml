@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- all-features の「罫線」のシート -->
+<component>
+  <sheet name="3.罫線">
+    <head>
+      <column address="A" width="260"/>
+      <column address="B:D" width="50"/>
+      <column address="E" width="20"/>
+      <column address="F" width="360"/>
+    </head>
+
+    <cell address="A1" class="font-bold">3. 罫線（B〜Dの3×3の範囲に引いた結果を、Fの説明と見比べる）</cell>
+
+    <cell address="A3">border</cell>
+    <cell address="B3:D5" class="border"></cell>
+    <cell address="F3">細い黒の格子（外枠と内側の線）</cell>
+
+    <cell address="A7">border-outer</cell>
+    <cell address="B7:D9" class="border-outer"></cell>
+    <cell address="F7">外枠だけ（内側の線はない）</cell>
+
+    <cell address="A11">border-t / border-b / border-l / border-r</cell>
+    <cell address="B11" class="border-t"></cell>
+    <cell address="C12" class="border-b"></cell>
+    <cell address="B13" class="border-l"></cell>
+    <cell address="D13" class="border-r"></cell>
+    <cell address="F11">B11の上、C12の下、B13の左、D13の右にだけ線</cell>
+
+    <cell address="A15">border-outer border-2</cell>
+    <cell address="B15:D17" class="border-outer border-2"></cell>
+    <cell address="F15">中くらいの太さの外枠</cell>
+
+    <cell address="A19">border-outer border-4</cell>
+    <cell address="B19:D21" class="border-outer border-4"></cell>
+    <cell address="F19">太線の外枠</cell>
+
+    <cell address="A23">border-b border-dashed / dotted / double</cell>
+    <cell address="B23" class="border-b border-dashed"></cell>
+    <cell address="C23" class="border-b border-dotted"></cell>
+    <cell address="D23" class="border-b border-double"></cell>
+    <cell address="F23">B23の下が破線、C23の下が点線、D23の下が二重線</cell>
+
+    <cell address="A25">border border-[#C00000]</cell>
+    <cell address="B25:D27" class="border border-[#C00000]"></cell>
+    <cell address="F25">赤い格子</cell>
+
+    <cell address="A29">border border-outer border-4（書いた順）</cell>
+    <cell address="B29:D31" class="border border-outer border-4"></cell>
+    <cell address="F29">細い格子と、太線の外枠</cell>
+
+    <cell address="A33">border-outer border-2 border-dashed border-[#2F5597]</cell>
+    <cell address="B33:D35" class="border-outer border-2 border-dashed border-[#2F5597]"></cell>
+    <cell address="F33">中くらいの太さの青い破線の外枠（太さ・種類・色の組み合わせ）</cell>
+
+    <cell address="A37">表の格子 → セルの border-0</cell>
+    <table address="B37" class="border">
+      <tr><td>1</td><td>2</td><td>3</td></tr>
+      <tr><td>4</td><td class="border-0">5</td><td>6</td></tr>
+      <tr><td>7</td><td>8</td><td>9</td></tr>
+    </table>
+    <cell address="F37">格子のうち「5」のセルの4辺だけ線が消える（隣のセルとの境目の線も消える）</cell>
+
+    <cell address="A41">border-0 border-b（消してから引く）</cell>
+    <cell address="B41:D43" class="border border-0 border-b"></cell>
+    <cell address="F41">格子を消して、範囲の一番下（43行目の下）にだけ線</cell>
+
+    <cell address="A45">表 → 行（見出しの下と合計の上）</cell>
+    <table address="B45" class="border border-outer border-2">
+      <tr class="font-bold bg-[#DDEBF7] border-b border-2"><td>品</td><td>数</td><td>計</td></tr>
+      <tr><td>A</td><td type="number">1</td><td type="number">10</td></tr>
+      <tr><td>B</td><td type="number">2</td><td type="number">20</td></tr>
+      <tr class="font-bold border-t border-double"><td>計</td><td></td><td type="formula">=SUM(D46:D47)</td></tr>
+    </table>
+    <cell address="F45">細い格子、中くらいの外枠、見出しの下が中くらい、合計の上が二重線。合計は30</cell>
+  </sheet>
+</component>

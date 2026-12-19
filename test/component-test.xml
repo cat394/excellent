@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントを確かめる。値は component-test.yaml から埋め込む -->
+<workbook path="component-test.xlsx">
+  <head>
+    <import name="price-sheet" src="components/price-sheet.xml" />
+
+    <param name="company" />
+    <param name="sales_title" />
+    <param name="sales_items" type="list" />
+    <param name="cost_title" />
+    <param name="cost_items" type="list" />
+
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+  </head>
+
+  <!-- 同じコンポーネントに、別の値を渡して2回使う。2回目だけ note を文字で渡す -->
+  <price-sheet title="{{ sales_title }}" company="{{ company }}" items="{{ sales_items }}" />
+  <price-sheet title="{{ cost_title }}" company="{{ company }}" items="{{ cost_items }}" note="経費は税込" />
+</workbook>

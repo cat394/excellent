@@ -1,0 +1,19 @@
+# コンポーネントを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと component-test.rendered.xml ができるので、component-test.expected.xml と比べる
+# 確かめること: 同じコンポーネントを値を変えて2回使う、リストを渡す、文字を渡す、
+#               渡さなかった値に <param> の value が入る、{{#each}} の中で入れ子のコンポーネントを使う
+# ログの最後は「終了 …（問題 0 件）」になる
+template: component-test.xml
+company: A社
+
+sales_title: 売上
+sales_items:
+  - name: りんご
+    price: 1200
+  - name: バナナ
+    price: 800
+
+cost_title: 経費
+cost_items:
+  - name: 交通費
+    price: 500
