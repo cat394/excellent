@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- head に class と var を書いたコンポーネント。ここで決めた class と var は、このファイルの中だけで使われる -->
+<component>
+  <head>
+    <import name="plain-rows" src="plain-rows.xml" />
+
+    <param name="address" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="status" />
+    </param>
+
+    <var name="--brand" value="#C00000" />
+    <class name="t-head" value="font-bold bg-[#FCE4D6]" />
+    <class name="status-ok" value="bg-[#C6EFCE]" />
+    <class name="status-ng" value="bg-[#FFC7CE]" />
+  </head>
+
+  <table address="{{ address }}" class="border">
+    <tr class="t-head"><th>確かめること（コンポーネントの中）</th><th>結果</th><th>期待する結果</th></tr>
+    <tr><td>book と同じ名前の t-head</td><td class="t-head">見出し</td><td>太字、薄いオレンジの背景（コンポーネントの t-head を使う）</td></tr>
+    <tr><td>book の brand-text</td><td class="brand-text">文字</td><td>赤い文字（book のクラスでも、--brand はコンポーネントの値）</td></tr>
+    <tr><td>直接書いた変数（text-[--brand]）</td><td class="text-[--brand]">文字</td><td>赤い文字（コンポーネントの --brand）</td></tr>
+    {{#each items as item}}
+    <tr><td>値から作ったクラス名（status-{{ item.status }}）</td><td class="status-{{ item.status }}">{{ item.name }}</td><td>{{#if item.status == "ok"}}緑{{:else}}赤{{/if}}の背景（コンポーネントの status-{{ item.status }}）</td></tr>
+    {{/each}}
+    <plain-rows />
+  </table>
+</component>

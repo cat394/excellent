@@ -672,14 +672,19 @@ End Function
 ' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>を読む
 ' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
 Private Sub LoadHeadDefinitions(rootNode As Object)
+    Set m_classDefinitions = CreateObject("Scripting.Dictionary")
+    Set m_variables = CreateObject("Scripting.Dictionary")
+    ReadHeadDefinitions rootNode.selectNodes("head/*"), "book", m_classDefinitions, m_variables
+End Sub
+
+' <head>の<class>と<var>を、classes と variables に読み込む。rootName は book か component
+' コンポーネントの<head>はYamlTemplateモジュールから読む
+Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes As Object, variables As Object)
     Dim node As Object
     Dim definitionName As String
     Dim value As String
 
-    Set m_classDefinitions = CreateObject("Scripting.Dictionary")
-    Set m_variables = CreateObject("Scripting.Dictionary")
-
-    For Each node In rootNode.selectNodes("head/*")
+    For Each node In headNodes
         definitionName = node.getAttribute("name") & ""
         value = Trim(node.getAttribute("value") & "")
 
@@ -691,23 +696,23 @@ Private Sub LoadHeadDefinitions(rootNode As Object)
                     LogProblem "<class>にはnameとvalueを書いてください。", node.xml
                 ElseIf InStr(definitionName, " ") > 0 Then
                     LogProblem "<class>のnameにスペースは使えません: " & definitionName, node.xml
-                ElseIf m_classDefinitions.Exists(definitionName) Then
+                ElseIf classes.Exists(definitionName) Then
                     LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
                 Else
-                    m_classDefinitions.Add definitionName, value
+                    classes.Add definitionName, value
                 End If
             Case "var"
                 If definitionName = "" Or value = "" Then
                     LogProblem "<var>にはnameとvalueを書いてください。", node.xml
                 ElseIf Left(definitionName, 2) <> "--" Or InStr(definitionName, " ") > 0 Then
                     LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
-                ElseIf m_variables.Exists(definitionName) Then
+                ElseIf variables.Exists(definitionName) Then
                     LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
                 Else
-                    m_variables.Add definitionName, value
+                    variables.Add definitionName, value
                 End If
             Case Else
-                LogProblem "<book>の<head>には書けないタグです。", node.xml
+                LogProblem "<" & rootName & ">の<head>には書けないタグです。", node.xml
         End Select
     Next
 End Sub

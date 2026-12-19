@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの head の class と var を確かめる。値は scope-test.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="scoped-table" src="components/scoped-table.xml" />
+
+    <param name="tasks" type="list">
+      <param name="name" />
+      <param name="status" />
+    </param>
+
+    <var name="--brand" value="#1F4E79" />
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+    <class name="brand-text" value="text-[--brand]" />
+  </head>
+
+  <sheet name="スコープ">
+    <head>
+      <column address="A" width="360"/>
+      <column address="B" width="160"/>
+      <column address="C" width="420"/>
+    </head>
+
+    <cell address="A1" class="font-bold">コンポーネントの head の class と var（book: t-head は薄い青の背景、--brand は濃い青）</cell>
+    <table address="A3" class="border">
+      <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+      <tr><td>コンポーネントの前の t-head</td><td class="t-head">見出し</td><td>太字、薄い青の背景（book の t-head）</td></tr>
+      <tr><td>コンポーネントの前の brand-text</td><td class="brand-text">文字</td><td>濃い青の文字（book の --brand）</td></tr>
+    </table>
+
+    <scoped-table address="A7" items="{{ tasks }}" />
+
+    <table address="A17" class="border">
+      <tr><td>コンポーネントの後の t-head</td><td class="t-head">見出し</td><td>太字、薄い青の背景（コンポーネントの t-head は外に届かない）</td></tr>
+      <tr><td>コンポーネントの後の brand-text</td><td class="brand-text">文字</td><td>濃い青の文字（コンポーネントの --brand は外に届かない）</td></tr>
+    </table>
+
+    <cell address="A20" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
+  </sheet>
+</book>

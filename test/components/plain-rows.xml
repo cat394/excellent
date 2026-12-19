@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- head に class と var を書いていないコンポーネント。scoped-table の中で使うが、scoped-table の class と var は届かない -->
+<component>
+  <tr><td>中で使ったコンポーネントの t-head</td><td class="t-head">見出し</td><td>太字、薄い青の背景（外のコンポーネントの t-head は届かない）</td></tr>
+  <tr><td>中で使ったコンポーネントの brand-text</td><td class="brand-text">文字</td><td>濃い青の文字（外のコンポーネントの --brand は届かない）</td></tr>
+</component>
