@@ -7,7 +7,7 @@
       <column address="B" width="150"/>
       <column address="C" width="300"/>
       <column address="H" width="0"/>
-      <row address="16" height="60"/>
+      <row address="14" height="60"/>
     </head>
 
     <cell address="A1" class="font-bold">1. セルと値</cell>
@@ -47,19 +47,20 @@
       </tr>
     </table>
 
-    <cell address="A15" class="label">列幅0（非表示）</cell>
-    <cell address="H15">見えない</cell>
-    <cell address="C15" class="border">H列が非表示になっている（G列の次がI列）</cell>
+    <cell address="A13" class="border">列幅0（非表示）</cell>
+    <cell address="H13">見えない</cell>
+    <cell address="C13" class="border">H列が非表示になっている（G列の次がI列）</cell>
 
-    <cell address="A16" class="label align-middle">行の高さ</cell>
-    <cell address="C16" class="border align-middle">16行目だけ高くなっている（60px）</cell>
+    <cell address="A14" class="border align-middle">行の高さ</cell>
+    <cell address="B14" class="border"></cell>
+    <cell address="C14" class="border align-middle">14行目だけ高くなっている（60px）</cell>
 
-    <cell address="A18" class="label">画像（元の大きさ）</cell>
-    <cell address="C18" class="border">B18に青い長方形（横長）が表示される</cell>
-    <img address="B18" src="images/logo.png"/>
+    <cell address="A15" class="border">画像（元の大きさ）</cell>
+    <cell address="C15" class="border">B18に青い長方形（横長）が表示される</cell>
+    <img address="B15" src="images/logo.png"/>
 
-    <cell address="A21" class="label">画像（幅と高さを指定）</cell>
-    <cell address="C21" class="border">B21に縦横60pxの正方形にゆがめた画像が表示される</cell>
-    <img address="B21" src="images/logo.png" width="60" height="60"/>
+    <cell address="A17" class="border">画像（幅と高さを指定）</cell>
+    <cell address="C17" class="border">B21に縦横60pxの正方形にゆがめた画像が表示される</cell>
+    <img address="B17" src="images/logo.png" width="60" height="60"/>
   </sheet>
 </component>
