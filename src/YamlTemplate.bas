@@ -11,8 +11,9 @@ Option Explicit
 '   # コメント、"…" または '…' で囲んだ値
 '
 ' 対応する口ひげ構文
-'   {{キー}}               値を入れる（& < > " ' はエスケープする）
+'   {{キー}}               一番上の値を入れる（& < > " ' はエスケープする）
 '   {{#キー}}…{{/キー}}    リストなら件数だけ繰り返す。値なら空でないときだけ表示する
+'   {{.キー}}              {{#…}}の中で、繰り返し中の項目の値を入れる
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
@@ -104,6 +105,8 @@ Private Function ParseYaml(text As String) As Object
             currentList.Add currentItem
             content = Trim(Mid(content, 2))
             If content <> "" Then AddItemValue currentItem, content, lineIndex
+        ElseIf Left(content, 1) = "-" Then
+            RaiseYamlError lineIndex, "リストの「-」の後ろには半角スペースが必要です。"
         ElseIf Left(lineText, 1) <> " " Then
             ' 字下げなし: 一番上のキー
             SplitKeyValue content, key, value, lineIndex
@@ -238,7 +241,7 @@ Private Function RenderSection(name As String, inner As String, data As Object) 
     RenderSection = result
 End Function
 
-' {{name}} を値に置き換える。リストの中ではその項目の値を先に探す
+' {{name}} を値に置き換える
 Private Function ReplaceVariables(text As String, item As Object, data As Object) As String
     Dim result As String
     Dim position As Long
@@ -263,15 +266,20 @@ Private Function ReplaceVariables(text As String, item As Object, data As Object
 End Function
 
 ' 名前に対応する値を探す。見つからなければログに残して空文字を返す
+' .で始まる名前は繰り返し中の項目から、それ以外は一番上から探す
 Private Function LookupValue(name As String, item As Object, data As Object) As String
-    If Not item Is Nothing Then
-        If item.Exists(name) Then
-            LookupValue = item(name)
-            Exit Function
-        End If
-    End If
+    Dim itemKey As String
 
-    If Left(name, 1) Like "[/^>!&{]" Then
+    If Left(name, 1) = "." Then
+        itemKey = Mid(name, 2)
+        If item Is Nothing Then
+            XmlToBook.LogProblem "{{" & name & "}}は、リストの{{#…}}の中でだけ使えます。", ""
+        ElseIf Not item.Exists(itemKey) Then
+            XmlToBook.LogProblem "リストの項目に「" & itemKey & "」がないため、空にしました。", ""
+        Else
+            LookupValue = item(itemKey)
+        End If
+    ElseIf Left(name, 1) Like "[/^>!&{]" Then
         XmlToBook.LogProblem "対応していない書き方です: {{" & name & "}}", ""
     ElseIf Not data.Exists(name) Then
         XmlToBook.LogProblem "YAMLに「" & name & "」がないため、空にしました。", ""
