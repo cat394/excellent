@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- all-features の「セルと値」のシート -->
+<component>
+  <sheet name="1.セルと値">
+    <head>
+      <column address="A" width="200"/>
+      <column address="B" width="150"/>
+      <column address="C" width="300"/>
+      <column address="H" width="0"/>
+      <row address="16" height="60"/>
+    </head>
+
+    <cell address="A1" class="font-bold">1. セルと値</cell>
+    <table address="A2">
+      <tr class="font-bold bg-[#DDEBF7] border">
+        <th>確かめること</th><th>結果</th><th>期待する結果</th>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>文字列</td><td>普通の文字</td><td>「普通の文字」と表示される</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>改行（br/）</td><td>1行目<br/>2行目</td><td>2行に分かれて表示される</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>改行（HTMLの br のまま）</td><td>1行目<br>2行目</td><td>上と同じく2行になる（読み込む前に直される）</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>nbsp（HTMLのまま）</td><td>前&nbsp;後</td><td>「前 後」と、間に空白が入る</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>type なし（数字）</td><td>42</td><td>数値の42（右寄せ）</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>type なし（= で始まる文字）</td><td>=これは文字</td><td>数式にならず「=これは文字」と表示される</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>type="text"</td><td type="text">00123</td><td>「00123」のまま（先頭の0が残る）</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>type="number"</td><td type="number">1234.5</td><td>数値の1234.5（右寄せ）</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>type="date"</td><td type="date">2026/12/19</td><td>日付の2026/12/19</td>
+      </tr>
+      <tr class="border wrap align-top">
+        <td>type="formula"</td><td type="formula">=B10*2</td><td>2469（1234.5 × 2）</td>
+      </tr>
+    </table>
+
+    <cell address="A14" class="label">範囲への書き込み</cell>
+    <cell address="B14:B15" class="border text-center">同じ値</cell>
+    <cell address="C14" class="border">B14とB15の両方に「同じ値」が入る</cell>
+
+    <cell address="A15" class="label">列幅0（非表示）</cell>
+    <cell address="H15">見えない</cell>
+    <cell address="C15" class="border">H列が非表示になっている（G列の次がI列）</cell>
+
+    <cell address="A16" class="label align-middle">行の高さ</cell>
+    <cell address="C16" class="border align-middle">16行目だけ高くなっている（60px）</cell>
+
+    <cell address="A18" class="label">画像（元の大きさ）</cell>
+    <cell address="C18" class="border">B18に青い長方形（横長）が表示される</cell>
+    <img address="B18" src="images/logo.png"/>
+
+    <cell address="A21" class="label">画像（幅と高さを指定）</cell>
+    <cell address="C21" class="border">B21に縦横60pxの正方形にゆがめた画像が表示される</cell>
+    <img address="B21" src="images/logo.png" width="60" height="60"/>
+  </sheet>
+</component>

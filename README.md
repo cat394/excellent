@@ -5,7 +5,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 ## 使い方
 
 1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込みます。
-2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。XMLはそのままブックにし、YAMLは `template` に書いたXMLに値を埋め込んでからブックにします。
+2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。YAMLは `template` に書いたXMLに値を埋め込んでからブックにします。どちらも、コンポーネントがあれば展開してからブックにします。
 3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
 
 ### 機能を確かめる
@@ -14,16 +14,17 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 | 確かめるもの | やり方 |
 |---|---|
-| XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
+| XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます（シートは `test/all-features/` のコンポーネントに分けてあります）。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
 | テンプレートの埋め込み | マクロ `CreateXml` で `test/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `test/template-test.rendered.xml` に保存します。これを `test/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
+| コンポーネント | マクロ `CreateXml` で `test/component-test.yaml` を選び、`test/component-test.rendered.xml` を `test/component-test.expected.xml` と比べます |
 | `<param>` とYAMLの照らし合わせ | マクロ `CreateXml` で `test/param-check.yaml` を選びます。わざと間違いを入れてあるので、YAMLの先頭のコメントに書いた10件が、その順にログに出ることを確かめます |
 
 `CreateXml` で作ったXMLは、そのまま `CreateBook` で選んでブックにもできます。テンプレートの書き方を変えて、どんなXMLになるかを見たいときにも使えます。
 
 | マクロ | すること |
 |---|---|
-| `CreateBook` | ボタンから呼ぶ入口。選んだXMLはそのまま、YAMLは値を埋め込んでから、ブックにします |
-| `CreateXml` | YAMLの値をテンプレートに埋め込んだXMLを、「YAMLの名前.rendered.xml」として保存します（同じ名前のファイルは上書きします） |
+| `CreateBook` | ボタンから呼ぶ入口。YAMLは値を埋め込み、コンポーネントを展開してから、ブックにします |
+| `CreateXml` | ブックは作らず、値を埋め込み、コンポーネントを展開したXMLを「選んだファイルの名前.rendered.xml」として保存します。XMLもYAMLも選べます（同じ名前のファイルは上書きします） |
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
@@ -120,7 +121,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ## テンプレートとYAML
 
-同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。テンプレートのXMLを直接選ぶと、`{{…}}` はそのまま文字として書き込まれます。
+同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。テンプレートのXMLを直接選ぶと、値がないものとして埋め込みます（`{{名前}}` は空になり、ログに残ります）。
 
 ```yaml
 # 見積書_A社.yaml
@@ -210,6 +211,55 @@ items:
 - 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
 - 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます。
 
+## コンポーネント（import）
+
+シートや表の行などを別のファイルに分け、タグとして使えます。同じ形のシートに、別の値を渡して何度でも使えます。
+
+```xml
+<!-- report.xml -->
+<workbook path="report.xlsx">
+  <head>
+    <import name="price-sheet" src="components/price-sheet.xml" />
+    …
+  </head>
+  <price-sheet title="{{ sales_title }}" company="{{ company }}" items="{{ sales_items }}" />
+  <price-sheet title="{{ cost_title }}"  company="{{ company }}" items="{{ cost_items }}" note="経費は税込" />
+</workbook>
+```
+
+```xml
+<!-- components/price-sheet.xml -->
+<component>
+  <head>
+    <param name="title" />
+    <param name="company" />
+    <param name="note" value="備考なし" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+    </param>
+  </head>
+  <sheet name="{{ title }}">
+    <cell address="A1">{{ company }} {{ title }}</cell>
+    <table address="A3">
+      {{#each items as item}}
+      <tr><td>{{ item.name }}</td><td type="number">{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+    <cell address="A10">{{ note }}</cell>
+  </sheet>
+</component>
+```
+
+- 使うコンポーネントは、`<head>` に `<import name="名前" src="ファイル" />` で書きます。`src` は `<import>` を書いたファイルのフォルダーが基準です。`name` にはハイフン(`-`)を入れます（組み込みのタグと区別するためです）。
+- コンポーネントのファイルは `<component>` で囲みます。中の `<head>` の `<param>` が、受け取る値の宣言です。渡し忘れや `type` に合わない値は、[param](#テンプレートで使う値の宣言param) と同じようにログに残します。`value` を書いた値は省略できます。
+- コンポーネントの中で使える値は、属性で渡した値だけです。YAMLの値を使うときも、属性で渡します。
+- 属性には、文字（`note="経費は税込"`）か `{{ 名前 }}` だけ（`items="{{ sales_items }}"`）を書きます。`{{ 名前 }}` ならリストもそのまま渡せます。`title="第{{ n }}期"` のように、文字と混ぜることはできません。
+- `{{#each}}` の中でも使えます（`<price-row name="{{ item.name }}" />` など）。コンポーネントの中で、さらにコンポーネントを使うこともできます。
+- タグは `<price-sheet … />` の形で書きます。中にタグは書けません。
+- `<class>` は、一番上の `<workbook>` の `<head>` に書けば、コンポーネントの中でも使えます。`<img src>` も、一番上のファイルのフォルダーが基準です。
+- `<import>` にないタグ、見つからないファイル、自分自身を使うコンポーネントは、中止します。
+
 ## クラスの別名（class）
 
 よく使うクラスの組み合わせに名前を付けられます。`<workbook>` の直下の `<head>` に書きます。
@@ -242,4 +292,5 @@ items:
 - `&nbsp;` と `<br>` は、HTMLの書き方のままでも使えます（読み込む前に `&#160;` と `<br/>` に直します）。そのほかのHTMLの文字参照（`&copy;` など）は、`&#169;` のように番号で書いてください。
 - 保存先に同じ名前のファイルがあるときは、上書きするか確認します。同じ名前のブックを開いているときは中止します。
 - 保存に失敗したときは、作成したブックを開いたままにします。
-- `CreateXml` で作ったXMLはYAMLと同じフォルダーに保存するので、テンプレートが別のフォルダーにあり、画像を使っているときは、そのXMLから作ったブックでは画像が見つかりません（YAMLから `CreateBook` で作るときは問題ありません）。
+- `CreateXml` で作ったXMLは選んだファイルと同じフォルダーに保存するので、テンプレートが別のフォルダーにあり、画像を使っているときは、そのXMLから作ったブックでは画像が見つかりません（YAMLから `CreateBook` で作るときは問題ありません）。
+- XMLの中に `{{` を文字として書くと、テンプレートの書き方として読まれます。

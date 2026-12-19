@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 表の1行。price-sheet の {{#each}} の中で使う -->
+<component>
+  <head>
+    <param name="number" type="number" />
+    <param name="name" />
+    <param name="price" type="number" />
+  </head>
+
+  <tr><td type="number">{{ number }}</td><td>{{ name }}</td><td type="number" format="#,##0">{{ price }}</td></tr>
+</component>

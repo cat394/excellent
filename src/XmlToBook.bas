@@ -15,13 +15,15 @@ Private m_problemCount As Long
 Private m_classDefinitions As Object
 
 ' ボタンから呼ぶ。選んだファイルからブックを作成する
-' XMLはそのまま、YAMLはYamlTemplate.RenderYamlでテンプレートに値を埋め込んでから、BuildBookに渡す
+' YamlTemplateモジュールで値を埋め込み、コンポーネントを展開してから、BuildBookに渡す
+' XMLを選んだときも、コンポーネントを展開するために通す（YAMLの値はないものとして埋め込む）
 Public Sub CreateBook()
     Dim sourcePath As Variant
     Dim folderPath As String
     Dim xmlText As String
     Dim imageFolder As String
     Dim reason As String
+    Dim rendered As Boolean
 
     sourcePath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.yaml;*.yml")
     If VarType(sourcePath) = vbBoolean Then Exit Sub ' キャンセルしたとき
@@ -30,20 +32,17 @@ Public Sub CreateBook()
     folderPath = Left(sourcePath, InStrRev(sourcePath, "\")) ' 保存先の基準（選んだファイルのフォルダー）
 
     If LCase(Right(sourcePath, 4)) = ".xml" Then
-        On Error GoTo Failed
-        xmlText = ReadUtf8(CStr(sourcePath))
-        On Error GoTo 0
+        rendered = YamlTemplate.RenderXml(CStr(sourcePath), xmlText, reason)
         imageFolder = folderPath
-    ElseIf Not YamlTemplate.RenderYaml(CStr(sourcePath), xmlText, imageFolder, reason) Then
+    Else
+        rendered = YamlTemplate.RenderYaml(CStr(sourcePath), xmlText, imageFolder, reason)
+    End If
+    If Not rendered Then
         Abort reason
         Exit Sub
     End If
 
     BuildBook xmlText, folderPath, imageFolder
-    Exit Sub
-
-Failed:
-    Abort "ファイルを読めませんでした: " & Err.Description
 End Sub
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
@@ -577,7 +576,7 @@ Private Function HasBorderSide(target As Range, side As Variant) As Boolean
 End Function
 
 ' <workbook><head><class name="別名" value="クラス …"/></head> を読む
-' <param>はテンプレートで使う値の宣言なので、ここでは読み飛ばす
+' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
 Private Sub LoadClassDefinitions(rootNode As Object)
     Dim node As Object
     Dim className As String
@@ -589,7 +588,7 @@ Private Sub LoadClassDefinitions(rootNode As Object)
         className = node.getAttribute("name") & ""
         value = Trim(node.getAttribute("value") & "")
 
-        If node.nodeName = "param" Then
+        If node.nodeName = "param" Or node.nodeName = "import" Then
             ' YamlTemplateモジュールで使う
         ElseIf node.nodeName <> "class" Then
             LogProblem "<workbook>の<head>には書けないタグです。", node.xml
@@ -689,7 +688,8 @@ Public Function ReadUtf8(path As String) As String
 End Function
 
 ' XMLの文字列を読み込む。読めたかどうかは、parseError.errorCodeが0かで確かめる（YamlTemplateモジュールからも使う）
-Public Function ParseXml(ByVal xmlText As String) As Object
+' keepWhiteSpaceをTrueにすると、タグの間の改行や字下げも残す
+Public Function ParseXml(ByVal xmlText As String, Optional keepWhiteSpace As Boolean = False) As Object
     Dim xml As Object
 
     ' HTMLの書き方のうち、XMLでは使えないものを直す
@@ -697,6 +697,7 @@ Public Function ParseXml(ByVal xmlText As String) As Object
 
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
     xml.async = False
+    xml.preserveWhiteSpace = keepWhiteSpace
     xml.loadXML xmlText
     Set ParseXml = xml
 End Function

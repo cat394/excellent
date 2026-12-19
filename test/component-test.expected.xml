@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントを確かめる。値は component-test.yaml から埋め込む -->
+<workbook path="component-test.xlsx">
+  <head>
+    <import name="price-sheet" src="components/price-sheet.xml" />
+
+    <param name="company" />
+    <param name="sales_title" />
+    <param name="sales_items" type="list" />
+    <param name="cost_title" />
+    <param name="cost_items" type="list" />
+
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+  </head>
+
+  <!-- 同じコンポーネントに、別の値を渡して2回使う。2回目だけ note を文字で渡す -->
+  <sheet name="売上">
+    <cell address="A1" class="font-bold">A社 売上</cell>
+    <table address="A3" class="border">
+      <tr class="t-head"><th>番号</th><th>品名</th><th>金額</th></tr>
+      
+      <tr><td type="number">0</td><td>りんご</td><td type="number" format="#,##0">1200</td></tr>
+      
+      <tr><td type="number">1</td><td>バナナ</td><td type="number" format="#,##0">800</td></tr>
+      
+    </table>
+    <cell address="A10">備考なし</cell>
+  </sheet>
+  <sheet name="経費">
+    <cell address="A1" class="font-bold">A社 経費</cell>
+    <table address="A3" class="border">
+      <tr class="t-head"><th>番号</th><th>品名</th><th>金額</th></tr>
+      
+      <tr><td type="number">0</td><td>交通費</td><td type="number" format="#,##0">500</td></tr>
+      
+    </table>
+    <cell address="A10">経費は税込</cell>
+  </sheet>
+</workbook>

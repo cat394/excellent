@@ -18,6 +18,7 @@ Option Explicit
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
+'   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
@@ -29,26 +30,38 @@ Private Const TOKEN_EACH As Long = 2      ' {{#each …}}
 Private Const TOKEN_IF As Long = 3        ' {{#if …}}
 Private Const TOKEN_ELSE As Long = 4      ' {{:else}}
 Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
+Private Const TOKEN_COMPONENT As Long = 6 ' <名前-名前 … />
 
-' テンプレートの確認用。選んだYAMLの値をテンプレートに埋め込み、「YAMLの名前.rendered.xml」として保存する
+' 埋め込み中のファイルの<import>（コンポーネントの名前 → ファイルのパス）
+Private m_imports As Object
+' 埋め込み中のファイルのパス（コンポーネントが自分自身を使っていないかを確かめる）
+Private m_renderingPaths As Object
+
+' テンプレートの確認用。選んだファイルに値を埋め込み、コンポーネントを展開して、「選んだファイルの名前.rendered.xml」として保存する
 ' ブックは作らないので、Excelへの書き込みとは別に確かめられる
 Public Sub CreateXml()
-    Dim yamlPath As Variant
+    Dim sourcePath As Variant
     Dim xmlText As String
     Dim templateFolder As String
     Dim reason As String
+    Dim rendered As Boolean
     Dim outputPath As String
 
-    yamlPath = Application.GetOpenFilename("YAMLファイル,*.yaml;*.yml")
-    If VarType(yamlPath) = vbBoolean Then Exit Sub ' キャンセルしたとき
+    sourcePath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.yaml;*.yml")
+    If VarType(sourcePath) = vbBoolean Then Exit Sub ' キャンセルしたとき
 
-    XmlToBook.StartLog CStr(yamlPath)
-    If Not RenderYaml(CStr(yamlPath), xmlText, templateFolder, reason) Then
+    XmlToBook.StartLog CStr(sourcePath)
+    If LCase(Right(sourcePath, 4)) = ".xml" Then
+        rendered = RenderXml(CStr(sourcePath), xmlText, reason)
+    Else
+        rendered = RenderYaml(CStr(sourcePath), xmlText, templateFolder, reason)
+    End If
+    If Not rendered Then
         XmlToBook.Abort reason
         Exit Sub
     End If
 
-    outputPath = Left(yamlPath, InStrRev(yamlPath, ".") - 1) & ".rendered.xml"
+    outputPath = Left(sourcePath, InStrRev(sourcePath, ".") - 1) & ".rendered.xml"
     On Error GoTo Failed
     WriteUtf8 outputPath, xmlText
     XmlToBook.Finish "XML", outputPath
@@ -65,7 +78,6 @@ Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder
     Dim fso As Object
     Dim data As Object
     Dim templatePath As String
-    Dim templateText As String
 
     On Error GoTo Failed
     Set fso = CreateObject("Scripting.FileSystemObject")
@@ -78,9 +90,7 @@ Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder
     templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(yamlPath) & "\", data(TEMPLATE_KEY))
     If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
 
-    templateText = XmlToBook.ReadUtf8(templatePath)
-    CheckParams templateText, data
-    xmlText = Render(templateText, data)
+    xmlText = RenderTemplateFile(templatePath, data)
     templateFolder = fso.GetParentFolderName(templatePath) & "\"
     RenderYaml = True
     Exit Function
@@ -91,26 +101,16 @@ End Function
 
 ' ---------------------------------------------------------------- <param>
 
-' テンプレートの<workbook><head>にある<param>と、YAMLの値を照らし合わせ、合わないものをログに残す
-' YAMLにない値は、<param>のvalueを入れる。<param>が1つもないテンプレートでは何もしない
+' <head>にある<param>と値を照らし合わせ、合わないものをログに残す
+' 値がないものは、<param>のvalueを入れる。<param>が1つもなければ何もしない
 '   <param name="名前" type="string|number|date|boolean|list" value="省略したときの値"/>
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
-Private Sub CheckParams(templateText As String, data As Object)
-    Dim xml As Object
-    Dim paramNodes As Object
-
-    Set xml = XmlToBook.ParseXml(templateText)
-    If xml.parseError.errorCode <> 0 Then
-        XmlToBook.LogProblem "テンプレートをXMLとして読めないため、<param>とYAMLの値を照らし合わせていません。", xml.parseError.srcText
-        Exit Sub
-    End If
-
-    Set paramNodes = xml.selectNodes("/workbook/head/param")
-    If paramNodes.Length > 0 Then CheckValues paramNodes, data, ""
+Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String)
+    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage
 End Sub
 
 ' paramNodesとvaluesを照らし合わせる。whereは、ログで場所を示す前置き（例: 「items」の1番目の）
-Private Sub CheckValues(paramNodes As Object, values As Object, where As String)
+Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String)
     Dim paramNode As Object
     Dim names As Object
     Dim paramName As String
@@ -133,13 +133,13 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String)
             XmlToBook.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
-            CheckValue paramNode, paramName, paramType, values(paramName), where
+            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage
         ElseIf paramType <> "list" And Not IsNull(paramNode.getAttribute("value")) Then
             names.Add paramName, True
             values.Add paramName, CStr(paramNode.getAttribute("value"))
         Else
             names.Add paramName, True
-            XmlToBook.LogProblem where & "「" & paramName & "」がYAMLにありません。", paramNode.xml
+            XmlToBook.LogProblem where & "「" & paramName & "」" & missingMessage, paramNode.xml
         End If
     Next
 
@@ -152,7 +152,7 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String)
 End Sub
 
 ' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
-Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String)
+Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String)
     Dim item As Object
     Dim itemNumber As Long
 
@@ -163,7 +163,7 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
             ' 中に<param>がないリストは、項目のキーを照らし合わせない
             For Each item In value
                 itemNumber = itemNumber + 1
-                CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の"
+                CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage
             Next
         End If
     ElseIf IsObject(value) Then
@@ -181,6 +181,159 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
         End Select
     End If
 End Sub
+
+' XMLを読み、コンポーネントを展開したXMLの文字列を返す（YAMLの値はないものとして埋め込む）
+' 進められないときはFalseを返し、理由をreasonに入れる
+Public Function RenderXml(xmlPath As String, xmlText As String, reason As String) As Boolean
+    On Error GoTo Failed
+    xmlText = RenderTemplateFile(xmlPath, NewDictionary())
+    RenderXml = True
+    Exit Function
+
+Failed:
+    reason = Err.Description
+End Function
+
+' 一番上のテンプレート(<workbook>)に値を埋め込む
+Private Function RenderTemplateFile(path As String, data As Object) As String
+    Set m_renderingPaths = NewDictionary()
+    Set m_imports = NewDictionary()
+    RenderTemplateFile = RenderFile(path, data, "workbook", "", "がYAMLにありません。")
+End Function
+
+' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（workbook か component）
+' where と missingMessage は、<param>と照らし合わせたときのログの書き方
+' コンポーネントは、<component>の<head>を除いた中身に埋め込んで返す
+Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String) As String
+    Dim text As String
+    Dim xml As Object
+    Dim node As Object
+    Dim savedImports As Object
+    Dim errorNumber As Long
+    Dim errorMessage As String
+
+    On Error GoTo Failed
+    If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
+
+    text = XmlToBook.ReadUtf8(path)
+    ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
+    Set xml = XmlToBook.ParseXml(text, True)
+
+    If rootName = "component" Then
+        If xml.parseError.errorCode <> 0 Then
+            Err.Raise ERROR_TEMPLATE, , "コンポーネントをXMLとして読めません（" & xml.parseError.Line & "行目: " & Trim(Replace(xml.parseError.reason, vbCrLf, "")) & "）"
+        End If
+        If xml.documentElement.nodeName <> "component" Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのファイルは<component>で囲んでください。"
+        text = ""
+        For Each node In xml.documentElement.childNodes
+            If node.nodeName <> "head" Then text = text & node.xml
+        Next
+        ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
+        text = TrimWhiteSpace(text)
+    ElseIf xml.parseError.errorCode <> 0 Then
+        XmlToBook.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
+    End If
+
+    Set savedImports = m_imports
+    Set m_imports = NewDictionary()
+    If xml.parseError.errorCode = 0 Then
+        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage
+        ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
+    End If
+
+    m_renderingPaths.Add LCase(path), True
+    RenderFile = Render(text, data)
+    m_renderingPaths.Remove LCase(path)
+    Set m_imports = savedImports
+    Exit Function
+
+Failed:
+    ' どのファイルの誤りかが分かるように、一番内側のファイルの名前を付けて返す
+    errorNumber = Err.Number
+    errorMessage = Err.Description
+    If InStr(errorMessage, "（ファイル: ") = 0 Then errorMessage = errorMessage & "（ファイル: " & path & "）"
+    Err.Raise errorNumber, , errorMessage
+End Function
+
+' <import name="名前-名前" src="ファイル"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
+Private Sub ReadImports(importNodes As Object, filePath As String)
+    Dim node As Object
+    Dim componentName As String
+    Dim componentPath As String
+
+    For Each node In importNodes
+        componentName = node.getAttribute("name") & ""
+        If componentName = "" Or node.getAttribute("src") & "" = "" Then
+            Err.Raise ERROR_TEMPLATE, , "<import>にはnameとsrcを書いてください: " & node.xml
+        End If
+        ' ハイフンの入った名前を、組み込みのタグ（<table>など）と区別して、コンポーネントに使う
+        If InStr(componentName, "-") = 0 Then Err.Raise ERROR_TEMPLATE, , "<import>のnameには、ハイフン(-)を入れてください: " & componentName
+        If m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<import>の「" & componentName & "」が2回あります。"
+
+        componentPath = XmlToBook.ResolvePath(Left(filePath, InStrRev(filePath, "\")), node.getAttribute("src") & "")
+        If Not CreateObject("Scripting.FileSystemObject").FileExists(componentPath) Then
+            Err.Raise ERROR_TEMPLATE, , "コンポーネントが見つかりません: " & componentPath
+        End If
+        m_imports.Add componentName, componentPath
+    Next
+End Sub
+
+' コンポーネントのタグ(<名前-名前 属性="…" />)を、そのファイルの中身に置き換える
+' 属性の値は、文字か {{ 名前 }} だけ。{{ 名前 }} なら、リストもそのまま渡す
+' コンポーネントの中で使えるのは、属性で渡した値だけ
+Private Function RenderComponent(tagText As String, data As Object, scope As Object) As String
+    Dim tag As Object
+    Dim componentName As String
+    Dim values As Object
+    Dim attribute As Object
+    Dim attributeText As String
+    Dim valueName As String
+    Dim value As Variant
+
+    Set tag = XmlToBook.ParseXml(tagText)
+    If tag.parseError.errorCode <> 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのタグを読めません: " & tagText
+    componentName = tag.documentElement.nodeName
+    If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
+
+    Set values = NewDictionary()
+    For Each attribute In tag.documentElement.Attributes
+        attributeText = Trim(attribute.Value)
+        If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
+            valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
+            If ResolveValue(valueName, data, scope, value) Then
+                values.Add attribute.Name, value
+            Else
+                XmlToBook.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attribute.Name & "には空を渡しました。", tagText
+                values.Add attribute.Name, ""
+            End If
+        ElseIf InStr(attributeText, "{{") > 0 Then
+            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attribute.Name & "=""" & attribute.Value & """"
+        Else
+            values.Add attribute.Name, attribute.Value
+        End If
+    Next
+
+    RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。")
+End Function
+
+' 前後の空白・タブ・改行を取り除く
+Private Function TrimWhiteSpace(text As String) As String
+    Const WHITE_SPACE As String = " " & vbTab & vbCr & vbLf
+    Dim first As Long
+    Dim last As Long
+
+    first = 1
+    last = Len(text)
+    Do While first <= last
+        If InStr(WHITE_SPACE, Mid(text, first, 1)) = 0 Then Exit Do
+        first = first + 1
+    Loop
+    Do While last >= first
+        If InStr(WHITE_SPACE, Mid(text, last, 1)) = 0 Then Exit Do
+        last = last - 1
+    Loop
+    TrimWhiteSpace = Mid(text, first, last - first + 1)
+End Function
 
 ' UTF-8のテキストファイルとして保存する（同じ名前のファイルは上書きする）
 ' ADODB.StreamはUTF-8の先頭にBOMを付けるので、BOMの3バイトを除いて保存する
@@ -339,31 +492,80 @@ End Function
 ' テンプレートをトークンに分け、トークンの数を返す
 ' kinds(i)はトークンの種類、texts(i)は文字列・名前・{{#each}}や{{#if}}の後ろの部分
 Private Function Tokenize(template As String, kinds() As Long, texts() As String) As Long
+    Dim position As Long
+    Dim tagStart As Long
+    Dim tagEnd As Long
+    Dim tokenCount As Long
+
+    ' コンポーネントのタグの属性には {{ }} が入るので、先にタグごと1つのトークンにする
+    position = 1
+    Do While FindComponentTag(template, position, tagStart, tagEnd)
+        TokenizeText Mid(template, position, tagStart - position), kinds, texts, tokenCount
+        AddToken kinds, texts, tokenCount, TOKEN_COMPONENT, Mid(template, tagStart, tagEnd - tagStart + 1)
+        position = tagEnd + 1
+    Loop
+    TokenizeText Mid(template, position), kinds, texts, tokenCount
+
+    Tokenize = tokenCount
+End Function
+
+' 文字列を {{…}} の前後で区切り、トークンを足していく
+Private Sub TokenizeText(text As String, kinds() As Long, texts() As String, tokenCount As Long)
     Dim pieces As Variant
     Dim index As Long
     Dim closePosition As Long
-    Dim tokenCount As Long
     Dim kind As Long
-    Dim text As String
+    Dim tagText As String
 
-    If template = "" Then Exit Function
+    If text = "" Then Exit Sub
 
     ' 「{{」で区切ると、2つ目からのかけらは必ず「タグの中身}}後ろの文字列」になる
-    pieces = Split(template, "{{")
+    pieces = Split(text, "{{")
     If pieces(0) <> "" Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, CStr(pieces(0))
 
     For index = 1 To UBound(pieces)
         closePosition = InStr(pieces(index), "}}")
         If closePosition = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません: {{" & Left(pieces(index), 30)
 
-        ClassifyTag Trim(Left(pieces(index), closePosition - 1)), kind, text
-        AddToken kinds, texts, tokenCount, kind, text
+        ClassifyTag Trim(Left(pieces(index), closePosition - 1)), kind, tagText
+        AddToken kinds, texts, tokenCount, kind, tagText
         If closePosition + 2 <= Len(pieces(index)) Then
             AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(pieces(index), closePosition + 2)
         End If
     Next
+End Sub
 
-    Tokenize = tokenCount
+' startPositionから後ろで、名前にハイフンが入ったタグ(<名前-名前 … />)を探す。コメントの中は探さない
+Private Function FindComponentTag(text As String, startPosition As Long, tagStart As Long, tagEnd As Long) As Boolean
+    Dim position As Long
+    Dim nameEnd As Long
+    Dim tagName As String
+
+    position = InStr(startPosition, text, "<")
+    Do While position > 0
+        If Mid(text, position, 4) = "<!--" Then
+            position = InStr(position, text, "-->")
+            If position = 0 Then Exit Function
+        Else
+            nameEnd = position + 1
+            Do While Mid(text, nameEnd, 1) Like "[A-Za-z0-9_-]"
+                nameEnd = nameEnd + 1
+            Loop
+            tagName = Mid(text, position + 1, nameEnd - position - 1)
+
+            If tagName Like "[A-Za-z]*-*" Then
+                tagEnd = InStr(nameEnd, text, ">")
+                If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "<" & tagName & "の「>」がありません。"
+                If Mid(text, tagEnd - 1, 1) <> "/" Then
+                    Err.Raise ERROR_TEMPLATE, , "コンポーネントは <" & tagName & " … /> の形で書いてください（中にタグは書けません）。"
+                End If
+                tagStart = position
+                FindComponentTag = True
+                Exit Function
+            End If
+        End If
+        position = InStr(position + 1, text, "<")
+    Loop
 End Function
 
 Private Sub AddToken(kinds() As Long, texts() As String, tokenCount As Long, kind As Long, text As String)
@@ -443,6 +645,10 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
                     result = result & RenderRange(kinds, texts, elsePosition + 1, endPosition, data, scope)
                 End If
                 position = endPosition + 1
+
+            Case TOKEN_COMPONENT
+                result = result & RenderComponent(texts(position), data, scope)
+                position = position + 1
 
             Case TOKEN_ELSE
                 Err.Raise ERROR_TEMPLATE, , "{{:else}}に対応する{{#if …}}がありません。"
