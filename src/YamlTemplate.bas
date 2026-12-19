@@ -285,7 +285,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     Dim tag As Object
     Dim componentName As String
     Dim values As Object
-    Dim attribute As Object
+    Dim attributeNode As Object
     Dim attributeText As String
     Dim valueName As String
     Dim value As Variant
@@ -296,20 +296,20 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
 
     Set values = NewDictionary()
-    For Each attribute In tag.documentElement.Attributes
-        attributeText = Trim(attribute.Value)
+    For Each attributeNode In tag.documentElement.Attributes
+        attributeText = Trim(attributeNode.Value)
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
             valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
             If ResolveValue(valueName, data, scope, value) Then
-                values.Add attribute.Name, value
+                values.Add attributeNode.Name, value
             Else
-                XmlToBook.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attribute.Name & "には空を渡しました。", tagText
-                values.Add attribute.Name, ""
+                XmlToBook.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeNode.Name & "には空を渡しました。", tagText
+                values.Add attributeNode.Name, ""
             End If
         ElseIf InStr(attributeText, "{{") > 0 Then
-            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attribute.Name & "=""" & attribute.Value & """"
+            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attributeNode.Name & "=""" & attributeNode.Value & """"
         Else
-            values.Add attribute.Name, attribute.Value
+            values.Add attributeNode.Name, attributeNode.Value
         End If
     Next
 
