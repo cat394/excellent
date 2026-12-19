@@ -91,7 +91,7 @@
   
       
       
-  <tr class="font-bold bg-[#DDEBF7]"><td/><td>件数</td><td type="number">3</td></tr>
+  <tr class="font-bold bg-[#DDEBF7]"><td></td><td>件数</td><td type="number">3</td></tr>
   
     </table>
     <cell address="A7">この行は表の1行下（7行目）に置かれる</cell>
