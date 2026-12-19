@@ -1,0 +1,219 @@
+Attribute VB_Name = "UnitTests"
+Option Explicit
+' マクロの一覧に出さない（RunTests から実行する）
+Option Private Module
+
+' 単体テスト。決まりごとを1つずつ、1行で確かめる
+' 開発用のブック excellent-dev.xlsm に取り込み、RunTests から実行する。結果は「テスト」シートに書く
+'
+' テストを足すときは、Test… の Sub に1行足す。Sub を新しく作ったら、RunUnitTests にも足す
+'   CheckEqual         名前, 実際の値, 期待する値
+'   CheckRender        名前, テンプレート, YAML, 期待する結果（ログに問題が出ないことも確かめる）
+'   CheckRenderProblem 名前, テンプレート, YAML, 期待する結果, ログに出る問題の一部
+'   CheckRenderError   名前, テンプレート, YAML, エラーの説明の一部
+'   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
+' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
+
+' 結果の「テスト」の列に書く、テストのまとまりの名前
+Private m_group As String
+
+Public Sub RunUnitTests()
+    ' 道具の外でエラーになっても、ほかのテストの結果は残す
+    On Error GoTo Failed
+    XmlToBook.StartLog "単体テスト"
+    TestExpression
+    TestCompare
+    TestIf
+    TestEach
+    TestText
+    TestYaml
+    TestColor
+    TestFontSize
+    Exit Sub
+
+Failed:
+    AddResult "最後まで実行できる", False, Err.Description
+End Sub
+
+' ---------------------------------------------------------------- テスト
+
+Private Sub TestExpression()
+    m_group = "式"
+    CheckRender "掛け算を先に計算する", "{{ 1 + 2 * 3 }}", "", "7"
+    CheckRender "( ) の中を先に計算する", "{{ (1 + 2) * 3 }}", "", "9"
+    CheckRender "割り算", "{{ 7 / 2 }}", "", "3.5"
+    CheckRender "余り", "{{ 7 % 3 }}", "", "1"
+    CheckRender "余りの符号は割られる数に合わせる", "{{ -7 % 3 }}", "", "-1"
+    CheckRender "YAMLの値で計算する", "{{ 番号 + 1 }}", "番号: 4", "5"
+    CheckRenderProblem "数字でない値は空にする", "{{ a + 1 }}", "a: x", "", "数字でない値"
+    CheckRenderProblem "0で割ると空にする", "{{ 1 / 0 }}", "", "", "0で割ろう"
+    CheckRenderError "最後に値がないとエラー", "{{ 1 + }}", "", "最後に値が足りません"
+    CheckRenderError ") がないとエラー", "{{ (1 + 2 }}", "", "「)」が足りません"
+End Sub
+
+Private Sub TestCompare()
+    m_group = "比べる"
+    CheckRender ">", "{{#if 3 > 2}}y{{:else}}n{{/if}}", "", "y"
+    CheckRender ">=", "{{#if 2 >= 2}}y{{:else}}n{{/if}}", "", "y"
+    CheckRender "&lt; は < として読む", "{{#if 1 &lt; 2}}y{{:else}}n{{/if}}", "", "y"
+    CheckRender "文字と比べる", "{{#if type == ""total""}}y{{:else}}n{{/if}}", "type: total", "y"
+    CheckRender "!=", "{{#if type != ""total""}}y{{:else}}n{{/if}}", "type: total", "n"
+    CheckRenderError "= が1つだとエラー", "{{#if n = 1}}y{{/if}}", "n: 1", "「==」と書いて"
+End Sub
+
+Private Sub TestIf()
+    Const CHAIN As String = "{{#if n == 1}}a{{:else if n == 2}}b{{:else if n == 3}}c{{:else}}d{{/if}}"
+
+    m_group = "if"
+    CheckRender "else if の3つ目に合う", CHAIN, "n: 3", "c"
+    CheckRender "どれにも合わないと else", CHAIN, "n: 9", "d"
+    CheckRender "no は成り立たない", "{{#if v}}y{{:else}}n{{/if}}", "v: no", "n"
+    CheckRender "false は成り立たない", "{{#if v}}y{{:else}}n{{/if}}", "v: false", "n"
+    CheckRender "値があれば成り立つ", "{{#if v}}y{{:else}}n{{/if}}", "v: x", "y"
+    CheckRender "値がなければ成り立たない", "{{#if v}}y{{:else}}n{{/if}}", "", "n"
+End Sub
+
+Private Sub TestEach()
+    Dim items As String
+
+    m_group = "each"
+    items = "items:" & vbLf & "  - name: A" & vbLf & "  - name: B" & vbLf & "  - name: C"
+    CheckRender "項目と番号", "{{#each items as item, i}}{{i}}{{item.name}},{{/each}}", items, "0A,1B,2C,"
+    CheckRender "件数", "{{items.length}}", items, "3"
+    CheckRender "偶数と奇数", "{{#each items as item, i}}{{#if i % 2 == 0}}e{{:else}}o{{/if}}{{/each}}", items, "eoe"
+End Sub
+
+Private Sub TestText()
+    m_group = "文字"
+    CheckRender "記号をエスケープする", "{{v}}", "v: ""a<b&c""", "a&lt;b&amp;c"
+    CheckRender "{{ }} の内側の空白は無視する", "{{ v }}", "v: 1", "1"
+    CheckRender "コメントの中は埋め込まない", "a<!-- {{x}} -->b", "", "ab"
+    CheckRenderProblem "値がないと空にする", "{{x}}", "", "", "値がないため"
+End Sub
+
+Private Sub TestYaml()
+    m_group = "YAML"
+    CheckRender "# の後ろはコメント", "{{v}}", "v: a # c", "a"
+    CheckRender """ で囲むと # も値になる", "{{v}}", "v: ""a # b""", "a # b"
+End Sub
+
+Private Sub TestColor()
+    Dim reason As String
+
+    m_group = "色"
+    CheckEqual "#FF0000 は赤", XmlToBook.ConvertColor("[#FF0000]"), RGB(255, 0, 0)
+    CheckEqual "小文字も読める", XmlToBook.ConvertColor("[#ddebf7]"), RGB(&HDD, &HEB, &HF7)
+
+    On Error Resume Next
+    XmlToBook.ConvertColor "[#F00]"
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError "3桁はエラー", reason, "6桁"
+End Sub
+
+Private Sub TestFontSize()
+    Dim reason As String
+
+    m_group = "文字の大きさ"
+    CheckEqual "16px は 12 ポイント", XmlToBook.ConvertFontSize("[16px]"), 12
+
+    On Error Resume Next
+    XmlToBook.ConvertFontSize "[1px]"
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError "1px は小さすぎてエラー", reason, "2pxから"
+
+    On Error Resume Next
+    XmlToBook.ConvertFontSize "[bigpx]"
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError "数値でないとエラー", reason, "数値とpx"
+End Sub
+
+' ---------------------------------------------------------------- 確かめる道具
+
+Private Sub CheckEqual(testName As String, actual As Variant, expected As Variant)
+    If actual = expected Then
+        AddResult testName, True, ""
+    Else
+        AddResult testName, False, "結果: " & actual & vbLf & "期待: " & expected
+    End If
+End Sub
+
+Private Sub CheckRender(testName As String, template As String, yamlText As String, expected As String)
+    Dim actual As String
+    Dim problems As String
+    Dim reason As String
+
+    If Not TryRender(template, yamlText, actual, problems, reason) Then
+        AddResult testName, False, "エラーになりました: " & reason
+    ElseIf actual <> expected Then
+        AddResult testName, False, "結果: " & actual & vbLf & "期待: " & expected
+    ElseIf problems <> "" Then
+        AddResult testName, False, "ログに問題が出ました: " & problems
+    Else
+        AddResult testName, True, ""
+    End If
+End Sub
+
+Private Sub CheckRenderProblem(testName As String, template As String, yamlText As String, expected As String, problemPart As String)
+    Dim actual As String
+    Dim problems As String
+    Dim reason As String
+
+    If Not TryRender(template, yamlText, actual, problems, reason) Then
+        AddResult testName, False, "エラーになりました: " & reason
+    ElseIf actual <> expected Then
+        AddResult testName, False, "結果: " & actual & vbLf & "期待: " & expected
+    ElseIf InStr(problems, problemPart) = 0 Then
+        AddResult testName, False, "ログに「" & problemPart & "」が出ませんでした。出た問題: " & problems
+    Else
+        AddResult testName, True, ""
+    End If
+End Sub
+
+Private Sub CheckRenderError(testName As String, template As String, yamlText As String, reasonPart As String)
+    Dim actual As String
+    Dim problems As String
+    Dim reason As String
+
+    If TryRender(template, yamlText, actual, problems, reason) Then
+        AddResult testName, False, "エラーになりませんでした。結果: " & actual
+    Else
+        CheckError testName, reason, reasonPart
+    End If
+End Sub
+
+Private Sub CheckError(testName As String, reason As String, reasonPart As String)
+    If reason = "" Then
+        AddResult testName, False, "エラーになりませんでした。"
+    ElseIf InStr(reason, reasonPart) = 0 Then
+        AddResult testName, False, "エラーの説明に「" & reasonPart & "」がありません: " & reason
+    Else
+        AddResult testName, True, ""
+    End If
+End Sub
+
+' テンプレートに値を埋め込み、終わればTrueを返す
+' この埋め込みでログに出た問題を problems に、エラーになったときはその説明を reason に入れる
+Private Function TryRender(template As String, yamlText As String, actual As String, problems As String, reason As String) As Boolean
+    Dim firstIndex As Long
+    Dim index As Long
+    Dim messages As Collection
+
+    firstIndex = XmlToBook.ProblemCount() + 1
+    On Error Resume Next
+    actual = YamlTemplate.RenderText(template, yamlText)
+    reason = Err.Description
+    TryRender = (Err.Number = 0)
+    On Error GoTo 0
+
+    Set messages = XmlToBook.ProblemMessages()
+    For index = firstIndex To messages.Count
+        problems = problems & messages(index) & vbLf
+    Next
+End Function
+
+Private Sub AddResult(testName As String, passed As Boolean, detail As String)
+    TestRunner.AddUnitResult m_group, testName, passed, detail
+End Sub

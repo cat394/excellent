@@ -649,6 +649,18 @@ End Function
 
 ' ---------------------------------------------------------------- テンプレート
 
+' 文字列のテンプレートに、文字列のYAMLの値を埋め込んで返す（単体テストで使う）
+' ファイルは使わないので、<head>の<param>、<import>、<class>、<var>は読まない。コメントは取り除く
+' 書き方の誤りはエラーにし、値がないなどの問題はログに残す（ファイルから埋め込むときと同じ）
+Public Function RenderText(template As String, yamlText As String) As String
+    Set m_renderingPaths = NewDictionary()
+    Set m_imports = NewDictionary()
+    Set m_bookClasses = NewDictionary()
+    Set m_scopedDefinitions = NewDictionary()
+    Set m_componentOutputs = Nothing
+    RenderText = Render(RemoveComments(template), ParseYaml(yamlText))
+End Function
+
 ' テンプレートを {{…}} の前後で区切り、トークンの並びにしてから埋め込む
 Private Function Render(template As String, data As Object) As String
     Dim kinds() As Long
