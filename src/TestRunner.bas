@@ -1,19 +1,20 @@
 Attribute VB_Name = "TestRunner"
 Option Explicit
 
-' test フォルダーのテストをまとめて実行し、結果を「テスト」シートに一覧にする
-' test の下のフォルダーが1つのテスト。フォルダーと同じ名前のファイルで、するテストを決める
+' テストフォルダーのテストをまとめて実行し、結果を「テスト」シートに一覧にする
+' 開発用のブック excellent-dev.xlsm に取り込んで使う
+' テストフォルダーの下のフォルダーが1つのテスト。フォルダーと同じ名前のファイルで、するテストを決める
 '   名前.yaml と 名前.expected.xml: 値を埋め込んだXMLを比べる（名前.rendered.xml も保存する）
 '   名前.yaml と 名前.expected.txt: ログに出た問題を、書いた順と比べる
 '   名前.xml（名前.yaml がない）: ブックを作り、問題が0件かを確かめる。見た目は、できたブックで見比べる
-' どのプロジェクトの test を使うかは、「メニュー」シートの「テストするプロジェクト」（名前 TestProjectFolder）に書く
-' 空のときは、このブックと同じフォルダー（このリポジトリ）の test を使う
+' テストフォルダーは、「メニュー」シートの「テストフォルダー」（名前 TestFolder）に書く
+' 空のときは、このブックと同じフォルダーの test を使う
 
 Private Const RESULT_SHEET_NAME As String = "テスト"
 Private Const STATUS_OK As String = "OK"
 Private Const STATUS_NG As String = "NG"
 Private Const STATUS_CHECK As String = "目で確認"
-Private Const PROJECT_FOLDER_NAME As String = "TestProjectFolder"
+Private Const TEST_FOLDER_NAME As String = "TestFolder"
 
 Private m_sheet As Worksheet
 Private m_row As Long
@@ -28,10 +29,10 @@ Public Sub RunTests()
     Dim previousScreenUpdating As Boolean
 
     Set fso = CreateObject("Scripting.FileSystemObject")
-    testFolder = GetProjectFolder() & "\test\"
+    testFolder = GetTestFolder() & "\"
     If Not fso.FolderExists(testFolder) Then
-        MsgBox "test フォルダーが見つかりません: " & testFolder & vbLf & _
-               "「メニュー」シートの「テストするプロジェクト」に、test フォルダーがあるフォルダーのパスを書いてください。" & vbLf & _
+        MsgBox "テストフォルダーが見つかりません: " & testFolder & vbLf & _
+               "「メニュー」シートの「テストフォルダー」に、テストのフォルダーのパスを書いてください。" & vbLf & _
                "空のときは、このブックと同じフォルダーの test を使います。", vbExclamation
         Exit Sub
     End If
@@ -66,19 +67,19 @@ Public Sub RunTests()
     End If
 End Sub
 
-' テストするプロジェクトのフォルダーを返す（最後の \ は付けない）
-' 「テストするプロジェクト」のセルが空なら、このブックのフォルダーを返す
+' テストフォルダーのパスを返す（最後の \ は付けない）
+' 「テストフォルダー」のセルが空なら、このブックと同じフォルダーの test を返す
 ' エクスプローラーの「パスのコピー」で付く前後の " は外す
-Private Function GetProjectFolder() As String
+Private Function GetTestFolder() As String
     Dim folderPath As String
 
     On Error Resume Next
-    folderPath = ThisWorkbook.Names(PROJECT_FOLDER_NAME).RefersToRange.Value & ""
+    folderPath = ThisWorkbook.Names(TEST_FOLDER_NAME).RefersToRange.Value & ""
     On Error GoTo 0
     folderPath = Trim(Replace(folderPath, """", ""))
-    If folderPath = "" Then folderPath = ThisWorkbook.Path
+    If folderPath = "" Then folderPath = ThisWorkbook.Path & "\test"
     If Right(folderPath, 1) = "\" Then folderPath = Left(folderPath, Len(folderPath) - 1)
-    GetProjectFolder = folderPath
+    GetTestFolder = folderPath
 End Function
 
 ' フォルダーにあるファイルで、するテストを決める
