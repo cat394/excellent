@@ -4,11 +4,11 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ## 使い方
 
-1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` を取り込みます。
-2. マクロ `CreateBook` を実行し、XMLファイルを選びます。
+1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込みます。
+2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。XMLはそのままブックにし、YAMLは `template` に書いたXMLに値を埋め込んでからブックにします。
 3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
 
-サンプルは `samples/sample.xml` です。
+サンプルは `samples/sample.xml`（XMLをそのままブックにする例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
@@ -36,15 +36,15 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 | タグ | 属性 | 説明 |
 |---|---|---|
-| `<workbook>` | `path`(必須) | 保存先。相対パスはXMLファイルのフォルダーが基準。拡張子を省くと `.xlsx` を付けます |
-| `<sheet>` | `name`(必須) | シート名。使えない文字・31文字超え・重複などがあると「シート名が不正です」と表示し、ブックを作らずに中止します |
+| `<workbook>` | `path`(必須) | 保存先。相対パスは選んだファイル（XMLかYAML）のフォルダーが基準。拡張子を省くと `.xlsx` を付けます |
+| `<sheet>` | `name`(必須) | シート名。Excelが受け付けない名前（使えない文字、31文字超え、重複など）のときは「シート名が不正です」と表示し、ブックを保存せずに中止します |
 | `<head><column>` | `address`, `width` | 列幅をピクセルで指定 |
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
 | `<cell>` | `address`, `type`, `class` | 1つのセル。`<br/>` で改行 |
 | `<table>` | `address`, `class` | 左上のセルから表を書き込みます。中には `<tr>` を直接書きます（`<thead>` / `<tbody>` は使えません） |
 | `<tr>` | `class` | 行 |
 | `<th>` / `<td>` | `type`, `class` | セル |
-| `<img>` | `address`, `src`(必須), `width`, `height` | 画像。`src` はXMLファイルのフォルダーが基準。幅か高さの片方だけなら縦横比を保ちます |
+| `<img>` | `address`, `src`(必須), `width`, `height` | 画像。`src` はXML（テンプレート）のフォルダーが基準。幅か高さの片方だけなら縦横比を保ちます |
 
 ### type属性
 
@@ -69,9 +69,98 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 表のスタイルは「表全体 → 行 → セル」の順に適用され、内側の指定が優先されます。
 
+## テンプレートとYAML
+
+同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。テンプレートのXMLを直接選ぶと、`{{…}}` はそのまま文字として書き込まれます。
+
+```yaml
+# estimate_a.yaml
+template: estimate.xml
+file: 見積書_A社
+customer: 株式会社A
+note: 納期は受注後2週間
+items:
+  - name: 部品A
+    price: 1200
+  - name: 部品B
+    price: 800
+```
+
+```xml
+<!-- estimate.xml -->
+<workbook path="{{file}}.xlsx">
+  <sheet name="見積書">
+    <cell address="A1">{{customer}} 御中</cell>
+    <table address="A3">
+      <tr><th>No</th><th>品名</th><th>単価</th></tr>
+      {{#each items as item, index}}
+      <tr><td type="number">{{index}}</td><td>{{item.name}}</td><td type="number">{{item.price}}</td></tr>
+      {{/each}}
+    </table>
+    {{#if note}}<cell address="A10">備考: {{note}}</cell>{{/if}}
+  </sheet>
+</workbook>
+```
+
+### YAMLに書ける内容
+
+| YAML | 説明 |
+|---|---|
+| `キー: 値` | 1つの値 |
+| `キー:` の下に `- キー: 値` | リスト（表の行など）。項目の2つ目以降のキーは、`-` の後ろの位置にそろえて字下げします |
+| `# …` | コメント |
+| `"…"` / `'…'` | 値に `: ` や ` #` を含めるときは引用符で囲みます |
+
+値はすべて文字列として扱います。数値や日付として書き込むときは、テンプレート側で `type` 属性を付けます。2段以上の入れ子、複数行の値（`|`）、`[a, b]` の形などは使えません。
+
+### テンプレートに書ける内容
+
+| テンプレート | 説明 |
+|---|---|
+| `{{名前}}` | 値を入れます。`&` や `<` は自動でエスケープします |
+| `{{#each リスト as 名前}}…{{/each}}` | リストの件数だけ繰り返します。中では `{{名前.キー}}` で項目の値を使えます |
+| `{{#each リスト as 名前, 番号}}…{{/each}}` | 繰り返しの番号（0から）も、中で `{{番号}}` として使えます |
+| `{{#if 名前}}…{{:else}}…{{/if}}` | 値があるときは前半を、ないときは `{{:else}}` の後ろを出力します。`{{:else}}` は省略できます |
+
+- `{{#if}}` では、値がない、空、空のリスト、`false`、`no` のときを「ない」とみなします。`0` は「ある」とみなします。
+- `{{#if item.note}}` のように、`{{#each}}` で付けた名前の項目も条件に使えます。
+- `{{#each}}` と `{{#if}}` は入れ子にできます。入れ子の `{{#each}}` には、外側と別の名前を付けてください。
+- `as` で付けた名前は、その `{{#each}}` の中では、一番上の同じ名前の値より優先されます。
+- `{{ #each items as item }}` のように、`{{` `}}` の内側にはスペースを入れられます。
+- 値がないときは空にして、ログに残します。閉じタグの間違いなど、テンプレートの書き方の誤りは中止します。
+- テンプレートの場所はYAMLファイルのフォルダーが基準です。`<workbook path>` もYAMLファイルのフォルダーが基準で、`<img src>` はテンプレートのフォルダーが基準です。
+- 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
+- 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます（`samples/estimate.xml` を参照）。
+
+## クラスの別名（def-class）
+
+よく使うクラスの組み合わせに名前を付けられます。`<workbook>` の直下の `<head>` に書きます。
+
+```xml
+<workbook path="fruits.xlsx">
+    <head>
+        <def-class name="t-head" value="font-bold text-center bg-[#DDEBF7] border" />
+        <def-class name="color-red" value="text-[#C00000]" />
+        <def-class name="color-yellow" value="text-[#BF8F00]" />
+    </head>
+    <sheet name="hello">
+        <table address="B4">
+            <tr><th class="t-head">Name</th><th class="t-head">Color</th></tr>
+            {{#each fruits as fruit}}
+            <tr><td>{{fruit.name}}</td><td class="color-{{fruit.color}}">{{fruit.color}}</td></tr>
+            {{/each}}
+        </table>
+    </sheet>
+</workbook>
+```
+
+- `class="t-head border"` のように、別名と元からあるクラスを並べて書けます。並べた順に適用されるので、後ろに書いたクラスが優先されます。
+- `class="color-{{fruit.color}}"` のように、値から別名を作ると、値ごとに見た目を変えられます。定義していない名前になったときは、ログに残します。
+- 別名の `value` の中に、別の別名は書けません。
+
 ## 注意点
 
-- XMLなので、`&nbsp;` などのHTMLの文字参照は使えません（`&#160;` と書きます）。`<br>` は `<br/>` と書きます。構文エラーのときは、よくある原因をログにヒントとして出します。
-- Shift_JISで保存したファイルは、1行目に `<?xml version="1.0" encoding="Shift_JIS"?>` と書いてください。
+- YAMLとテンプレート(XML)は、どちらもUTF-8で保存してください（XMLの `encoding` の指定は使いません）。
+- `&nbsp;` と `<br>` は、HTMLの書き方のままでも使えます（読み込む前に `&#160;` と `<br/>` に直します）。そのほかのHTMLの文字参照（`&copy;` など）は、`&#169;` のように番号で書いてください。
 - 保存先に同じ名前のファイルがあるときは、上書きするか確認します。同じ名前のブックを開いているときは中止します。
 - 保存に失敗したときは、作成したブックを開いたままにします。

@@ -1,0 +1,14 @@
+# 見積書のデータ。CreateBookでこのファイルを選ぶと、templateのファイルに値を埋め込みます
+template: estimate.xml
+file: 見積書_A社
+title: 御見積書
+date: 2026/12/19
+customer: 株式会社A & B   # & や < はそのまま書けます
+note: "納期: 受注後2週間"  # 「: 」を含む値は引用符で囲みます
+items:
+  - name: 部品A
+    price: 1200
+    qty: 3
+  - name: 部品B
+    price: 800
+    qty: 5
