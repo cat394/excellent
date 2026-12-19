@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<workbook path="{{ file }}.xlsx">
+<!-- スタイルの機能を確かめる（テンプレートは使わない）。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
+<workbook path="all-features.xlsx">
   <head>
     <def-class name="label" value="font-bold bg-[#F2F2F2] border" />
     <def-class name="cell" value="border wrap align-top" />
@@ -186,52 +187,5 @@
       <tr class="font-bold border-t border-double"><td>計</td><td></td><td type="formula">=SUM(D46:D47)</td></tr>
     </table>
     <cell address="F45">細い格子、中くらいの外枠、見出しの下が中くらい、合計の上が二重線。合計は30</cell>
-  </sheet>
-
-  <!-- ================================================================ 4. テンプレート -->
-  <sheet name="{{ sheet_title }}">
-    <head>
-      <column address="A" width="230"/>
-      <column address="B" width="200"/>
-      <column address="C" width="330"/>
-    </head>
-
-    <cell address="A1" class="font-bold">4. テンプレート（YAMLの値を埋め込む）</cell>
-    <table address="A3" class="border">
-      <tr class="font-bold bg-[#DDEBF7]"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
-      <tr><td>シート名を値から作る</td><td>このシート</td><td>シート名が「4.テンプレート」になっている</td></tr>
-      <tr><td>値（前後にスペースあり）</td><td>{{ title }}</td><td>「機能の確認」</td></tr>
-      <tr><td>値（スペースなし）</td><td>{{title}}</td><td>「機能の確認」</td></tr>
-      <tr><td>エスケープ（&amp; と &lt;）</td><td>{{ company }}</td><td>「A&amp;B &lt;株式会社&gt;」</td></tr>
-      <tr><td>引用符の値（「: 」と「 #」を含む）</td><td>{{ note }}</td><td>「納期: 2週間 # 予定」</td></tr>
-      <tr><td>シングルクォートの値</td><td>{{ quoted }}</td><td>「シングルクォートの値」</td></tr>
-      <tr><td>if（yes）</td><td>{{#if flag_yes}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
-      <tr><td>if（no）</td><td>{{#if flag_no}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
-      <tr><td>if（false）</td><td>{{#if flag_false}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
-      <tr><td>if（空の値）</td><td>{{#if flag_empty}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
-      <tr><td>if（0）</td><td>{{#if flag_zero}}表示{{:else}}非表示{{/if}}</td><td>「表示」（0は「ある」とみなす）</td></tr>
-      <tr><td>if（YAMLにないキー）</td><td>{{#if no_such_key}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
-      <tr><td>if（中身のあるリスト）</td><td>{{#if items}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
-      <tr><td>if（空のリスト）</td><td>{{#if empty_list}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
-      <tr><td>if（else なし）</td><td>前{{#if flag_no}}ここは出ない{{/if}}後</td><td>「前後」</td></tr>
-      <tr><td>each（字下げなしのリスト）</td><td>{{#each sizes as size}}{{ size.label }}{{/each}}</td><td>「SML」</td></tr>
-      <tr><td>each（空のリスト）</td><td>[{{#each empty_list as x}}出ない{{/each}}]</td><td>「[]」</td></tr>
-    </table>
-
-    <cell address="A23" class="font-bold">each（番号・入れ子・if・値からクラス名）</cell>
-    <table address="A24" class="border">
-      <tr class="font-bold bg-[#DDEBF7]"><th>番号 / 品名</th><th>サイズ（入れ子のeach）</th><th>状態 / 備考（if と値からクラス名）</th></tr>
-      {{#each items as item, index}}
-      <tr>
-        <td>{{ index }}: {{ item.name }}（{{ item.price }}円）</td>
-        <td>{{#each sizes as size, sizeIndex}}{{ sizeIndex }}{{ size.label }} {{/each}}</td>
-        <td class="status-{{ item.status }}">{{ item.status }} / {{#if item.memo}}{{ item.memo }}{{:else}}備考なし{{/if}}</td>
-      </tr>
-      {{/each}}
-    </table>
-    <cell address="A28">期待する結果:</cell>
-    <cell address="A29">・1行目「0: りんご（120円）」「0S 1M 2L」「ok / 青森産」（緑の背景）</cell>
-    <cell address="A30">・2行目「1: バナナ（80円）」「0S 1M 2L」「ng / 備考なし」（赤の背景）</cell>
-    <cell address="A32" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
   </sheet>
 </workbook>

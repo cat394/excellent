@@ -14,13 +14,41 @@ Private m_problemCount As Long
 ' <def-class>で定義したクラスの別名 → 元のクラス
 Private m_classDefinitions As Object
 
-' 選択したファイルからブックを作成する
-' XMLはそのまま読み、YAMLはtemplateで指定したテンプレートに値を埋め込んでから読む
+' ボタンから呼ぶ。選んだファイルからブックを作成する
+' XMLはそのまま、YAMLはYamlTemplate.RenderYamlでテンプレートに値を埋め込んでから、BuildBookに渡す
 Public Sub CreateBook()
-    Dim textPath As Variant
+    Dim sourcePath As Variant
     Dim folderPath As String
-    Dim imageFolder As String
     Dim xmlText As String
+    Dim imageFolder As String
+    Dim reason As String
+
+    sourcePath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.yaml;*.yml")
+    If VarType(sourcePath) = vbBoolean Then Exit Sub ' キャンセルしたとき
+
+    StartLog CStr(sourcePath)
+    folderPath = Left(sourcePath, InStrRev(sourcePath, "\")) ' 保存先の基準（選んだファイルのフォルダー）
+
+    If LCase(Right(sourcePath, 4)) = ".xml" Then
+        On Error GoTo Failed
+        xmlText = ReadUtf8(CStr(sourcePath))
+        On Error GoTo 0
+        imageFolder = folderPath
+    ElseIf Not YamlTemplate.RenderYaml(CStr(sourcePath), xmlText, imageFolder, reason) Then
+        Abort reason
+        Exit Sub
+    End If
+
+    BuildBook xmlText, folderPath, imageFolder
+    Exit Sub
+
+Failed:
+    Abort "ファイルを読めませんでした: " & Err.Description
+End Sub
+
+' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
+' saveFolderは<workbook>のpath、imageFolderは<img>のsrcの基準（どちらも末尾は\）
+Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder As String)
     Dim xml As Object
     Dim rootNode As Object
     Dim sheetNodes As Object
@@ -33,21 +61,8 @@ Public Sub CreateBook()
     Dim previousAlerts As Boolean
     Dim saveError As String
 
-    textPath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.yaml;*.yml")
-    If VarType(textPath) = vbBoolean Then Exit Sub ' キャンセルしたとき
-
-    m_problemCount = 0
-    folderPath = Left(textPath, InStrRev(textPath, "\")) ' 保存先の基準（選んだファイルのフォルダー）
-    WriteLog "開始", CStr(textPath)
-
-    ' imageFolderには、テンプレート(XML)のフォルダーが入る
-    If Not ReadSource(CStr(textPath), xmlText, imageFolder, reason) Then
-        Abort reason
-        Exit Sub
-    End If
-
     ' HTMLの書き方のうち、XMLでは使えないものを直す
-    xmlText = Replace(Replace(xmlText, "&nbsp;", "&#160;"), "<br>", "<br/>")
+    xmlText = Replace(Replace(RemoveXmlDeclaration(xmlText), "&nbsp;", "&#160;"), "<br>", "<br/>")
 
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
     xml.async = False
@@ -74,7 +89,7 @@ Public Sub CreateBook()
         Exit Sub
     End If
 
-    If Not PrepareSavePath(rootNode, folderPath, savePath, reason) Then
+    If Not PrepareSavePath(rootNode, saveFolder, savePath, reason) Then
         Abort reason
         Exit Sub
     End If
@@ -129,11 +144,11 @@ Public Sub CreateBook()
         Exit Sub
     End If
 
-    Finish savePath
+    Finish "ブック", savePath
     Exit Sub
 
 Fatal:
-    LogProblem "想定外のエラー: " & Err.Description, CStr(textPath)
+    LogProblem "想定外のエラー: " & Err.Description, savePath
     Abort "想定外のエラーのため、途中で中止しました。" & vbLf & _
           "作成途中のブックは保存せずに開いたままにしています。"
 End Sub
@@ -658,6 +673,31 @@ Private Sub InsertImage(target As Range, node As Object, imageFolder As String)
     If pixelHeight <> "" Then image.Height = CDbl(pixelHeight) * POINTS_PER_PIXEL
 End Sub
 
+' UTF-8のテキストファイルを読む（YamlTemplateモジュールからも使う）
+Public Function ReadUtf8(path As String) As String
+    Dim text As String
+
+    With CreateObject("ADODB.Stream")
+        .Type = 2 ' テキスト
+        .Charset = "UTF-8"
+        .Open
+        .LoadFromFile path
+        text = .ReadText
+        .Close
+    End With
+    If Left(text, 1) = ChrW(&HFEFF) Then text = Mid(text, 2) ' BOM
+    ReadUtf8 = text
+End Function
+
+' 文字列から読み込むときは文字コードの指定が不要で、残すとエラーになることがあるので取り除く
+Private Function RemoveXmlDeclaration(text As String) As String
+    If Left(text, 5) = "<?xml" Then
+        RemoveXmlDeclaration = Mid(text, InStr(text, "?>") + 2)
+    Else
+        RemoveXmlDeclaration = text
+    End If
+End Function
+
 ' 相対パスをbaseFolder(末尾は\)を基準にした絶対パスにする（YamlTemplateモジュールからも使う）
 Public Function ResolvePath(baseFolder As String, ByVal path As String) As String
     If Not (Mid(path, 2, 1) = ":" Or Left(path, 2) = "\\") Then path = baseFolder & path
@@ -665,22 +705,28 @@ Public Function ResolvePath(baseFolder As String, ByVal path As String) As Strin
 End Function
 
 
-' 中止したことを記録して、ユーザーに知らせる
-Private Sub Abort(reason As String)
+' 問題の件数を0に戻し、開始を記録する（YamlTemplateモジュールからも使う）
+Public Sub StartLog(sourcePath As String)
+    m_problemCount = 0
+    WriteLog "開始", sourcePath
+End Sub
+
+' 中止したことを記録して、ユーザーに知らせる（YamlTemplateモジュールからも使う）
+Public Sub Abort(reason As String)
     WriteLog "中止", reason
     SaveLog
     MsgBox reason & vbLf & vbLf & "詳しくは「" & LOG_SHEET_NAME & "」シートを見てください。", vbExclamation
 End Sub
 
-' 完了したことを記録して、ユーザーに知らせる
-Private Sub Finish(savePath As String)
+' 完了したことを記録して、ユーザーに知らせる。whatは作成したもの（ブック、XML）（YamlTemplateモジュールからも使う）
+Public Sub Finish(what As String, savePath As String)
     WriteLog "終了", savePath & "（問題 " & m_problemCount & " 件）"
     SaveLog
 
     If m_problemCount = 0 Then
-        MsgBox "ブックを作成しました。" & vbLf & savePath, vbInformation
+        MsgBox what & "を作成しました。" & vbLf & savePath, vbInformation
     Else
-        MsgBox "ブックを作成しましたが、問題が " & m_problemCount & " 件ありました。" & vbLf & _
+        MsgBox what & "を作成しましたが、問題が " & m_problemCount & " 件ありました。" & vbLf & _
                "「" & LOG_SHEET_NAME & "」シートを確認してください。" & vbLf & savePath, vbExclamation
     End If
 End Sub

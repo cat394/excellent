@@ -1,3 +1,5 @@
 # サンプルから作られたブック
 samples/*.xlsx
 ~$*
+# CreateXml で作られたXML
+samples/*.rendered.xml

@@ -30,10 +30,38 @@ Private Const TOKEN_IF As Long = 3        ' {{#if …}}
 Private Const TOKEN_ELSE As Long = 4      ' {{:else}}
 Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 
-' 選んだファイルを読み、XMLの文字列を返す。templateFolderには、XML(テンプレート)のフォルダーを入れる
-' YAMLなら、templateで指定したテンプレートに値を埋め込む。XMLなら、そのまま読む
+' テンプレートの確認用。選んだYAMLの値をテンプレートに埋め込み、「YAMLの名前.rendered.xml」として保存する
+' ブックは作らないので、Excelへの書き込みとは別に確かめられる
+Public Sub CreateXml()
+    Dim yamlPath As Variant
+    Dim xmlText As String
+    Dim templateFolder As String
+    Dim reason As String
+    Dim outputPath As String
+
+    yamlPath = Application.GetOpenFilename("YAMLファイル,*.yaml;*.yml")
+    If VarType(yamlPath) = vbBoolean Then Exit Sub ' キャンセルしたとき
+
+    XmlToBook.StartLog CStr(yamlPath)
+    If Not RenderYaml(CStr(yamlPath), xmlText, templateFolder, reason) Then
+        XmlToBook.Abort reason
+        Exit Sub
+    End If
+
+    outputPath = Left(yamlPath, InStrRev(yamlPath, ".") - 1) & ".rendered.xml"
+    On Error GoTo Failed
+    WriteUtf8 outputPath, xmlText
+    XmlToBook.Finish "XML", outputPath
+    Exit Sub
+
+Failed:
+    XmlToBook.Abort "XMLを保存できませんでした: " & Err.Description
+End Sub
+
+' YAMLを読み、templateで指定したテンプレートに値を埋め込んだXMLの文字列を返す
+' templateFolderには、テンプレートのフォルダー（画像の場所の基準）を入れる
 ' 進められないときはFalseを返し、理由をreasonに入れる
-Public Function ReadSource(sourcePath As String, xmlText As String, templateFolder As String, reason As String) As Boolean
+Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder As String, reason As String) As Boolean
     Dim fso As Object
     Dim data As Object
     Dim templatePath As String
@@ -41,51 +69,34 @@ Public Function ReadSource(sourcePath As String, xmlText As String, templateFold
     On Error GoTo Failed
     Set fso = CreateObject("Scripting.FileSystemObject")
 
-    If LCase(fso.GetExtensionName(sourcePath)) = "xml" Then
-        templatePath = sourcePath
-        xmlText = RemoveXmlDeclaration(ReadUtf8(sourcePath))
-    Else
-        Set data = ParseYaml(ReadUtf8(sourcePath))
-        If Not data.Exists(TEMPLATE_KEY) Then Err.Raise ERROR_TEMPLATE, , "YAMLに" & TEMPLATE_KEY & "がありません。"
-        If IsObject(data(TEMPLATE_KEY)) Then Err.Raise ERROR_TEMPLATE, , TEMPLATE_KEY & "にはファイル名を書いてください。"
+    Set data = ParseYaml(XmlToBook.ReadUtf8(yamlPath))
+    If Not data.Exists(TEMPLATE_KEY) Then Err.Raise ERROR_TEMPLATE, , "YAMLに" & TEMPLATE_KEY & "がありません。"
+    If IsObject(data(TEMPLATE_KEY)) Then Err.Raise ERROR_TEMPLATE, , TEMPLATE_KEY & "にはファイル名を書いてください。"
 
-        ' テンプレートの場所は、YAMLファイルのフォルダーが基準
-        templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(sourcePath) & "\", data(TEMPLATE_KEY))
-        If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
-        xmlText = Render(RemoveXmlDeclaration(ReadUtf8(templatePath)), data)
-    End If
+    ' テンプレートの場所は、YAMLファイルのフォルダーが基準
+    templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(yamlPath) & "\", data(TEMPLATE_KEY))
+    If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
+
+    xmlText = Render(XmlToBook.ReadUtf8(templatePath), data)
     templateFolder = fso.GetParentFolderName(templatePath) & "\"
-    ReadSource = True
+    RenderYaml = True
     Exit Function
 
 Failed:
     reason = Err.Description
 End Function
 
-' UTF-8のテキストファイルを読む
-Private Function ReadUtf8(path As String) As String
-    Dim text As String
-
+' UTF-8のテキストファイルとして保存する（同じ名前のファイルは上書きする）
+Private Sub WriteUtf8(path As String, text As String)
     With CreateObject("ADODB.Stream")
         .Type = 2 ' テキスト
         .Charset = "UTF-8"
         .Open
-        .LoadFromFile path
-        text = .ReadText
+        .WriteText text
+        .SaveToFile path, 2 ' 上書き
         .Close
     End With
-    If Left(text, 1) = ChrW(&HFEFF) Then text = Mid(text, 2) ' BOM
-    ReadUtf8 = text
-End Function
-
-' 文字列から読み込むときは文字コードの指定が不要で、残すとエラーになることがあるので取り除く
-Private Function RemoveXmlDeclaration(text As String) As String
-    If Left(text, 5) = "<?xml" Then
-        RemoveXmlDeclaration = Mid(text, InStr(text, "?>") + 2)
-    Else
-        RemoveXmlDeclaration = text
-    End If
-End Function
+End Sub
 
 ' ---------------------------------------------------------------- YAML
 
