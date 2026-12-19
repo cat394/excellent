@@ -381,6 +381,6 @@ CheckEqual "#FF0000 は赤", XmlToBook.ConvertColor("[#FF0000]"), RGB(255, 0, 0)
 
 | プロジェクト | 参考にしたところ |
 |---|---|
-| [Handlebars](https://github.com/handlebars-lang/handlebars.js) | `{{名前}}`、`{{#each}}`、`{{#if}}` のブロックの書き方 |
-| [Svelte](https://github.com/sveltejs/svelte) | `{:else if}` の書き方と、コンポーネントの中だけで効くスタイル |
+| [Mustache](https://github.com/mustache/mustache) | `{{名前}}` で値を埋め込む書き方 |
+| [Svelte](https://github.com/sveltejs/svelte) | `{#each}`、`{#if}`、`{:else if}` のブロックの書き方と、コンポーネントの中だけで効くスタイル |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | `font-bold`、`bg-[#DDEBF7]`、`border-t` のようなクラスの名前 |
