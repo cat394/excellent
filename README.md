@@ -11,6 +11,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 サンプルは `samples/sample.xml` です。
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
+>
+> VS Codeでは、リポジトリの `.vscode/settings.json` により `.bas` / `.cls` をShift_JISで開くので文字化けしません。ほかのエディタでは、文字コードをShift_JISにして開いてください。
 
 ## XMLの書き方
 
