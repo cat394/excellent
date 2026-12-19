@@ -65,7 +65,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `font-bold` | 太字 |
 | `text-center` | 中央ぞろえ |
 | `wrap` | 折り返して全体を表示 |
-| `align-top` / `align-middle` / `align-bottom` | 縦の位置を上・中央・下にそろえる |
+| `align-top` / `align-center` / `align-bottom` | 縦の位置を上・中央・下にそろえる |
 | `border` | 格子の罫線（範囲の外枠と内側の線） |
 | `border-outer` | 範囲の外枠だけ |
 | `border-t` / `border-b` / `border-l` / `border-r` | 上・下・左・右の線だけ |
