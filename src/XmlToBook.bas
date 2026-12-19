@@ -58,6 +58,11 @@ Public Sub CreateBook()
         Exit Sub
     End If
 
+    If Not ValidateSheetNames(sheetNodes, reason) Then
+        Abort reason
+        Exit Sub
+    End If
+
     If Not PrepareSavePath(rootNode, folderPath, savePath, reason) Then
         Abort reason
         Exit Sub
@@ -75,7 +80,8 @@ Public Sub CreateBook()
         Else
             Set sheet = book.Worksheets.Add(After:=sheet)
         End If
-        NameSheet sheet, sheetNode
+        ' 名前はValidateSheetNamesで確かめてある
+        sheet.Name = sheetNode.getAttribute("name")
 
         ' 値を入れる前に、<head>の設定を先に処理する
         For Each node In sheetNode.selectNodes("head/*")
@@ -207,74 +213,57 @@ Private Function ReadNumber(node As Object, attributeName As String) As Double
     ReadNumber = CDbl(text)
 End Function
 
-' シート名を付ける。使えない名前は直してから付け、ログに残す
-Private Sub NameSheet(sheet As Worksheet, node As Object)
-    Dim requestedName As String
-    Dim safeName As String
+' すべてのシート名がExcelの決まりに合うかを確かめる。合わないときはFalseを返し、理由をreasonに入れる
+Private Function ValidateSheetNames(sheetNodes As Object, reason As String) As Boolean
+    Dim usedNames As Object
+    Dim sheetNode As Object
+    Dim sheetName As String
+    Dim problem As String
 
-    On Error GoTo Failed
+    Set usedNames = CreateObject("Scripting.Dictionary")
+    usedNames.CompareMode = vbTextCompare ' Excelのシート名は大文字と小文字を区別しない
 
-    requestedName = ReadAttribute(node, "name")
-    safeName = MakeSafeSheetName(sheet, requestedName)
-    If safeName <> requestedName Then
-        LogProblem "シート名「" & requestedName & "」は使えないため、「" & safeName & "」にしました。", ""
-    End If
-    sheet.Name = safeName
-    Exit Sub
+    For Each sheetNode In sheetNodes
+        sheetName = sheetNode.getAttribute("name") & ""
+        problem = SheetNameProblem(sheetName)
+        If problem = "" And usedNames.Exists(sheetName) Then problem = "ほかのシートと同じ名前です。"
 
-Failed:
-    LogProblem "シート名を付けられませんでした: " & Err.Description, node.xml
-End Sub
-
-' Excelのシート名の決まりに合う名前を作る
-Private Function MakeSafeSheetName(sheet As Worksheet, requestedName As String) As String
-    Dim baseName As String
-    Dim candidate As String
-    Dim suffix As String
-    Dim number As Long
-    Dim invalidChar As Variant
-
-    baseName = requestedName
-    For Each invalidChar In Array("\", "/", "?", "*", "[", "]", ":")
-        baseName = Replace(baseName, invalidChar, "_")
+        If problem <> "" Then
+            LogProblem "シート名が不正です: " & problem, sheetName
+            reason = "シート名が不正です。" & vbLf & "「" & sheetName & "」: " & problem
+            Exit Function
+        End If
+        usedNames.Add sheetName, True
     Next
 
-    ' 先頭と末尾のアポストロフィは使えない
-    Do While Left(baseName, 1) = "'"
-        baseName = Mid(baseName, 2)
-    Loop
-    Do While Right(baseName, 1) = "'"
-        baseName = Left(baseName, Len(baseName) - 1)
-    Loop
-
-    If Trim(baseName) = "" Then baseName = "Sheet"
-    If StrComp(baseName, "History", vbTextCompare) = 0 Then baseName = baseName & "_" ' Excelの予約語
-    baseName = Left(baseName, MAX_SHEET_NAME_LENGTH)
-
-    ' 重複するときは (2), (3) … を付ける
-    candidate = baseName
-    number = 1
-    Do While SheetNameExists(sheet, candidate)
-        number = number + 1
-        suffix = "(" & number & ")"
-        candidate = Left(baseName, MAX_SHEET_NAME_LENGTH - Len(suffix)) & suffix
-    Loop
-
-    MakeSafeSheetName = candidate
+    ValidateSheetNames = True
 End Function
 
-' 同じブックの別のシートが、その名前を使っているか
-Private Function SheetNameExists(sheet As Worksheet, sheetName As String) As Boolean
-    Dim other As Object
+' シート名がExcelの決まりに合わない理由を返す。問題がなければ空文字を返す
+Private Function SheetNameProblem(sheetName As String) As String
+    Dim invalidChar As Variant
 
-    For Each other In sheet.Parent.Sheets
-        If other.Index <> sheet.Index Then
-            If StrComp(other.Name, sheetName, vbTextCompare) = 0 Then
-                SheetNameExists = True
-                Exit Function
-            End If
+    If sheetName = "" Then
+        SheetNameProblem = "nameがありません。"
+        Exit Function
+    End If
+    If Len(sheetName) > MAX_SHEET_NAME_LENGTH Then
+        SheetNameProblem = MAX_SHEET_NAME_LENGTH & "文字以内にしてください。"
+        Exit Function
+    End If
+    For Each invalidChar In Array("\", "/", "?", "*", "[", "]", ":")
+        If InStr(sheetName, invalidChar) > 0 Then
+            SheetNameProblem = "\ / ? * [ ] : は使えません。"
+            Exit Function
         End If
     Next
+    If Left(sheetName, 1) = "'" Or Right(sheetName, 1) = "'" Then
+        SheetNameProblem = "先頭と末尾に ' は使えません。"
+        Exit Function
+    End If
+    If StrComp(sheetName, "History", vbTextCompare) = 0 Then
+        SheetNameProblem = "「History」はExcelの予約語なので使えません。"
+    End If
 End Function
 
 ' <head><column>: 列の幅を設定する
@@ -514,7 +503,8 @@ End Sub
 
 ' カラーコード(例: [#DDEBF7])をExcelの色に変換する
 Private Function ConvertColor(colorCode As String) As Long
-    If Not colorCode Like "[[]#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]]" Then
+    ' Likeでは # が「数字1文字」の意味になるので、文字の # は [#] と書く
+    If Not colorCode Like "[[][#][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]]" Then
         Err.Raise ERROR_INVALID_INPUT, , "色は[#DDEBF7]のように、#と6桁の16進数で書いてください: " & colorCode
     End If
     ConvertColor = RGB(CLng("&H" & Mid(colorCode, 3, 2)), _
