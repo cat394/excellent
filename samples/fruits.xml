@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workbook path="fruits.xlsx">
+    <head>
+        <component name="my-table" src="./components/custom-table.xml" />
+        <component name="my-table-header" src="./components/custom-table-header.xml" />
+        <component name="my-table-body" src="./components/custom-table-body.xml" />
+    </head>
+    <sheet name="hello">
+        <my-table address="B4">
+            <tr>
+                <my-table-header>Name</my-table-header>
+                <my-table-header>Color</my-table-header>
+            </tr>
+            {{#fruits}}
+            <tr>
+                <my-table-body>{{ .name }}</my-table-body>
+                <my-table-body class="text-center">{{ .color }}</my-table-body>
+            </tr>
+            {{/fruits}}
+        </my-table>
+    </sheet>
+</workbook>

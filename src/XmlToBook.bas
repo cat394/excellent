@@ -38,7 +38,7 @@ Public Sub CreateBook()
 
     m_problemCount = 0
     folderPath = Left(textPath, InStrRev(textPath, "\")) ' 保存先の基準
-    imageFolder = folderPath                              ' 画像の基準
+    imageFolder = folderPath                              ' 画像とコンポーネントの基準
     WriteLog "開始", CStr(textPath)
 
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
@@ -67,6 +67,12 @@ Public Sub CreateBook()
         End If
         If hint <> "" Then WriteLog "ヒント", hint
         Abort "構文ミスのため、ブックを作成していません。" & vbLf & hint
+        Exit Sub
+    End If
+
+    ' <workbook>の<head>で登録したコンポーネントを、中身に置き換える
+    If Not ExpandComponents(xml, imageFolder, reason) Then
+        Abort reason
         Exit Sub
     End If
 

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<th class="font-bold text-center bg-[#DDEBF7] border"><slot/></th>

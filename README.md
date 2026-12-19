@@ -4,11 +4,11 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ## 使い方
 
-1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込みます。
+1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas`、`src/YamlTemplate.bas`、`src/Component.bas` の3つを取り込みます。
 2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。
 3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
 
-サンプルは `samples/sample.xml`（XMLを直接書く例）と `samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）です。
+サンプルは `samples/sample.xml`（XMLを直接書く例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（コンポーネントを使う例）です。
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
@@ -124,6 +124,52 @@ items:
 - YAMLとテンプレートはUTF-8で保存してください。
 - 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
 - 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます（`samples/estimate.xml` を参照）。
+
+## コンポーネント
+
+よく使う見た目を部品にして、自分で名前を付けたタグとして使えます。`<workbook>` の直下の `<head>` で、名前とファイルを登録します。
+
+```xml
+<!-- fruits.xml -->
+<workbook path="fruits.xlsx">
+    <head>
+        <component name="my-table" src="./components/custom-table.xml" />
+        <component name="my-table-header" src="./components/custom-table-header.xml" />
+    </head>
+    <sheet name="hello">
+        <my-table address="B4">
+            <tr>
+                <my-table-header>Name</my-table-header>
+            </tr>
+        </my-table>
+    </sheet>
+</workbook>
+```
+
+```xml
+<!-- components/custom-table.xml -->
+<table class="border"><slot/></table>
+
+<!-- components/custom-table-header.xml -->
+<th class="font-bold bg-[#DDEBF7]"><slot/></th>
+```
+
+置き換えた結果は次のとおりです。
+
+```xml
+<table class="border" address="B4">
+    <tr>
+        <th class="font-bold bg-[#DDEBF7]">Name</th>
+    </tr>
+</table>
+```
+
+- 使う側のタグの中身は、コンポーネントの `<slot/>` の位置に入ります。
+- 使う側の属性は、コンポーネントの一番外側のタグに付きます。同じ名前の属性は使う側の値で上書きし、`class` だけは後ろに足します（後ろのクラスが優先されます）。
+- コンポーネントファイルの一番外側のタグは1つにしてください。中で、ほかの登録済みコンポーネントを使うこともできます。
+- コンポーネントの名前は、英字で始まる英数字と `-` `_` です。`table` など元からあるタグの名前は使えません。
+- `src` はテンプレート(XML)のフォルダーが基準です。コンポーネントファイルもUTF-8で保存してください。
+- YAMLの値はコンポーネントファイルの中には埋め込まれません。使う側のタグの中身として渡します（例: `<my-table-body>{{ .name }}</my-table-body>`）。
 
 ## 注意点
 

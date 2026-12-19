@@ -1,0 +1,8 @@
+# コンポーネントを使う例。CreateBookでこのファイルを選びます
+template: fruits.xml
+fruits:
+    - name: apple
+      color: red
+
+    - name: banana
+      color: yellow

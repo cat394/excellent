@@ -50,8 +50,8 @@ Failed:
     reason = Err.Description
 End Function
 
-' UTF-8のテキストファイルを読む
-Private Function ReadUtf8(path As String) As String
+' UTF-8のテキストファイルを読む（Componentモジュールからも使う）
+Public Function ReadUtf8(path As String) As String
     Dim text As String
 
     With CreateObject("ADODB.Stream")
@@ -67,7 +67,7 @@ Private Function ReadUtf8(path As String) As String
 End Function
 
 ' 文字列から読み込むときは文字コードの指定が不要で、残すとエラーになることがあるので取り除く
-Private Function RemoveXmlDeclaration(text As String) As String
+Public Function RemoveXmlDeclaration(text As String) As String
     If Left(text, 5) = "<?xml" Then
         RemoveXmlDeclaration = Mid(text, InStr(text, "?>") + 2)
     Else
