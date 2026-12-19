@@ -1,5 +1,6 @@
 # <param> と YAML の照らし合わせを確かめるためのデータ。わざと間違いを入れている
 # CreateXml か CreateBook でこのファイルを選び、ログに次の10件が、この順に出ることを確かめる
+# RunTests では、この10件を param-check.expected.txt と比べる
 #   「count」は数値で書いてください: 3個
 #   「due」は日付で書いてください: 2026/13/40
 #   「urgent」は true / false / yes / no のどれかで書いてください: maybe

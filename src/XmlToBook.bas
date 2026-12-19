@@ -10,6 +10,10 @@ Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 
 ' この実行で記録したエラーと警告の件数
 Private m_problemCount As Long
+' ログに残した問題の内容（テストで、期待した問題が出たかを確かめる）
+Private m_problems As Collection
+' Trueのときは、終わりと中止のメッセージを出さない（テストをまとめて実行するとき）
+Private m_quiet As Boolean
 ' ブックを作っている間だけ、画面の更新と自動計算を止める。止める前の設定を取っておく
 Private m_fastMode As Boolean
 Private m_previousScreenUpdating As Boolean
@@ -895,6 +899,7 @@ End Function
 ' 問題の件数を0に戻し、開始を記録する（YamlTemplateモジュールからも使う）
 Public Sub StartLog(sourcePath As String)
     m_problemCount = 0
+    Set m_problems = New Collection
     WriteLog "開始", sourcePath
 End Sub
 
@@ -902,6 +907,7 @@ End Sub
 Public Sub Abort(reason As String)
     WriteLog "中止", reason
     SaveLog
+    If m_quiet Then Exit Sub
     MsgBox reason & vbLf & vbLf & "詳しくは「" & LOG_SHEET_NAME & "」シートを見てください。", vbExclamation
 End Sub
 
@@ -909,6 +915,7 @@ End Sub
 Public Sub Finish(what As String, savePath As String)
     WriteLog "終了", savePath & "（問題 " & m_problemCount & " 件）"
     SaveLog
+    If m_quiet Then Exit Sub
 
     If m_problemCount = 0 Then
         MsgBox what & "を作成しました。" & vbLf & savePath, vbInformation
@@ -921,7 +928,24 @@ End Sub
 ' エラーや警告を記録し、件数を数える（YamlTemplateモジュールからも使う）
 Public Sub LogProblem(message As String, detail As String)
     m_problemCount = m_problemCount + 1
+    If m_problems Is Nothing Then Set m_problems = New Collection
+    m_problems.Add message
     WriteLog message, detail
+End Sub
+
+' StartLog からログに残した問題の数と内容
+Public Function ProblemCount() As Long
+    ProblemCount = m_problemCount
+End Function
+
+Public Function ProblemMessages() As Collection
+    If m_problems Is Nothing Then Set m_problems = New Collection
+    Set ProblemMessages = m_problems
+End Function
+
+' True にすると、終わりと中止のメッセージを出さない
+Public Sub SetQuiet(quiet As Boolean)
+    m_quiet = quiet
 End Sub
 
 ' ログシートの最後の行に記録する
