@@ -54,6 +54,11 @@ Public Function ReadSource(sourcePath As String, xmlText As String, templateFold
         Case Else
             templatePath = sourcePath
             xmlText = RemoveXmlDeclaration(ReadUtf8(sourcePath))
+            ' テンプレートを直接選ぶと {{…}} がそのままセルに入るので、YAMLを選ぶよう伝える
+            If InStr(xmlText, "{{") > 0 Then
+                Err.Raise ERROR_TEMPLATE, , "このXMLは{{…}}を含むテンプレートです。" & vbLf & _
+                          "「template: " & fso.GetFileName(sourcePath) & "」と書いたYAMLファイルを選んでください。"
+            End If
     End Select
 
     templateFolder = fso.GetParentFolderName(templatePath) & "\"
