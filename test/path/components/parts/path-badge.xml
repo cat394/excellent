@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- path-block.xml の中で使うコンポーネント -->
+<component>
+  <head>
+    <param name="logo" type="path" />
+    <param name="icon" type="path" />
+    <param name="mark" type="path" value="mark.png" />
+  </head>
+  <cell address="A6" class="border align-middle">2段のコンポーネントを通して渡したパス（最初に書いた path.xml が基準）</cell>
+  <img address="B6" src="{{ logo }}" />
+  <cell address="C6" class="border align-middle">B6に青い長方形が表示される</cell>
+
+  <cell address="A8" class="border align-middle">中のコンポーネントに渡したパス（渡した path-block.xml が基準）</cell>
+  <img address="B8" src="{{ icon }}" />
+  <cell address="C8" class="border align-middle">B8にオレンジの丸が表示される</cell>
+
+  <cell address="A10" class="border align-middle">&lt;param&gt; の value に書いたパス（&lt;param&gt; を書いたこのファイルが基準）</cell>
+  <img address="B10" src="{{ mark }}" />
+  <cell address="C10" class="border align-middle">B10にオレンジの丸が表示される</cell>
+
+  <cell address="A12" class="border align-middle">中のコンポーネントに書いた &lt;img src&gt;（このファイルが基準）</cell>
+  <img address="B12" src="mark.png" />
+  <cell address="C12" class="border align-middle">B12にオレンジの丸が表示される</cell>
+</component>

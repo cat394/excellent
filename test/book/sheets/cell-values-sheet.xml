@@ -57,10 +57,10 @@
 
     <cell address="A15" class="border">画像（元の大きさ）</cell>
     <cell address="C15" class="border">B15に青い長方形（横長）が表示される</cell>
-    <img address="B15" src="images/logo.png"/>
+    <img address="B15" src="../images/logo.png"/>
 
     <cell address="A17" class="border">画像（幅と高さを指定）</cell>
     <cell address="C17" class="border">B17に縦横60pxの正方形にゆがめた画像が表示される</cell>
-    <img address="B17" src="images/logo.png" width="60" height="60"/>
+    <img address="B17" src="../images/logo.png" width="60" height="60"/>
   </sheet>
 </component>

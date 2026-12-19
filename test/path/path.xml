@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 画像のパスを、それを書いたファイルを基準にして読むかを確かめる -->
+<!-- ログの問題が0件なら、どの画像も見つかっている。できたブックで、B列に画像が並んでいるかも見る -->
+<book>
+  <head>
+    <import name="path-block" src="components/path-block.xml" />
+  </head>
+  <sheet name="パス">
+    <head>
+      <column address="A" width="320"/>
+      <column address="B" width="140"/>
+      <column address="C" width="360"/>
+      <row address="2:13" height="48"/>
+    </head>
+    <table address="A1" class="border">
+      <tr class="font-bold bg-[#DDEBF7]"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+    </table>
+    <!-- path.xml が基準: test/path/images/logo.png -->
+    <path-block logo="images/logo.png" />
+  </sheet>
+</book>
