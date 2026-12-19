@@ -47,9 +47,9 @@
       </tr>
     </table>
 
-    <cell address="A14" class="label">範囲への書き込み</cell>
-    <cell address="B14:B15" class="border text-center">同じ値</cell>
-    <cell address="C14" class="border">B14とB15の両方に「同じ値」が入る</cell>
+    <cell address="A14" class="label">range（範囲にスタイルだけ）</cell>
+    <range address="B14:B15" class="border bg-[#FFF2CC]" />
+    <cell address="C14" class="border">B14とB15に格子と薄い黄色の背景が付く。結合はされず、値も入らない</cell>
 
     <cell address="A15" class="label">列幅0（非表示）</cell>
     <cell address="H15">見えない</cell>

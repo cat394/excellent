@@ -116,7 +116,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
             ProcessNode sheet, node, "column row freeze", imageFolder
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head or self::img)]")
-            ProcessNode sheet, node, "cell table", imageFolder
+            ProcessNode sheet, node, "cell range table", imageFolder
         Next
         For Each node In sheetNode.selectNodes("img")
             ProcessNode sheet, node, "img", imageFolder
@@ -211,6 +211,8 @@ End Function
 
 ' タグを1つ処理する。allowedTagsにないタグと、処理中のエラーは記録して先へ進む
 Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As String, imageFolder As String)
+    Dim target As Range
+
     On Error GoTo Failed
 
     If InStr(" " & allowedTags & " ", " " & node.nodeName & " ") = 0 Then
@@ -225,7 +227,16 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
         Case "freeze"
             FreezeAt sheet.Range(ReadAttribute(node, "address"))
         Case "cell"
-            WriteCell sheet.Range(ReadAttribute(node, "address")), node
+            ' address はセル1つだけ。結合するときは colspan / rowspan で広げる
+            Set target = sheet.Range(ReadAttribute(node, "address"))
+            If target.CountLarge > 1 Then
+                Err.Raise ERROR_INVALID_INPUT, , "<cell>のaddressにはセルを1つだけ書きます。結合はcolspan / rowspan、範囲のスタイルは<range>を使ってください。"
+            End If
+            WriteCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
+        Case "range"
+            ' 範囲にスタイルだけを付ける。値は書かず、結合もしない
+            If node.text <> "" Then LogProblem "<range>には値を書けません。値は<cell>に書いてください。", node.xml
+            ApplyClass sheet.Range(ReadAttribute(node, "address")), node
         Case "table"
             WriteTable sheet.Range(ReadAttribute(node, "address")).Cells(1, 1), node
         Case "img"
@@ -271,13 +282,22 @@ Private Sub SetColumnWidth(target As Range, pixelWidth As Double)
 End Sub
 
 ' 表の値とスタイルを左上のセルから順に書き込む
+' colspan / rowspan で広がったセルがあると、HTMLと同じように、そこを飛ばして次のセルを置く
 Private Sub WriteTable(startCell As Range, tableNode As Object)
     Dim rowNodes As Object
     Dim rowNode As Object
     Dim cellNode As Object
     Dim otherNode As Object
+    Dim occupied As Object        ' 埋まったセル（キーは "行,列"）
+    Dim placements As Collection  ' 置く場所が決まったセル: Array(セル, 行, 列, 行数, 列数)
+    Dim placement As Variant
     Dim rowIndex As Long
     Dim columnIndex As Long
+    Dim rowSpan As Long
+    Dim columnSpan As Long
+    Dim spanRow As Long
+    Dim spanColumn As Long
+    Dim overlapped As Boolean
     Dim rowCount As Long
     Dim columnCount As Long
 
@@ -293,10 +313,42 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
         Exit Sub
     End If
 
-    ' 列数は、セルがいちばん多い行に合わせる
+    ' 各セルを置く場所を決める。上の行から rowspan で伸びてきたセルは飛ばす
+    Set occupied = CreateObject("Scripting.Dictionary")
+    Set placements = New Collection
     For Each rowNode In rowNodes
-        If rowNode.selectNodes("th|td").Length > columnCount Then columnCount = rowNode.selectNodes("th|td").Length
+        columnIndex = 0
+        For Each cellNode In rowNode.selectNodes("th|td")
+            Do While occupied.Exists(rowIndex & "," & columnIndex)
+                columnIndex = columnIndex + 1
+            Loop
+            rowSpan = ReadSpan(cellNode, "rowspan")
+            columnSpan = ReadSpan(cellNode, "colspan")
+
+            overlapped = False
+            For spanRow = rowIndex To rowIndex + rowSpan - 1
+                For spanColumn = columnIndex To columnIndex + columnSpan - 1
+                    If occupied.Exists(spanRow & "," & spanColumn) Then overlapped = True
+                Next
+            Next
+
+            If overlapped Then
+                LogProblem "colspan / rowspan で広げたセルが、ほかのセルと重なります。", cellNode.xml
+            Else
+                For spanRow = rowIndex To rowIndex + rowSpan - 1
+                    For spanColumn = columnIndex To columnIndex + columnSpan - 1
+                        occupied(spanRow & "," & spanColumn) = True
+                    Next
+                Next
+                placements.Add Array(cellNode, rowIndex, columnIndex, rowSpan, columnSpan)
+                If columnIndex + columnSpan > columnCount Then columnCount = columnIndex + columnSpan
+                If rowIndex + rowSpan > rowCount Then rowCount = rowIndex + rowSpan
+            End If
+            columnIndex = columnIndex + columnSpan
+        Next
+        rowIndex = rowIndex + 1
     Next
+
     If columnCount = 0 Then
         LogProblem "<th>か<td>がない表です。", tableNode.xml
         Exit Sub
@@ -314,15 +366,15 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
     ' 表全体 → 行 → セルの順に適用し、内側の指定を優先する
     ApplyClass startCell.Resize(rowCount, columnCount), tableNode
 
+    rowIndex = 0
     For Each rowNode In rowNodes
         ApplyClass startCell.Offset(rowIndex, 0).Resize(1, columnCount), rowNode
-
-        columnIndex = 0
-        For Each cellNode In rowNode.selectNodes("th|td")
-            WriteCell startCell.Offset(rowIndex, columnIndex), cellNode
-            columnIndex = columnIndex + 1
-        Next
         rowIndex = rowIndex + 1
+    Next
+
+    For Each placement In placements
+        Set cellNode = placement(0)
+        WriteCell startCell.Offset(placement(1), placement(2)).Resize(placement(3), placement(4)), cellNode
     Next
     Exit Sub
 
@@ -331,7 +383,24 @@ Failed:
     Resume Next
 End Sub
 
-' 1つのセルに値とスタイルを書き込む
+' colspan / rowspan を読む。書いていなければ1
+Private Function ReadSpan(node As Object, attributeName As String) As Long
+    Dim text As String
+
+    ReadSpan = 1
+    text = node.getAttribute(attributeName) & ""
+    If text = "" Then Exit Function
+
+    If text Like "*[!0-9]*" Or Len(text) > 4 Then
+        LogProblem attributeName & "は1以上の整数で書いてください: " & text, node.xml
+    ElseIf CLng(text) < 1 Then
+        LogProblem attributeName & "は1以上の整数で書いてください: " & text, node.xml
+    Else
+        ReadSpan = CLng(text)
+    End If
+End Function
+
+' 1つのセル（colspan / rowspan で広げたときは結合する範囲）に値とスタイルを書き込む
 Private Sub WriteCell(target As Range, node As Object)
     Dim cellText As String
     Dim cellType As String
@@ -386,6 +455,10 @@ Private Sub WriteCell(target As Range, node As Object)
     If formatText <> "" Then SetNumberFormat target, formatText
 
     If InStr(cellText, vbLf) > 0 Then target.WrapText = True
+
+    ' colspan / rowspan で広げたセルは、結合して1つのセルにする
+    MergeRange target
+
     ApplyClass target, node
     Exit Sub
 
@@ -491,7 +564,7 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case className = "align-bottom"
                 target.VerticalAlignment = xlBottom
             Case className = "merge"
-                MergeRange target, node
+                LogProblem "mergeクラスはなくなりました。結合はcolspan / rowspanで書いてください。", node.xml
 
             ' 罫線の位置: 細い黒の実線をすぐに引く
             Case className = "border"
@@ -547,12 +620,9 @@ Failed:
     Resume Next
 End Sub
 
-' セル範囲を結合する。表の中のセルを結合すると、後から書く値が入らなくなるので <cell> だけにする
-Private Sub MergeRange(target As Range, node As Object)
-    If node.nodeName <> "cell" Then
-        LogProblem "merge は <cell> にだけ書けます。", node.xml
-        Exit Sub
-    End If
+' セル範囲を結合する。1つのセルのときは何もしない
+Private Sub MergeRange(target As Range)
+    If target.CountLarge = 1 Then Exit Sub
     ' 範囲の全部のセルに値が入っているので、確認を出さずに左上の値だけを残す
     Application.DisplayAlerts = False
     target.Merge

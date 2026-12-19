@@ -58,12 +58,31 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `<head><column>` | `address`, `width` | 列幅をピクセルで指定 |
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
 | `<head><freeze>` | `address` | ウィンドウ枠の固定。書いたセルより上の行と左の列を固定します（`A2` で1行目、`B1` でA列、`B2` で両方）。セルは1つだけ書けます |
-| `<cell>` | `address`, `type`, `format`, `class` | 1つのセル。`<br/>` で改行 |
+| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class` | 1つのセル。`<br/>` で改行。`address` にはセルを1つだけ書きます（[結合](#セルの結合colspan--rowspan)は `colspan` / `rowspan`） |
+| `<range>` | `address`, `class` | 範囲（`B3:D5` など）にスタイルだけを付けます。値は書けず、結合もしません。罫線の格子や入力欄の枠に使います |
 | `<table>` | `address`, `class` | 左上のセルから表を書き込みます。中には `<tr>` を直接書きます（`<thead>` / `<tbody>` は使えません） |
 | `<tr>` | `class` | 行 |
-| `<th>` / `<td>` | `type`, `format`, `class` | セル |
+| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class` | セル |
 | `<a>` | `href`(必須) | `<cell>` / `<th>` / `<td>` の中に書くリンク。`<a>` の中の文字がセルに表示され、セル全体がリンクになります。`href` にはURL、`mailto:`、`#'シート名'!A1`（ブックの中の場所）を書けます。1つのセルに付けられるリンクは1つで、2つ以上書いたときは最初の1つを使い、ログに残します |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。`src` はXML（テンプレート）のフォルダーが基準。幅か高さの片方だけなら縦横比を保ちます |
+
+### セルの結合（colspan / rowspan）
+
+HTMLと同じく、`colspan`（何列分か）と `rowspan`（何行分か）で結合します。`<cell>` でも `<th>` / `<td>` でも同じ書き方です。
+
+```xml
+<cell address="A1" colspan="4" class="text-center">御見積書</cell>   <!-- A1〜D1 を結合 -->
+<cell address="F3" colspan="2" rowspan="3">備考</cell>              <!-- F3〜G5 を結合 -->
+
+<table address="A5" class="border">
+  <tr><th rowspan="2">品名</th><th colspan="2">金額</th></tr>   <!-- A5〜A6、B5〜C5 を結合 -->
+  <tr><th>税抜</th><th>税込</th></tr>                           <!-- B6、C6 に入る -->
+</table>
+```
+
+- 表の中では、左や上のセルが広がった分だけ、後ろのセルがずれます（上の例の「税抜」は、1列目ではなく2列目に入ります）。
+- 広げたセルがほかのセルと重なるときは、そのセルを書かずにログに残します。
+- 結合しないで範囲にスタイルを付けるときは、`<range address="B3:D5" class="border" />` を使います。
 
 ### type属性
 
@@ -108,7 +127,6 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `bg-[#DDEBF7]` | 背景色 |
 | `text-[#1F4E79]` | 文字の色 |
 | `text-[14px]` | 文字の大きさ（ピクセル。14px は 10.5ポイント、16px は 12ポイント） |
-| `merge` | セル範囲を結合する（`<cell>` だけ。値は左上のセルに入ります）。例: `<cell address="A1:D1" class="merge text-center">御見積書</cell>` |
 
 表のスタイルは「表全体 → 行 → セル」の順に適用され、内側の指定が優先されます。
 
