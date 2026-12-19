@@ -6,7 +6,7 @@ Option Explicit
 '   名前.yaml と 名前.expected.xml: 値を埋め込んだXMLを比べる（名前.rendered.xml も保存する）
 '   名前.yaml と 名前.expected.txt: ログに出た問題を、書いた順と比べる
 '   名前.xml（名前.yaml がない）: ブックを作り、問題が0件かを確かめる。見た目は、できたブックで見比べる
-' test フォルダーは、このブックと同じフォルダーの test を使う。なければ選んでもらう
+' test フォルダーは、このブック（リポジトリのいちばん上）と同じフォルダーの test を使う
 
 Private Const RESULT_SHEET_NAME As String = "テスト"
 Private Const STATUS_OK As String = "OK"
@@ -24,13 +24,17 @@ Public Sub RunTests()
     Dim folder As Object
     Dim summary As String
 
-    testFolder = FindTestFolder()
-    If testFolder = "" Then Exit Sub
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    testFolder = ThisWorkbook.Path & "\test\"
+    If Not fso.FolderExists(testFolder) Then
+        MsgBox "test フォルダーが見つかりません: " & testFolder & vbLf & _
+               "このブックは、リポジトリのいちばん上（src と test があるフォルダー）に置いてください。", vbExclamation
+        Exit Sub
+    End If
 
     PrepareResultSheet testFolder
     XmlToBook.SetQuiet True
 
-    Set fso = CreateObject("Scripting.FileSystemObject")
     For Each folder In fso.GetFolder(testFolder).SubFolders
         RunTest fso, folder.Path & "\", folder.Name
     Next
@@ -52,19 +56,6 @@ Public Sub RunTests()
         MsgBox "テストが終わりました。NG があります。" & vbLf & summary & vbLf & "「" & RESULT_SHEET_NAME & "」シートを見てください。", vbExclamation
     End If
 End Sub
-
-' このブックと同じフォルダーの test を使う。なければ選んでもらう
-Private Function FindTestFolder() As String
-    If CreateObject("Scripting.FileSystemObject").FolderExists(ThisWorkbook.Path & "\test") Then
-        FindTestFolder = ThisWorkbook.Path & "\test\"
-        Exit Function
-    End If
-
-    With Application.FileDialog(msoFileDialogFolderPicker)
-        .Title = "test フォルダーを選んでください"
-        If .Show Then FindTestFolder = .SelectedItems(1) & "\"
-    End With
-End Function
 
 ' フォルダーにあるファイルで、するテストを決める
 Private Sub RunTest(fso As Object, folderPath As String, testName As String)
