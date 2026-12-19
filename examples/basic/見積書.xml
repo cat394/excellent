@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- いちばん簡単な例。CreateBook でこのファイルを選ぶと、同じフォルダーに 見積書.xlsx ができる -->
+<!-- A列と1行目は余白。表は B列から書く -->
+<book>
+  <sheet name="見積書">
+    <head>
+      <column address="A" width="16"/>
+      <column address="B" width="200"/>
+      <column address="C:D" width="90"/>
+      <row address="1" height="12"/>
+      <row address="2" height="56"/>
+      <row address="4" height="40"/>
+    </head>
+    <img address="B2" src="logo.png" width="180"/>
+    <cell address="B4" colspan="3" class="font-bold text-center align-middle text-[22px] text-[#FFFFFF] bg-[#1F4E79]">御見積書</cell>
+    <table address="B6" class="border">
+      <tr class="font-bold text-center bg-[#DDEBF7]"><th>品名</th><th>単価</th><th>数量</th></tr>
+      <tr><td>ネットワークスイッチ</td><td type="number" format="#,##0">48000</td><td type="number">2</td></tr>
+      <tr><td>無線LANアクセスポイント</td><td type="number" format="#,##0">18500</td><td type="number">6</td></tr>
+    </table>
+  </sheet>
+</book>

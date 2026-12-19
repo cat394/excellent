@@ -1,0 +1,10 @@
+# わざと間違えた値。CreateBook で選ぶと、ブックはできて、間違いが「ログ」シートに残る
+template: 見積書.xml
+number: Q-2026-0044
+issued: 来週              # 日付でない
+custmer: 株式会社C        # customer の打ち間違い
+subject: 備品の購入
+items:
+  - name: ノートパソコン
+    price: 十二万円       # 数値でない
+    qty: 3
