@@ -2,8 +2,31 @@
 <!-- テンプレートの機能を確かめる。値は template-test.yaml から埋め込む -->
 <workbook path="{{ file }}.xlsx">
   <head>
-    <def-class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
-    <def-class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
+    <!-- テンプレートで使う値。YAMLにはこれを書く -->
+    <param name="file" />
+    <param name="sheet_title" />
+    <param name="title" />
+    <param name="company" />
+    <param name="note" />
+    <param name="quoted" />
+    <param name="flag_yes" type="boolean" />
+    <param name="flag_no" type="boolean" />
+    <param name="flag_false" type="boolean" />
+    <param name="flag_empty" type="boolean" />
+    <param name="flag_zero" type="number" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+      <param name="status" />
+      <param name="memo" value="" />
+    </param>
+    <param name="sizes" type="list">
+      <param name="label" />
+    </param>
+    <param name="empty_list" type="list" />
+
+    <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
+    <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
   </head>
 
   <sheet name="{{ sheet_title }}">

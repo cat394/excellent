@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <param> と YAML の照らし合わせを確かめる。値は param-check.yaml から埋め込む -->
+<workbook path="param-check.xlsx">
+  <head>
+    <param name="customer" />
+    <param name="count" type="number" />
+    <param name="due" type="date" />
+    <param name="urgent" type="boolean" />
+    <param name="note" value="なし" />
+    <param name="missing" />
+    <param name="kind" type="color" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+    </param>
+    <param name="tags" type="list" />
+  </head>
+
+  <sheet name="確認">
+    <cell address="A1">{{ customer }}</cell>
+    <cell address="A2">備考: {{ note }}</cell>
+    <cell address="A4">期待する結果: A1が「株式会社A」、A2が「備考: なし」（YAMLにない note に value の値が入る）</cell>
+  </sheet>
+</workbook>

@@ -11,7 +11,7 @@ Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 ' この実行で記録したエラーと警告の件数
 Private m_problemCount As Long
 
-' <def-class>で定義したクラスの別名 → 元のクラス
+' <class>で定義したクラスの別名 → 元のクラス
 Private m_classDefinitions As Object
 
 ' ボタンから呼ぶ。選んだファイルからブックを作成する
@@ -61,12 +61,8 @@ Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder 
     Dim previousAlerts As Boolean
     Dim saveError As String
 
-    ' HTMLの書き方のうち、XMLでは使えないものを直す
-    xmlText = Replace(Replace(RemoveXmlDeclaration(xmlText), "&nbsp;", "&#160;"), "<br>", "<br/>")
-
-    Set xml = CreateObject("MSXML2.DOMDocument.6.0")
-    xml.async = False
-    If Not xml.loadXML(xmlText) Then
+    Set xml = ParseXml(xmlText)
+    If xml.parseError.errorCode <> 0 Then
         ' YAMLのときの行番号は、値を埋め込んだ後のもの。srcTextで場所を探してもらう
         LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
         Abort "構文ミスのため、ブックを作成していません。"
@@ -80,7 +76,7 @@ Public Sub BuildBook(ByVal xmlText As String, saveFolder As String, imageFolder 
         Exit Sub
     End If
 
-    ' <workbook>の<head>にある<def-class>を、クラスの別名として読む
+    ' <workbook>の<head>にある<class>を、クラスの別名として読む
     LoadClassDefinitions rootNode
 
     Set sheetNodes = rootNode.selectNodes("sheet")
@@ -580,7 +576,8 @@ Private Function HasBorderSide(target As Range, side As Variant) As Boolean
     End Select
 End Function
 
-' <workbook><head><def-class name="別名" value="クラス …"/></head> を読む
+' <workbook><head><class name="別名" value="クラス …"/></head> を読む
+' <param>はテンプレートで使う値の宣言なので、ここでは読み飛ばす
 Private Sub LoadClassDefinitions(rootNode As Object)
     Dim node As Object
     Dim className As String
@@ -592,14 +589,16 @@ Private Sub LoadClassDefinitions(rootNode As Object)
         className = node.getAttribute("name") & ""
         value = Trim(node.getAttribute("value") & "")
 
-        If node.nodeName <> "def-class" Then
+        If node.nodeName = "param" Then
+            ' YamlTemplateモジュールで使う
+        ElseIf node.nodeName <> "class" Then
             LogProblem "<workbook>の<head>には書けないタグです。", node.xml
         ElseIf className = "" Or value = "" Then
-            LogProblem "<def-class>にはnameとvalueを書いてください。", node.xml
+            LogProblem "<class>にはnameとvalueを書いてください。", node.xml
         ElseIf InStr(className, " ") > 0 Then
-            LogProblem "<def-class>のnameにスペースは使えません: " & className, node.xml
+            LogProblem "<class>のnameにスペースは使えません: " & className, node.xml
         ElseIf m_classDefinitions.Exists(className) Then
-            LogProblem "<def-class>の「" & className & "」が2回定義されています。後の定義は使いません。", node.xml
+            LogProblem "<class>の「" & className & "」が2回定義されています。後の定義は使いません。", node.xml
         Else
             m_classDefinitions.Add className, value
         End If
@@ -687,6 +686,19 @@ Public Function ReadUtf8(path As String) As String
     End With
     If Left(text, 1) = ChrW(&HFEFF) Then text = Mid(text, 2) ' BOM
     ReadUtf8 = text
+End Function
+
+' XMLの文字列を読み込む。読めたかどうかは、parseError.errorCodeが0かで確かめる（YamlTemplateモジュールからも使う）
+Public Function ParseXml(ByVal xmlText As String) As Object
+    Dim xml As Object
+
+    ' HTMLの書き方のうち、XMLでは使えないものを直す
+    xmlText = Replace(Replace(RemoveXmlDeclaration(xmlText), "&nbsp;", "&#160;"), "<br>", "<br/>")
+
+    Set xml = CreateObject("MSXML2.DOMDocument.6.0")
+    xml.async = False
+    xml.loadXML xmlText
+    Set ParseXml = xml
 End Function
 
 ' 文字列から読み込むときは文字コードの指定が不要で、残すとエラーになることがあるので取り除く

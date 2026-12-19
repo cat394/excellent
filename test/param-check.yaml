@@ -1,0 +1,31 @@
+# <param> と YAML の照らし合わせを確かめるためのデータ。わざと間違いを入れている
+# CreateXml か CreateBook でこのファイルを選び、ログに次の10件が、この順に出ることを確かめる
+#   「count」は数値で書いてください: 3個
+#   「due」は日付で書いてください: 2026/13/40
+#   「urgent」は true / false / yes / no のどれかで書いてください: maybe
+#   「missing」がYAMLにありません。
+#   <param>の対応していないtypeです: color
+#   「items」の2番目の「price」は数値で書いてください: 安い
+#   「items」の2番目の「color」は、テンプレートの<param>にありません。
+#   「items」の3番目の「name」がYAMLにありません。
+#   「tags」は、「- キー: 値」のリストで書いてください。
+#   「extra」は、テンプレートの<param>にありません。
+# 最後の行は「終了 …（問題 10 件）」になる
+template: param-check.xml
+customer: 株式会社A     # 正しい
+count: 3個              # 数値ではない
+due: 2026/13/40         # 日付ではない
+urgent: maybe           # true / false / yes / no ではない
+kind: red               # <param> の type が対応していない
+tags: abc               # リストではない
+extra: 1                # <param> にない
+# note は書かない（<param> の value「なし」が入る）
+# missing は書かない（value がないので、ログに残る）
+
+items:
+  - name: 部品A
+    price: 1200
+  - name: 部品B
+    price: 安い         # 数値ではない
+    color: 赤           # <param> にない
+  - price: 500          # name がない

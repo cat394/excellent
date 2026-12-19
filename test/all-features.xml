@@ -2,10 +2,10 @@
 <!-- スタイルの機能を確かめる（テンプレートは使わない）。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
 <workbook path="all-features.xlsx">
   <head>
-    <def-class name="label" value="font-bold bg-[#F2F2F2] border" />
-    <def-class name="cell" value="border wrap align-top" />
-    <def-class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
-    <def-class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
+    <class name="label" value="font-bold bg-[#F2F2F2] border" />
+    <class name="cell" value="border wrap align-top" />
+    <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
+    <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
   </head>
 
   <!-- ================================================================ 1. セルと値 -->
@@ -96,8 +96,8 @@
       <tr><td>align-top</td><td class="align-top">上</td><td type="text">セルの上にそろう</td></tr>
       <tr><td>align-middle</td><td class="align-middle">中央</td><td type="text">セルの縦の中央にそろう</td></tr>
       <tr><td>align-bottom</td><td class="align-bottom">下</td><td type="text">セルの下にそろう</td></tr>
-      <tr><td>def-class（status-ok）</td><td class="status-ok">OK</td><td type="text">背景が薄い緑、文字が濃い緑になる</td></tr>
-      <tr><td>def-class と元のクラス</td><td class="status-ng font-bold">NG</td><td type="text">背景が薄い赤、文字が濃い赤の太字になる</td></tr>
+      <tr><td>class の別名（status-ok）</td><td class="status-ok">OK</td><td type="text">背景が薄い緑、文字が濃い緑になる</td></tr>
+      <tr><td>別名と元のクラス</td><td class="status-ng font-bold">NG</td><td type="text">背景が薄い赤、文字が濃い赤の太字になる</td></tr>
       <tr><td>text-left（数値）</td><td type="number" class="text-left">42</td><td type="text">数値でも左にそろう</td></tr>
       <tr><td>text-right</td><td class="text-right">右</td><td type="text">右にそろう</td></tr>
       <tr><td>text-[24px]</td><td class="text-[24px]">大</td><td type="text">文字が大きくなる（18ポイント）</td></tr>
