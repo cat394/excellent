@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- テンプレートの機能を確かめる。値は template-test.yaml から埋め込む -->
 <book>
   <head>
-    <!-- テンプレートで使う値。YAMLにはこれを書く -->
     <param name="sheet_title" />
     <param name="title" />
     <param name="company" />
