@@ -13,7 +13,7 @@ Option Explicit
 ' 対応するテンプレートの書き方
 '   {{名前}}                                 値を入れる（& < > " ' はエスケープする）
 '   {{リスト.length}}                        リストの件数を入れる
-'   {{式}}  {{#if 式}}                        + - と == != < > <= >= で計算する（例: {{番号 + 1}}、{{#if type == "total"}}）
+'   {{式}}  {{#if 式}}                        + - * / % と == != > >= < <= で計算する（例: {{番号 + 1}}、{{#if type == "total"}}）
 '                                            "文字"、'文字'、数字、( ) も使える。< は &lt; と書く
 '   {{名前.キー}}                            {{#each}}で付けた名前の項目から、キーの値を入れる
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
@@ -843,7 +843,8 @@ End Function
 
 ' ---- 式 ----
 ' {{ }} の中と {{#if }} の後ろに書ける式を計算する
-'   足し算と引き算: + -     比べる: == != < > <= >=（< は &lt; と書く）
+'   計算: + - * / %（% は余り。* / % を先に計算する）
+'   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   数字、"文字"、'文字'、名前、( )
 ' 名前だけのときは、これまでどおり値をそのまま返す
 
@@ -864,13 +865,7 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
 
     value = ParseComparison(data, scope)
     SkipSpaces
-    Select Case Mid(m_expression, m_position, 1)
-        Case ""
-        Case "*", "/"
-            RaiseExpressionError "掛け算と割り算は使えません。Excelの式（=B3*C3 など）を使ってください。"
-        Case Else
-            RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
-    End Select
+    If m_position <= Len(m_expression) Then RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
     EvaluateExpression = True
 End Function
 
@@ -886,7 +881,7 @@ Private Function IsPlainName(expression As String) As Boolean
 End Function
 
 Private Function IsNameCharacter(character As String) As Boolean
-    IsNameCharacter = Not (character Like "[-+*/()=!<> ""'&]")
+    IsNameCharacter = Not (character Like "[-+*/%()=!<> ""'&]")
 End Function
 
 Private Function ParseComparison(data As Object, scope As Object) As Variant
@@ -918,15 +913,31 @@ Private Function ParseSum(data As Object, scope As Object) As Variant
     Dim result As Variant
     Dim sign As String
 
-    result = ParseTerm(data, scope)
+    result = ParseProduct(data, scope)
     Do
         SkipSpaces
         sign = Mid(m_expression, m_position, 1)
         If sign <> "+" And sign <> "-" Then Exit Do
         m_position = m_position + 1
-        result = CalculateValues(result, sign, ParseTerm(data, scope))
+        result = CalculateValues(result, sign, ParseProduct(data, scope))
     Loop
     ParseSum = result
+End Function
+
+' * / % は + - より先に計算する
+Private Function ParseProduct(data As Object, scope As Object) As Variant
+    Dim result As Variant
+    Dim sign As String
+
+    result = ParseTerm(data, scope)
+    Do
+        SkipSpaces
+        sign = Mid(m_expression, m_position, 1)
+        If sign <> "*" And sign <> "/" And sign <> "%" Then Exit Do
+        m_position = m_position + 1
+        result = CalculateValues(result, sign, ParseTerm(data, scope))
+    Loop
+    ParseProduct = result
 End Function
 
 Private Function ParseTerm(data As Object, scope As Object) As Variant
@@ -987,16 +998,30 @@ Private Function CalculateValues(leftValue As Variant, sign As String, rightValu
     CalculateValues = ""
     If m_calculationFailed Then Exit Function
 
-    If IsNumber(leftValue) And IsNumber(rightValue) Then
-        If sign = "+" Then
-            CalculateValues = CDbl(leftValue) + CDbl(rightValue)
-        Else
-            CalculateValues = CDbl(leftValue) - CDbl(rightValue)
-        End If
-    Else
+    If Not (IsNumber(leftValue) And IsNumber(rightValue)) Then
         m_calculationFailed = True
         XmlToBook.LogProblem "式「" & m_expression & "」: 数字でない値があるため、空にしました。", ""
+        Exit Function
     End If
+    If (sign = "/" Or sign = "%") And CDbl(rightValue) = 0 Then
+        m_calculationFailed = True
+        XmlToBook.LogProblem "式「" & m_expression & "」: 0で割ろうとしたため、空にしました。", ""
+        Exit Function
+    End If
+
+    Select Case sign
+        Case "+"
+            CalculateValues = CDbl(leftValue) + CDbl(rightValue)
+        Case "-"
+            CalculateValues = CDbl(leftValue) - CDbl(rightValue)
+        Case "*"
+            CalculateValues = CDbl(leftValue) * CDbl(rightValue)
+        Case "/"
+            CalculateValues = CDbl(leftValue) / CDbl(rightValue)
+        Case "%"
+            ' 余りの符号は、割られる数に合わせる（-7 % 3 は -1）
+            CalculateValues = CDbl(leftValue) - CDbl(rightValue) * Fix(CDbl(leftValue) / CDbl(rightValue))
+    End Select
 End Function
 
 Private Function CompareValues(leftValue As Variant, sign As String, rightValue As Variant) As Boolean

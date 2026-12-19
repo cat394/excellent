@@ -14,6 +14,9 @@
     <param name="empty_list" type="list" />
 
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+    <!-- 明細の行の背景。line-row で、番号を2で割った余りから stripe-0 か stripe-1 にする -->
+    <class name="stripe-0" value="bg-[#FFFFFF]" />
+    <class name="stripe-1" value="bg-[#F2F2F2]" />
   </head>
 
   <sheet name="式">
@@ -32,6 +35,12 @@
       <tr><td>かっこ（10 - (2 + 3)）</td><td type="text">5</td><td>「5」</td></tr>
       <tr><td>小数（1.5 + 1）</td><td type="text">2.5</td><td>「2.5」</td></tr>
       <tr><td>マイナスから始める（-5 + 2）</td><td type="text">-3</td><td>「-3」</td></tr>
+      <tr><td>掛け算（price * 3）</td><td type="text">3000</td><td>「3000」</td></tr>
+      <tr><td>割り算（price / 4）</td><td type="text">250</td><td>「250」</td></tr>
+      <tr><td>割り切れない割り算（10 / 4）</td><td type="text">2.5</td><td>「2.5」</td></tr>
+      <tr><td>余り（7 % 3）</td><td type="text">1</td><td>「1」</td></tr>
+      <tr><td>計算の順番（1 + 2 * 3）</td><td type="text">7</td><td>「7」（* を先に計算する）</td></tr>
+      <tr><td>かっこで順番を変える（(1 + 2) * 3）</td><td type="text">9</td><td>「9」</td></tr>
       <tr><td>スペースなし（price+tax）</td><td type="text">1100</td><td>「1100」</td></tr>
       <tr><td>リストの件数（items.length）</td><td type="text">3</td><td>「3」</td></tr>
       <tr><td>空のリストの件数</td><td type="text">0</td><td>「0」</td></tr>
@@ -41,14 +50,16 @@
       <tr><td>==（'文字'）</td><td>合計</td><td>「合計」</td></tr>
       <tr><td>!=</td><td>同じ</td><td>「同じ」</td></tr>
       <tr><td>&gt;（数字として比べる: 1000 &gt; 999）</td><td>大きい</td><td>「大きい」</td></tr>
-      <tr><td>&lt;（&amp;lt; と書く）</td><td>小さくない</td><td>「小さくない」</td></tr>
+      <tr><td>小さいかどうか（左右を入れ替えて 500 &gt; price）</td><td>小さくない</td><td>「小さくない」</td></tr>
+      <tr><td>&lt;（&amp;lt; と書いても使える）</td><td>小さくない</td><td>「小さくない」</td></tr>
       <tr><td>&gt;=（同じ値）</td><td>以上</td><td>「以上」</td></tr>
-      <tr><td>&lt;=（計算した値と比べる）</td><td>超える</td><td>「超える」</td></tr>
+      <tr><td>以下かどうか（左右を入れ替えて 1000 &gt;= price + tax）</td><td>超える</td><td>「超える」</td></tr>
+      <tr><td>偶数か奇数か（price % 2 == 0）</td><td>偶数</td><td>「偶数」</td></tr>
       <tr><td>件数で切り替える</td><td>3件以上</td><td>「3件以上」</td></tr>
-      <tr><td>文字として比べる（"abc" &lt; "abd"）</td><td>前</td><td>「前」</td></tr>
+      <tr><td>文字として比べる（"abd" &gt; "abc"）</td><td>後</td><td>「後」</td></tr>
       <tr><td>YAMLにないキーと比べる</td><td>空</td><td>「空」（ログには残らない）</td></tr>
     </table>
-    <cell address="A27" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
+    <cell address="A35" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
   </sheet>
 
   <sheet name="明細">
@@ -58,20 +69,20 @@
       <column address="C" width="120"/>
     </head>
 
-    <cell address="A1" class="font-bold">番号に1を足す・type で行を変えるコンポーネント・表の下に置く</cell>
+    <cell address="A1" class="font-bold">番号に1を足す・1行おきに色を変える・type で行を変えるコンポーネント・表の下に置く</cell>
     <table address="A2" class="border">
       <tr class="t-head"><th>No.</th><th>品名</th><th>金額</th></tr>
       
       
-  <tr><td type="number">1</td><td>りんご</td><td type="number" format="#,##0">1200</td></tr>
+  <tr class="stripe-0"><td type="number">1</td><td>りんご</td><td type="number" format="#,##0">1200</td></tr>
   
       
       
-  <tr><td type="number">2</td><td>バナナ</td><td type="number" format="#,##0">800</td></tr>
+  <tr class="stripe-1"><td type="number">2</td><td>バナナ</td><td type="number" format="#,##0">800</td></tr>
   
       
       
-  <tr><td type="number">3</td><td>みかん</td><td type="number" format="#,##0">500</td></tr>
+  <tr class="stripe-0"><td type="number">3</td><td>みかん</td><td type="number" format="#,##0">500</td></tr>
   
       
       
@@ -82,7 +93,8 @@
 
     <cell address="E2">期待する結果:</cell>
     <cell address="E3">・No. が 1、2、3 になっている</cell>
-    <cell address="E4">・6行目が「件数」「3」で、太字と青の背景になっている</cell>
-    <cell address="E5">・7行目は空いていて、A7 に「この行は表の1行下（7行目）に置かれる」がある</cell>
+    <cell address="E4">・バナナの行（4行目）だけ背景が薄い灰色になっている</cell>
+    <cell address="E5">・6行目が「件数」「3」で、太字と青の背景になっている</cell>
+    <cell address="E6">・7行目は空いていて、A7 に「この行は表の1行下（7行目）に置かれる」がある</cell>
   </sheet>
 </book>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 明細の1行。type="total" のときは件数の行にする -->
+<!-- 明細の1行。1行おきに背景を変え、type="total" のときは件数の行にする -->
 <component>
   <head>
     <param name="type" value="detail" />
@@ -11,6 +11,6 @@
   {{#if type == "total"}}
   <tr class="font-bold bg-[#DDEBF7]"><td></td><td>{{ name }}</td><td type="number">{{ price }}</td></tr>
   {{:else}}
-  <tr><td type="number">{{ index + 1 }}</td><td>{{ name }}</td><td type="number" format="#,##0">{{ price }}</td></tr>
+  <tr class="stripe-{{ index % 2 }}"><td type="number">{{ index + 1 }}</td><td>{{ name }}</td><td type="number" format="#,##0">{{ price }}</td></tr>
   {{/if}}
 </component>
