@@ -42,10 +42,10 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `<sheet>` | `name`(必須) | シート名。Excelが受け付けない名前（使えない文字、31文字超え、重複など）のときは「シート名が不正です」と表示し、ブックを保存せずに中止します |
 | `<head><column>` | `address`, `width` | 列幅をピクセルで指定 |
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
-| `<cell>` | `address`, `type`, `class` | 1つのセル。`<br/>` で改行 |
+| `<cell>` | `address`, `type`, `format`, `class` | 1つのセル。`<br/>` で改行 |
 | `<table>` | `address`, `class` | 左上のセルから表を書き込みます。中には `<tr>` を直接書きます（`<thead>` / `<tbody>` は使えません） |
 | `<tr>` | `class` | 行 |
-| `<th>` / `<td>` | `type`, `class` | セル |
+| `<th>` / `<td>` | `type`, `format`, `class` | セル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。`src` はXML（テンプレート）のフォルダーが基準。幅か高さの片方だけなら縦横比を保ちます |
 
 ### type属性
@@ -58,12 +58,27 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `date` | 日付。読めないときは文字列で書き込み、ログに残します |
 | `formula` | 数式。関数名と区切り文字は英語版の書き方（例: `=SUM(A1:A3)`） |
 
+### format属性
+
+表示形式を、Excelの「セルの書式設定」→「表示形式」→「ユーザー定義」と同じ書き方で指定します。Excelが受け付けない書き方のときは、ログに残します。
+
+| 例 | 表示 |
+|---|---|
+| `format="#,##0"` | 1,234,500 |
+| `format="¥#,##0"` | ¥1,234,500 |
+| `format="0.0%"` | 12.5%（値は 0.125） |
+| `format="yyyy年m月d日"` | 2026年12月19日 |
+| `format="ggge年m月d日"` | 令和8年12月19日 |
+| `format='#,##0"円"'` | 1,234,500円 |
+
+`"` を含む形式は、`format='…'` のように属性をシングルクォートで囲みます。
+
 ### class属性
 
 | クラス | 効果 |
 |---|---|
 | `font-bold` | 太字 |
-| `text-center` | 中央ぞろえ |
+| `text-left` / `text-center` / `text-right` | 左・中央・右にそろえる |
 | `wrap` | 折り返して全体を表示 |
 | `align-top` / `align-middle` / `align-bottom` | 縦の位置を上・中央・下にそろえる |
 | `border` | 格子の罫線（範囲の外枠と内側の線） |
@@ -75,6 +90,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `border-0` | 線を消す |
 | `bg-[#DDEBF7]` | 背景色 |
 | `text-[#1F4E79]` | 文字の色 |
+| `text-[14px]` | 文字の大きさ（ピクセル。14px は 10.5ポイント、16px は 12ポイント） |
+| `merge` | セル範囲を結合する（`<cell>` だけ。値は左上のセルに入ります）。例: `<cell address="A1:D1" class="merge text-center">御見積書</cell>` |
 
 表のスタイルは「表全体 → 行 → セル」の順に適用され、内側の指定が優先されます。
 

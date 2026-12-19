@@ -97,8 +97,21 @@
       <tr><td>align-bottom</td><td class="align-bottom">下</td><td>セルの下にそろう</td></tr>
       <tr><td>def-class（status-ok）</td><td class="status-ok">OK</td><td>背景が薄い緑、文字が濃い緑になる</td></tr>
       <tr><td>def-class と元のクラス</td><td class="status-ng font-bold">NG</td><td>背景が薄い赤、文字が濃い赤の太字になる</td></tr>
+      <tr><td>text-left（数値）</td><td type="number" class="text-left">42</td><td>数値でも左にそろう</td></tr>
+      <tr><td>text-right</td><td class="text-right">右</td><td>右にそろう</td></tr>
+      <tr><td>text-[24px]</td><td class="text-[24px]">大</td><td>文字が大きくなる（18ポイント）</td></tr>
+      <tr><td>format="#,##0"</td><td type="number" format="#,##0">1234500</td><td>1,234,500</td></tr>
+      <tr><td>format="¥#,##0"</td><td type="number" format="¥#,##0">1234500</td><td>¥1,234,500</td></tr>
+      <tr><td>format='#,##0"円"'</td><td type="number" format='#,##0"円"'>1234500</td><td>1,234,500円</td></tr>
+      <tr><td>format="0.0%"</td><td type="number" format="0.0%">0.125</td><td>12.5%</td></tr>
+      <tr><td>format="yyyy年m月d日"</td><td type="date" format="yyyy年m月d日">2026/12/19</td><td>2026年12月19日</td></tr>
+      <tr><td>format="ggge年m月d日"</td><td type="date" format="ggge年m月d日">2026/12/19</td><td>令和8年12月19日</td></tr>
     </table>
-    <cell address="A16">表全体 → 行 → セルの順に適用される: 表全体に格子、1行目だけ太字と青い背景</cell>
+    <cell address="A25">表全体 → 行 → セルの順に適用される: 表全体に格子、1行目だけ太字と青い背景</cell>
+
+    <cell address="A27" class="font-bold">merge（B27:C28）</cell>
+    <cell address="B27:C28" class="merge text-center align-middle border bg-[#FFF2CC]">結合</cell>
+    <cell address="A28">B27〜C28が1つのセルになり、まん中に「結合」</cell>
   </sheet>
 
   <!-- ================================================================ 3. 罫線 -->

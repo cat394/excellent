@@ -5,6 +5,7 @@ Private Const POINTS_PER_PIXEL As Double = 0.75
 Private Const LOG_SHEET_NAME As String = "ログ"
 Private Const MAX_COLUMN_WIDTH As Double = 255
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
+Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
 Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 
 ' この実行で記録したエラーと警告の件数
@@ -343,6 +344,7 @@ End Sub
 Private Sub WriteCell(target As Range, node As Object)
     Dim cellText As String
     Dim cellType As String
+    Dim formatText As String
 
     On Error GoTo Failed
 
@@ -385,6 +387,10 @@ Private Sub WriteCell(target As Range, node As Object)
             End If
     End Select
 
+    ' 表示形式はExcelの「セルの書式設定」の「ユーザー定義」と同じ書き方(例: #,##0)
+    formatText = node.getAttribute("format") & ""
+    If formatText <> "" Then SetNumberFormat target, formatText
+
     If InStr(cellText, vbLf) > 0 Then target.WrapText = True
     ApplyClass target, node
     Exit Sub
@@ -392,6 +398,16 @@ Private Sub WriteCell(target As Range, node As Object)
 Failed:
     LogProblem Err.Description, node.xml
     Resume Next
+End Sub
+
+' 表示形式を設定する。Excelが受け付けない書き方なら、わかるメッセージにして返す
+Private Sub SetNumberFormat(target As Range, formatText As String)
+    On Error GoTo Failed
+    target.NumberFormatLocal = formatText
+    Exit Sub
+
+Failed:
+    Err.Raise ERROR_INVALID_INPUT, , "表示形式(format)が正しくありません: " & formatText
 End Sub
 
 ' セルに入れる文字列を読み取る。<br>は改行にする
@@ -422,8 +438,12 @@ Private Sub ApplyClass(target As Range, node As Object)
         Select Case True
             Case className = "font-bold"
                 target.Font.Bold = True
+            Case className = "text-left"
+                target.HorizontalAlignment = xlLeft
             Case className = "text-center"
                 target.HorizontalAlignment = xlCenter
+            Case className = "text-right"
+                target.HorizontalAlignment = xlRight
             Case className = "wrap"
                 target.WrapText = True
             Case className = "align-top"
@@ -432,6 +452,8 @@ Private Sub ApplyClass(target As Range, node As Object)
                 target.VerticalAlignment = xlCenter
             Case className = "align-bottom"
                 target.VerticalAlignment = xlBottom
+            Case className = "merge"
+                MergeRange target, node
 
             ' 罫線の位置: 細い黒の実線をすぐに引く
             Case className = "border"
@@ -472,6 +494,8 @@ Private Sub ApplyClass(target As Range, node As Object)
 
             Case Left(className, 4) = "bg-["
                 target.Interior.Color = ConvertColor(Mid(className, 4))
+            Case Left(className, 6) = "text-[" And Right(className, 3) = "px]"
+                target.Font.Size = ConvertFontSize(Mid(className, 6))
             Case Left(className, 6) = "text-["
                 target.Font.Color = ConvertColor(Mid(className, 6))
             Case className <> ""
@@ -483,6 +507,18 @@ Private Sub ApplyClass(target As Range, node As Object)
 Failed:
     LogProblem Err.Description, node.xml
     Resume Next
+End Sub
+
+' セル範囲を結合する。表の中のセルを結合すると、後から書く値が入らなくなるので <cell> だけにする
+Private Sub MergeRange(target As Range, node As Object)
+    If node.nodeName <> "cell" Then
+        LogProblem "merge は <cell> にだけ書けます。", node.xml
+        Exit Sub
+    End If
+    ' 範囲の全部のセルに値が入っているので、確認を出さずに左上の値だけを残す
+    Application.DisplayAlerts = False
+    target.Merge
+    Application.DisplayAlerts = True
 End Sub
 
 ' sidesの位置の罫線を変える。actionは draw(引く) / clear(消す) / weight(太さ) / style(種類) / color(色)
@@ -579,6 +615,21 @@ Private Function ConvertColor(colorCode As String) As Long
     ConvertColor = RGB(CLng("&H" & Mid(colorCode, 3, 2)), _
                        CLng("&H" & Mid(colorCode, 5, 2)), _
                        CLng("&H" & Mid(colorCode, 7, 2)))
+End Function
+
+' 文字の大きさ(例: [14px])をポイントに変換する
+Private Function ConvertFontSize(sizeText As String) As Double
+    Dim pixelSize As String
+
+    pixelSize = Mid(sizeText, 2, Len(sizeText) - 4)
+    If Not IsNumeric(pixelSize) Then
+        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは[14px]のように、数値とpxで書いてください: " & sizeText
+    End If
+    ConvertFontSize = CDbl(pixelSize) * POINTS_PER_PIXEL
+    ' Excelの文字の大きさは1ポイントから409ポイントまで
+    If ConvertFontSize < 1 Or ConvertFontSize > MAX_FONT_SIZE Then
+        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは2pxから" & Int(MAX_FONT_SIZE / POINTS_PER_PIXEL) & "pxまでにしてください: " & sizeText
+    End If
 End Function
 
 ' 画像をセルの左上に合わせて挿入する
