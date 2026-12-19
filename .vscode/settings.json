@@ -1,0 +1,12 @@
+{
+  // VBEで取り込むファイルはShift_JIS(CP932)・CRLFなので、その文字コードで開いて保存する
+  "files.associations": {
+    "*.bas": "vb",
+    "*.cls": "vb"
+  },
+  "[vb]": {
+    "files.encoding": "shiftjis",
+    "files.autoGuessEncoding": false,
+    "files.eol": "\r\n"
+  }
+}
