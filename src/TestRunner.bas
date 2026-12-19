@@ -1,7 +1,7 @@
 Attribute VB_Name = "TestRunner"
 Option Explicit
 
-' テストフォルダーのテストをまとめて実行し、結果を「テスト」シートに一覧にする
+' テストフォルダーのテストと、UnitTests モジュールの単体テストをまとめて実行し、結果を「テスト」シートに一覧にする
 ' 開発用のブック excellent-dev.xlsm に取り込んで使う
 ' テストフォルダーの下のフォルダーが1つのテスト。フォルダーと同じ名前のファイルで、するテストを決める
 '   名前.yaml と 名前.expected.xml: 値を埋め込んだXMLを比べる（名前.rendered.xml も保存する）
@@ -47,6 +47,7 @@ Public Sub RunTests()
     For Each folder In fso.GetFolder(testFolder).SubFolders
         RunTest fso, folder.Path & "\", folder.Name
     Next
+    UnitTests.RunUnitTests
 
     XmlToBook.SetQuiet False
 
@@ -301,6 +302,15 @@ Private Sub PrepareResultSheet(testFolder As String)
     m_row = 5
     m_okCount = 0
     m_ngCount = 0
+End Sub
+
+' 単体テストの結果を1行書く（UnitTests モジュールから使う）
+Public Sub AddUnitResult(group As String, check As String, passed As Boolean, detail As String)
+    If passed Then
+        AddResult "単体: " & group, check, STATUS_OK, ""
+    Else
+        AddResult "単体: " & group, check, STATUS_NG, detail
+    End If
 End Sub
 
 ' 結果を1行書く

@@ -797,8 +797,8 @@ Private Function ExpandVariable(ByVal className As String, node As Object) As St
     End If
 End Function
 
-' カラーコード(例: [#DDEBF7])をExcelの色に変換する
-Private Function ConvertColor(colorCode As String) As Long
+' カラーコード(例: [#DDEBF7])をExcelの色に変換する（単体テストからも使う）
+Public Function ConvertColor(colorCode As String) As Long
     ' Likeでは # が「数字1文字」の意味になるので、文字の # は [#] と書く
     If Not colorCode Like "[[][#][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]]" Then
         Err.Raise ERROR_INVALID_INPUT, , "色は[#DDEBF7]のように、#と6桁の16進数で書いてください: " & colorCode
@@ -808,8 +808,8 @@ Private Function ConvertColor(colorCode As String) As Long
                        CLng("&H" & Mid(colorCode, 7, 2)))
 End Function
 
-' 文字の大きさ(例: [14px])をポイントに変換する
-Private Function ConvertFontSize(sizeText As String) As Double
+' 文字の大きさ(例: [14px])をポイントに変換する（単体テストからも使う）
+Public Function ConvertFontSize(sizeText As String) As Double
     Dim pixelSize As String
 
     pixelSize = Mid(sizeText, 2, Len(sizeText) - 4)
