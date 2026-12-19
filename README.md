@@ -4,28 +4,31 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ## 使い方
 
-1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込みます。
-2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。YAMLは `template` に書いたXMLに値を埋め込んでからブックにします。どちらも、コンポーネントがあれば展開してからブックにします。
-3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
+1. リポジトリのいちばん上にある `excellent.xlsm` を開き、マクロを有効にします。「ブックを作る」「XMLを作る」「テストを実行」のボタンが付いたブックです（マクロはまだ入っていません）。
+2. VBE(Alt+F11)の「ファイル → ファイルのインポート」で、`src/XmlToBook.bas`、`src/YamlTemplate.bas`、`src/TestRunner.bas` を取り込み、ブックを上書き保存します。これでボタンが使えます。
+3. 「ブックを作る」ボタン（マクロ `CreateBook`）を押し、XMLファイルかYAMLファイルを選びます。YAMLは `template` に書いたXMLに値を埋め込んでからブックにします。どちらも、コンポーネントがあれば展開してからブックにします。
+4. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
+
+`.bas` を直したときは、VBEで古いモジュールを削除（解放）してから、取り込み直します。マクロを実行するとマクロのブックを上書き保存するので、ログやテストの結果も `excellent.xlsm` に残ります。
 
 ### 機能を確かめる
 
-テンプレートの埋め込みと、XMLからブックを作る処理は、別々に確かめられます。片方だけを変えたときは、そちらだけを確かめれば足ります。
+「テストを実行」ボタン（マクロ `RunTests`）を押すと、`test` フォルダーのテストをまとめて実行し、マクロを入れたブックの「テスト」シートに結果を一覧にします。マクロのブックがリポジトリのいちばん上（`src` と `test` があるフォルダー）にあれば、`test` フォルダーを自動で見つけます（`excellent.xlsm` はそのまま使えます）。ほかの場所に保存しているときは、`test` フォルダーを選びます。
 
-| 確かめるもの | やり方 |
+| テスト | 確かめること |
 |---|---|
-| XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます（シートは `test/all-features/` のコンポーネントに分けてあります）。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
-| テンプレートの埋め込み | マクロ `CreateXml` で `test/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `test/template-test.rendered.xml` に保存します。これを `test/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
-| コンポーネント | マクロ `CreateXml` で `test/component-test.yaml` を選び、`test/component-test.rendered.xml` を `test/component-test.expected.xml` と比べます |
-| コンポーネントの `<class>` と `<var>` | マクロ `CreateXml` で `test/scope-test.yaml` を選び、`test/scope-test.rendered.xml` を `test/scope-test.expected.xml` と比べます。`CreateBook` でブックにすると、「結果」と「期待する結果」を見比べられます |
-| 式 | マクロ `CreateXml` で `test/expression-test.yaml` を選び、`test/expression-test.rendered.xml` を `test/expression-test.expected.xml` と比べます。`CreateBook` でブックにすると、「式」シートの「結果」と「期待する結果」を見比べられます |
-| `<param>` とYAMLの照らし合わせ | マクロ `CreateXml` で `test/param-check.yaml` を選びます。わざと間違いを入れてあるので、YAMLの先頭のコメントに書いた10件が、その順にログに出ることを確かめます |
+| `template-test` / `component-test` / `expression-test` / `scope-test` | 値を埋め込んだXMLが `名前.expected.xml` と同じか、ログの問題が0件か。埋め込んだXMLは `名前.rendered.xml` にも保存するので、違ったときに見比べられます |
+| `param-check` | わざと間違えたYAMLで、ログに出た問題が `param-check.expected.txt` と同じ（同じ順）か |
+| `all-features` | ブックを作って保存できるか、ログの問題が0件か。見た目は自動では確かめられないので、開いたままの `all-features.xlsx` の各シートで「結果」と「期待する結果」を見比べます（「目で確認」と表示します） |
 
-`CreateXml` で作ったXMLは、そのまま `CreateBook` で選んでブックにもできます。テンプレートの書き方を変えて、どんなXMLになるかを見たいときにも使えます。
+「結果」が NG のときは、「詳細」に最初に違った行や、ログに出た問題を書きます。
+
+テストを1つずつ確かめたいときは、`CreateXml`（値を埋め込んだXMLを保存する）と `CreateBook` でテストのファイルを選んでも確かめられます。
 
 | マクロ | すること |
 |---|---|
 | `CreateBook` | ボタンから呼ぶ入口。YAMLは値を埋め込み、コンポーネントを展開してから、ブックにします |
+| `RunTests` | `test` フォルダーのテストをまとめて実行し、「テスト」シートに結果を一覧にします |
 | `CreateXml` | ブックは作らず、値を埋め込み、コンポーネントを展開したXMLを「選んだファイルの名前.rendered.xml」として保存します。XMLもYAMLも選べます（同じ名前のファイルは上書きします） |
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。

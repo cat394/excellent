@@ -1,0 +1,10 @@
+「count」は数値で書いてください: 3個
+「due」は日付で書いてください: 2026/13/40
+「urgent」は true / false / yes / no のどれかで書いてください: maybe
+「missing」がYAMLにありません。
+<param>の対応していないtypeです: color
+「items」の2番目の「price」は数値で書いてください: 安い
+「items」の2番目の「color」は、テンプレートの<param>にありません。
+「items」の3番目の「name」がYAMLにありません。
+「tags」は、「- キー: 値」のリストで書いてください。
+「extra」は、テンプレートの<param>にありません。

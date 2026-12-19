@@ -507,7 +507,7 @@ End Function
 
 ' UTF-8のテキストファイルとして保存する（同じ名前のファイルは上書きする）
 ' ADODB.StreamはUTF-8の先頭にBOMを付けるので、BOMの3バイトを除いて保存する
-Private Sub WriteUtf8(path As String, text As String)
+Public Sub WriteUtf8(path As String, text As String)
     Dim binaryStream As Object
 
     Set binaryStream = CreateObject("ADODB.Stream")

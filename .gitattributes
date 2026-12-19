@@ -2,3 +2,5 @@
 # リポジトリにはUTF-8で保存し、チェックアウト時にCP932・CRLFへ変換する。
 *.bas text working-tree-encoding=CP932 eol=crlf
 *.cls text working-tree-encoding=CP932 eol=crlf
+# マクロのブックは、改行や文字コードを変換しない
+*.xlsm binary
