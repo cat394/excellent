@@ -1,5 +1,5 @@
 # サンプルから作られたブック
-samples/*.xlsx
+test/*.xlsx
 ~$*
 # CreateXml で作られたXML
-samples/*.rendered.xml
+test/*.rendered.xml

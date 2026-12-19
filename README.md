@@ -8,16 +8,14 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。XMLはそのままブックにし、YAMLは `template` に書いたXMLに値を埋め込んでからブックにします。
 3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
 
-サンプルは `samples/sample.xml`（XMLをそのままブックにする例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
-
 ### 機能を確かめる
 
 テンプレートの埋め込みと、XMLからブックを作る処理は、別々に確かめられます。片方だけを変えたときは、そちらだけを確かめれば足ります。
 
 | 確かめるもの | やり方 |
 |---|---|
-| XMLからブックを作る処理（スタイルなど） | `CreateBook` で `samples/all-features.xml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
-| テンプレートの埋め込み | マクロ `CreateXml` で `samples/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `samples/template-test.rendered.xml` に保存します。これを `samples/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
+| XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
+| テンプレートの埋め込み | マクロ `CreateXml` で `test/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `test/template-test.rendered.xml` に保存します。これを `test/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
 
 `CreateXml` で作ったXMLは、そのまま `CreateBook` で選んでブックにもできます。テンプレートの書き方を変えて、どんなXMLになるかを見たいときにも使えます。
 
@@ -124,8 +122,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。テンプレートのXMLを直接選ぶと、`{{…}}` はそのまま文字として書き込まれます。
 
 ```yaml
-# estimate_a.yaml
-template: estimate.xml
+# 見積書_A社.yaml
+template: 見積書.xml
 file: 見積書_A社
 customer: 株式会社A
 note: 納期は受注後2週間
@@ -137,7 +135,7 @@ items:
 ```
 
 ```xml
-<!-- estimate.xml -->
+<!-- 見積書.xml -->
 <workbook path="{{file}}.xlsx">
   <sheet name="見積書">
     <cell address="A1">{{customer}} 御中</cell>
@@ -180,7 +178,7 @@ items:
 - 値がないときは空にして、ログに残します。閉じタグの間違いなど、テンプレートの書き方の誤りは中止します。
 - テンプレートの場所はYAMLファイルのフォルダーが基準です。`<workbook path>` もYAMLファイルのフォルダーが基準で、`<img src>` はテンプレートのフォルダーが基準です。
 - 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
-- 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます（`samples/estimate.xml` を参照）。
+- 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます。
 
 ## クラスの別名（def-class）
 
