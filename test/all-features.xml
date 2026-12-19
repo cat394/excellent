@@ -5,6 +5,7 @@
     <import name="cell-values-sheet" src="all-features/cell-values-sheet.xml" />
     <import name="text-and-align-sheet" src="all-features/text-and-align-sheet.xml" />
     <import name="borders-sheet" src="all-features/borders-sheet.xml" />
+    <import name="links-and-freeze-sheet" src="all-features/links-and-freeze-sheet.xml" />
 
     <class name="label" value="font-bold bg-[#F2F2F2] border" />
     <class name="cell" value="border wrap align-top" />
@@ -15,4 +16,5 @@
   <cell-values-sheet />
   <text-and-align-sheet />
   <borders-sheet />
+  <links-and-freeze-sheet />
 </workbook>
