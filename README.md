@@ -17,6 +17,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | XMLからブックを作る処理（スタイルなど） | `CreateBook` で `test/all-features.xml` を選びます（シートは `test/all-features/` のコンポーネントに分けてあります）。できた `all-features.xlsx` の各シートで、「結果」と「期待する結果」が同じになっているかを見比べます。ログが「問題 0 件」になっていることも確かめます |
 | テンプレートの埋め込み | マクロ `CreateXml` で `test/template-test.yaml` を選びます。ブックは作らず、値を埋め込んだXMLを `test/template-test.rendered.xml` に保存します。これを `test/template-test.expected.xml` と比べて（VS Codeならエクスプローラーで2つを選び、右クリック →「選択項目の比較」）、違いがなければ大丈夫です |
 | コンポーネント | マクロ `CreateXml` で `test/component-test.yaml` を選び、`test/component-test.rendered.xml` を `test/component-test.expected.xml` と比べます |
+| 式 | マクロ `CreateXml` で `test/expression-test.yaml` を選び、`test/expression-test.rendered.xml` を `test/expression-test.expected.xml` と比べます。`CreateBook` でブックにすると、「式」シートの「結果」と「期待する結果」を見比べられます |
 | `<param>` とYAMLの照らし合わせ | マクロ `CreateXml` で `test/param-check.yaml` を選びます。わざと間違いを入れてあるので、YAMLの先頭のコメントに書いた10件が、その順にログに出ることを確かめます |
 
 `CreateXml` で作ったXMLは、そのまま `CreateBook` で選んでブックにもできます。テンプレートの書き方を変えて、どんなXMLになるかを見たいときにも使えます。
@@ -153,7 +154,7 @@ items:
     <table address="A3">
       <tr><th>No</th><th>品名</th><th>単価</th></tr>
       {{#each items as item, index}}
-      <tr><td type="number">{{index}}</td><td>{{item.name}}</td><td type="number">{{item.price}}</td></tr>
+      <tr><td type="number">{{index + 1}}</td><td>{{item.name}}</td><td type="number">{{item.price}}</td></tr>
       {{/each}}
     </table>
     {{#if note}}<cell address="A10">備考: {{note}}</cell>{{/if}}
@@ -200,6 +201,8 @@ items:
 | `{{#each リスト as 名前}}…{{/each}}` | リストの件数だけ繰り返します。中では `{{名前.キー}}` で項目の値を使えます |
 | `{{#each リスト as 名前, 番号}}…{{/each}}` | 繰り返しの番号（0から）も、中で `{{番号}}` として使えます |
 | `{{#if 名前}}…{{:else}}…{{/if}}` | 値があるときは前半を、ないときは `{{:else}}` の後ろを出力します。`{{:else}}` は省略できます |
+| `{{リスト.length}}` | リストの件数を入れます |
+| `{{式}}` / `{{#if 式}}…{{/if}}` | 計算した値を入れたり、比べた結果で切り替えたりします（[式](#式)） |
 
 - `{{#if}}` では、値がない、空、空のリスト、`false`、`no` のときを「ない」とみなします。`0` は「ある」とみなします。
 - `{{#if item.note}}` のように、`{{#each}}` で付けた名前の項目も条件に使えます。
@@ -211,6 +214,37 @@ items:
 - データごとに別の名前のブックにしたいときは、YAMLのファイル名を変えます（`見積書_A社.yaml`、`見積書_B社.yaml` など）。
 - 構文エラーの行番号は、値を埋め込んだ後のものです。ログの「詳細」に出るエラー行の内容で場所を探してください。
 - 繰り返しの中では行番号が決まらないので、同じ行のセルを使う式は `=INDEX(B:B,ROW())*INDEX(C:C,ROW())` のように書きます。
+
+### 式
+
+`{{ }}` の中と `{{#if }}` の後ろには、足し算・引き算と、比べる式を書けます。
+
+```xml
+{{#each items as item, i}}
+<tr><td type="number">{{ i + 1 }}</td><td>{{ item.name }}</td></tr>   <!-- No. を1から -->
+{{/each}}
+
+{{#if type == "total"}}<tr class="font-bold">…</tr>{{:else}}<tr>…</tr>{{/if}}   <!-- 値で行の形を変える -->
+
+<cell address="A{{ items.length + 4 }}">備考</cell>   <!-- 表の件数に合わせて、表の下に置く -->
+```
+
+| 書き方 | 説明 |
+|---|---|
+| `+` / `-` | 足し算・引き算。`( )` も使えます |
+| `==` / `!=` | 等しい・等しくない |
+| `>` / `>=` / `&lt;` / `&lt;=` | 大きい・以上・小さい・以下。`<` はXMLの決まりで `&lt;` と書きます |
+| `123` / `1.5` | 数字 |
+| `"文字"` / `'文字'` | 文字。属性の中では `'文字'` を使います |
+| `名前` / `名前.キー` / `リスト.length` | 値 |
+
+- 比べるときは、両方が数字なら数字として、そうでなければ文字として比べます（`price > 999` は、`1000` なら「大きい」）。
+- 比べた結果をそのまま `{{ }}` に書くと、`true` か `false` になります。
+- `{{#if items.length}}` は件数が0でも「ある」になります（`0` は「ある」とみなすため）。リストが空かどうかは `{{#if items}}` か `{{#if items.length > 0}}` で書きます。
+- 数字でない値を計算したときは空にして、ログに残します。式の中のYAMLにない名前は、空として扱います（ログには残しません）。
+- 掛け算・割り算（`*` `/`）は使えません。金額の計算などは、Excelの式（`type="formula"`）で書きます。
+- 式の中では `-` を引き算として読むので、名前にハイフンを入れないでください（`unit-price` ではなく `unit_price`）。
+- コンポーネントの属性には式を書けません。計算はコンポーネントの中で書きます（`index="{{ i }}"` を渡して、中で `{{ index + 1 }}`）。`count="{{ items.length }}"` のように、件数は渡せます。
 
 ## コンポーネント（import）
 

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 式を確かめる。値は expression-test.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="line-row" src="components/line-row.xml" />
+
+    <param name="kind" />
+    <param name="price" type="number" />
+    <param name="tax" type="number" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+    </param>
+    <param name="empty_list" type="list" />
+
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+  </head>
+
+  <sheet name="式">
+    <head>
+      <column address="A" width="260"/>
+      <column address="B" width="120"/>
+      <column address="C" width="300"/>
+    </head>
+
+    <cell address="A1" class="font-bold">式（埋め込みと if の中で計算する）</cell>
+    <table address="A3" class="border">
+      <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+      <tr><td>足し算（1 + 2）</td><td type="text">{{ 1 + 2 }}</td><td>「3」</td></tr>
+      <tr><td>引き算（10 - 3）</td><td type="text">{{ 10 - 3 }}</td><td>「7」</td></tr>
+      <tr><td>YAMLの値で計算（price + tax）</td><td type="text">{{ price + tax }}</td><td>「1100」</td></tr>
+      <tr><td>かっこ（10 - (2 + 3)）</td><td type="text">{{ 10 - (2 + 3) }}</td><td>「5」</td></tr>
+      <tr><td>小数（1.5 + 1）</td><td type="text">{{ 1.5 + 1 }}</td><td>「2.5」</td></tr>
+      <tr><td>マイナスから始める（-5 + 2）</td><td type="text">{{ -5 + 2 }}</td><td>「-3」</td></tr>
+      <tr><td>スペースなし（price+tax）</td><td type="text">{{price+tax}}</td><td>「1100」</td></tr>
+      <tr><td>リストの件数（items.length）</td><td type="text">{{ items.length }}</td><td>「3」</td></tr>
+      <tr><td>空のリストの件数</td><td type="text">{{ empty_list.length }}</td><td>「0」</td></tr>
+      <tr><td>件数で計算（items.length + 7）</td><td type="text">{{ items.length + 7 }}</td><td>「10」</td></tr>
+      <tr><td>比べた結果を書く（price &gt; 999）</td><td>{{ price > 999 }}</td><td>「true」</td></tr>
+      <tr><td>==（"文字"）</td><td>{{#if kind == "total"}}合計{{:else}}明細{{/if}}</td><td>「合計」</td></tr>
+      <tr><td>==（'文字'）</td><td>{{#if kind == 'detail'}}明細{{:else}}合計{{/if}}</td><td>「合計」</td></tr>
+      <tr><td>!=</td><td>{{#if kind != "total"}}違う{{:else}}同じ{{/if}}</td><td>「同じ」</td></tr>
+      <tr><td>&gt;（数字として比べる: 1000 &gt; 999）</td><td>{{#if price > 999}}大きい{{:else}}小さい{{/if}}</td><td>「大きい」</td></tr>
+      <tr><td>&lt;（&amp;lt; と書く）</td><td>{{#if price &lt; 500}}小さい{{:else}}小さくない{{/if}}</td><td>「小さくない」</td></tr>
+      <tr><td>&gt;=（同じ値）</td><td>{{#if price >= 1000}}以上{{:else}}未満{{/if}}</td><td>「以上」</td></tr>
+      <tr><td>&lt;=（計算した値と比べる）</td><td>{{#if price + tax &lt;= 1000}}以下{{:else}}超える{{/if}}</td><td>「超える」</td></tr>
+      <tr><td>件数で切り替える</td><td>{{#if items.length >= 3}}3件以上{{:else}}3件未満{{/if}}</td><td>「3件以上」</td></tr>
+      <tr><td>文字として比べる（"abc" &lt; "abd"）</td><td>{{#if "abc" &lt; "abd"}}前{{:else}}後{{/if}}</td><td>「前」</td></tr>
+      <tr><td>YAMLにないキーと比べる</td><td>{{#if no_such_key == ""}}空{{:else}}空でない{{/if}}</td><td>「空」（ログには残らない）</td></tr>
+    </table>
+    <cell address="A27" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
+  </sheet>
+
+  <sheet name="明細">
+    <head>
+      <column address="A" width="60"/>
+      <column address="B" width="160"/>
+      <column address="C" width="120"/>
+    </head>
+
+    <cell address="A1" class="font-bold">番号に1を足す・type で行を変えるコンポーネント・表の下に置く</cell>
+    <table address="A2" class="border">
+      <tr class="t-head"><th>No.</th><th>品名</th><th>金額</th></tr>
+      {{#each items as item, i}}
+      <line-row index="{{ i }}" name="{{ item.name }}" price="{{ item.price }}" />
+      {{/each}}
+      <line-row type="total" name="件数" price="{{ items.length }}" />
+    </table>
+    <cell address="A{{ items.length + 4 }}">この行は表の1行下（7行目）に置かれる</cell>
+
+    <cell address="E2">期待する結果:</cell>
+    <cell address="E3">・No. が 1、2、3 になっている</cell>
+    <cell address="E4">・6行目が「件数」「3」で、太字と青の背景になっている</cell>
+    <cell address="E5">・7行目は空いていて、A7 に「この行は表の1行下（7行目）に置かれる」がある</cell>
+  </sheet>
+</book>

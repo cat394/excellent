@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 明細の1行。type="total" のときは件数の行にする -->
+<component>
+  <head>
+    <param name="type" value="detail" />
+    <param name="index" type="number" value="0" />
+    <param name="name" />
+    <param name="price" type="number" />
+  </head>
+
+  {{#if type == "total"}}
+  <tr class="font-bold bg-[#DDEBF7]"><td></td><td>{{ name }}</td><td type="number">{{ price }}</td></tr>
+  {{:else}}
+  <tr><td type="number">{{ index + 1 }}</td><td>{{ name }}</td><td type="number" format="#,##0">{{ price }}</td></tr>
+  {{/if}}
+</component>

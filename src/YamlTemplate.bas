@@ -12,6 +12,9 @@ Option Explicit
 '
 ' 対応するテンプレートの書き方
 '   {{名前}}                                 値を入れる（& < > " ' はエスケープする）
+'   {{リスト.length}}                        リストの件数を入れる
+'   {{式}}  {{#if 式}}                        + - と == != < > <= >= で計算する（例: {{番号 + 1}}、{{#if type == "total"}}）
+'                                            "文字"、'文字'、数字、( ) も使える。< は &lt; と書く
 '   {{名前.キー}}                            {{#each}}で付けた名前の項目から、キーの値を入れる
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
@@ -36,6 +39,11 @@ Private Const TOKEN_COMPONENT As Long = 6 ' <名前-名前 … />
 Private m_imports As Object
 ' 埋め込み中のファイルのパス（コンポーネントが自分自身を使っていないかを確かめる）
 Private m_renderingPaths As Object
+
+' 式を計算している間に使う
+Private m_expression As String
+Private m_position As Long
+Private m_calculationFailed As Boolean
 
 ' テンプレートの確認用。選んだファイルに値を埋め込み、コンポーネントを展開して、「選んだファイルの名前.rendered.xml」として保存する
 ' ブックは作らないので、Excelへの書き込みとは別に確かめられる
@@ -764,12 +772,12 @@ End Sub
 Private Function LookupText(path As String, data As Object, scope As Object) As String
     Dim value As Variant
 
-    If Not ResolveValue(path, data, scope, value) Then
+    If Not EvaluateExpression(path, data, scope, value) Then
         XmlToBook.LogProblem "「" & path & "」の値がないため、空にしました。", ""
     ElseIf IsObject(value) Then
         XmlToBook.LogProblem "「" & path & "」はリストか項目なので、そのままは書けません。", ""
     Else
-        LookupText = value
+        LookupText = ToText(value)
     End If
 End Function
 
@@ -777,12 +785,14 @@ End Function
 Private Function IsTruthy(path As String, data As Object, scope As Object) As Boolean
     Dim value As Variant
 
-    If Not ResolveValue(path, data, scope, value) Then Exit Function
+    If Not EvaluateExpression(path, data, scope, value) Then Exit Function
 
     If TypeName(value) = "Collection" Then
         IsTruthy = (value.Count > 0)
     ElseIf IsObject(value) Then
         IsTruthy = True
+    ElseIf VarType(value) = vbBoolean Then
+        IsTruthy = value
     Else
         Select Case LCase(Trim(value))
             Case "", "false", "no"
@@ -824,8 +834,218 @@ Private Function ResolveValue(path As String, data As Object, scope As Object, v
             AssignValue value, source(restName)
             ResolveValue = True
         End If
+    ElseIf TypeName(source) = "Collection" And restName = "length" Then
+        ' リストの件数
+        value = CStr(source.Count)
+        ResolveValue = True
     End If
 End Function
+
+' ---- 式 ----
+' {{ }} の中と {{#if }} の後ろに書ける式を計算する
+'   足し算と引き算: + -     比べる: == != < > <= >=（< は &lt; と書く）
+'   数字、"文字"、'文字'、名前、( )
+' 名前だけのときは、これまでどおり値をそのまま返す
+
+Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
+    If IsPlainName(expression) Then
+        EvaluateExpression = ResolveValue(expression, data, scope, value)
+        Exit Function
+    End If
+
+    m_expression = expression
+    m_expression = Replace(m_expression, "&lt;", "<")
+    m_expression = Replace(m_expression, "&gt;", ">")
+    m_expression = Replace(m_expression, "&quot;", """")
+    m_expression = Replace(m_expression, "&apos;", "'")
+    m_expression = Replace(m_expression, "&amp;", "&")
+    m_position = 1
+    m_calculationFailed = False
+
+    value = ParseComparison(data, scope)
+    SkipSpaces
+    Select Case Mid(m_expression, m_position, 1)
+        Case ""
+        Case "*", "/"
+            RaiseExpressionError "掛け算と割り算は使えません。Excelの式（=B3*C3 など）を使ってください。"
+        Case Else
+            RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
+    End Select
+    EvaluateExpression = True
+End Function
+
+Private Function IsPlainName(expression As String) As Boolean
+    Dim position As Long
+
+    If expression = "" Then Exit Function
+    If Left(expression, 1) Like "[0-9]" Then Exit Function
+    For position = 1 To Len(expression)
+        If Not IsNameCharacter(Mid(expression, position, 1)) Then Exit Function
+    Next
+    IsPlainName = True
+End Function
+
+Private Function IsNameCharacter(character As String) As Boolean
+    IsNameCharacter = Not (character Like "[-+*/()=!<> ""'&]")
+End Function
+
+Private Function ParseComparison(data As Object, scope As Object) As Variant
+    Dim leftValue As Variant
+    Dim sign As String
+
+    leftValue = ParseSum(data, scope)
+    SkipSpaces
+    sign = Mid(m_expression, m_position, 2)
+    Select Case sign
+        Case "==", "!=", "<=", ">="
+            m_position = m_position + 2
+        Case Else
+            sign = Mid(m_expression, m_position, 1)
+            Select Case sign
+                Case "<", ">"
+                    m_position = m_position + 1
+                Case "="
+                    RaiseExpressionError "等しいかどうかは「==」と書いてください。"
+                Case Else
+                    ParseComparison = leftValue
+                    Exit Function
+            End Select
+    End Select
+    ParseComparison = CompareValues(leftValue, sign, ParseSum(data, scope))
+End Function
+
+Private Function ParseSum(data As Object, scope As Object) As Variant
+    Dim result As Variant
+    Dim sign As String
+
+    result = ParseTerm(data, scope)
+    Do
+        SkipSpaces
+        sign = Mid(m_expression, m_position, 1)
+        If sign <> "+" And sign <> "-" Then Exit Do
+        m_position = m_position + 1
+        result = CalculateValues(result, sign, ParseTerm(data, scope))
+    Loop
+    ParseSum = result
+End Function
+
+Private Function ParseTerm(data As Object, scope As Object) As Variant
+    Dim character As String
+    Dim startPosition As Long
+    Dim closePosition As Long
+    Dim path As String
+    Dim value As Variant
+
+    ParseTerm = ""
+    SkipSpaces
+    character = Mid(m_expression, m_position, 1)
+    startPosition = m_position
+
+    If character = "(" Then
+        m_position = m_position + 1
+        ParseTerm = ParseComparison(data, scope)
+        SkipSpaces
+        If Mid(m_expression, m_position, 1) <> ")" Then RaiseExpressionError "「)」が足りません。"
+        m_position = m_position + 1
+    ElseIf character = "-" Then
+        m_position = m_position + 1
+        ParseTerm = CalculateValues(0, "-", ParseTerm(data, scope))
+    ElseIf character = """" Or character = "'" Then
+        closePosition = InStr(m_position + 1, m_expression, character)
+        If closePosition = 0 Then RaiseExpressionError "文字を閉じる " & character & " がありません。"
+        ParseTerm = Mid(m_expression, m_position + 1, closePosition - m_position - 1)
+        m_position = closePosition + 1
+    ElseIf character Like "[0-9]" Then
+        Do While Mid(m_expression, m_position, 1) Like "[0-9.]"
+            m_position = m_position + 1
+        Loop
+        ParseTerm = Val(Mid(m_expression, startPosition, m_position - startPosition))
+    ElseIf character <> "" And IsNameCharacter(character) Then
+        Do While m_position <= Len(m_expression)
+            If Not IsNameCharacter(Mid(m_expression, m_position, 1)) Then Exit Do
+            m_position = m_position + 1
+        Loop
+        path = Mid(m_expression, startPosition, m_position - startPosition)
+        ' 値がない名前は空として扱う
+        If ResolveValue(path, data, scope, value) Then
+            If IsObject(value) Then
+                XmlToBook.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストか項目なので、空として扱いました。", ""
+            Else
+                ParseTerm = value
+            End If
+        Else
+            ParseTerm = ""
+        End If
+    ElseIf character = "" Then
+        RaiseExpressionError "最後に値が足りません。"
+    Else
+        RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
+    End If
+End Function
+
+Private Function CalculateValues(leftValue As Variant, sign As String, rightValue As Variant) As Variant
+    CalculateValues = ""
+    If m_calculationFailed Then Exit Function
+
+    If IsNumber(leftValue) And IsNumber(rightValue) Then
+        If sign = "+" Then
+            CalculateValues = CDbl(leftValue) + CDbl(rightValue)
+        Else
+            CalculateValues = CDbl(leftValue) - CDbl(rightValue)
+        End If
+    Else
+        m_calculationFailed = True
+        XmlToBook.LogProblem "式「" & m_expression & "」: 数字でない値があるため、空にしました。", ""
+    End If
+End Function
+
+Private Function CompareValues(leftValue As Variant, sign As String, rightValue As Variant) As Boolean
+    Dim difference As Double
+
+    If IsNumber(leftValue) And IsNumber(rightValue) Then
+        difference = CDbl(leftValue) - CDbl(rightValue)
+    Else
+        difference = StrComp(ToText(leftValue), ToText(rightValue), vbBinaryCompare)
+    End If
+
+    Select Case sign
+        Case "=="
+            CompareValues = (difference = 0)
+        Case "!="
+            CompareValues = (difference <> 0)
+        Case "<"
+            CompareValues = (difference < 0)
+        Case ">"
+            CompareValues = (difference > 0)
+        Case "<="
+            CompareValues = (difference <= 0)
+        Case ">="
+            CompareValues = (difference >= 0)
+    End Select
+End Function
+
+Private Function IsNumber(value As Variant) As Boolean
+    If VarType(value) = vbBoolean Then Exit Function
+    IsNumber = IsNumeric(value)
+End Function
+
+Private Function ToText(value As Variant) As String
+    If VarType(value) = vbBoolean Then
+        If value Then ToText = "true" Else ToText = "false"
+    Else
+        ToText = CStr(value)
+    End If
+End Function
+
+Private Sub SkipSpaces()
+    Do While Mid(m_expression, m_position, 1) = " "
+        m_position = m_position + 1
+    Loop
+End Sub
+
+Private Sub RaiseExpressionError(message As String)
+    Err.Raise ERROR_TEMPLATE, , "式「" & m_expression & "」: " & message
+End Sub
 
 ' オブジェクトにはSetが必要なので、値かどうかで代入の仕方を変える
 Private Sub AssignValue(target As Variant, source As Variant)
