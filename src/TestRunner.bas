@@ -23,6 +23,7 @@ Public Sub RunTests()
     Dim testFolder As String
     Dim folder As Object
     Dim summary As String
+    Dim previousScreenUpdating As Boolean
 
     Set fso = CreateObject("Scripting.FileSystemObject")
     testFolder = ThisWorkbook.Path & "\test\"
@@ -31,6 +32,10 @@ Public Sub RunTests()
                "このブックは、リポジトリのいちばん上（src と test があるフォルダー）に置いてください。", vbExclamation
         Exit Sub
     End If
+
+    ' ブックを作ったりシートを切り替えたりして画面がちらつくので、終わるまで画面を更新しない
+    previousScreenUpdating = Application.ScreenUpdating
+    Application.ScreenUpdating = False
 
     PrepareResultSheet testFolder
     XmlToBook.SetQuiet True
@@ -49,6 +54,7 @@ Public Sub RunTests()
     On Error Resume Next
     If Not ThisWorkbook.ReadOnly Then ThisWorkbook.Save
     On Error GoTo 0
+    Application.ScreenUpdating = previousScreenUpdating
 
     If m_ngCount = 0 Then
         MsgBox "テストが終わりました。" & vbLf & summary, vbInformation
