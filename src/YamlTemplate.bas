@@ -30,10 +30,10 @@ Private Const TOKEN_IF As Long = 3        ' {{#if …}}
 Private Const TOKEN_ELSE As Long = 4      ' {{:else}}
 Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 
-' 選んだファイルを読み、XMLの文字列を返す。templateFolderには、テンプレート(XML)のフォルダーを入れる
-' YAMLなら、templateで指定したテンプレートに値を埋め込む。XMLなら、そのまま読む
+' YAMLファイルを読み、templateで指定したテンプレートに値を埋め込んだXMLの文字列を返す
+' templateFolderには、テンプレートのフォルダーを入れる
 ' 進められないときはFalseを返し、理由をreasonに入れる
-Public Function ReadSource(sourcePath As String, xmlText As String, templateFolder As String, reason As String) As Boolean
+Public Function ReadSource(yamlPath As String, xmlText As String, templateFolder As String, reason As String) As Boolean
     Dim fso As Object
     Dim data As Object
     Dim templatePath As String
@@ -41,26 +41,15 @@ Public Function ReadSource(sourcePath As String, xmlText As String, templateFold
     On Error GoTo Failed
     Set fso = CreateObject("Scripting.FileSystemObject")
 
-    Select Case LCase(fso.GetExtensionName(sourcePath))
-        Case "yaml", "yml"
-            Set data = ParseYaml(ReadUtf8(sourcePath))
-            If Not data.Exists(TEMPLATE_KEY) Then Err.Raise ERROR_TEMPLATE, , "YAMLに" & TEMPLATE_KEY & "がありません。"
-            If IsObject(data(TEMPLATE_KEY)) Then Err.Raise ERROR_TEMPLATE, , TEMPLATE_KEY & "にはファイル名を書いてください。"
+    Set data = ParseYaml(ReadUtf8(yamlPath))
+    If Not data.Exists(TEMPLATE_KEY) Then Err.Raise ERROR_TEMPLATE, , "YAMLに" & TEMPLATE_KEY & "がありません。"
+    If IsObject(data(TEMPLATE_KEY)) Then Err.Raise ERROR_TEMPLATE, , TEMPLATE_KEY & "にはファイル名を書いてください。"
 
-            ' テンプレートの場所は、YAMLファイルのフォルダーが基準
-            templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(sourcePath) & "\", data(TEMPLATE_KEY))
-            If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
-            xmlText = Render(RemoveXmlDeclaration(ReadUtf8(templatePath)), data)
-        Case Else
-            templatePath = sourcePath
-            xmlText = RemoveXmlDeclaration(ReadUtf8(sourcePath))
-            ' テンプレートを直接選ぶと {{…}} がそのままセルに入るので、YAMLを選ぶよう伝える
-            If InStr(xmlText, "{{") > 0 Then
-                Err.Raise ERROR_TEMPLATE, , "このXMLは{{…}}を含むテンプレートです。" & vbLf & _
-                          "「template: " & fso.GetFileName(sourcePath) & "」と書いたYAMLファイルを選んでください。"
-            End If
-    End Select
+    ' テンプレートの場所は、YAMLファイルのフォルダーが基準
+    templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(yamlPath) & "\", data(TEMPLATE_KEY))
+    If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
 
+    xmlText = Render(RemoveXmlDeclaration(ReadUtf8(templatePath)), data)
     templateFolder = fso.GetParentFolderName(templatePath) & "\"
     ReadSource = True
     Exit Function

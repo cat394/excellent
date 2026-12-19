@@ -13,8 +13,7 @@ Private m_problemCount As Long
 ' <def-class>で定義したクラスの別名 → 元のクラス
 Private m_classDefinitions As Object
 
-' 選択したファイルからブックを作成する
-' XMLはそのまま読み、YAMLはtemplateで指定したテンプレートに値を埋め込んでから読む
+' 選択したYAMLファイルの値を、templateで指定したテンプレート(XML)に埋め込み、ブックを作成する
 Public Sub CreateBook()
     Dim textPath As Variant
     Dim folderPath As String
@@ -32,14 +31,14 @@ Public Sub CreateBook()
     Dim previousAlerts As Boolean
     Dim saveError As String
 
-    textPath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.txt;*.yaml;*.yml")
+    textPath = Application.GetOpenFilename("YAMLファイル,*.yaml;*.yml")
     If VarType(textPath) = vbBoolean Then Exit Sub ' キャンセルしたとき
 
     m_problemCount = 0
-    folderPath = Left(textPath, InStrRev(textPath, "\")) ' 保存先の基準
+    folderPath = Left(textPath, InStrRev(textPath, "\")) ' 保存先の基準（YAMLのフォルダー）
     WriteLog "開始", CStr(textPath)
 
-    ' XMLもYAMLもUTF-8の文字列として読む。imageFolderには、テンプレート(XML)のフォルダーが入る
+    ' imageFolderには、テンプレート(XML)のフォルダーが入る
     If Not ReadSource(CStr(textPath), xmlText, imageFolder, reason) Then
         Abort reason
         Exit Sub
@@ -51,7 +50,7 @@ Public Sub CreateBook()
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
     xml.async = False
     If Not xml.loadXML(xmlText) Then
-        ' YAMLのときの行番号は、値を埋め込んだ後のもの。srcTextで場所を探してもらう
+        ' 行番号は値を埋め込んだ後のもの。srcTextで場所を探してもらう
         LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
         Abort "構文ミスのため、ブックを作成していません。"
         Exit Sub
@@ -152,7 +151,7 @@ Private Function PrepareSavePath(rootNode As Object, folderPath As String, saveP
         Exit Function
     End If
 
-    ' 相対パスは、選んだファイルのフォルダーが基準
+    ' 相対パスは、YAMLファイルのフォルダーが基準
     path = ResolvePath(folderPath, path)
 
     Select Case LCase(fso.GetExtensionName(path))

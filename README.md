@@ -5,10 +5,10 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 ## 使い方
 
 1. マクロ有効ブック(.xlsm)を用意し、VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込みます。
-2. マクロ `CreateBook` を実行し、XMLファイルかYAMLファイルを選びます。
+2. マクロ `CreateBook` を実行し、YAMLファイルを選びます。YAMLの `template` に書いたXMLに値を埋め込み、ブックを作ります。
 3. 終わるとメッセージが出ます。エラーや警告は、マクロを入れたブックの「ログ」シートに記録されます（シートがなければ自動で作ります）。
 
-サンプルは `samples/sample.xml`（XMLを直接書く例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
+サンプルは `samples/sample.yaml`（値を使わず、`sample.xml` をそのままブックにする例）、`samples/estimate_a.yaml`（テンプレートにYAMLの値を埋め込む例）、`samples/fruits.yaml`（条件による表示の切り替えとクラスの別名を使う例）です。
 
 > `.bas` はShift_JIS(CP932)・CRLFでないとVBEで文字化けします。リポジトリにはUTF-8で保存し、`.gitattributes` の設定でチェックアウト時に変換しています。GitHubの「Download ZIP」では変換されないので、`git clone` で取得してください。
 >
@@ -36,7 +36,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 | タグ | 属性 | 説明 |
 |---|---|---|
-| `<workbook>` | `path`(必須) | 保存先。相対パスはXMLファイルのフォルダーが基準。拡張子を省くと `.xlsx` を付けます |
+| `<workbook>` | `path`(必須) | 保存先。相対パスはYAMLファイルのフォルダーが基準。拡張子を省くと `.xlsx` を付けます |
 | `<sheet>` | `name`(必須) | シート名。Excelが受け付けない名前（使えない文字、31文字超え、重複など）のときは「シート名が不正です」と表示し、ブックを保存せずに中止します |
 | `<head><column>` | `address`, `width` | 列幅をピクセルで指定 |
 | `<head><row>` | `address`, `height` | 行の高さをピクセルで指定 |
@@ -44,7 +44,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 | `<table>` | `address`, `class` | 左上のセルから表を書き込みます。中には `<tr>` を直接書きます（`<thead>` / `<tbody>` は使えません） |
 | `<tr>` | `class` | 行 |
 | `<th>` / `<td>` | `type`, `class` | セル |
-| `<img>` | `address`, `src`(必須), `width`, `height` | 画像。`src` はXMLファイルのフォルダーが基準。幅か高さの片方だけなら縦横比を保ちます |
+| `<img>` | `address`, `src`(必須), `width`, `height` | 画像。`src` はXML（テンプレート）のフォルダーが基準。幅か高さの片方だけなら縦横比を保ちます |
 
 ### type属性
 
@@ -71,7 +71,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。
 
 ## テンプレートとYAML
 
-同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。テンプレートのXMLを直接選ぶと、YAMLを選ぶよう表示して中止します。
+同じ形の帳票をデータだけ変えて何枚も作るときは、XMLをテンプレートにして、データをYAMLに書きます。`CreateBook` でYAMLファイルを選ぶと、`template` で指定したテンプレートに値を埋め込んでからブックを作ります。値を使わないときも、`template: sample.xml` の1行だけのYAMLを用意します。
 
 ```yaml
 # estimate_a.yaml
@@ -160,7 +160,7 @@ items:
 
 ## 注意点
 
-- XML・YAML・テンプレートは、どれもUTF-8で保存してください（XMLの `encoding` の指定は使いません）。
+- YAMLとテンプレート(XML)は、どちらもUTF-8で保存してください（XMLの `encoding` の指定は使いません）。
 - `&nbsp;` と `<br>` は、HTMLの書き方のままでも使えます（読み込む前に `&#160;` と `<br/>` に直します）。そのほかのHTMLの文字参照（`&copy;` など）は、`&#169;` のように番号で書いてください。
 - 保存先に同じ名前のファイルがあるときは、上書きするか確認します。同じ名前のブックを開いているときは中止します。
 - 保存に失敗したときは、作成したブックを開いたままにします。
