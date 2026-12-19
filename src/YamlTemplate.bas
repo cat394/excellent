@@ -61,8 +61,8 @@ Failed:
     reason = Err.Description
 End Function
 
-' UTF-8のテキストファイルを読む（Componentモジュールからも使う）
-Public Function ReadUtf8(path As String) As String
+' UTF-8のテキストファイルを読む
+Private Function ReadUtf8(path As String) As String
     Dim text As String
 
     With CreateObject("ADODB.Stream")
@@ -78,7 +78,7 @@ Public Function ReadUtf8(path As String) As String
 End Function
 
 ' 文字列から読み込むときは文字コードの指定が不要で、残すとエラーになることがあるので取り除く
-Public Function RemoveXmlDeclaration(text As String) As String
+Private Function RemoveXmlDeclaration(text As String) As String
     If Left(text, 5) = "<?xml" Then
         RemoveXmlDeclaration = Mid(text, InStr(text, "?>") + 2)
     Else
@@ -201,7 +201,7 @@ End Function
 ' ---------------------------------------------------------------- テンプレート
 
 ' テンプレートを {{…}} の前後で区切り、トークンの並びにしてから埋め込む
-Public Function Render(template As String, data As Object) As String
+Private Function Render(template As String, data As Object) As String
     Dim kinds() As Long
     Dim texts() As String
     Dim tokenCount As Long
