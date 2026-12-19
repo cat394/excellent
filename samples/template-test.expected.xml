@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- テンプレートの機能を確かめる。値は template-test.yaml から埋め込む -->
+<workbook path="template-test.xlsx">
+  <head>
+    <def-class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
+    <def-class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
+  </head>
+
+  <sheet name="テンプレート">
+    <head>
+      <column address="A" width="230"/>
+      <column address="B" width="200"/>
+      <column address="C" width="330"/>
+    </head>
+
+    <cell address="A1" class="font-bold">テンプレート（YAMLの値を埋め込む）</cell>
+    <table address="A3" class="border">
+      <tr class="font-bold bg-[#DDEBF7]"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+      <tr><td>シート名を値から作る</td><td>このシート</td><td>シート名が「テンプレート」になっている</td></tr>
+      <tr><td>値（前後にスペースあり）</td><td>機能の確認</td><td>「機能の確認」</td></tr>
+      <tr><td>値（スペースなし）</td><td>機能の確認</td><td>「機能の確認」</td></tr>
+      <tr><td>エスケープ（&amp; と &lt;）</td><td>A&amp;B &lt;株式会社&gt;</td><td>「A&amp;B &lt;株式会社&gt;」</td></tr>
+      <tr><td>引用符の値（「: 」と「 #」を含む）</td><td>納期: 2週間 # 予定</td><td>「納期: 2週間 # 予定」</td></tr>
+      <tr><td>シングルクォートの値</td><td>シングルクォートの値</td><td>「シングルクォートの値」</td></tr>
+      <tr><td>if（yes）</td><td>表示</td><td>「表示」</td></tr>
+      <tr><td>if（no）</td><td>非表示</td><td>「非表示」</td></tr>
+      <tr><td>if（false）</td><td>非表示</td><td>「非表示」</td></tr>
+      <tr><td>if（空の値）</td><td>非表示</td><td>「非表示」</td></tr>
+      <tr><td>if（0）</td><td>表示</td><td>「表示」（0は「ある」とみなす）</td></tr>
+      <tr><td>if（YAMLにないキー）</td><td>非表示</td><td>「非表示」</td></tr>
+      <tr><td>if（中身のあるリスト）</td><td>表示</td><td>「表示」</td></tr>
+      <tr><td>if（空のリスト）</td><td>非表示</td><td>「非表示」</td></tr>
+      <tr><td>if（else なし）</td><td>前後</td><td>「前後」</td></tr>
+      <tr><td>each（字下げなしのリスト）</td><td>SML</td><td>「SML」</td></tr>
+      <tr><td>each（空のリスト）</td><td>[]</td><td>「[]」</td></tr>
+    </table>
+
+    <cell address="A23" class="font-bold">each（番号・入れ子・if・値からクラス名）</cell>
+    <table address="A24" class="border">
+      <tr class="font-bold bg-[#DDEBF7]"><th>番号 / 品名</th><th>サイズ（入れ子のeach）</th><th>状態 / 備考（if と値からクラス名）</th></tr>
+      
+      <tr>
+        <td>0: りんご（120円）</td>
+        <td>0S 1M 2L </td>
+        <td class="status-ok">ok / 青森産</td>
+      </tr>
+      
+      <tr>
+        <td>1: バナナ（80円）</td>
+        <td>0S 1M 2L </td>
+        <td class="status-ng">ng / 備考なし</td>
+      </tr>
+      
+    </table>
+    <cell address="A28">期待する結果:</cell>
+    <cell address="A29">・1行目「0: りんご（120円）」「0S 1M 2L」「ok / 青森産」（緑の背景）</cell>
+    <cell address="A30">・2行目「1: バナナ（80円）」「0S 1M 2L」「ng / 備考なし」（赤の背景）</cell>
+    <cell address="A32" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
+  </sheet>
+</workbook>
