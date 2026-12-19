@@ -8,15 +8,17 @@
     <sheet name="hello">
         <my-table address="B4">
             <tr>
+                <my-table-header>No</my-table-header>
                 <my-table-header>Name</my-table-header>
                 <my-table-header>Color</my-table-header>
             </tr>
-            {{#fruits}}
+            {{ #fruits, index }}
             <tr>
+                <my-table-body type="number">{{ index }}</my-table-body>
                 <my-table-body>{{ .name }}</my-table-body>
                 <my-table-body class="text-center">{{ .color }}</my-table-body>
             </tr>
-            {{/fruits}}
+            {{ /fruits }}
         </my-table>
     </sheet>
 </workbook>

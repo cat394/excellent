@@ -13,7 +13,9 @@ Option Explicit
 ' 対応する口ひげ構文
 '   {{キー}}               一番上の値を入れる（& < > " ' はエスケープする）
 '   {{#キー}}…{{/キー}}    リストなら件数だけ繰り返す。値なら空でないときだけ表示する
+'   {{#キー, 名前}}         「名前」で、繰り返しの番号(0から)を {{名前}} として使えるようにする
 '   {{.キー}}              {{#…}}の中で、繰り返し中の項目の値を入れる
+'   {{ と }} の内側の前後には、スペースを入れてもよい
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
@@ -193,84 +195,127 @@ End Function
 Private Function Render(template As String, data As Object) As String
     Dim result As String
     Dim position As Long
-    Dim sectionStart As Long
+    Dim searchPosition As Long
+    Dim tagStart As Long
     Dim tagEnd As Long
-    Dim sectionEnd As Long
+    Dim closeStart As Long
+    Dim closeEnd As Long
+    Dim content As String
     Dim name As String
-    Dim closeTag As String
-    Dim inner As String
+    Dim indexName As String
+    Dim closed As Boolean
 
     position = 1
-    Do
-        sectionStart = InStr(position, template, "{{#")
-        If sectionStart = 0 Then Exit Do
+    searchPosition = 1
+    Do While FindTag(template, searchPosition, tagStart, tagEnd, content)
+        If Left(content, 1) = "#" Then
+            ReadSectionHeader content, name, indexName
 
-        tagEnd = InStr(sectionStart, template, "}}")
-        If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{#」に対応する「}}」がありません。"
-        name = Trim(Mid(template, sectionStart + 3, tagEnd - sectionStart - 3))
+            ' 対応する {{/名前}} を探す
+            closed = False
+            searchPosition = tagEnd + 1
+            Do While FindTag(template, searchPosition, closeStart, closeEnd, content)
+                If Left(content, 1) = "#" Then
+                    Err.Raise ERROR_TEMPLATE, , "{{#" & name & "}}の中に、別の{{#…}}は書けません。"
+                ElseIf Left(content, 1) = "/" Then
+                    If Trim(Mid(content, 2)) <> name Then
+                        Err.Raise ERROR_TEMPLATE, , "{{#" & name & "}}を閉じるタグが{{" & content & "}}になっています。"
+                    End If
+                    closed = True
+                    Exit Do
+                End If
+                searchPosition = closeEnd + 1
+            Loop
+            If Not closed Then Err.Raise ERROR_TEMPLATE, , "テンプレートに{{/" & name & "}}がありません。"
 
-        closeTag = "{{/" & name & "}}"
-        sectionEnd = InStr(tagEnd, template, closeTag)
-        If sectionEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートに" & closeTag & "がありません。"
-
-        inner = Mid(template, tagEnd + 2, sectionEnd - tagEnd - 2)
-        If InStr(inner, "{{#") > 0 Then Err.Raise ERROR_TEMPLATE, , "{{#" & name & "}}の中に、別の{{#…}}は書けません。"
-
-        result = result & ReplaceVariables(Mid(template, position, sectionStart - position), Nothing, data) _
-                        & RenderSection(name, inner, data)
-        position = sectionEnd + Len(closeTag)
+            result = result & ReplaceVariables(Mid(template, position, tagStart - position), Nothing, data, "", 0) _
+                            & RenderSection(name, indexName, Mid(template, tagEnd + 1, closeStart - tagEnd - 1), data)
+            position = closeEnd + 1
+            searchPosition = position
+        Else
+            searchPosition = tagEnd + 1
+        End If
     Loop
 
-    Render = result & ReplaceVariables(Mid(template, position), Nothing, data)
+    Render = result & ReplaceVariables(Mid(template, position), Nothing, data, "", 0)
 End Function
 
+' startPositionから後ろで最初の {{…}} を探す。見つかればTrueを返し、
+' 位置(tagStartは最初の「{」、tagEndは最後の「}」)と、前後のスペースを除いた中身を返す
+Private Function FindTag(text As String, startPosition As Long, tagStart As Long, tagEnd As Long, content As String) As Boolean
+    tagStart = InStr(startPosition, text, "{{")
+    If tagStart = 0 Then Exit Function
+
+    tagEnd = InStr(tagStart + 2, text, "}}")
+    If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません。"
+
+    content = Trim(Mid(text, tagStart + 2, tagEnd - tagStart - 2))
+    tagEnd = tagEnd + 1
+    FindTag = True
+End Function
+
+' 「#キー」または「#キー, 名前」を、キーと番号の名前に分ける
+Private Sub ReadSectionHeader(content As String, name As String, indexName As String)
+    Dim header As String
+    Dim commaPosition As Long
+
+    header = Trim(Mid(content, 2))
+    commaPosition = InStr(header, ",")
+    If commaPosition = 0 Then
+        name = header
+        indexName = ""
+    Else
+        name = Trim(Left(header, commaPosition - 1))
+        indexName = Trim(Mid(header, commaPosition + 1))
+        If indexName = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の「,」の後ろに、番号の名前を書いてください。"
+    End If
+    If name = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}にキーがありません。"
+End Sub
+
 ' {{#name}}…{{/name}} の中身を、リストなら件数だけ、値なら空でないときだけ出力する
-Private Function RenderSection(name As String, inner As String, data As Object) As String
+Private Function RenderSection(name As String, indexName As String, inner As String, data As Object) As String
     Dim item As Object
+    Dim index As Long
     Dim result As String
 
     If Not data.Exists(name) Then
         XmlToBook.LogProblem "YAMLに「" & name & "」がないため、{{#" & name & "}}の中は出力しません。", ""
     ElseIf IsObject(data(name)) Then
         For Each item In data(name)
-            result = result & ReplaceVariables(inner, item, data)
+            result = result & ReplaceVariables(inner, item, data, indexName, index)
+            index = index + 1
         Next
     ElseIf data(name) <> "" Then
-        result = ReplaceVariables(inner, Nothing, data)
+        result = ReplaceVariables(inner, Nothing, data, indexName, 0)
     End If
     RenderSection = result
 End Function
 
 ' {{name}} を値に置き換える
-Private Function ReplaceVariables(text As String, item As Object, data As Object) As String
+Private Function ReplaceVariables(text As String, item As Object, data As Object, indexName As String, index As Long) As String
     Dim result As String
     Dim position As Long
     Dim tagStart As Long
     Dim tagEnd As Long
-    Dim name As String
+    Dim content As String
 
     position = 1
-    Do
-        tagStart = InStr(position, text, "{{")
-        If tagStart = 0 Then Exit Do
-
-        tagEnd = InStr(tagStart, text, "}}")
-        If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません。"
-        name = Trim(Mid(text, tagStart + 2, tagEnd - tagStart - 2))
-
-        result = result & Mid(text, position, tagStart - position) & EscapeXml(LookupValue(name, item, data))
-        position = tagEnd + 2
+    Do While FindTag(text, position, tagStart, tagEnd, content)
+        result = result & Mid(text, position, tagStart - position) & EscapeXml(LookupValue(content, item, data, indexName, index))
+        position = tagEnd + 1
     Loop
 
     ReplaceVariables = result & Mid(text, position)
 End Function
 
 ' 名前に対応する値を探す。見つからなければログに残して空文字を返す
-' .で始まる名前は繰り返し中の項目から、それ以外は一番上から探す
-Private Function LookupValue(name As String, item As Object, data As Object) As String
+' 番号の名前なら繰り返しの番号を、.で始まる名前なら繰り返し中の項目から、それ以外は一番上から探す
+Private Function LookupValue(name As String, item As Object, data As Object, indexName As String, index As Long) As String
     Dim itemKey As String
 
-    If Left(name, 1) = "." Then
+    If indexName <> "" And name = indexName Then
+        LookupValue = CStr(index)
+    ElseIf Left(name, 1) = "." Then
         itemKey = Mid(name, 2)
         If item Is Nothing Then
             XmlToBook.LogProblem "{{" & name & "}}は、リストの{{#…}}の中でだけ使えます。", ""
