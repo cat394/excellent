@@ -255,7 +255,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
             If node.nodeName <> "head" Then text = text & node.xml
         Next
         ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
-        text = TrimWhiteSpace(text)
+        text = TrimWhiteSpace(RemoveComments(text))
 
         ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
@@ -273,6 +273,9 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Else
         XmlToBook.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
     End If
+
+    ' コメントの中の {{ }} を読まないように、埋め込む前にコメントを取り除く
+    If rootName <> "component" Then text = RemoveComments(text)
 
     Set savedImports = m_imports
     Set m_imports = NewDictionary()
@@ -303,6 +306,48 @@ Failed:
 End Function
 
 ' <import name="名前-名前" src="ファイル"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
+' <!-- --> のコメントを取り除く。コメントだけの行は、行ごと取り除く
+' 閉じていないコメントは残す（XMLとして読むときに知らせる）
+Private Function RemoveComments(text As String) As String
+    Dim result As String
+    Dim startPosition As Long
+    Dim endPosition As Long
+    Dim lineStart As Long
+    Dim lineEnd As Long
+    Dim atLineStart As Boolean
+
+    result = text
+    startPosition = InStr(result, "<!--")
+    Do While startPosition > 0
+        endPosition = InStr(startPosition + 4, result, "-->")
+        If endPosition = 0 Then Exit Do
+        endPosition = endPosition + 3
+
+        ' 前と後ろが空白だけなら、その行ごと取り除く
+        lineStart = startPosition
+        Do While lineStart > 1
+            If Not Mid(result, lineStart - 1, 1) Like "[ " & vbTab & "]" Then Exit Do
+            lineStart = lineStart - 1
+        Loop
+        lineEnd = endPosition
+        Do While Mid(result, lineEnd, 1) Like "[ " & vbTab & "]"
+            lineEnd = lineEnd + 1
+        Loop
+        atLineStart = (lineStart = 1)
+        If Not atLineStart Then atLineStart = (Mid(result, lineStart - 1, 1) = vbLf)
+        If atLineStart And (Mid(result, lineEnd, 1) = vbCr Or Mid(result, lineEnd, 1) = vbLf Or lineEnd > Len(result)) Then
+            If Mid(result, lineEnd, 1) = vbCr Then lineEnd = lineEnd + 1
+            If Mid(result, lineEnd, 1) = vbLf Then lineEnd = lineEnd + 1
+            startPosition = lineStart
+            endPosition = lineEnd
+        End If
+
+        result = Left(result, startPosition - 1) & Mid(result, endPosition)
+        startPosition = InStr(startPosition, result, "<!--")
+    Loop
+    RemoveComments = result
+End Function
+
 ' <book>の<head>の<class>を読む（書き方の誤りは、ブックを作るときにログに残す）
 Private Sub ReadBookClasses(classNodes As Object)
     Dim node As Object

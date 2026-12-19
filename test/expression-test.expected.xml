@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 式を確かめる。値は expression-test.yaml から埋め込む -->
 <book>
   <head>
     <import name="line-row" src="components/line-row.xml" />
@@ -15,7 +14,6 @@
     <param name="empty_list" type="list" />
 
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
-    <!-- 明細の行の背景。line-row で、番号を2で割った余りから stripe-0 か stripe-1 にする -->
     <class name="stripe-0" value="bg-[#FFFFFF]" />
     <class name="stripe-1" value="bg-[#F2F2F2]" />
   </head>

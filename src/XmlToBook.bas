@@ -10,6 +10,10 @@ Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 
 ' この実行で記録したエラーと警告の件数
 Private m_problemCount As Long
+' ブックを作っている間だけ、画面の更新と自動計算を止める。止める前の設定を取っておく
+Private m_fastMode As Boolean
+Private m_previousScreenUpdating As Boolean
+Private m_previousCalculation As Long
 
 ' <class>で定義したクラスの別名 → 元のクラス
 Private m_classDefinitions As Object
@@ -93,6 +97,9 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
 
     Set book = Workbooks.Add(xlWBATWorksheet)
 
+    ' 書き込むたびに画面を描き直したり、計算し直したりすると、大きい表で遅くなる
+    StartFastMode
+
     ' 個々のタグのエラーはProcessNodeで記録して先へ進む。ここで拾うのは想定外のエラーだけ
     On Error GoTo Fatal
 
@@ -106,6 +113,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
 
         ' 使えない文字・長さ・重複などはExcelに判断させる。不正なら作りかけのブックは捨てる
         If Not TryNameSheet(sheet, sheetNode.getAttribute("name") & "") Then
+            EndFastMode
             book.Close SaveChanges:=False
             Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
             Exit Sub
@@ -124,6 +132,9 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Next
 
     On Error GoTo 0
+
+    ' 計算の設定はブックと一緒に保存されるので、保存の前に元に戻す
+    EndFastMode
 
     ' ウィンドウ枠の固定でシートを切り替えているので、1枚目を開いた状態で保存する
     book.Activate
@@ -149,6 +160,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Exit Sub
 
 Fatal:
+    EndFastMode
     LogProblem "想定外のエラー: " & Err.Description, savePath
     Abort "想定外のエラーのため、途中で中止しました。" & vbLf & _
           "作成途中のブックは保存せずに開いたままにしています。"
@@ -453,7 +465,7 @@ Private Sub WriteCell(target As Range, node As Object)
     If InStr(cellText, vbLf) > 0 Then target.WrapText = True
 
     ' colspan / rowspan で広げたセルは、結合して1つのセルにする
-    MergeRange target
+    MergeRange target, node
 
     ApplyClass target, node
     Exit Sub
@@ -617,12 +629,41 @@ Failed:
 End Sub
 
 ' セル範囲を結合する。1つのセルのときは何もしない
-Private Sub MergeRange(target As Range)
+Private Sub MergeRange(target As Range, node As Object)
+    Dim previousAlerts As Boolean
+    Dim mergeError As String
+
     If target.CountLarge = 1 Then Exit Sub
+
     ' 範囲の全部のセルに値が入っているので、確認を出さずに左上の値だけを残す
+    previousAlerts = Application.DisplayAlerts
     Application.DisplayAlerts = False
+    On Error Resume Next
     target.Merge
-    Application.DisplayAlerts = True
+    If Err.Number <> 0 Then mergeError = Err.Description
+    On Error GoTo 0
+    Application.DisplayAlerts = previousAlerts
+
+    ' 結合できなくても中止せず、ログに残して先へ進む
+    If mergeError <> "" Then LogProblem "セルを結合できませんでした: " & mergeError, node.xml
+End Sub
+
+' 画面の更新と自動計算を止める
+Private Sub StartFastMode()
+    m_previousScreenUpdating = Application.ScreenUpdating
+    m_previousCalculation = Application.Calculation
+    Application.ScreenUpdating = False
+    Application.Calculation = xlCalculationManual
+    m_fastMode = True
+End Sub
+
+' 画面の更新と自動計算を、止める前の設定に戻す
+Private Sub EndFastMode()
+    If Not m_fastMode Then Exit Sub
+    m_fastMode = False
+    On Error Resume Next
+    Application.Calculation = m_previousCalculation
+    Application.ScreenUpdating = m_previousScreenUpdating
 End Sub
 
 ' sidesの位置の罫線を変える。actionは draw(引く) / clear(消す) / weight(太さ) / style(種類) / color(色)

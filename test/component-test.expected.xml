@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- コンポーネントを確かめる。値は component-test.yaml から埋め込む -->
 <book>
   <head>
     <import name="price-sheet" src="components/price-sheet.xml" />
@@ -13,7 +12,6 @@
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
   </head>
 
-  <!-- 同じコンポーネントに、別の値を渡して2回使う。2回目だけ note を文字で渡す -->
   <sheet name="売上">
     <cell address="A1" class="font-bold">A社 売上</cell>
     <table address="A3" class="border">

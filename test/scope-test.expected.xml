@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- コンポーネントの head の class と var を確かめる。値は scope-test.yaml から埋め込む -->
 <book>
   <head>
     <import name="scoped-table" src="components/scoped-table.xml" />
