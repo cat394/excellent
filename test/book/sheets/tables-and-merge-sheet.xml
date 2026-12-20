@@ -4,24 +4,24 @@
 <component>
   <sheet name="5.表と結合">
     <head>
-      <column address="A" width="49.38"/>
-      <column address="B" width="28.12"/>
-      <column address="C" width="8.12"/>
-      <column address="D" width="8.12"/>
-      <column address="E" width="8.12"/>
-      <column address="F" width="39.38"/>
+      <column address="A" width="49"/>
+      <column address="B" width="28"/>
+      <column address="C" width="8"/>
+      <column address="D" width="8"/>
+      <column address="E" width="8"/>
+      <column address="F" width="39"/>
       <row address="5" height="18"/>
-      <row address="6" height="16.5"/>
-      <row address="7" height="16.5"/>
+      <row address="6" height="17"/>
+      <row address="7" height="17"/>
       <row address="9" height="18"/>
-      <row address="10" height="33.75"/>
-      <row address="11" height="33.75"/>
-      <row address="12" height="33.75"/>
-      <row address="13" height="33.75"/>
-      <row address="14" height="33.75"/>
+      <row address="10" height="34"/>
+      <row address="11" height="34"/>
+      <row address="12" height="34"/>
+      <row address="13" height="34"/>
+      <row address="14" height="34"/>
       <row address="16" height="18"/>
-      <row address="17" height="43.5"/>
-      <row address="18" height="43.5"/>
+      <row address="17" height="44"/>
+      <row address="18" height="44"/>
     </head>
 
     <cell address="A1" colspan="6" class="font-bold text-[12pt]">5. 表と結合</cell>

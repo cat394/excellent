@@ -26,24 +26,24 @@
 
   <sheet name="見積書">
     <head>
-      <column address="A" width="1.38"/>
-      <column address="B" width="4.38"/>
-      <column address="C" width="26.88"/>
-      <column address="D" width="10.62"/>
-      <column address="E" width="6.88"/>
-      <column address="F" width="13.12"/>
-      <column address="G" width="8.12"/>
-      <column address="H" width="1.38"/>
+      <column address="A" width="1"/>
+      <column address="B" width="4"/>
+      <column address="C" width="27"/>
+      <column address="D" width="11"/>
+      <column address="E" width="7"/>
+      <column address="F" width="13"/>
+      <column address="G" width="8"/>
+      <column address="H" width="1"/>
       <row address="1" height="9"/>
-      <row address="2" height="22.5"/>
-      <row address="3" height="19.5"/>
+      <row address="2" height="23"/>
+      <row address="3" height="20"/>
       <row address="5" height="36"/>
       <row address="10" height="30"/>
       <row address="12:{{ items.length + 15 }}" height="18"/>
     </head>
 
     <!-- ロゴと見積番号 -->
-    <img address="B2" src="logo.png" width="4.76"/>
+    <img address="B2" src="logo.png" width="5"/>
     <cell address="E2" colspan="3" class="small text-right align-bottom">見積番号　{{ number }}</cell>
     <cell address="E3" colspan="3" class="small text-right align-top">発行日　{{ issued }}</cell>
 
@@ -51,14 +51,14 @@
     <cell address="B5" colspan="6" class="font-bold text-center align-middle text-[21pt] text-[#FFFFFF] bg-[--brand]">御 見 積 書</cell>
 
     <!-- 宛先と、こちらの会社 -->
-    <cell address="B7" colspan="3" class="font-bold text-[13.5pt] border-b border-2 border-[--brand]">{{ customer }} 御中</cell>
+    <cell address="B7" colspan="3" class="font-bold text-[14pt] border-b border-2 border-[--brand]">{{ customer }} 御中</cell>
     <cell address="B8" colspan="3" class="small">件名：{{ subject }}</cell>
     <cell address="F7" colspan="2" class="font-bold text-right">サンプル商事株式会社</cell>
     <cell address="F8" colspan="2" class="small text-right">東京都千代田区○○1-2-3</cell>
     <cell address="F9" colspan="2" class="small text-right">TEL 03-0000-0000</cell>
 
     <!-- 御見積金額（下の表の合計を表示する） -->
-    <cell address="B10" colspan="2" class="label text-[10.5pt] border border-[--brand]">御見積金額（税込）</cell>
+    <cell address="B10" colspan="2" class="label text-[11pt] border border-[--brand]">御見積金額（税込）</cell>
     <cell address="D10" colspan="4" type="formula" format='"¥"#,##0"-"'
           class="font-bold text-center align-middle text-[18pt] text-[--brand] border border-[--brand]">=F{{ items.length + 15 }}</cell>
 

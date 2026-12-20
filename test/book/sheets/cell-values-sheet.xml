@@ -4,22 +4,22 @@
 <component>
   <sheet name="1.セルと値">
     <head>
-      <column address="A" width="49.38"/>
-      <column address="B" width="28.12"/>
-      <column address="C" width="18.12"/>
-      <column address="D" width="39.38"/>
+      <column address="A" width="49"/>
+      <column address="B" width="28"/>
+      <column address="C" width="18"/>
+      <column address="D" width="39"/>
       <column address="G" width="0"/>
       <row address="5" height="18"/>
-      <row address="6" height="19.5"/>
+      <row address="6" height="20"/>
       <row address="7" height="30"/>
       <row address="8" height="30"/>
       <row address="9" height="33"/>
       <row address="10" height="18"/>
-      <row address="11" height="19.5"/>
-      <row address="12" height="19.5"/>
-      <row address="13" height="19.5"/>
+      <row address="11" height="20"/>
+      <row address="12" height="20"/>
+      <row address="13" height="20"/>
       <row address="14" height="33"/>
-      <row address="15" height="19.5"/>
+      <row address="15" height="20"/>
       <row address="16" height="33"/>
       <row address="17" height="18"/>
       <row address="18" height="33"/>
@@ -91,9 +91,9 @@
     <cell address="B21" type="text" class="cell">1-13　元の大きさで表示する</cell>
     <img address="C21" src="../images/logo.png"/>
     <cell address="D21" type="text" class="cell">C21に青い長方形（横長）が表示される</cell>
-    <cell address="A22" type="text" class="code">&lt;img address="C22" src="../images/logo.png" width="1.59" height="1.59"/&gt;</cell>
+    <cell address="A22" type="text" class="code">&lt;img address="C22" src="../images/logo.png" width="2" height="2"/&gt;</cell>
     <cell address="B22" type="text" class="cell">1-14　幅と高さを決める（縦横比は変わる）</cell>
-    <img address="C22" src="../images/logo.png" width="1.59" height="1.59"/>
-    <cell address="D22" type="text" class="cell">C22に縦横1.59cmの正方形にゆがんだ画像が表示される（図の書式設定のサイズが 1.59 cm）</cell>
+    <img address="C22" src="../images/logo.png" width="2" height="2"/>
+    <cell address="D22" type="text" class="cell">C22に縦横2cmの正方形にゆがんだ画像が表示される（図の書式設定のサイズが 2 cm）</cell>
   </sheet>
 </component>

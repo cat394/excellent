@@ -13,16 +13,16 @@
   </head>
   <sheet name="パス">
     <head>
-      <column address="A" width="49.38"/>
-      <column address="B" width="36.88"/>
-      <column address="C" width="16.88"/>
-      <column address="D" width="39.38"/>
-      <row address="3" height="127.5"/>
+      <column address="A" width="49"/>
+      <column address="B" width="37"/>
+      <column address="C" width="17"/>
+      <column address="D" width="39"/>
+      <row address="3" height="128"/>
       <row address="6" height="18"/>
-      <row address="7" height="73.5"/>
-      <row address="8" height="73.5"/>
-      <row address="9" height="73.5"/>
-      <row address="10" height="46.5"/>
+      <row address="7" height="74"/>
+      <row address="8" height="74"/>
+      <row address="9" height="74"/>
+      <row address="10" height="47"/>
       <row address="11" height="18"/>
       <row address="12" height="45"/>
       <row address="13" height="45"/>

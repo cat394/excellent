@@ -36,7 +36,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 <book>
   <sheet name="見積書">
     <head>
-      <column address="A" width="14.38"/> <!-- 列の幅(文字数)。0で非表示 -->
+      <column address="A" width="14"/>    <!-- 列の幅(文字数)。0で非表示 -->
       <row address="1" height="24"/>      <!-- 行の高さ(ポイント) -->
       <freeze address="A2"/>              <!-- ウィンドウ枠の固定（1行目） -->
     </head>
@@ -45,7 +45,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
       <tr><th>品名</th><th>金額</th></tr>
       <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
     </table>
-    <img address="E1" src="logo.png" width="2.65"/>
+    <img address="E1" src="logo.png" width="3"/>
   </sheet>
 </book>
 ```

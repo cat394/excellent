@@ -4,47 +4,47 @@
 <component>
   <sheet name="3.罫線">
     <head>
-      <column address="A" width="49.38"/>
-      <column address="B" width="28.12"/>
-      <column address="C" width="5.62"/>
-      <column address="D" width="5.62"/>
-      <column address="E" width="5.62"/>
-      <column address="F" width="39.38"/>
+      <column address="A" width="49"/>
+      <column address="B" width="28"/>
+      <column address="C" width="6"/>
+      <column address="D" width="6"/>
+      <column address="E" width="6"/>
+      <column address="F" width="39"/>
       <row address="5" height="18"/>
-      <row address="6" height="24.75"/>
-      <row address="7" height="24.75"/>
-      <row address="8" height="24.75"/>
-      <row address="10" height="24.75"/>
-      <row address="11" height="24.75"/>
-      <row address="12" height="24.75"/>
-      <row address="14" height="20.25"/>
-      <row address="15" height="20.25"/>
-      <row address="16" height="20.25"/>
+      <row address="6" height="25"/>
+      <row address="7" height="25"/>
+      <row address="8" height="25"/>
+      <row address="10" height="25"/>
+      <row address="11" height="25"/>
+      <row address="12" height="25"/>
+      <row address="14" height="20"/>
+      <row address="15" height="20"/>
+      <row address="16" height="20"/>
       <row address="18" height="18"/>
-      <row address="19" height="24.75"/>
-      <row address="20" height="24.75"/>
-      <row address="21" height="24.75"/>
-      <row address="23" height="24.75"/>
-      <row address="24" height="24.75"/>
-      <row address="25" height="24.75"/>
+      <row address="19" height="25"/>
+      <row address="20" height="25"/>
+      <row address="21" height="25"/>
+      <row address="23" height="25"/>
+      <row address="24" height="25"/>
+      <row address="25" height="25"/>
       <row address="27" height="87"/>
-      <row address="29" height="24.75"/>
-      <row address="30" height="24.75"/>
-      <row address="31" height="24.75"/>
+      <row address="29" height="25"/>
+      <row address="30" height="25"/>
+      <row address="31" height="25"/>
       <row address="33" height="18"/>
-      <row address="34" height="29.25"/>
-      <row address="35" height="29.25"/>
-      <row address="36" height="29.25"/>
-      <row address="38" height="29.25"/>
-      <row address="39" height="29.25"/>
-      <row address="40" height="29.25"/>
+      <row address="34" height="29"/>
+      <row address="35" height="29"/>
+      <row address="36" height="29"/>
+      <row address="38" height="29"/>
+      <row address="39" height="29"/>
+      <row address="40" height="29"/>
       <row address="42" height="18"/>
-      <row address="43" height="29.25"/>
-      <row address="44" height="29.25"/>
-      <row address="45" height="29.25"/>
-      <row address="47" height="24.75"/>
-      <row address="48" height="24.75"/>
-      <row address="49" height="24.75"/>
+      <row address="43" height="29"/>
+      <row address="44" height="29"/>
+      <row address="45" height="29"/>
+      <row address="47" height="25"/>
+      <row address="48" height="25"/>
+      <row address="49" height="25"/>
       <row address="51" height="18"/>
       <row address="52" height="39"/>
       <row address="53" height="39"/>

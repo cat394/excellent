@@ -20,9 +20,9 @@
 
   <sheet name="式">
     <head>
-      <column address="A" width="31.88"/>
-      <column address="B" width="14.38"/>
-      <column address="C" width="36.88"/>
+      <column address="A" width="32"/>
+      <column address="B" width="14"/>
+      <column address="C" width="37"/>
     </head>
 
     <cell address="A1" class="font-bold">式（埋め込みと if / else if の中で計算する）</cell>
@@ -67,9 +67,9 @@
 
   <sheet name="明細">
     <head>
-      <column address="A" width="6.88"/>
-      <column address="B" width="19.38"/>
-      <column address="C" width="14.38"/>
+      <column address="A" width="7"/>
+      <column address="B" width="19"/>
+      <column address="C" width="14"/>
     </head>
 
     <cell address="A1" class="font-bold">番号に1を足す・1行おきに色を変える・type で行を変えるコンポーネント・表の下に置く</cell>
