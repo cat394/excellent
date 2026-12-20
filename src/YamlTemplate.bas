@@ -571,7 +571,7 @@ Private Function ParseYaml(text As String) As Object
             Set currentItem = NewDictionary()
             currentList.Add currentItem
             content = Trim(Mid(content, 2))
-            If content <> "" Then AddItemValue currentItem, content, lineIndex
+            If content <> "" Then AddItemValue currentItem, content, lines, lineIndex, Len(lineText) - Len(content)
         ElseIf Left(content, 1) = "-" Then
             RaiseYamlError lineIndex, "リストの「-」の後ろには半角スペースが必要です。"
         ElseIf Left(lineText, 1) <> " " Then
@@ -584,6 +584,7 @@ Private Function ParseYaml(text As String) As Object
             End If
             If data.Exists(key) Then RaiseYamlError lineIndex, "キー「" & key & "」が2回あります。"
             If currentList Is Nothing Then
+                If IsBlockStart(content, value) Then value = ReadBlockValue(lines, lineIndex, 0)
                 data.Add key, value
             Else
                 data.Add key, currentList
@@ -592,7 +593,7 @@ Private Function ParseYaml(text As String) As Object
         Else
             ' 字下げあり: 項目の続きのキー
             If currentItem Is Nothing Then RaiseYamlError lineIndex, "字下げが不正です。"
-            AddItemValue currentItem, content, lineIndex
+            AddItemValue currentItem, content, lines, lineIndex, Len(lineText) - Len(content)
         End If
         If content <> "" Then started = True
     Next
@@ -600,17 +601,56 @@ Private Function ParseYaml(text As String) As Object
     Set ParseYaml = data
 End Function
 
-' リストの項目に「キー: 値」を加える
-Private Sub AddItemValue(item As Object, content As String, lineIndex As Long)
+' リストの項目に「キー: 値」を加える。keyIndent はキーの前の字下げの深さ
+Private Sub AddItemValue(item As Object, content As String, lines As Variant, lineIndex As Long, keyIndent As Long)
     Dim key As String
     Dim value As String
 
     SplitKeyValue content, key, value, lineIndex
     If item.Exists(key) Then RaiseYamlError lineIndex, "キー「" & key & "」が2回あります。"
+    If IsBlockStart(content, value) Then value = ReadBlockValue(lines, lineIndex, keyIndent)
     item.Add key, value
 End Sub
 
-' 「キー: 値」をキーと値に分ける。キーと値の前後の引用符は外す
+' 「キー: |-」の行か（引用符で囲んだ "|-" は、ただの文字）
+Private Function IsBlockStart(content As String, value As String) As Boolean
+    IsBlockStart = (value = "|-" And Right(content, 2) = "|-")
+End Function
+
+' 「キー: |-」の次の行から、キーより深く字下げした行を読み、改行でつないだ値を返す。lineIndex は読んだ最後の行にする
+' 字下げの深さは最初の空でない行で決まり、それより浅い行で値は終わる。最後の空行は取り除く（|- の決まり）
+' 値の中の # はコメントにしない
+Private Function ReadBlockValue(lines As Variant, lineIndex As Long, keyIndent As Long) As String
+    Dim lineText As String
+    Dim indent As Long
+    Dim blockIndent As Long
+    Dim blankLines As String
+    Dim result As String
+
+    Do While lineIndex < UBound(lines)
+        lineText = CStr(lines(lineIndex + 1))
+        indent = Len(lineText) - Len(LTrim(lineText))
+        If Trim(lineText) = "" Then
+            ' 空行は、後ろに値の行が続いたときだけ足す
+            blankLines = blankLines & vbLf
+        Else
+            If blockIndent = 0 Then
+                If indent <= keyIndent Then Exit Do
+                blockIndent = indent
+            ElseIf indent < blockIndent Then
+                Exit Do
+            Else
+                result = result & vbLf
+            End If
+            result = result & blankLines & Mid(lineText, blockIndent + 1)
+            blankLines = ""
+        End If
+        lineIndex = lineIndex + 1
+    Loop
+    ReadBlockValue = result
+End Function
+
+' 「キー: 値」をキーと値に分ける。値の前後の引用符は外す
 ' 「:」の後ろに何も書いていなければFalseを返す（引用符で囲んだ空の値 "" はTrue）
 Private Function SplitKeyValue(content As String, key As String, value As String, lineIndex As Long) As Boolean
     Dim colonPosition As Long
@@ -625,20 +665,12 @@ Private Function SplitKeyValue(content As String, key As String, value As String
     value = Trim(Mid(content, colonPosition + 1))
     SplitKeyValue = (value <> "")
 
-    ' キーも、値と同じく引用符で囲める
-    key = ReadQuoted(key)
-    value = ReadQuoted(value)
-End Function
-
-' "…" か '…' で囲んだ文字を読み、引用符を外す。囲んでいなければ、そのまま返す
-Private Function ReadQuoted(text As String) As String
-    ReadQuoted = text
-    If Len(text) >= 2 Then
-        If Left(text, 1) = """" And Right(text, 1) = """" Then
-            ReadQuoted = ReadDoubleQuoted(Mid(text, 2, Len(text) - 2))
-        ElseIf Left(text, 1) = "'" And Right(text, 1) = "'" Then
+    If Len(value) >= 2 Then
+        If Left(value, 1) = """" And Right(value, 1) = """" Then
+            value = ReadDoubleQuoted(Mid(value, 2, Len(value) - 2))
+        ElseIf Left(value, 1) = "'" And Right(value, 1) = "'" Then
             ' '…' の中では、'' が ' 1つになる。\ はそのままの文字
-            ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "''", "'")
+            value = Replace(Mid(value, 2, Len(value) - 2), "''", "'")
         End If
     End If
 End Function

@@ -11,7 +11,7 @@
     <param name="apostrophe" />
     <param name="single_escape" />
     <param name="double_escape" />
-    <param name="quoted_key" />
+    <param name="block" />
     <param name="flag_true" type="boolean" />
     <param name="text_no" />
     <param name="flag_false" type="boolean" />
@@ -50,7 +50,7 @@
       <tr><td>シングルクォートの値</td><td>{{ quoted }}</td><td>「シングルクォートの値」</td></tr>
       <tr><td>値の途中の '（後ろはコメント）</td><td>{{ apostrophe }}</td><td>「it's」</td></tr>
       <tr><td>'…' の中の ''</td><td>{{ single_escape }}</td><td>「It's # 10%」</td></tr>
-      <tr><td>引用符で囲んだキー</td><td>{{ quoted_key }}</td><td>「キーを引用符で囲んだ値」</td></tr>
+      <tr><td>複数行の値（|-）</td><td>{{ block }}</td><td>1行目に「1行目」、2行目に「2行目 # ここはコメントではなく値」（セルの中で改行）</td></tr>
       <tr><td>"…" の中の \n \" \\</td><td>{{ double_escape }}</td><td>1行目に「1行目」、2行目に「2行目 "引用" \」（セルの中で改行）</td></tr>
       <tr><td>if（true）</td><td>{{#if flag_true}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
       <tr><td>if（no という文字）</td><td>{{#if text_no}}表示{{:else}}非表示{{/if}}</td><td>「表示」（no はふつうの文字）</td></tr>
