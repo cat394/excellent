@@ -9,7 +9,8 @@ $root = Split-Path -Parent $PSScriptRoot
 $bookPath = Join-Path $root "excellent-dev.xlsm"
 
 $excel = New-Object -ComObject Excel.Application
-$excel.Visible = $false
+# <freeze>（ウィンドウ枠の固定）は、Excel を画面に出していないと設定できないので、実行中は画面に出す
+$excel.Visible = $true
 $excel.DisplayAlerts = $false
 $exitCode = 1
 try {
