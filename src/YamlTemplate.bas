@@ -160,6 +160,7 @@ End Sub
 Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
     Dim item As Object
     Dim itemNumber As Long
+    Dim map As Object
 
     If paramType = "list" Then
         If TypeName(value) <> "Collection" Then
@@ -176,7 +177,9 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
         If TypeName(value) <> "Dictionary" Then
             Common.LogProblem where & "「" & paramName & "」は、下の行に字下げして「キー: 値」で書いてください。", ""
         ElseIf paramNode.selectNodes("param").Length > 0 Then
-            CheckValues paramNode.selectNodes("param"), value, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
+            ' CheckValues は Object で受け取るので、Object の変数に入れて渡す
+            Set map = value
+            CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
         End If
     ElseIf IsObject(value) Then
         Common.LogProblem where & "「" & paramName & "」はリストではなく、「" & paramName & ": 値」と書いてください。", ""
