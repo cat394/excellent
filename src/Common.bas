@@ -1,7 +1,7 @@
 Attribute VB_Name = "Common"
 Option Explicit
 
-' XmlToBook と YamlTemplate の両方で使うもの: ログ、ファイルの読み書き、XMLの読み込み、パス
+' XmlToBook と YamlTemplate の両方で使うもの: ログ、ファイルの読み書き、XMLの読み込み、パス、<head>の<class>と<var>の読み込み
 
 ' このマクロのバージョン（CHANGELOG.md と合わせる）
 Public Const EXCELLENT_VERSION As String = "1.0.0"
@@ -191,4 +191,59 @@ Private Sub SaveLog()
 
 Failed:
     Debug.Print Now, "ログを保存できませんでした: " & Err.Description
+End Sub
+
+' <head>の<class>と<var>を、classes と variables に読み込む。rootName は book か component
+' <book>の<head>はXmlToBookモジュールから、コンポーネントの<head>はYamlTemplateモジュールから読む
+' defaults を渡すと、<var default="値">の名前をそこに入れる（<book>に同じ名前があれば<book>の値を使うため）
+' 渡さないとき（<book>）は、default を value として使う。<book>に default を書いた誤りは、YamlTemplateモジュールが値を埋め込むときにログに残す
+Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes As Object, variables As Object, Optional defaults As Object)
+    Dim node As Object
+    Dim definitionName As String
+    Dim value As String
+    Dim defaultValue As String
+
+    For Each node In headNodes
+        definitionName = node.getAttribute("name") & ""
+        value = Trim(node.getAttribute("value") & "")
+
+        Select Case node.nodeName
+            Case "param", "import"
+                ' YamlTemplateモジュールで使う
+            Case "class"
+                If definitionName = "" Or value = "" Then
+                    LogProblem "<class>にはnameとvalueを書いてください。", node.xml
+                ElseIf InStr(definitionName, " ") > 0 Then
+                    LogProblem "<class>のnameにスペースは使えません: " & definitionName, node.xml
+                ElseIf classes.Exists(definitionName) Then
+                    LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
+                Else
+                    classes.Add definitionName, value
+                End If
+            Case "var"
+                defaultValue = Trim(node.getAttribute("default") & "")
+                If value <> "" And defaultValue <> "" Then
+                    LogProblem "<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。", node.xml
+                    defaultValue = ""
+                ElseIf defaultValue <> "" And defaults Is Nothing Then
+                    value = defaultValue
+                    defaultValue = ""
+                End If
+
+                If definitionName = "" Or (value = "" And defaultValue = "") Then
+                    LogProblem "<var>にはnameと、valueかdefaultを書いてください。", node.xml
+                ElseIf Left(definitionName, 2) <> "--" Or InStr(definitionName, " ") > 0 Then
+                    LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
+                ElseIf variables.Exists(definitionName) Then
+                    LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
+                ElseIf defaultValue <> "" Then
+                    variables.Add definitionName, defaultValue
+                    defaults.Add definitionName, True
+                Else
+                    variables.Add definitionName, value
+                End If
+            Case Else
+                LogProblem "<" & rootName & ">の<head>には書けないタグです。", node.xml
+        End Select
+    Next
 End Sub

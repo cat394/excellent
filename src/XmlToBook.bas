@@ -681,62 +681,7 @@ End Function
 Private Sub LoadHeadDefinitions(rootNode As Object)
     Set m_classDefinitions = CreateObject("Scripting.Dictionary")
     Set m_variables = CreateObject("Scripting.Dictionary")
-    ReadHeadDefinitions rootNode.selectNodes("head/*"), "book", m_classDefinitions, m_variables
-End Sub
-
-' <head>の<class>と<var>を、classes と variables に読み込む。rootName は book か component
-' コンポーネントの<head>はYamlTemplateモジュールから読む
-' defaults を渡すと、<var default="値">の名前をそこに入れる（<book>に同じ名前があれば<book>の値を使うため）
-' 渡さないとき（<book>）は、default を value として使う。<book>に default を書いた誤りは、YamlTemplateモジュールが値を埋め込むときにログに残す
-Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes As Object, variables As Object, Optional defaults As Object)
-    Dim node As Object
-    Dim definitionName As String
-    Dim value As String
-    Dim defaultValue As String
-
-    For Each node In headNodes
-        definitionName = node.getAttribute("name") & ""
-        value = Trim(node.getAttribute("value") & "")
-
-        Select Case node.nodeName
-            Case "param", "import"
-                ' YamlTemplateモジュールで使う
-            Case "class"
-                If definitionName = "" Or value = "" Then
-                    Common.LogProblem "<class>にはnameとvalueを書いてください。", node.xml
-                ElseIf InStr(definitionName, " ") > 0 Then
-                    Common.LogProblem "<class>のnameにスペースは使えません: " & definitionName, node.xml
-                ElseIf classes.Exists(definitionName) Then
-                    Common.LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
-                Else
-                    classes.Add definitionName, value
-                End If
-            Case "var"
-                defaultValue = Trim(node.getAttribute("default") & "")
-                If value <> "" And defaultValue <> "" Then
-                    Common.LogProblem "<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。", node.xml
-                    defaultValue = ""
-                ElseIf defaultValue <> "" And defaults Is Nothing Then
-                    value = defaultValue
-                    defaultValue = ""
-                End If
-
-                If definitionName = "" Or (value = "" And defaultValue = "") Then
-                    Common.LogProblem "<var>にはnameと、valueかdefaultを書いてください。", node.xml
-                ElseIf Left(definitionName, 2) <> "--" Or InStr(definitionName, " ") > 0 Then
-                    Common.LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
-                ElseIf variables.Exists(definitionName) Then
-                    Common.LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
-                ElseIf defaultValue <> "" Then
-                    variables.Add definitionName, defaultValue
-                    defaults.Add definitionName, True
-                Else
-                    variables.Add definitionName, value
-                End If
-            Case Else
-                Common.LogProblem "<" & rootName & ">の<head>には書けないタグです。", node.xml
-        End Select
-    Next
+    Common.ReadHeadDefinitions rootNode.selectNodes("head/*"), "book", m_classDefinitions, m_variables
 End Sub
 
 ' class属性に書かれた別名を、元のクラスに置き換える（別名の中の別名は置き換えない）

@@ -265,7 +265,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
             Set classes = NewDictionary()
             Set variables = NewDictionary()
             Set defaults = NewDictionary()
-            XmlToBook.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables, defaults
+            Common.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables, defaults
             ' default で書いた<var>は、<book>に同じ名前があれば<book>の値を使うので、ここでは置き換えない
             For Each variableName In defaults.Keys
                 If m_bookVariables.Exists(variableName) Then variables.Remove variableName
