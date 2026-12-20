@@ -25,8 +25,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 > [!WARNING]
 > 当マクロをダウンロードして利用する際は[リリースノート](https://github.com/cat394/excellent/releases/latest)から、最新バージョンの `excellent-バージョン.zip` をダウンロードするか、`git clone` を利用してください。<br>
-> zipファイルはリンク先のページ下部にあります。「Source code」や、緑の「Code」ボタンの「Download ZIP」は使わないでください。<br>
-> これは、VBEで取り込むと文字化けする `.bas` が含まれているためです。
+> zipファイルはリンク先のページ下部にあります。「Source code」や、緑の「Code」ボタンの「Download ZIP」は使わないでください。VBEで取り込むと文字化けする `.bas` が含まれています。
 
 ---
 
