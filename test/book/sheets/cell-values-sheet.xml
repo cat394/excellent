@@ -4,32 +4,32 @@
 <component>
   <sheet name="1.セルと値">
     <head>
-      <column address="A" width="400"/>
-      <column address="B" width="230"/>
-      <column address="C" width="150"/>
-      <column address="D" width="320"/>
+      <column address="A" width="49"/>
+      <column address="B" width="28"/>
+      <column address="C" width="18"/>
+      <column address="D" width="39"/>
       <column address="G" width="0"/>
-      <row address="5" height="24"/>
-      <row address="6" height="26"/>
-      <row address="7" height="40"/>
-      <row address="8" height="40"/>
-      <row address="9" height="44"/>
-      <row address="10" height="24"/>
-      <row address="11" height="26"/>
-      <row address="12" height="26"/>
-      <row address="13" height="26"/>
-      <row address="14" height="44"/>
-      <row address="15" height="26"/>
-      <row address="16" height="44"/>
-      <row address="17" height="24"/>
-      <row address="18" height="44"/>
-      <row address="19" height="60"/>
-      <row address="20" height="24"/>
-      <row address="21" height="44"/>
-      <row address="22" height="64"/>
+      <row address="5" height="18"/>
+      <row address="6" height="20"/>
+      <row address="7" height="30"/>
+      <row address="8" height="30"/>
+      <row address="9" height="33"/>
+      <row address="10" height="18"/>
+      <row address="11" height="20"/>
+      <row address="12" height="20"/>
+      <row address="13" height="20"/>
+      <row address="14" height="33"/>
+      <row address="15" height="20"/>
+      <row address="16" height="33"/>
+      <row address="17" height="18"/>
+      <row address="18" height="33"/>
+      <row address="19" height="45"/>
+      <row address="20" height="18"/>
+      <row address="21" height="33"/>
+      <row address="22" height="48"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-[16px]">1. セルと値</cell>
+    <cell address="A1" colspan="4" class="font-bold text-[12pt]">1. セルと値</cell>
     <cell address="A2" colspan="4" class="wrap">セルに書く文字、type 属性、&lt;head&gt; の &lt;column&gt; と &lt;row&gt;、&lt;img&gt; を確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
@@ -83,17 +83,17 @@
     <cell address="B18" type="text" class="cell">1-11　列幅を0にすると、列が見えなくなる</cell>
     <cell address="G18">見えない</cell>
     <cell address="D18" type="text" class="cell">G列が見えない（F列の次がH列）</cell>
-    <cell address="A19" type="text" class="code">&lt;row address="19" height="60"/&gt;</cell>
-    <cell address="B19" type="text" class="cell">1-12　行の高さをピクセルで決める</cell>
-    <cell address="D19" type="text" class="cell">この行（19行目）だけ高い（60px）</cell>
+    <cell address="A19" type="text" class="code">&lt;row address="19" height="45"/&gt;</cell>
+    <cell address="B19" type="text" class="cell">1-12　行の高さをポイントで決める</cell>
+    <cell address="D19" type="text" class="cell">この行（19行目）だけ高い（45ポイント）</cell>
     <cell address="A20" colspan="4" class="section">&lt;img&gt;</cell>
     <cell address="A21" type="text" class="code">&lt;img address="C21" src="../images/logo.png"/&gt;</cell>
     <cell address="B21" type="text" class="cell">1-13　元の大きさで表示する</cell>
     <img address="C21" src="../images/logo.png"/>
     <cell address="D21" type="text" class="cell">C21に青い長方形（横長）が表示される</cell>
-    <cell address="A22" type="text" class="code">&lt;img address="C22" src="../images/logo.png" width="60" height="60"/&gt;</cell>
+    <cell address="A22" type="text" class="code">&lt;img address="C22" src="../images/logo.png" width="2" height="2"/&gt;</cell>
     <cell address="B22" type="text" class="cell">1-14　幅と高さを決める（縦横比は変わる）</cell>
-    <img address="C22" src="../images/logo.png" width="60" height="60"/>
-    <cell address="D22" type="text" class="cell">C22に縦横60pxの正方形にゆがんだ画像が表示される</cell>
+    <img address="C22" src="../images/logo.png" width="2" height="2"/>
+    <cell address="D22" type="text" class="cell">C22に縦横2cmの正方形にゆがんだ画像が表示される（図の書式設定のサイズが 2 cm）</cell>
   </sheet>
 </component>

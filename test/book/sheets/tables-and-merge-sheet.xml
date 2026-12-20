@@ -4,27 +4,27 @@
 <component>
   <sheet name="5.表と結合">
     <head>
-      <column address="A" width="400"/>
-      <column address="B" width="230"/>
-      <column address="C" width="70"/>
-      <column address="D" width="70"/>
-      <column address="E" width="70"/>
-      <column address="F" width="320"/>
-      <row address="5" height="24"/>
-      <row address="6" height="22"/>
-      <row address="7" height="22"/>
-      <row address="9" height="24"/>
-      <row address="10" height="45"/>
-      <row address="11" height="45"/>
-      <row address="12" height="45"/>
-      <row address="13" height="45"/>
-      <row address="14" height="45"/>
-      <row address="16" height="24"/>
-      <row address="17" height="58"/>
-      <row address="18" height="58"/>
+      <column address="A" width="49"/>
+      <column address="B" width="28"/>
+      <column address="C" width="8"/>
+      <column address="D" width="8"/>
+      <column address="E" width="8"/>
+      <column address="F" width="39"/>
+      <row address="5" height="18"/>
+      <row address="6" height="17"/>
+      <row address="7" height="17"/>
+      <row address="9" height="18"/>
+      <row address="10" height="34"/>
+      <row address="11" height="34"/>
+      <row address="12" height="34"/>
+      <row address="13" height="34"/>
+      <row address="14" height="34"/>
+      <row address="16" height="18"/>
+      <row address="17" height="44"/>
+      <row address="18" height="44"/>
     </head>
 
-    <cell address="A1" colspan="6" class="font-bold text-[16px]">5. 表と結合</cell>
+    <cell address="A1" colspan="6" class="font-bold text-[12pt]">5. 表と結合</cell>
     <cell address="A2" colspan="6" class="wrap">&lt;cell&gt; と表の colspan / rowspan（結合）と、表のスタイルが付く順番を確かめる。C〜E の範囲を、期待する結果と見比べる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>

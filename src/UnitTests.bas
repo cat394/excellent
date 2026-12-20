@@ -153,19 +153,19 @@ Private Sub TestFontSize()
     Dim reason As String
 
     m_group = "文字の大きさ"
-    CheckEqual "16px は 12 ポイント", XmlToBook.ConvertFontSize("[16px]"), 12
+    CheckEqual "12pt は 12 ポイント", XmlToBook.ConvertFontSize("[12pt]"), 12
 
     On Error Resume Next
-    XmlToBook.ConvertFontSize "[1px]"
+    XmlToBook.ConvertFontSize "[0.5pt]"
     reason = Err.Description
     On Error GoTo 0
-    CheckError "1px は小さすぎてエラー", reason, "2pxから"
+    CheckError "0.5pt は小さすぎてエラー", reason, "1ptから"
 
     On Error Resume Next
-    XmlToBook.ConvertFontSize "[bigpx]"
+    XmlToBook.ConvertFontSize "[bigpt]"
     reason = Err.Description
     On Error GoTo 0
-    CheckError "数値でないとエラー", reason, "数値とpx"
+    CheckError "数値でないとエラー", reason, "数値とpt"
 End Sub
 
 ' ---------------------------------------------------------------- 確かめる道具

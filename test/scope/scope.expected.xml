@@ -15,9 +15,9 @@
 
   <sheet name="スコープ">
     <head>
-      <column address="A" width="360"/>
-      <column address="B" width="160"/>
-      <column address="C" width="420"/>
+      <column address="A" width="44"/>
+      <column address="B" width="19"/>
+      <column address="C" width="52"/>
     </head>
 
     <cell address="A1" class="font-bold">コンポーネントの head の class と var（book: t-head は薄い青の背景、--brand は濃い青）</cell>

@@ -13,21 +13,21 @@
   </head>
   <sheet name="パス">
     <head>
-      <column address="A" width="400"/>
-      <column address="B" width="300"/>
-      <column address="C" width="140"/>
-      <column address="D" width="320"/>
-      <row address="3" height="170"/>
-      <row address="6" height="24"/>
-      <row address="7" height="98"/>
-      <row address="8" height="98"/>
-      <row address="9" height="98"/>
-      <row address="10" height="62"/>
-      <row address="11" height="24"/>
-      <row address="12" height="60"/>
-      <row address="13" height="60"/>
+      <column address="A" width="49"/>
+      <column address="B" width="37"/>
+      <column address="C" width="17"/>
+      <column address="D" width="39"/>
+      <row address="3" height="128"/>
+      <row address="6" height="18"/>
+      <row address="7" height="74"/>
+      <row address="8" height="74"/>
+      <row address="9" height="74"/>
+      <row address="10" height="47"/>
+      <row address="11" height="18"/>
+      <row address="12" height="45"/>
+      <row address="13" height="45"/>
     </head>
-    <cell address="A1" colspan="4" class="font-bold text-[16px]">パス</cell>
+    <cell address="A1" colspan="4" class="font-bold text-[12pt]">パス</cell>
     <cell address="A2" colspan="4" class="wrap">&lt;img src&gt; と &lt;param type="path"&gt; のパスが、それを書いたファイルを基準に読まれるかを確かめる。ファイルの置き場所は次のとおり</cell>
     <cell address="A3" type="text" class="code">test/path/<br/>  path.xml<br/>  images/<br/>    logo.png<br/>  components/<br/>    path-block.xml<br/>    parts/<br/>      path-badge.xml<br/>      mark.png</cell>
     <cell address="A5" class="t-head">書き方</cell>

@@ -12,9 +12,9 @@
 
   <sheet name="テーマ">
     <head>
-      <column address="A" width="420"/>
-      <column address="B" width="160"/>
-      <column address="C" width="460"/>
+      <column address="A" width="52"/>
+      <column address="B" width="19"/>
+      <column address="C" width="57"/>
     </head>
 
     <cell address="A1" class="font-bold">コンポーネントの var default（book: --accent は濃い青、--line は赤）</cell>
