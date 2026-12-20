@@ -759,11 +759,13 @@ Private Function IsScalarItem(content As String) As Boolean
 End Function
 
 ' "…" か '…' で囲んだ値の引用符を外す。囲んでいなければ、そのまま返す
-' 引用符の中は、書いたとおりの文字にする（\ や '' を、別の文字に置き換えない）
+' 引用符の中は書いたとおりの文字にする。ただし "…" の中の \" だけは " にする（ほかの \ はそのまま）
 Private Function ReadQuoted(text As String) As String
     ReadQuoted = text
     If Len(text) >= 2 Then
-        If (Left(text, 1) = """" Or Left(text, 1) = "'") And Right(text, 1) = Left(text, 1) Then
+        If Left(text, 1) = """" And Right(text, 1) = """" Then
+            ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "\""", """")
+        ElseIf Left(text, 1) = "'" And Right(text, 1) = "'" Then
             ReadQuoted = Mid(text, 2, Len(text) - 2)
         End If
     End If
@@ -780,7 +782,11 @@ Private Function RemoveComment(lineText As String) As String
     Do While index <= Len(lineText)
         char = Mid(lineText, index, 1)
         If quote <> "" Then
-            If char = quote Then quote = ""
+            If char = "\" And quote = """" And Mid(lineText, index + 1, 1) = """" Then
+                index = index + 1    ' "…" の中の \" は、引用符の終わりではない
+            ElseIf char = quote Then
+                quote = ""
+            End If
         ElseIf char = """" Or char = "'" Then
             If IsValueStart(lineText, index) Then quote = char
         ElseIf char = "#" Then

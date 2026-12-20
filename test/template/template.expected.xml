@@ -60,7 +60,7 @@
       <tr><td>'…' の中の " と #</td><td>彼は &quot;OK&quot; と言った # 10%</td><td>「彼は "OK" と言った # 10%」</td></tr>
       <tr><td>複数行の値（|-）</td><td>1行目
 2行目 # ここはコメントではなく値</td><td>1行目に「1行目」、2行目に「2行目 # ここはコメントではなく値」（セルの中で改行）</td></tr>
-      <tr><td>"…" の中の '、\、#</td><td>It&apos;s C:\new\ # 確認</td><td>「It's C:\new\ # 確認」（\n は改行にならない）</td></tr>
+      <tr><td>"…" の中の \"、'、\、#</td><td>It&apos;s &quot;OK&quot; C:\new\ # 確認</td><td>「It's "OK" C:\new\ # 確認」（\n は改行にならない）</td></tr>
       <tr><td>if（true）</td><td>表示</td><td>「表示」</td></tr>
       <tr><td>if（no という文字）</td><td>表示</td><td>「表示」（no はふつうの文字）</td></tr>
       <tr><td>if（false）</td><td>非表示</td><td>「非表示」</td></tr>
