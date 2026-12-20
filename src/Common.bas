@@ -4,7 +4,7 @@ Option Explicit
 ' XmlToBook と YamlTemplate の両方で使うもの: ログ、ファイルの読み書き、XMLの読み込み、パス、<head>の<class>と<var>の読み込み
 
 ' このマクロのバージョン（CHANGELOG.md と合わせる）
-Public Const EXCELLENT_VERSION As String = "1.0.0"
+Public Const EXCELLENT_VERSION As String = "1.1.0"
 
 Private Const LOG_SHEET_NAME As String = "ログ"
 
