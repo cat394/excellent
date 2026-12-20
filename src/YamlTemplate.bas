@@ -663,10 +663,6 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
                 Case "t", vbTab: result = result & vbTab
                 Case "r": result = result & vbCr
                 Case """", "\", "/", " ": result = result & char
-                Case "_": result = result & ChrW(&HA0)    ' 改行しないスペース
-                Case "N": result = result & ChrW(&H85)
-                Case "L": result = result & ChrW(&H2028)
-                Case "P": result = result & ChrW(&H2029)
                 Case "0", "a", "b", "v", "f", "e"
                     RaiseYamlError lineIndex, "「\" & char & "」の文字は、Excelのセルに入れられません。"
                 Case ""
