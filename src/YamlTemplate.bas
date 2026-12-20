@@ -399,7 +399,7 @@ Private Sub ReadBookVariables(variableNodes As Object)
     For Each node In variableNodes
         variableName = node.getAttribute("name") & ""
         If Trim(node.getAttribute("value") & "") = "" And Trim(node.getAttribute("default") & "") <> "" Then
-            Common.LogProblem "<book>の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。", node.xml
+            Common.LogProblem "<book>の<var>はvalueで書いてください。", node.xml
         End If
         If variableName <> "" And Trim(node.getAttribute("value") & node.getAttribute("default") & "") <> "" Then
             If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
