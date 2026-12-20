@@ -24,6 +24,7 @@
     <param name="sizes" type="list">
       <param name="label" />
     </param>
+    <param name="fruits" type="list" />
     <param name="empty_list" type="list" />
 
     <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
@@ -62,6 +63,7 @@
       <tr><td>if（空のリスト）</td><td>非表示</td><td>「非表示」</td></tr>
       <tr><td>if（else なし）</td><td>前後</td><td>「前後」</td></tr>
       <tr><td>each（字下げなしのリスト）</td><td>SML</td><td>「SML」</td></tr>
+      <tr><td>each（値だけのリスト）</td><td>[りんご][バナナ: 2本]</td><td>「[りんご][バナナ: 2本]」</td></tr>
       <tr><td>each（空のリスト）</td><td>[]</td><td>「[]」</td></tr>
     </table>
 
