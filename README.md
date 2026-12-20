@@ -2,14 +2,14 @@
 
 HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値をテンプレートに埋め込んで、同じ形の帳票を何枚も作れます。
 
-**目次**　[使い方](#使い方) ・ [XMLの書き方](#xmlの書き方) ・ [テンプレートとYAML](#テンプレートとyaml) ・ [コンポーネント](#コンポーネントimport) ・ [開発](#開発) ・ [注意点](#注意点) ・ [謝辞](#謝辞)
+**目次**　[使い方](#使い方) ・ [XMLの書き方](#xmlの書き方) ・ [テンプレートとYAML](#テンプレートとyaml) ・ [コンポーネント](#コンポーネントimport) ・ [開発](#開発) ・ [注意点](#注意点) ・ [謝辞](#謝辞) ・ [変更履歴](CHANGELOG.md)
 
 ---
 
 ## 使い方
 
 1. `excellent.xlsm` を開き、マクロを有効にします。
-2. VBE(Alt+F11)の「ファイル → ファイルのインポート」で `src/XmlToBook.bas` と `src/YamlTemplate.bas` を取り込み、上書き保存します。
+2. VBE(Alt+F11)の「ファイル → ファイルのインポート」で、`src` の4つの `.bas`（`Common`、`XmlToBook`、`YamlTemplate`、`Main`）を取り込み、上書き保存します。
 3. ボタンを押して、XMLかYAMLのファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
 
 | ボタン（マクロ） | すること |
@@ -396,9 +396,21 @@ items:
 
 ## 開発
 
+### モジュール
+
+| モジュール | すること | 使うモジュール |
+|---|---|---|
+| `Main` | ボタンのマクロ（`CreateBook`、`CreateXml`） | `YamlTemplate`、`XmlToBook`、`Common` |
+| `YamlTemplate` | YAML の値をテンプレートに埋め込み、コンポーネントを展開する | `XmlToBook`（`<head>` の `<class>` と `<var>` を読む）、`Common` |
+| `XmlToBook` | XML の文字列からブックを作る（`BuildBook`） | `Common` |
+| `Common` | ログ、ファイルの読み書き、XML の読み込み、パス、バージョン | なし |
+| `TestRunner` / `UnitTests` | テスト（開発用） | すべて |
+
+`XmlToBook` は `Common` と組み合わせれば、テンプレートなしで使えます。
+
 ### テスト
 
-開発用の `excellent-dev.xlsm` に、`src` の4つの `.bas`（`XmlToBook`、`YamlTemplate`、`TestRunner`、`UnitTests`）を取り込みます。「テストを実行」（`RunTests`）を押すと、テストフォルダーのテストと単体テストを実行し、「テスト」シートに結果を並べます。
+開発用の `excellent-dev.xlsm` に、`src` の6つの `.bas`（使う人と同じ4つと、`TestRunner`、`UnitTests`）を取り込みます。「テストを実行」（`RunTests`）を押すと、テストフォルダーのテストと単体テストを実行し、「テスト」シートに結果を並べます。
 
 テストフォルダーは「メニュー」シートの「テストフォルダー」に書きます。空なら、ブックと同じフォルダーの `test` を使います。ほかのプロジェクトのテストも実行できます。
 

@@ -2,18 +2,11 @@ Attribute VB_Name = "XmlToBook"
 Option Explicit
 
 Private Const POINTS_PER_PIXEL As Double = 0.75
-Private Const LOG_SHEET_NAME As String = "ログ"
 Private Const MAX_COLUMN_WIDTH As Double = 255
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
 Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 
-' この実行で記録したエラーと警告の件数
-Private m_problemCount As Long
-' ログに残した問題の内容（テストで、期待した問題が出たかを確かめる）
-Private m_problems As Collection
-' Trueのときは、終わりと中止のメッセージを出さない（テストをまとめて実行するとき）
-Private m_quiet As Boolean
 ' ブックを作っている間だけ、画面の更新と自動計算を止める。止める前の設定を取っておく
 Private m_fastMode As Boolean
 Private m_previousScreenUpdating As Boolean
@@ -24,37 +17,6 @@ Private m_classDefinitions As Object
 
 ' <var>で定義した変数の名前(--名前) → 値
 Private m_variables As Object
-
-' ボタンから呼ぶ。選んだファイルからブックを作成し、同じフォルダーに同じ名前の.xlsxで保存する
-' YamlTemplateモジュールで値を埋め込み、コンポーネントを展開してから、BuildBookに渡す
-' XMLを選んだときも、コンポーネントを展開するために通す（YAMLの値はないものとして埋め込む）
-Public Sub CreateBook()
-    Dim sourcePath As Variant
-    Dim folderPath As String
-    Dim xmlText As String
-    Dim imageFolder As String
-    Dim reason As String
-    Dim rendered As Boolean
-
-    sourcePath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.yaml;*.yml")
-    If VarType(sourcePath) = vbBoolean Then Exit Sub ' キャンセルしたとき
-
-    StartLog CStr(sourcePath)
-    folderPath = Left(sourcePath, InStrRev(sourcePath, "\")) ' 選んだファイルのフォルダー
-
-    If LCase(Right(sourcePath, 4)) = ".xml" Then
-        rendered = YamlTemplate.RenderXml(CStr(sourcePath), xmlText, reason)
-        imageFolder = folderPath
-    Else
-        rendered = YamlTemplate.RenderYaml(CStr(sourcePath), xmlText, imageFolder, reason)
-    End If
-    If Not rendered Then
-        Abort reason
-        Exit Sub
-    End If
-
-    BuildBook xmlText, Left(sourcePath, InStrRev(sourcePath, ".") - 1) & ".xlsx", imageFolder
-End Sub
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
 ' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
@@ -70,18 +32,18 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Dim previousAlerts As Boolean
     Dim saveError As String
 
-    Set xml = ParseXml(xmlText)
+    Set xml = Common.ParseXml(xmlText)
     If xml.parseError.errorCode <> 0 Then
         ' YAMLのときの行番号は、値を埋め込んだ後のもの。srcTextで場所を探してもらう
-        LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
-        Abort "構文ミスのため、ブックを作成していません。"
+        Common.LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
+        Common.Abort "構文ミスのため、ブックを作成していません。"
         Exit Sub
     End If
 
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
     If rootNode.nodeName <> "book" Then
-        Abort "最上位のタグが<book>ではありません。"
+        Common.Abort "最上位のタグが<book>ではありません。"
         Exit Sub
     End If
 
@@ -90,12 +52,12 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
 
     Set sheetNodes = rootNode.selectNodes("sheet")
     If sheetNodes.Length = 0 Then
-        Abort "<sheet>が1つもありません。"
+        Common.Abort "<sheet>が1つもありません。"
         Exit Sub
     End If
 
     If Not CanSave(savePath, reason) Then
-        Abort reason
+        Common.Abort reason
         Exit Sub
     End If
 
@@ -119,7 +81,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         If Not TryNameSheet(sheet, sheetNode.getAttribute("name") & "") Then
             EndFastMode
             book.Close SaveChanges:=False
-            Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
+            Common.Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
             Exit Sub
         End If
 
@@ -154,19 +116,19 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Application.DisplayAlerts = previousAlerts
 
     If saveError <> "" Then
-        LogProblem "保存できませんでした: " & saveError, savePath
-        Abort "ブックは作成しましたが、保存できませんでした。" & vbLf & _
+        Common.LogProblem "保存できませんでした: " & saveError, savePath
+        Common.Abort "ブックは作成しましたが、保存できませんでした。" & vbLf & _
               "作成したブックは開いたままなので、手動で保存してください。"
         Exit Sub
     End If
 
-    Finish "ブック", savePath
+    Common.Finish "ブック", savePath
     Exit Sub
 
 Fatal:
     EndFastMode
-    LogProblem "想定外のエラー: " & Err.Description, savePath
-    Abort "想定外のエラーのため、途中で中止しました。" & vbLf & _
+    Common.LogProblem "想定外のエラー: " & Err.Description, savePath
+    Common.Abort "想定外のエラーのため、途中で中止しました。" & vbLf & _
           "作成途中のブックは保存せずに開いたままにしています。"
 End Sub
 
@@ -222,7 +184,7 @@ Private Function TryNameSheet(sheet As Worksheet, sheetName As String) As Boolea
     Exit Function
 
 Failed:
-    LogProblem "シート名が不正です: " & sheetName, Err.Description
+    Common.LogProblem "シート名が不正です: " & sheetName, Err.Description
 End Function
 
 ' タグを1つ処理する。allowedTagsにないタグと、処理中のエラーは記録して先へ進む
@@ -257,7 +219,7 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
     Exit Sub
 
 Failed:
-    LogProblem Err.Description, node.xml
+    Common.LogProblem Err.Description, node.xml
 End Sub
 
 ' 行の高さをピクセルで設定する
@@ -315,13 +277,13 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
 
     ' <thead>や<tbody>などは読まないので、書かれていたら知らせる
     For Each otherNode In tableNode.selectNodes("*[not(self::tr)]")
-        LogProblem "<table>の中には書けないタグです。<tr>を直接書いてください。", otherNode.xml
+        Common.LogProblem "<table>の中には書けないタグです。<tr>を直接書いてください。", otherNode.xml
     Next
 
     Set rowNodes = tableNode.selectNodes("tr")
     rowCount = rowNodes.Length
     If rowCount = 0 Then
-        LogProblem "<tr>がない表です。", tableNode.xml
+        Common.LogProblem "<tr>がない表です。", tableNode.xml
         Exit Sub
     End If
 
@@ -345,7 +307,7 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
             Next
 
             If overlapped Then
-                LogProblem "colspan / rowspan で広げたセルが、ほかのセルと重なります。", cellNode.xml
+                Common.LogProblem "colspan / rowspan で広げたセルが、ほかのセルと重なります。", cellNode.xml
             Else
                 For spanRow = rowIndex To rowIndex + rowSpan - 1
                     For spanColumn = columnIndex To columnIndex + columnSpan - 1
@@ -362,13 +324,13 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
     Next
 
     If columnCount = 0 Then
-        LogProblem "<th>か<td>がない表です。", tableNode.xml
+        Common.LogProblem "<th>か<td>がない表です。", tableNode.xml
         Exit Sub
     End If
 
     If startCell.Row + rowCount - 1 > startCell.Worksheet.Rows.Count _
        Or startCell.Column + columnCount - 1 > startCell.Worksheet.Columns.Count Then
-        LogProblem "表がシートの端を越えます。", tableNode.xml
+        Common.LogProblem "表がシートの端を越えます。", tableNode.xml
         Exit Sub
     End If
 
@@ -391,7 +353,7 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
     Exit Sub
 
 Failed:
-    LogProblem Err.Description, tableNode.xml
+    Common.LogProblem Err.Description, tableNode.xml
     Resume Next
 End Sub
 
@@ -404,9 +366,9 @@ Private Function ReadSpan(node As Object, attributeName As String) As Long
     If text = "" Then Exit Function
 
     If text Like "*[!0-9]*" Or Len(text) > 4 Then
-        LogProblem attributeName & "は1以上の整数で書いてください: " & text, node.xml
+        Common.LogProblem attributeName & "は1以上の整数で書いてください: " & text, node.xml
     ElseIf CLng(text) < 1 Then
-        LogProblem attributeName & "は1以上の整数で書いてください: " & text, node.xml
+        Common.LogProblem attributeName & "は1以上の整数で書いてください: " & text, node.xml
     Else
         ReadSpan = CLng(text)
     End If
@@ -434,7 +396,7 @@ Private Sub WriteCell(target As Range, node As Object)
             ElseIf IsNumeric(cellText) Then
                 target.Value = CDbl(cellText)
             Else
-                LogProblem "数値として読めないため、文字列で書き込みました: " & cellText, node.xml
+                Common.LogProblem "数値として読めないため、文字列で書き込みました: " & cellText, node.xml
                 target.Value = "'" & cellText
             End If
         Case "date"
@@ -443,14 +405,14 @@ Private Sub WriteCell(target As Range, node As Object)
             ElseIf IsDate(cellText) Then
                 target.Value = CDate(cellText)
             Else
-                LogProblem "日付として読めないため、文字列で書き込みました: " & cellText, node.xml
+                Common.LogProblem "日付として読めないため、文字列で書き込みました: " & cellText, node.xml
                 target.Value = "'" & cellText
             End If
         Case "formula"
             ' 関数名と区切り文字は英語版の書き方(例: =SUM(A1:A3))
             target.Formula = cellText
         Case Else
-            If cellType <> "" Then LogProblem "対応していないtypeです: " & cellType, node.xml
+            If cellType <> "" Then Common.LogProblem "対応していないtypeです: " & cellType, node.xml
             ' 数式はtype="formula"のときだけにして、= で始まる文字列が意図せず数式になるのを防ぐ
             If Left(cellText, 1) = "=" Then
                 target.Value = "'" & cellText
@@ -475,7 +437,7 @@ Private Sub WriteCell(target As Range, node As Object)
     Exit Sub
 
 Failed:
-    LogProblem Err.Description, node.xml
+    Common.LogProblem Err.Description, node.xml
     Resume Next
 End Sub
 
@@ -497,7 +459,7 @@ Private Sub AddLink(target As Range, node As Object)
 
     Set linkNodes = node.selectNodes(".//a")
     If linkNodes.Length = 0 Then Exit Sub
-    If linkNodes.Length > 1 Then LogProblem "1つのセルに付けられるリンクは1つです。最初の<a>だけを使います。", node.xml
+    If linkNodes.Length > 1 Then Common.LogProblem "1つのセルに付けられるリンクは1つです。最初の<a>だけを使います。", node.xml
 
     href = linkNodes.Item(0).getAttribute("href") & ""
     If href = "" Then Err.Raise ERROR_INVALID_INPUT, , "<a>にはhrefを書いてください。"
@@ -576,7 +538,7 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case className = "align-bottom"
                 target.VerticalAlignment = xlBottom
             Case className = "merge"
-                LogProblem "mergeクラスはなくなりました。結合はcolspan / rowspanで書いてください。", node.xml
+                Common.LogProblem "mergeクラスはなくなりました。結合はcolspan / rowspanで書いてください。", node.xml
 
             ' 罫線の位置: 細い黒の実線をすぐに引く
             Case className = "border"
@@ -622,13 +584,13 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case Left(className, 6) = "text-["
                 target.Font.Color = ConvertColor(Mid(className, 6))
             Case className <> ""
-                LogProblem "対応していないクラスです: " & className, node.xml
+                Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select
     Next
     Exit Sub
 
 Failed:
-    LogProblem Err.Description, node.xml
+    Common.LogProblem Err.Description, node.xml
     Resume Next
 End Sub
 
@@ -649,7 +611,7 @@ Private Sub MergeRange(target As Range, node As Object)
     Application.DisplayAlerts = previousAlerts
 
     ' 結合できなくても中止せず、ログに残して先へ進む
-    If mergeError <> "" Then LogProblem "セルを結合できませんでした: " & mergeError, node.xml
+    If mergeError <> "" Then Common.LogProblem "セルを結合できませんでした: " & mergeError, node.xml
 End Sub
 
 ' 画面の更新と自動計算を止める
@@ -675,7 +637,7 @@ Private Sub SetBorders(target As Range, sides As Variant, action As String, valu
     Dim side As Variant
 
     If IsEmpty(sides) Then
-        LogProblem "罫線の太さ・種類・色は、border や border-b など線の位置の後ろに書いてください。", node.xml
+        Common.LogProblem "罫線の太さ・種類・色は、border や border-b など線の位置の後ろに書いてください。", node.xml
         Exit Sub
     End If
 
@@ -741,18 +703,18 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
                 ' YamlTemplateモジュールで使う
             Case "class"
                 If definitionName = "" Or value = "" Then
-                    LogProblem "<class>にはnameとvalueを書いてください。", node.xml
+                    Common.LogProblem "<class>にはnameとvalueを書いてください。", node.xml
                 ElseIf InStr(definitionName, " ") > 0 Then
-                    LogProblem "<class>のnameにスペースは使えません: " & definitionName, node.xml
+                    Common.LogProblem "<class>のnameにスペースは使えません: " & definitionName, node.xml
                 ElseIf classes.Exists(definitionName) Then
-                    LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
+                    Common.LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
                 Else
                     classes.Add definitionName, value
                 End If
             Case "var"
                 defaultValue = Trim(node.getAttribute("default") & "")
                 If value <> "" And defaultValue <> "" Then
-                    LogProblem "<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。", node.xml
+                    Common.LogProblem "<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。", node.xml
                     defaultValue = ""
                 ElseIf defaultValue <> "" And defaults Is Nothing Then
                     value = defaultValue
@@ -760,11 +722,11 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
                 End If
 
                 If definitionName = "" Or (value = "" And defaultValue = "") Then
-                    LogProblem "<var>にはnameと、valueかdefaultを書いてください。", node.xml
+                    Common.LogProblem "<var>にはnameと、valueかdefaultを書いてください。", node.xml
                 ElseIf Left(definitionName, 2) <> "--" Or InStr(definitionName, " ") > 0 Then
-                    LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
+                    Common.LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
                 ElseIf variables.Exists(definitionName) Then
-                    LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
+                    Common.LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
                 ElseIf defaultValue <> "" Then
                     variables.Add definitionName, defaultValue
                     defaults.Add definitionName, True
@@ -772,7 +734,7 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
                     variables.Add definitionName, value
                 End If
             Case Else
-                LogProblem "<" & rootName & ">の<head>には書けないタグです。", node.xml
+                Common.LogProblem "<" & rootName & ">の<head>には書けないタグです。", node.xml
         End Select
     Next
 End Sub
@@ -808,7 +770,7 @@ Private Function ExpandVariable(ByVal className As String, node As Object) As St
     If m_variables.Exists(variableName) Then
         ExpandVariable = Left(className, openPosition) & m_variables(variableName) & "]"
     Else
-        LogProblem "変数「" & variableName & "」は<var>で定義されていません: " & className, node.xml
+        Common.LogProblem "変数「" & variableName & "」は<var>で定義されていません: " & className, node.xml
     End If
 End Function
 
@@ -845,7 +807,7 @@ Private Sub InsertImage(target As Range, node As Object, imageFolder As String)
     Dim pixelWidth As String
     Dim pixelHeight As String
 
-    imagePath = ResolvePath(imageFolder, ReadAttribute(node, "src"))
+    imagePath = Common.ResolvePath(imageFolder, ReadAttribute(node, "src"))
     If Not CreateObject("Scripting.FileSystemObject").FileExists(imagePath) Then
         Err.Raise ERROR_INVALID_INPUT, , "画像が見つかりません: " & imagePath
     End If
@@ -862,158 +824,4 @@ Private Sub InsertImage(target As Range, node As Object, imageFolder As String)
     If pixelWidth <> "" And pixelHeight <> "" Then image.LockAspectRatio = msoFalse
     If pixelWidth <> "" Then image.Width = CDbl(pixelWidth) * POINTS_PER_PIXEL
     If pixelHeight <> "" Then image.Height = CDbl(pixelHeight) * POINTS_PER_PIXEL
-End Sub
-
-' UTF-8のテキストファイルを読む（YamlTemplateモジュールからも使う）
-Public Function ReadUtf8(path As String) As String
-    Dim text As String
-
-    With CreateObject("ADODB.Stream")
-        .Type = 2 ' テキスト
-        .Charset = "UTF-8"
-        .Open
-        .LoadFromFile path
-        text = .ReadText
-        .Close
-    End With
-    If Left(text, 1) = ChrW(&HFEFF) Then text = Mid(text, 2) ' BOM
-    ReadUtf8 = text
-End Function
-
-' XMLの文字列を読み込む。読めたかどうかは、parseError.errorCodeが0かで確かめる（YamlTemplateモジュールからも使う）
-' keepWhiteSpaceをTrueにすると、タグの間の改行や字下げも残す
-Public Function ParseXml(ByVal xmlText As String, Optional keepWhiteSpace As Boolean = False) As Object
-    Dim xml As Object
-
-    ' HTMLの書き方のうち、XMLでは使えないものを直す
-    xmlText = Replace(Replace(RemoveXmlDeclaration(xmlText), "&nbsp;", "&#160;"), "<br>", "<br/>")
-
-    Set xml = CreateObject("MSXML2.DOMDocument.6.0")
-    xml.async = False
-    xml.preserveWhiteSpace = keepWhiteSpace
-    xml.loadXML xmlText
-    Set ParseXml = xml
-End Function
-
-' 文字列から読み込むときは文字コードの指定が不要で、残すとエラーになることがあるので取り除く
-Private Function RemoveXmlDeclaration(text As String) As String
-    If Left(text, 5) = "<?xml" Then
-        RemoveXmlDeclaration = Mid(text, InStr(text, "?>") + 2)
-    Else
-        RemoveXmlDeclaration = text
-    End If
-End Function
-
-' 相対パスをbaseFolder(末尾は\)を基準にした絶対パスにする（YamlTemplateモジュールからも使う）
-Public Function ResolvePath(baseFolder As String, ByVal path As String) As String
-    If Not (Mid(path, 2, 1) = ":" Or Left(path, 2) = "\\") Then path = baseFolder & path
-    ResolvePath = CreateObject("Scripting.FileSystemObject").GetAbsolutePathName(path)
-End Function
-
-
-' 問題の件数を0に戻し、開始を記録する（YamlTemplateモジュールからも使う）
-Public Sub StartLog(sourcePath As String)
-    m_problemCount = 0
-    Set m_problems = New Collection
-    WriteLog "開始", sourcePath
-End Sub
-
-' 中止したことを記録して、ユーザーに知らせる（YamlTemplateモジュールからも使う）
-Public Sub Abort(reason As String)
-    WriteLog "中止", reason
-    SaveLog
-    If m_quiet Then Exit Sub
-    MsgBox reason & vbLf & vbLf & "詳しくは「" & LOG_SHEET_NAME & "」シートを見てください。", vbExclamation
-End Sub
-
-' 完了したことを記録して、ユーザーに知らせる。whatは作成したもの（ブック、XML）（YamlTemplateモジュールからも使う）
-Public Sub Finish(what As String, savePath As String)
-    WriteLog "終了", savePath & "（問題 " & m_problemCount & " 件）"
-    SaveLog
-    If m_quiet Then Exit Sub
-
-    If m_problemCount = 0 Then
-        MsgBox what & "を作成しました。" & vbLf & savePath, vbInformation
-    Else
-        MsgBox what & "を作成しましたが、問題が " & m_problemCount & " 件ありました。" & vbLf & _
-               "「" & LOG_SHEET_NAME & "」シートを確認してください。" & vbLf & savePath, vbExclamation
-    End If
-End Sub
-
-' エラーや警告を記録し、件数を数える（YamlTemplateモジュールからも使う）
-Public Sub LogProblem(message As String, detail As String)
-    m_problemCount = m_problemCount + 1
-    If m_problems Is Nothing Then Set m_problems = New Collection
-    m_problems.Add message
-    WriteLog message, detail
-End Sub
-
-' StartLog からログに残した問題の数と内容
-Public Function ProblemCount() As Long
-    ProblemCount = m_problemCount
-End Function
-
-Public Function ProblemMessages() As Collection
-    If m_problems Is Nothing Then Set m_problems = New Collection
-    Set ProblemMessages = m_problems
-End Function
-
-' True にすると、終わりと中止のメッセージを出さない
-Public Sub SetQuiet(quiet As Boolean)
-    m_quiet = quiet
-End Sub
-
-' ログシートの最後の行に記録する
-Private Sub WriteLog(message As String, detail As String)
-    Dim logRow As Range
-
-    On Error GoTo Failed
-
-    With GetLogSheet()
-        Set logRow = .Cells(.Rows.Count, 1).End(xlUp).Offset(1, 0).Resize(1, 3)
-    End With
-    ' = で始まる内容が数式にならないよう、文字列の書式にしてから書き込む
-    logRow.Cells(1, 2).Resize(1, 2).NumberFormat = "@"
-    logRow.Value = Array(Now, message, Left(detail, 200))
-    Exit Sub
-
-Failed:
-    ' ログが書けなくても、本来の処理は止めない
-    Debug.Print Now, message, detail
-End Sub
-
-' ログシートを返す。なければ作る
-Private Function GetLogSheet() As Worksheet
-    Dim logSheet As Worksheet
-
-    On Error Resume Next
-    Set logSheet = ThisWorkbook.Worksheets(LOG_SHEET_NAME)
-    On Error GoTo 0
-
-    If logSheet Is Nothing Then
-        Set logSheet = ThisWorkbook.Worksheets.Add(After:=ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count))
-        logSheet.Name = LOG_SHEET_NAME
-        ' 見出しと列の幅は、テストの結果のシートにそろえる
-        With logSheet
-            .Range("A1:C1").Value = Array("日時", "内容", "詳細")
-            .Range("A1:C1").Font.Bold = True
-            .Range("A1:C1").Interior.Color = RGB(&HDD, &HEB, &HF7)
-            .Columns("A").ColumnWidth = 18
-            .Columns("B").ColumnWidth = 60
-            .Columns("C").ColumnWidth = 80
-            .Columns("A:C").VerticalAlignment = xlTop
-            .Columns("B:C").WrapText = True
-        End With
-    End If
-    Set GetLogSheet = logSheet
-End Function
-
-' ログを残すため、このブックを保存する。保存できなくても処理は止めない
-Private Sub SaveLog()
-    On Error GoTo Failed
-    If Not ThisWorkbook.ReadOnly Then ThisWorkbook.Save
-    Exit Sub
-
-Failed:
-    Debug.Print Now, "ログを保存できませんでした: " & Err.Description
 End Sub
