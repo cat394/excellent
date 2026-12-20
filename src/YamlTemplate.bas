@@ -149,7 +149,7 @@ End Sub
 
 ' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
 Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
-    Dim item As Variant
+    Dim item As Object
     Dim itemNumber As Long
 
     If paramType = "list" Then
@@ -157,10 +157,9 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
             Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
         ElseIf paramNode.selectNodes("param").Length > 0 Then
             ' 中に<param>がないリストは、項目のキーを照らし合わせない
-            ' キーのない項目（- りんご）は、照らし合わせない
             For Each item In value
                 itemNumber = itemNumber + 1
-                If IsObject(item) Then CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
+                CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
             Next
         End If
     ElseIf IsObject(value) Then
