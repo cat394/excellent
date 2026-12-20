@@ -171,8 +171,8 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
             Case "date"
                 If Not IsDate(value) Then Common.LogProblem where & "「" & paramName & "」は日付で書いてください: " & value, ""
             Case "boolean"
-                If InStr(" true false yes no ", " " & LCase(value) & " ") = 0 Then
-                    Common.LogProblem where & "「" & paramName & "」は true / false / yes / no のどれかで書いてください: " & value, ""
+                If InStr(" true false ", " " & LCase(value) & " ") = 0 Then
+                    Common.LogProblem where & "「" & paramName & "」は true か false で書いてください: " & value, ""
                 End If
         End Select
     End If
@@ -1020,7 +1020,7 @@ Private Function LookupText(path As String, data As Object, scope As Object) As 
     End If
 End Function
 
-' {{#if 名前}} の条件が成り立つか。値がない・空・空のリスト・false・no のときは成り立たない
+' {{#if 名前}} の条件が成り立つか。値がない・空・空のリスト・false のときは成り立たない
 Private Function IsTruthy(path As String, data As Object, scope As Object) As Boolean
     Dim value As Variant
 
@@ -1034,7 +1034,7 @@ Private Function IsTruthy(path As String, data As Object, scope As Object) As Bo
         IsTruthy = value
     Else
         Select Case LCase(Trim(value))
-            Case "", "false", "no"
+            Case "", "false"
             Case Else
                 IsTruthy = True
         End Select
@@ -1186,13 +1186,13 @@ Private Function ReadLogicalWord(word As String) As Boolean
     End Select
 End Function
 
-' and / or で使う、成り立つかどうか。{{#if 名前}} と同じく、空・false・no は成り立たない
+' and / or で使う、成り立つかどうか。{{#if 名前}} と同じく、空・false は成り立たない
 Private Function IsTruthyValue(value As Variant) As Boolean
     If VarType(value) = vbBoolean Then
         IsTruthyValue = value
     Else
         Select Case LCase(Trim(ToText(value)))
-            Case "", "false", "no"
+            Case "", "false"
             Case Else
                 IsTruthyValue = True
         End Select

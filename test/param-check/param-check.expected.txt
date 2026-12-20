@@ -1,6 +1,6 @@
 「count」は数値で書いてください: 3個
 「due」は日付で書いてください: 2026/13/40
-「urgent」は true / false / yes / no のどれかで書いてください: maybe
+「urgent」は true か false で書いてください: yes
 「missing」がYAMLにありません。
 <param>の対応していないtypeです: color
 「items」の2番目の「price」は数値で書いてください: 安い

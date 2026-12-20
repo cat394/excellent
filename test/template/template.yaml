@@ -9,8 +9,8 @@ company: "A&B <株式会社>"          # & と < はエスケープされて、�
 note: "納期: 2週間 # 予定"           # 「: 」と「 #」を含む値は引用符で囲む
 quoted: 'シングルクォートの値'
 
-flag_yes: yes
-flag_no: no
+flag_true: true
+text_no: no                         # boolean ではないので、ふつうの文字
 flag_false: false
 flag_empty: ""
 flag_zero: 0

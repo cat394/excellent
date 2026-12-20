@@ -8,8 +8,8 @@
     <param name="company" />
     <param name="note" />
     <param name="quoted" />
-    <param name="flag_yes" type="boolean" />
-    <param name="flag_no" type="boolean" />
+    <param name="flag_true" type="boolean" />
+    <param name="text_no" />
     <param name="flag_false" type="boolean" />
     <param name="flag_empty" type="boolean" />
     <param name="flag_zero" type="number" />
@@ -44,15 +44,15 @@
       <tr><td>エスケープ（&amp; と &lt;）</td><td>{{ company }}</td><td>「A&amp;B &lt;株式会社&gt;」</td></tr>
       <tr><td>引用符の値（「: 」と「 #」を含む）</td><td>{{ note }}</td><td>「納期: 2週間 # 予定」</td></tr>
       <tr><td>シングルクォートの値</td><td>{{ quoted }}</td><td>「シングルクォートの値」</td></tr>
-      <tr><td>if（yes）</td><td>{{#if flag_yes}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
-      <tr><td>if（no）</td><td>{{#if flag_no}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
+      <tr><td>if（true）</td><td>{{#if flag_true}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
+      <tr><td>if（no という文字）</td><td>{{#if text_no}}表示{{:else}}非表示{{/if}}</td><td>「表示」（no はふつうの文字）</td></tr>
       <tr><td>if（false）</td><td>{{#if flag_false}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
       <tr><td>if（空の値）</td><td>{{#if flag_empty}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
       <tr><td>if（0）</td><td>{{#if flag_zero}}表示{{:else}}非表示{{/if}}</td><td>「表示」（0は「ある」とみなす）</td></tr>
       <tr><td>if（YAMLにないキー）</td><td>{{#if no_such_key}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
       <tr><td>if（中身のあるリスト）</td><td>{{#if items}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
       <tr><td>if（空のリスト）</td><td>{{#if empty_list}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
-      <tr><td>if（else なし）</td><td>前{{#if flag_no}}ここは出ない{{/if}}後</td><td>「前後」</td></tr>
+      <tr><td>if（else なし）</td><td>前{{#if flag_false}}ここは出ない{{/if}}後</td><td>「前後」</td></tr>
       <tr><td>each（字下げなしのリスト）</td><td>{{#each sizes as size}}{{ size.label }}{{/each}}</td><td>「SML」</td></tr>
       <tr><td>each（空のリスト）</td><td>[{{#each empty_list as x}}出ない{{/each}}]</td><td>「[]」</td></tr>
     </table>
