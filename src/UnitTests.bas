@@ -23,6 +23,7 @@ Public Sub RunUnitTests()
     Common.StartLog "単体テスト"
     TestExpression
     TestCompare
+    TestLogic
     TestIf
     TestEach
     TestText
@@ -59,6 +60,26 @@ Private Sub TestCompare()
     CheckRender "文字と比べる", "{{#if type == ""total""}}y{{:else}}n{{/if}}", "type: total", "y"
     CheckRender "!=", "{{#if type != ""total""}}y{{:else}}n{{/if}}", "type: total", "n"
     CheckRenderError "= が1つだとエラー", "{{#if n = 1}}y{{/if}}", "n: 1", "「==」と書いて"
+End Sub
+
+Private Sub TestLogic()
+    m_group = "and と or"
+    CheckRender "and は両方が成り立つと true", "{{#if a == 1 and b == 2}}y{{:else}}n{{/if}}", "a: 1" & vbLf & "b: 2", "y"
+    CheckRender "and は片方が成り立たないと false", "{{#if a == 1 and b == 3}}y{{:else}}n{{/if}}", "a: 1" & vbLf & "b: 2", "n"
+    CheckRender "or はどちらかが成り立つと true", "{{#if a == 9 or b == 2}}y{{:else}}n{{/if}}", "a: 1" & vbLf & "b: 2", "y"
+    CheckRender "or は両方が成り立たないと false", "{{#if a == 9 or b == 9}}y{{:else}}n{{/if}}", "a: 1" & vbLf & "b: 2", "n"
+    CheckRender "and を or より先に計算する", "{{ 1 == 2 or 1 == 1 and 2 == 2 }}", "", "true"
+    CheckRender "( ) の中を先に計算する", "{{ (1 == 2 or 1 == 1) and 2 == 3 }}", "", "false"
+    CheckRender "名前だけのときは if と同じ（no は成り立たない）", "{{#if note and urgent}}y{{:else}}n{{/if}}", "note: x" & vbLf & "urgent: no", "n"
+    CheckRender "値のない名前は成り立たない（or の右が成り立つので true）", "{{#if note or urgent}}y{{:else}}n{{/if}}", "urgent: yes", "y"
+    CheckRender "and の左が false なら右は計算しない（0で割らない）", "{{#if b != 0 and 10 / b > 1}}y{{:else}}n{{/if}}", "b: 0", "n"
+    CheckRender "or の左が true なら右は計算しない（0で割らない）", "{{#if b == 0 or 10 / b > 1}}y{{:else}}n{{/if}}", "b: 0", "y"
+    CheckRender "else if でも使える", "{{#if n == 1 or n == 2}}a{{:else if n == 3 and m == 1}}b{{:else}}c{{/if}}", "n: 3" & vbLf & "m: 1", "b"
+    CheckRender "or で始まる名前は、or と読まない", "{{#if order}}y{{:else}}n{{/if}}", "order: x", "y"
+    CheckRenderError "&& は and と書くように案内する", "{{#if a &amp;&amp; b}}y{{/if}}", "a: 1", "「and」と書いて"
+    CheckRenderError "|| は or と書くように案内する", "{{#if a || b}}y{{/if}}", "a: 1", "「or」と書いて"
+    CheckRenderError "大文字の AND は小文字で書くように案内する", "{{#if a AND b}}y{{/if}}", "a: 1", "小文字の「and」"
+    CheckRenderError "and の後ろに値がないとエラー", "{{#if a and}}y{{/if}}", "a: 1", "最後に値が足りません"
 End Sub
 
 Private Sub TestIf()
