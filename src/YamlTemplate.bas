@@ -32,7 +32,7 @@ Option Explicit
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
-'   コンポーネントの<head>の<class>と<var>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
+'   コンポーネントの<head>の<class>と<var>と<rule>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
@@ -62,6 +62,10 @@ Private m_scopedDefinitions As Object
 Private m_componentOutputs As Collection
 ' 埋め込み中のファイルのフォルダー（末尾は\）。コンポーネントの属性に書いたパスの基準にする
 Private m_renderingFolder As String
+' コンポーネントの<head>の<rule>（値を埋め込み、名前を「名前@番号」にしたもの）。最後に<book>の<head>に足す
+Private m_componentRules As String
+' <rule>のあるコンポーネントを使った回数。<rule>の名前を、使うたびに別の名前にするため
+Private m_ruleScopeCount As Long
 
 ' 式を計算している間に使う
 Private m_expression As String
@@ -236,7 +240,22 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentOutputs = Nothing
-    RenderTemplateFile = RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder)
+    m_componentRules = ""
+    m_ruleScopeCount = 0
+    RenderTemplateFile = AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder))
+End Function
+
+' コンポーネントの<rule>を、<book>のすぐ後ろに<head>として足す（XmlToBookは<book>の<head>の<rule>を読むため）
+' <book>が見つからないときは足さない（XmlToBookが、最上位のタグが<book>でないことを知らせる）
+Private Function AddComponentRules(text As String) As String
+    Dim position As Long
+
+    AddComponentRules = text
+    If m_componentRules = "" Then Exit Function
+    position = InStr(text, "<book>")
+    If position = 0 Then Exit Function
+    position = position + Len("<book>")
+    AddComponentRules = Left(text, position - 1) & "<head>" & m_componentRules & "</head>" & Mid(text, position)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -252,6 +271,9 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim classes As Object
     Dim variables As Object
     Dim defaults As Object
+    Dim rules As Object
+    Dim ruleNodes As Object
+    Dim ruleName As String
     Dim variableName As Variant
     Dim hasScope As Boolean
     Dim definitions As Variant
@@ -305,7 +327,20 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         definitions = m_scopedDefinitions(LCase(path))
         Set classes = definitions(0)
         Set variables = definitions(1)
-        hasScope = (classes.Count + variables.Count > 0)
+
+        ' <head>の<rule>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
+        ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
+        Set rules = NewDictionary()
+        Set ruleNodes = xml.selectNodes("/component/head/rule")
+        If ruleNodes.Length > 0 Then m_ruleScopeCount = m_ruleScopeCount + 1
+        For Each node In ruleNodes
+            ruleName = node.getAttribute("name") & ""
+            If ruleName <> "" And InStr(ruleName, " ") = 0 Then
+                If Not rules.Exists(ruleName) Then rules.Add ruleName, ruleName & "@" & m_ruleScopeCount
+                node.setAttribute "name", rules(ruleName)
+            End If
+        Next
+        hasScope = (classes.Count + variables.Count + rules.Count > 0)
     ElseIf xml.parseError.errorCode = 0 Then
         ReadBookClasses xml.selectNodes("/book/head/class")
         ReadBookVariables xml.selectNodes("/book/head/var")
@@ -330,8 +365,14 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     savedFolder = m_renderingFolder
     m_renderingFolder = fileFolder
     rendered = Render(text, data)
+    ' <rule>の中にも値を埋め込む（<option>を{{#each}}で作れるように）
+    If rootName = "component" Then
+        For Each node In ruleNodes
+            m_componentRules = m_componentRules & Render(node.xml & "", data)
+        Next
+    End If
     m_renderingFolder = savedFolder
-    If hasScope Then rendered = ApplyScope(rendered, classes, variables, m_componentOutputs)
+    If hasScope Then rendered = ApplyScope(rendered, classes, variables, rules, m_componentOutputs)
     RenderFile = rendered
     m_renderingPaths.Remove LCase(path)
 
@@ -418,22 +459,27 @@ Private Sub ReadBookClasses(classNodes As Object)
     Next
 End Sub
 
-' コンポーネントの中のclass属性を、<head>の<class>と<var>で置き換える
+' コンポーネントの中のclass属性を<head>の<class>と<var>で、rule属性を<head>の<rule>の名前で置き換える
 ' 中で使ったコンポーネントの結果（目印に置き換えてある）は、置き換えずにそのまま戻す
-Private Function ApplyScope(text As String, classes As Object, variables As Object, outputs As Collection) As String
+Private Function ApplyScope(text As String, classes As Object, variables As Object, rules As Object, outputs As Collection) As String
     Dim fragment As Object
     Dim element As Object
     Dim node As Object
     Dim result As String
     Dim index As Long
+    Dim ruleName As String
 
     Set fragment = Common.ParseXml("<scope>" & text & "</scope>", True)
     If fragment.parseError.errorCode <> 0 Then
-        Err.Raise ERROR_TEMPLATE, , "<head>の<class>と<var>を使うために、値を埋め込んだ中身をXMLとして読もうとしましたが、読めませんでした（" & Trim(Replace(fragment.parseError.reason, vbCrLf, "")) & "）"
+        Err.Raise ERROR_TEMPLATE, , "<head>の<class>と<var>と<rule>を使うために、値を埋め込んだ中身をXMLとして読もうとしましたが、読めませんでした（" & Trim(Replace(fragment.parseError.reason, vbCrLf, "")) & "）"
     End If
 
     For Each element In fragment.selectNodes("//*[@class]")
         element.setAttribute "class", ExpandScopedClasses(element.getAttribute("class") & "", classes, variables)
+    Next
+    For Each element In fragment.selectNodes("//*[@rule]")
+        ruleName = element.getAttribute("rule") & ""
+        If rules.Exists(ruleName) Then element.setAttribute "rule", rules(ruleName)
     Next
 
     For Each node In fragment.documentElement.childNodes

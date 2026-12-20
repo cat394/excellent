@@ -12,6 +12,7 @@ Option Private Module
 '   CheckRenderProblem 名前, テンプレート, YAML, 期待する結果, ログに出る問題の一部
 '   CheckRenderError   名前, テンプレート, YAML, エラーの説明の一部
 '   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
+'   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
 
 ' 結果の「テスト」の列に書く、テストのまとまりの名前
@@ -30,6 +31,7 @@ Public Sub RunUnitTests()
     TestYaml
     TestColor
     TestFontSize
+    TestRule
     Exit Sub
 
 Failed:
@@ -171,6 +173,36 @@ Private Sub TestFontSize()
     CheckError "数値でないとエラー", reason, "数値とpt"
 End Sub
 
+Private Sub TestRule()
+    Dim rule As Variant
+
+    m_group = "入力規則"
+    rule = ReadRuleText("<rule name='a' type='list'><option>未着手</option><option>対応 中</option></rule>")
+    CheckEqual "<option>をカンマでつなぐ（スペースはそのまま）", rule(2), "未着手,対応 中"
+    rule = ReadRuleText("<rule name='a' type='number' min='0' max='100'/>")
+    CheckEqual "min と max で、その間", rule(1) & " " & rule(2) & " " & rule(3), xlBetween & " 0 100"
+    rule = ReadRuleText("<rule name='a' type='number' min='0.5'/>")
+    CheckEqual "min だけで、それ以上", rule(1) & " " & rule(2), xlGreaterEqual & " 0.5"
+    rule = ReadRuleText("<rule name='a' type='number' max='10'/>")
+    CheckEqual "max だけで、それ以下", rule(1) & " " & rule(2), xlLessEqual & " 10"
+    rule = ReadRuleText("<rule name='a' type='date' min='2026-01-01'/>")
+    CheckEqual "日付はシリアル値にする", rule(0) & " " & rule(2), xlValidateDate & " " & CDbl(DateSerial(2026, 1, 1))
+
+    CheckRuleError "type がないとエラー", "<rule name='a'/>", "typeを書いて"
+    CheckRuleError "対応していない type はエラー", "<rule name='a' type='text'/>", "対応していないtype"
+    CheckRuleError "<option> がないとエラー", "<rule name='a' type='list'/>", "<option>を書いて"
+    CheckRuleError "空の <option> はエラー", "<rule name='a' type='list'><option/></rule>", "<option>が空"
+    CheckRuleError "<option> のカンマはエラー", "<rule name='a' type='list'><option>a,b</option></rule>", "カンマは使えません"
+    CheckRuleError "255文字を超えるとエラー", "<rule name='a' type='list'><option>" & String(200, "a") & "</option><option>" & String(55, "b") & "</option></rule>", "255文字"
+    CheckRuleError "<option> 以外のタグはエラー", "<rule name='a' type='list'><item>a</item></rule>", "<option>だけ"
+    CheckRuleError "list でない <rule> の <option> はエラー", "<rule name='a' type='number' min='0'><option>a</option></rule>", "type=""list""の<rule>に書きます"
+    CheckRuleError "list の min はエラー", "<rule name='a' type='list' min='0'><option>a</option></rule>", "minとmaxを書けません"
+    CheckRuleError "number に min も max もないとエラー", "<rule name='a' type='number'/>", "minかmax"
+    CheckRuleError "数値でない min はエラー", "<rule name='a' type='number' min='x'/>", "minは数値"
+    CheckRuleError "日付でない max はエラー", "<rule name='a' type='date' max='x'/>", "maxは日付"
+    CheckRuleError "min が max より大きいとエラー", "<rule name='a' type='number' min='10' max='1'/>", "max以下"
+End Sub
+
 ' ---------------------------------------------------------------- 確かめる道具
 
 Private Sub CheckEqual(testName As String, actual As Variant, expected As Variant)
@@ -233,6 +265,25 @@ Private Sub CheckError(testName As String, reason As String, reasonPart As Strin
     Else
         AddResult testName, True, ""
     End If
+End Sub
+
+'<rule>のXMLを読み、XmlToBook.ReadRule の結果を返す
+Private Function ReadRuleText(xmlText As String) As Variant
+    Dim node As Object
+
+    Set node = Common.ParseXml(xmlText).documentElement
+    ReadRuleText = XmlToBook.ReadRule(node)
+End Function
+
+' <rule>のXMLを読むと、エラーの説明に reasonPart が含まれるエラーになるかを確かめる
+Private Sub CheckRuleError(testName As String, xmlText As String, reasonPart As String)
+    Dim reason As String
+
+    On Error Resume Next
+    ReadRuleText xmlText
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError testName, reason, reasonPart
 End Sub
 
 ' テンプレートに値を埋め込み、終わればTrueを返す

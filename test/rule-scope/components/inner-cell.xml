@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 中で使ったコンポーネント。外のコンポーネントの rule は届かないので、book の status を使う -->
+<component>
+  <cell address="A4" rule="status">中のコンポーネント（book の status）</cell>
+</component>

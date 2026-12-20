@@ -5,6 +5,7 @@ Private Const POINTS_PER_CM As Double = 72 / 2.54
 Private Const MAX_COLUMN_WIDTH As Double = 255  ' 文字数
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
+Private Const MAX_LIST_LENGTH As Long = 255     ' 入力規則のリストに直接書ける文字数
 Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 
 ' ブックを作っている間だけ、画面の更新と自動計算を止める。止める前の設定を取っておく
@@ -17,6 +18,9 @@ Private m_classDefinitions As Object
 
 ' <var>で定義した変数の名前(--名前) → 値
 Private m_variables As Object
+
+' <rule>で定義した入力規則の名前 → Array(種類, 比べ方, 値1, 値2)
+Private m_rules As Object
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
 ' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
@@ -47,7 +51,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Exit Sub
     End If
 
-    ' <book>の<head>にある<class>と<var>を読む
+    ' <book>の<head>にある<class>と<var>と<rule>を読む
     LoadHeadDefinitions rootNode
 
     Set sheetNodes = rootNode.selectNodes("sheet")
@@ -417,6 +421,7 @@ Private Sub WriteCell(target As Range, node As Object)
     MergeRange target, node
 
     ApplyClass target, node
+    ApplyRule target, node
     Exit Sub
 
 Failed:
@@ -661,12 +666,131 @@ Private Function HasBorderSide(target As Range, side As Variant) As Boolean
     End Select
 End Function
 
-' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>を読む
+' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>と<rule name="名前" …>を読む
 ' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
 Private Sub LoadHeadDefinitions(rootNode As Object)
+    Dim node As Object
+
     Set m_classDefinitions = CreateObject("Scripting.Dictionary")
     Set m_variables = CreateObject("Scripting.Dictionary")
+    Set m_rules = CreateObject("Scripting.Dictionary")
     Common.ReadHeadDefinitions rootNode.selectNodes("head/*"), "book", m_classDefinitions, m_variables
+    For Each node In rootNode.selectNodes("head/rule")
+        LoadRule node
+    Next
+End Sub
+
+' <rule>を1つ読んで、m_rulesに入れる。書き方の誤りはログに残し、その<rule>は使わない
+Private Sub LoadRule(node As Object)
+    Dim ruleName As String
+
+    On Error GoTo Failed
+    ruleName = node.getAttribute("name") & ""
+    If ruleName = "" Then
+        Common.LogProblem "<rule>にはnameを書いてください。", node.xml
+    ElseIf InStr(ruleName, " ") > 0 Then
+        Common.LogProblem "<rule>のnameにスペースは使えません: " & ruleName, node.xml
+    ElseIf m_rules.Exists(ruleName) Then
+        Common.LogProblem "<rule>の「" & ruleName & "」が2回定義されています。後の定義は使いません。", node.xml
+    Else
+        m_rules.Add ruleName, ReadRule(node)
+    End If
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+End Sub
+
+' <rule>を読み、入力規則の設定 Array(種類, 比べ方, 値1, 値2) を返す。値2を使わないときは空（単体テストからも使う）
+' type="list" は子の<option>を選ぶリスト、type="number" と type="date" は min と max の範囲
+Public Function ReadRule(node As Object) As Variant
+    Dim ruleType As String
+    Dim minText As String
+    Dim maxText As String
+    Dim optionNode As Object
+    Dim optionText As String
+    Dim values As String
+    Dim validationType As Long
+    Dim minValue As Double
+    Dim maxValue As Double
+
+    ruleType = node.getAttribute("type") & ""
+    minText = node.getAttribute("min") & ""
+    maxText = node.getAttribute("max") & ""
+
+    If node.selectNodes("*[not(self::option)]").Length > 0 Then
+        Err.Raise ERROR_INVALID_INPUT, , "<rule>の中には<option>だけを書けます。"
+    End If
+    If ruleType <> "list" And node.selectNodes("option").Length > 0 Then
+        Err.Raise ERROR_INVALID_INPUT, , "<option>はtype=""list""の<rule>に書きます。"
+    End If
+
+    Select Case ruleType
+        Case "list"
+            If minText <> "" Or maxText <> "" Then Err.Raise ERROR_INVALID_INPUT, , "type=""list""の<rule>にはminとmaxを書けません。"
+            ' Excelの「元の値」と同じく、カンマでつないで渡す
+            For Each optionNode In node.selectNodes("option")
+                optionText = optionNode.Text
+                If optionText = "" Then Err.Raise ERROR_INVALID_INPUT, , "<option>が空です。"
+                If InStr(optionText, ",") > 0 Then Err.Raise ERROR_INVALID_INPUT, , "<option>にカンマは使えません: " & optionText
+                values = values & "," & optionText
+            Next
+            If values = "" Then Err.Raise ERROR_INVALID_INPUT, , "type=""list""の<rule>には<option>を書いてください。"
+            values = Mid(values, 2)
+            If Len(values) > MAX_LIST_LENGTH Then
+                Err.Raise ERROR_INVALID_INPUT, , "<option>をつないだ長さが" & MAX_LIST_LENGTH & "文字を超えています。"
+            End If
+            ReadRule = Array(xlValidateList, xlBetween, values, "")
+        Case "number", "date"
+            If minText = "" And maxText = "" Then Err.Raise ERROR_INVALID_INPUT, , "type=""" & ruleType & """の<rule>にはminかmaxを書いてください。"
+            If ruleType = "number" Then validationType = xlValidateDecimal Else validationType = xlValidateDate
+            If minText <> "" Then minValue = ReadLimit(ruleType, "min", minText)
+            If maxText <> "" Then maxValue = ReadLimit(ruleType, "max", maxText)
+            If minText = "" Then
+                ReadRule = Array(validationType, xlLessEqual, CStr(maxValue), "")
+            ElseIf maxText = "" Then
+                ReadRule = Array(validationType, xlGreaterEqual, CStr(minValue), "")
+            ElseIf minValue > maxValue Then
+                Err.Raise ERROR_INVALID_INPUT, , "minはmax以下にしてください。"
+            Else
+                ReadRule = Array(validationType, xlBetween, CStr(minValue), CStr(maxValue))
+            End If
+        Case ""
+            Err.Raise ERROR_INVALID_INPUT, , "<rule>にはtypeを書いてください。"
+        Case Else
+            Err.Raise ERROR_INVALID_INPUT, , "<rule>の対応していないtypeです: " & ruleType
+    End Select
+End Function
+
+' <rule>の min / max を数値にする。日付は、Excelの日付のシリアル値にする
+Private Function ReadLimit(ruleType As String, attributeName As String, text As String) As Double
+    If ruleType = "number" Then
+        If Not IsNumeric(text) Then Err.Raise ERROR_INVALID_INPUT, , attributeName & "は数値で書いてください: " & text
+        ReadLimit = CDbl(text)
+    Else
+        If Not IsDate(text) Then Err.Raise ERROR_INVALID_INPUT, , attributeName & "は日付で書いてください: " & text
+        ReadLimit = CDbl(CDate(text))
+    End If
+End Function
+
+' rule属性に書いた<rule>の入力規則を、セル（結合したときは結合した範囲）に付ける
+Private Sub ApplyRule(target As Range, node As Object)
+    Dim ruleName As String
+    Dim rule As Variant
+
+    ruleName = node.getAttribute("rule") & ""
+    If ruleName = "" Then Exit Sub
+    If Not m_rules.Exists(ruleName) Then
+        Err.Raise ERROR_INVALID_INPUT, , "ルール「" & ruleName & "」は<rule>で定義されていません。"
+    End If
+
+    rule = m_rules(ruleName)
+    target.Validation.Delete
+    If rule(3) = "" Then
+        target.Validation.Add Type:=rule(0), AlertStyle:=xlValidAlertStop, Operator:=rule(1), Formula1:=rule(2)
+    Else
+        target.Validation.Add Type:=rule(0), AlertStyle:=xlValidAlertStop, Operator:=rule(1), Formula1:=rule(2), Formula2:=rule(3)
+    End If
 End Sub
 
 ' class属性に書かれた別名を、元のクラスに置き換える（別名の中の別名は置き換えない）
