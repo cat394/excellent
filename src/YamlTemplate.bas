@@ -591,6 +591,8 @@ Private Function PeekLine(indent As Long, content As String) As Boolean
         ElseIf content <> "" Then
             m_yamlStarted = True
             indent = Len(lineText) - Len(LTrim(lineText))
+            ' 字下げにはタブを使えない（値の中のタブは、そのまま値になる）
+            If Mid(lineText, indent + 1, 1) = vbTab Then RaiseYamlError m_yamlIndex, "タブは使えません。字下げは半角スペースにしてください。"
             PeekLine = True
             Exit Function
         End If
@@ -738,8 +740,6 @@ End Function
 ' 「:」の後ろに何も書いていなければFalseを返す（引用符で囲んだ空の値 "" はTrue）
 Private Function SplitKeyValue(content As String, key As String, value As String, lineIndex As Long) As Boolean
     Dim colonPosition As Long
-
-    If InStr(content, vbTab) > 0 Then RaiseYamlError lineIndex, "タブは使えません。字下げは半角スペースにしてください。"
 
     ' 「:」の後ろは空白か行末でなければならない（10:30 のような値と区別する）
     colonPosition = InStr(content & " ", ": ")

@@ -123,6 +123,8 @@ Private Sub TestYaml()
     CheckRender "'…' の中の "" はただの文字", "{{v}}", "v: 'a ""b"" # c' # d", "a &quot;b&quot; # c"
     CheckRender """…"" の中は書いたとおり（\n は改行にしない）", "{{v}}", "v: ""C:\new\"" # c", "C:\new\"
     CheckRender """…"" の中の ' はただの文字", "{{v}}", "v: ""it's # c"" # d", "it&apos;s # c"
+    CheckRender "値の中のタブはそのまま値になる", "{{v}}", "v: a" & vbTab & "b", "a" & vbTab & "b"
+    CheckRenderError "字下げのタブはエラー", "{{v}}", "c:" & vbLf & vbTab & "n: 1", "タブ"
     CheckRender "キーのない値だけのリスト", "{{#each tags as t}}[{{t}}]{{/each}}", "tags:" & vbLf & "  - a" & vbLf & "  - ""b: c""", "[a][b: c]"
     CheckRender "|- で複数行の値（# は文字、最後の空行は取り除く）", "{{v}}", "v: |-" & vbLf & "  a # b" & vbLf & "" & vbLf & "  c" & vbLf & "" & vbLf & "w: x", "a # b" & vbLf & vbLf & "c"
     CheckRender "リストの項目でも |- を使える", "{{#each items as item}}{{item.memo}}/{{item.name}}{{/each}}", "items:" & vbLf & "  - memo: |-" & vbLf & "      a" & vbLf & "      b" & vbLf & "    name: A", "a" & vbLf & "b/A"
