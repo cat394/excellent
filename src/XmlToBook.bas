@@ -563,7 +563,7 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case Left(className, 4) = "bg-["
                 target.Interior.Color = ConvertColor(Mid(className, 4))
             Case Left(className, 6) = "text-[" And Right(className, 3) = "px]"
-                Common.LogProblem "文字の大きさは px ではなく、text-[11pt] のように pt で書いてください: " & className, node.xml
+                Common.LogProblem "文字の大きさはtext-[11pt] のような記載にしてください: " & className, node.xml
             Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
                 target.Font.Size = ConvertFontSize(Mid(className, 6))
             Case Left(className, 6) = "text-["
