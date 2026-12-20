@@ -46,6 +46,7 @@
 
 ### 開発
 
+- マクロは4つのモジュールに分かれています。ボタンの `Main`、値を埋め込む `YamlTemplate`、ブックを作る `XmlToBook`、ログなどの `Common` です。`XmlToBook` は `YamlTemplate` を使わず、`Common` と組み合わせるだけで使えます。
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 

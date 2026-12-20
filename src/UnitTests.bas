@@ -20,7 +20,7 @@ Private m_group As String
 Public Sub RunUnitTests()
     ' 道具の外でエラーになっても、ほかのテストの結果は残す
     On Error GoTo Failed
-    XmlToBook.StartLog "単体テスト"
+    Common.StartLog "単体テスト"
     TestExpression
     TestCompare
     TestIf
@@ -201,14 +201,14 @@ Private Function TryRender(template As String, yamlText As String, actual As Str
     Dim index As Long
     Dim messages As Collection
 
-    firstIndex = XmlToBook.ProblemCount() + 1
+    firstIndex = Common.ProblemCount() + 1
     On Error Resume Next
     actual = YamlTemplate.RenderText(template, yamlText)
     reason = Err.Description
     TryRender = (Err.Number = 0)
     On Error GoTo 0
 
-    Set messages = XmlToBook.ProblemMessages()
+    Set messages = Common.ProblemMessages()
     For index = firstIndex To messages.Count
         problems = problems & messages(index) & vbLf
     Next

@@ -42,14 +42,14 @@ Public Sub RunTests()
     Application.ScreenUpdating = False
 
     PrepareResultSheet testFolder
-    XmlToBook.SetQuiet True
+    Common.SetQuiet True
 
     For Each folder In fso.GetFolder(testFolder).SubFolders
         RunTest fso, folder.Path & "\", folder.Name
     Next
     UnitTests.RunUnitTests
 
-    XmlToBook.SetQuiet False
+    Common.SetQuiet False
 
     summary = "OK " & m_okCount & " 件、NG " & m_ngCount & " 件"
     m_sheet.Range("A2").Value = Format(Now, "yyyy/mm/dd hh:nn:ss") & "  " & summary & "  （" & testFolder & "）"
@@ -113,17 +113,17 @@ Private Sub TestTemplate(testFolder As String, testName As String)
     On Error GoTo Failed
     yamlPath = testFolder & testName & ".yaml"
 
-    XmlToBook.StartLog yamlPath
+    Common.StartLog yamlPath
     If Not YamlTemplate.RenderYaml(yamlPath, xmlText, templateFolder, reason) Then
-        XmlToBook.Abort reason
+        Common.Abort reason
         AddResult testName, "値を埋め込める", STATUS_NG, reason
         Exit Sub
     End If
-    YamlTemplate.WriteUtf8 testFolder & testName & ".rendered.xml", xmlText
-    XmlToBook.Finish "XML", testFolder & testName & ".rendered.xml"
+    Common.WriteUtf8 testFolder & testName & ".rendered.xml", xmlText
+    Common.Finish "XML", testFolder & testName & ".rendered.xml"
 
     AddComparison testName, "埋め込んだXMLが " & testName & ".expected.xml と同じ", _
-                  FindDifference(xmlText, XmlToBook.ReadUtf8(testFolder & testName & ".expected.xml"))
+                  FindDifference(xmlText, Common.ReadUtf8(testFolder & testName & ".expected.xml"))
     AddProblemCheck testName
     Exit Sub
 
@@ -143,19 +143,19 @@ Private Sub TestProblems(testFolder As String, testName As String)
     On Error GoTo Failed
     yamlPath = testFolder & testName & ".yaml"
 
-    XmlToBook.StartLog yamlPath
+    Common.StartLog yamlPath
     If Not YamlTemplate.RenderYaml(yamlPath, xmlText, templateFolder, reason) Then
-        XmlToBook.Abort reason
+        Common.Abort reason
         AddResult testName, "値を埋め込める", STATUS_NG, reason
         Exit Sub
     End If
-    XmlToBook.Finish "XML", yamlPath
+    Common.Finish "XML", yamlPath
 
-    For Each message In XmlToBook.ProblemMessages()
+    For Each message In Common.ProblemMessages()
         actualText = actualText & message & vbLf
     Next
     AddComparison testName, "ログの問題が " & testName & ".expected.txt と同じ（同じ順）", _
-                  FindDifference(actualText, XmlToBook.ReadUtf8(testFolder & testName & ".expected.txt"))
+                  FindDifference(actualText, Common.ReadUtf8(testFolder & testName & ".expected.txt"))
     Exit Sub
 
 Failed:
@@ -188,9 +188,9 @@ Private Sub TestBook(testFolder As String, testName As String)
     Next
     If CreateObject("Scripting.FileSystemObject").FileExists(savePath) Then Kill savePath
 
-    XmlToBook.StartLog xmlPath
+    Common.StartLog xmlPath
     If Not YamlTemplate.RenderXml(xmlPath, xmlText, reason) Then
-        XmlToBook.Abort reason
+        Common.Abort reason
         AddResult testName, "値を埋め込める", STATUS_NG, reason
         Exit Sub
     End If
@@ -215,13 +215,13 @@ Private Sub AddProblemCheck(testName As String)
     Dim detail As String
     Dim message As Variant
 
-    If XmlToBook.ProblemCount() = 0 Then
+    If Common.ProblemCount() = 0 Then
         AddResult testName, "ログの問題が0件", STATUS_OK, ""
     Else
-        For Each message In XmlToBook.ProblemMessages()
+        For Each message In Common.ProblemMessages()
             detail = detail & message & vbLf
         Next
-        AddResult testName, "ログの問題が0件", STATUS_NG, XmlToBook.ProblemCount() & " 件: " & vbLf & detail
+        AddResult testName, "ログの問題が0件", STATUS_NG, Common.ProblemCount() & " 件: " & vbLf & detail
     End If
 End Sub
 

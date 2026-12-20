@@ -59,40 +59,6 @@ Private m_expression As String
 Private m_position As Long
 Private m_calculationFailed As Boolean
 
-' テンプレートの確認用。選んだファイルに値を埋め込み、コンポーネントを展開して、「選んだファイルの名前.rendered.xml」として保存する
-' ブックは作らないので、Excelへの書き込みとは別に確かめられる
-Public Sub CreateXml()
-    Dim sourcePath As Variant
-    Dim xmlText As String
-    Dim templateFolder As String
-    Dim reason As String
-    Dim rendered As Boolean
-    Dim outputPath As String
-
-    sourcePath = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.yaml;*.yml")
-    If VarType(sourcePath) = vbBoolean Then Exit Sub ' キャンセルしたとき
-
-    XmlToBook.StartLog CStr(sourcePath)
-    If LCase(Right(sourcePath, 4)) = ".xml" Then
-        rendered = RenderXml(CStr(sourcePath), xmlText, reason)
-    Else
-        rendered = RenderYaml(CStr(sourcePath), xmlText, templateFolder, reason)
-    End If
-    If Not rendered Then
-        XmlToBook.Abort reason
-        Exit Sub
-    End If
-
-    outputPath = Left(sourcePath, InStrRev(sourcePath, ".") - 1) & ".rendered.xml"
-    On Error GoTo Failed
-    WriteUtf8 outputPath, xmlText
-    XmlToBook.Finish "XML", outputPath
-    Exit Sub
-
-Failed:
-    XmlToBook.Abort "XMLを保存できませんでした: " & Err.Description
-End Sub
-
 ' YAMLを読み、templateで指定したテンプレートに値を埋め込んだXMLの文字列を返す
 ' templateFolderには、テンプレートのフォルダー（画像の場所の基準）を入れる
 ' 進められないときはFalseを返し、理由をreasonに入れる
@@ -104,12 +70,12 @@ Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder
     On Error GoTo Failed
     Set fso = CreateObject("Scripting.FileSystemObject")
 
-    Set data = ParseYaml(XmlToBook.ReadUtf8(yamlPath))
+    Set data = ParseYaml(Common.ReadUtf8(yamlPath))
     If Not data.Exists(TEMPLATE_KEY) Then Err.Raise ERROR_TEMPLATE, , "YAMLに" & TEMPLATE_KEY & "がありません。"
     If IsObject(data(TEMPLATE_KEY)) Then Err.Raise ERROR_TEMPLATE, , TEMPLATE_KEY & "にはファイル名を書いてください。"
 
     ' テンプレートの場所は、YAMLファイルのフォルダーが基準
-    templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(yamlPath) & "\", data(TEMPLATE_KEY))
+    templatePath = Common.ResolvePath(fso.GetParentFolderName(yamlPath) & "\", data(TEMPLATE_KEY))
     If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
 
     ' YAMLに書いたパスは、YAMLのフォルダーが基準
@@ -150,12 +116,12 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
         If paramType = "" Then paramType = "string"
 
         If paramName = "" Then
-            XmlToBook.LogProblem "<param>にはnameを書いてください。", paramNode.xml
+            Common.LogProblem "<param>にはnameを書いてください。", paramNode.xml
         ElseIf names.Exists(paramName) Then
-            XmlToBook.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
+            Common.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
         ElseIf InStr(" string number date boolean list path ", " " & paramType & " ") = 0 Then
             names.Add paramName, True
-            XmlToBook.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
+            Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
             CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
@@ -166,14 +132,14 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             If paramType = "path" Then values(paramName) = ResolvePathValue(paramFolder, CStr(values(paramName)))
         Else
             names.Add paramName, True
-            XmlToBook.LogProblem where & "「" & paramName & "」" & missingMessage, paramNode.xml
+            Common.LogProblem where & "「" & paramName & "」" & missingMessage, paramNode.xml
         End If
     Next
 
     ' YAMLのtemplateは、<param>に書かなくてよい
     For Each key In values.Keys
         If Not names.Exists(key) And Not (where = "" And key = TEMPLATE_KEY) Then
-            XmlToBook.LogProblem where & "「" & key & "」は、テンプレートの<param>にありません。", ""
+            Common.LogProblem where & "「" & key & "」は、テンプレートの<param>にありません。", ""
         End If
     Next
 End Sub
@@ -185,7 +151,7 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
 
     If paramType = "list" Then
         If Not IsObject(value) Then
-            XmlToBook.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
+            Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
         ElseIf paramNode.selectNodes("param").Length > 0 Then
             ' 中に<param>がないリストは、項目のキーを照らし合わせない
             For Each item In value
@@ -194,16 +160,16 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
             Next
         End If
     ElseIf IsObject(value) Then
-        XmlToBook.LogProblem where & "「" & paramName & "」はリストではなく、「" & paramName & ": 値」と書いてください。", ""
+        Common.LogProblem where & "「" & paramName & "」はリストではなく、「" & paramName & ": 値」と書いてください。", ""
     ElseIf value <> "" Then
         Select Case paramType
             Case "number"
-                If Not IsNumeric(value) Then XmlToBook.LogProblem where & "「" & paramName & "」は数値で書いてください: " & value, ""
+                If Not IsNumeric(value) Then Common.LogProblem where & "「" & paramName & "」は数値で書いてください: " & value, ""
             Case "date"
-                If Not IsDate(value) Then XmlToBook.LogProblem where & "「" & paramName & "」は日付で書いてください: " & value, ""
+                If Not IsDate(value) Then Common.LogProblem where & "「" & paramName & "」は日付で書いてください: " & value, ""
             Case "boolean"
                 If InStr(" true false yes no ", " " & LCase(value) & " ") = 0 Then
-                    XmlToBook.LogProblem where & "「" & paramName & "」は true / false / yes / no のどれかで書いてください: " & value, ""
+                    Common.LogProblem where & "「" & paramName & "」は true / false / yes / no のどれかで書いてください: " & value, ""
                 End If
         End Select
     End If
@@ -215,7 +181,7 @@ Private Function ResolvePathValue(baseFolder As String, value As String) As Stri
     If Trim(value) = "" Then
         ResolvePathValue = value
     Else
-        ResolvePathValue = XmlToBook.ResolvePath(baseFolder, Trim(value))
+        ResolvePathValue = Common.ResolvePath(baseFolder, Trim(value))
     End If
 End Function
 
@@ -270,9 +236,9 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
 
     fileFolder = Left(path, InStrRev(path, "\"))
-    text = XmlToBook.ReadUtf8(path)
+    text = Common.ReadUtf8(path)
     ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
-    Set xml = XmlToBook.ParseXml(text, True)
+    Set xml = Common.ParseXml(text, True)
 
     If rootName = "component" Then
         If xml.parseError.errorCode <> 0 Then
@@ -284,7 +250,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         ' {{ }} で始まるもの（渡されたパス）は、渡した側で場所が決まっているのでそのままにする
         For Each node In xml.selectNodes("//img[@src]")
             imageSource = Trim(node.getAttribute("src"))
-            If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", XmlToBook.ResolvePath(fileFolder, imageSource)
+            If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", Common.ResolvePath(fileFolder, imageSource)
         Next
 
         text = ""
@@ -314,7 +280,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         ReadBookClasses xml.selectNodes("/book/head/class")
         ReadBookVariables xml.selectNodes("/book/head/var")
     Else
-        XmlToBook.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
+        Common.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
     End If
 
     ' コメントの中の {{ }} を読まないように、埋め込む前にコメントを取り除く
@@ -403,7 +369,7 @@ Private Sub ReadBookVariables(variableNodes As Object)
     For Each node In variableNodes
         variableName = node.getAttribute("name") & ""
         If Trim(node.getAttribute("value") & "") = "" And Trim(node.getAttribute("default") & "") <> "" Then
-            XmlToBook.LogProblem "<book>の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。", node.xml
+            Common.LogProblem "<book>の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。", node.xml
         End If
         If variableName <> "" And Trim(node.getAttribute("value") & node.getAttribute("default") & "") <> "" Then
             If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
@@ -431,7 +397,7 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
     Dim result As String
     Dim index As Long
 
-    Set fragment = XmlToBook.ParseXml("<scope>" & text & "</scope>", True)
+    Set fragment = Common.ParseXml("<scope>" & text & "</scope>", True)
     If fragment.parseError.errorCode <> 0 Then
         Err.Raise ERROR_TEMPLATE, , "<head>の<class>と<var>を使うために、値を埋め込んだ中身をXMLとして読もうとしましたが、読めませんでした（" & Trim(Replace(fragment.parseError.reason, vbCrLf, "")) & "）"
     End If
@@ -503,7 +469,7 @@ Private Sub ReadImports(importNodes As Object, filePath As String)
         If InStr(componentName, "-") = 0 Then Err.Raise ERROR_TEMPLATE, , "<import>のnameには、ハイフン(-)を入れてください: " & componentName
         If m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<import>の「" & componentName & "」が2回あります。"
 
-        componentPath = XmlToBook.ResolvePath(Left(filePath, InStrRev(filePath, "\")), node.getAttribute("src") & "")
+        componentPath = Common.ResolvePath(Left(filePath, InStrRev(filePath, "\")), node.getAttribute("src") & "")
         If Not CreateObject("Scripting.FileSystemObject").FileExists(componentPath) Then
             Err.Raise ERROR_TEMPLATE, , "コンポーネントが見つかりません: " & componentPath
         End If
@@ -523,7 +489,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     Dim valueName As String
     Dim value As Variant
 
-    Set tag = XmlToBook.ParseXml(tagText)
+    Set tag = Common.ParseXml(tagText)
     If tag.parseError.errorCode <> 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのタグを読めません: " & tagText
     componentName = tag.documentElement.nodeName
     If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
@@ -536,7 +502,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
             If ResolveValue(valueName, data, scope, value) Then
                 values.Add attributeNode.Name, value
             Else
-                XmlToBook.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeNode.Name & "には空を渡しました。", tagText
+                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeNode.Name & "には空を渡しました。", tagText
                 values.Add attributeNode.Name, ""
             End If
         ElseIf InStr(attributeText, "{{") > 0 Then
@@ -568,31 +534,6 @@ Private Function TrimWhiteSpace(text As String) As String
     Loop
     TrimWhiteSpace = Mid(text, first, last - first + 1)
 End Function
-
-' UTF-8のテキストファイルとして保存する（同じ名前のファイルは上書きする）
-' ADODB.StreamはUTF-8の先頭にBOMを付けるので、BOMの3バイトを除いて保存する
-Public Sub WriteUtf8(path As String, text As String)
-    Dim binaryStream As Object
-
-    Set binaryStream = CreateObject("ADODB.Stream")
-    binaryStream.Type = 1 ' バイナリ
-    binaryStream.Open
-
-    With CreateObject("ADODB.Stream")
-        .Type = 2 ' テキスト
-        .Charset = "UTF-8"
-        .Open
-        .WriteText text
-        .Position = 0
-        .Type = 1 ' 種類を変えるときは、位置を先頭にしておく
-        .Position = 3
-        .CopyTo binaryStream
-        .Close
-    End With
-
-    binaryStream.SaveToFile path, 2 ' 上書き
-    binaryStream.Close
-End Sub
 
 ' ---------------------------------------------------------------- YAML
 
@@ -1011,11 +952,11 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
     ReadEachHeader header, listName, itemName, indexName
 
     If Not ResolveValue(listName, data, scope, list) Then
-        XmlToBook.LogProblem "「" & listName & "」の値がないため、{{#each}}の中は出力しません。", ""
+        Common.LogProblem "「" & listName & "」の値がないため、{{#each}}の中は出力しません。", ""
         Exit Function
     End If
     If TypeName(list) <> "Collection" Then
-        XmlToBook.LogProblem "「" & listName & "」はリストではないため、{{#each}}の中は出力しません。", ""
+        Common.LogProblem "「" & listName & "」はリストではないため、{{#each}}の中は出力しません。", ""
         Exit Function
     End If
 
@@ -1068,9 +1009,9 @@ Private Function LookupText(path As String, data As Object, scope As Object) As 
     Dim value As Variant
 
     If Not EvaluateExpression(path, data, scope, value) Then
-        XmlToBook.LogProblem "「" & path & "」の値がないため、空にしました。", ""
+        Common.LogProblem "「" & path & "」の値がないため、空にしました。", ""
     ElseIf IsObject(value) Then
-        XmlToBook.LogProblem "「" & path & "」はリストか項目なので、そのままは書けません。", ""
+        Common.LogProblem "「" & path & "」はリストか項目なので、そのままは書けません。", ""
     Else
         LookupText = ToText(value)
     End If
@@ -1275,7 +1216,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         ' 値がない名前は空として扱う
         If ResolveValue(path, data, scope, value) Then
             If IsObject(value) Then
-                XmlToBook.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストか項目なので、空として扱いました。", ""
+                Common.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストか項目なので、空として扱いました。", ""
             Else
                 ParseTerm = value
             End If
@@ -1295,12 +1236,12 @@ Private Function CalculateValues(leftValue As Variant, sign As String, rightValu
 
     If Not (IsNumber(leftValue) And IsNumber(rightValue)) Then
         m_calculationFailed = True
-        XmlToBook.LogProblem "式「" & m_expression & "」: 数字でない値があるため、空にしました。", ""
+        Common.LogProblem "式「" & m_expression & "」: 数字でない値があるため、空にしました。", ""
         Exit Function
     End If
     If (sign = "/" Or sign = "%") And CDbl(rightValue) = 0 Then
         m_calculationFailed = True
-        XmlToBook.LogProblem "式「" & m_expression & "」: 0で割ろうとしたため、空にしました。", ""
+        Common.LogProblem "式「" & m_expression & "」: 0で割ろうとしたため、空にしました。", ""
         Exit Function
     End If
 
