@@ -626,16 +626,16 @@ Private Function SplitKeyValue(content As String, key As String, value As String
     SplitKeyValue = (value <> "")
 
     ' キーも、値と同じく引用符で囲める
-    key = ReadQuoted(key, lineIndex)
-    value = ReadQuoted(value, lineIndex)
+    key = ReadQuoted(key)
+    value = ReadQuoted(value)
 End Function
 
 ' "…" か '…' で囲んだ文字を読み、引用符を外す。囲んでいなければ、そのまま返す
-Private Function ReadQuoted(text As String, lineIndex As Long) As String
+Private Function ReadQuoted(text As String) As String
     ReadQuoted = text
     If Len(text) >= 2 Then
         If Left(text, 1) = """" And Right(text, 1) = """" Then
-            ReadQuoted = ReadDoubleQuoted(Mid(text, 2, Len(text) - 2), lineIndex)
+            ReadQuoted = ReadDoubleQuoted(Mid(text, 2, Len(text) - 2))
         ElseIf Left(text, 1) = "'" And Right(text, 1) = "'" Then
             ' '…' の中では、'' が ' 1つになる。\ はそのままの文字
             ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "''", "'")
@@ -644,8 +644,8 @@ Private Function ReadQuoted(text As String, lineIndex As Long) As String
 End Function
 
 ' "…" の中身を読む。\n は改行、\t はタブ、\" は "、\\ は \ にする
-' YAML のほかの書き方（\r、\u3042 など）は使わないので、対応しない（書くと中止する）
-Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
+' YAML のほかの書き方（\r、\u3042 など）は使わないので、書いた文字のままにする
+Private Function ReadDoubleQuoted(text As String) As String
     Dim index As Long
     Dim char As String
     Dim result As String
@@ -662,10 +662,7 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
                 Case "n": result = result & vbLf
                 Case "t": result = result & vbTab
                 Case """", "\": result = result & char
-                Case ""
-                    RaiseYamlError lineIndex, "「\」の後ろに文字がありません。「\」そのものは「\\」と書いてください。"
-                Case Else
-                    RaiseYamlError lineIndex, "「\" & char & "」は使えません。「\」そのものは「\\」と書いてください。"
+                Case Else: result = result & "\" & char    ' ほかの書き方は、そのままの文字にする
             End Select
         End If
         index = index + 1
