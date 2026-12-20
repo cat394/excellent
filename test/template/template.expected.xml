@@ -9,7 +9,6 @@
     <param name="apostrophe" />
     <param name="single_escape" />
     <param name="double_escape" />
-    <param name="quoted_key" />
     <param name="block" />
     <param name="flag_true" type="boolean" />
     <param name="text_no" />
@@ -51,7 +50,6 @@
       <tr><td>'…' の中の ''</td><td>It&apos;s # 10%</td><td>「It's # 10%」</td></tr>
       <tr><td>複数行の値（|-）</td><td>1行目
 2行目 # ここはコメントではなく値</td><td>1行目に「1行目」、2行目に「2行目 # ここはコメントではなく値」（セルの中で改行）</td></tr>
-      <tr><td>引用符で囲んだキー</td><td>キーを引用符で囲んだ値</td><td>「キーを引用符で囲んだ値」</td></tr>
       <tr><td>"…" の中の \n \" \\</td><td>1行目
 2行目 &quot;引用&quot; \</td><td>1行目に「1行目」、2行目に「2行目 "引用" \」（セルの中で改行）</td></tr>
       <tr><td>if（true）</td><td>表示</td><td>「表示」</td></tr>

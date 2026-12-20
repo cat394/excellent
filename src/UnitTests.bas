@@ -125,12 +125,9 @@ Private Sub TestYaml()
     CheckRender """…"" の中の \"" と \\", "{{v}}", "v: ""a\"" # \\b"" # c", "a&quot; # \b"
     CheckRender """…"" の中の使えない \ はそのまま", "{{v}}", "v: ""C:\work\u3042""", "C:\work\u3042"
     CheckRender """…"" の最後の \ はそのまま", "{{v}}", "v: ""a\""", "a\"
-    CheckRender "キーを ""…"" で囲める", "{{v}}", """v"": a", "a"
-    CheckRender "キーを '…' で囲める", "{{v}}", "'v': a", "a"
     CheckRender "|- で複数行の値（# は文字、最後の空行は取り除く）", "{{v}}", "v: |-" & vbLf & "  a # b" & vbLf & "" & vbLf & "  c" & vbLf & "" & vbLf & "w: x", "a # b" & vbLf & vbLf & "c"
     CheckRender "リストの項目でも |- を使える", "{{#each items as item}}{{item.memo}}/{{item.name}}{{/each}}", "items:" & vbLf & "  - memo: |-" & vbLf & "      a" & vbLf & "      b" & vbLf & "    name: A", "a" & vbLf & "b/A"
     CheckRender """|-"" と囲むと、ただの文字", "{{v}}", "v: ""|-""", "|-"
-    CheckRender "リストの項目のキーも囲める", "{{#each items as item}}{{item.name}}{{/each}}", "items:" & vbLf & "  - ""name"": a" & vbLf & "    'name2': b", "a"
 End Sub
 
 Private Sub TestColor()
