@@ -24,7 +24,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 > 新しいバージョンにするときや `.bas` を直したときは、VBEで古いモジュールを削除してから取り込み直します。変わったことは[変更履歴](CHANGELOG.md)にあります。
 
 > [!WARNING]
-> 当マクロをダウンロードして利用する際はリリースノート(https://github.com/cat394/excellent/releases/latest)から、最新バージョンの[`excellent-バージョン.zip`] をダウンロードするか、`git clone` を利用してください。zipファイルはリンク先のページ下部にあります。「Source code」や、緑の「Code」ボタンの「Download ZIP」は使わないでください。
+> 当マクロをダウンロードして利用する際は[リリースノート](https://github.com/cat394/excellent/releases/latest)から、最新バージョンの `excellent-バージョン.zip` をダウンロードするか、`git clone` を利用してください。zipファイルはリンク先のページ下部にあります。「Source code」や、緑の「Code」ボタンの「Download ZIP」は使わないでください。
 >
 > 理由: リポジトリの `.bas` はUTF-8で、VBEで取り込むと文字化けします。`excellent-バージョン.zip` と `git clone` では、VBEで読めるShift_JIS(CP932)になります。
 
