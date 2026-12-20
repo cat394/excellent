@@ -15,6 +15,7 @@ Option Explicit
 '   {{リスト.length}}                        リストの件数を入れる
 '   {{式}}  {{#if 式}}                        + - * / % と == != > >= < <= で計算する（例: {{番号 + 1}}、{{#if type == "total"}}）
 '                                            "文字"、'文字'、数字、( ) も使える。< は &lt; と書く
+'                                            and と or でつなげる（例: {{#if qty >= 10 and price >= 1000}}）
 '   {{名前.キー}}                            {{#each}}で付けた名前の項目から、キーの値を入れる
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
@@ -58,6 +59,8 @@ Private m_renderingFolder As String
 Private m_expression As String
 Private m_position As Long
 Private m_calculationFailed As Boolean
+' and / or の右側を、結果が決まっているので計算せずに読み飛ばしているとき 1 以上（ログも残さない）
+Private m_skipDepth As Long
 
 ' YAMLを読み、templateで指定したテンプレートに値を埋め込んだXMLの文字列を返す
 ' templateFolderには、テンプレートのフォルダー（画像の場所の基準）を入れる
@@ -1081,6 +1084,7 @@ End Function
 ' {{ }} の中と {{#if }} の後ろに書ける式を計算する
 '   計算: + - * / %（% は余り。* / % を先に計算する）
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
+'   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
 '   数字、"文字"、'文字'、名前、( )
 ' 名前だけのときは、これまでどおり値をそのまま返す
 
@@ -1098,8 +1102,9 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     m_expression = Replace(m_expression, "&amp;", "&")
     m_position = 1
     m_calculationFailed = False
+    m_skipDepth = 0
 
-    value = ParseComparison(data, scope)
+    value = ParseOr(data, scope)
     SkipSpaces
     If m_position <= Len(m_expression) Then RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
     EvaluateExpression = True
@@ -1118,6 +1123,80 @@ End Function
 
 Private Function IsNameCharacter(character As String) As Boolean
     IsNameCharacter = Not (character Like "[-+*/%()=!<> ""'&]")
+End Function
+
+' a or b: どちらかが成り立てば true
+Private Function ParseOr(data As Object, scope As Object) As Variant
+    Dim result As Variant
+
+    result = ParseAnd(data, scope)
+    Do While ReadLogicalWord("or")
+        If IsTruthyValue(result) Then
+            ' 左側で true に決まったので、右側は読むだけにする
+            m_skipDepth = m_skipDepth + 1
+            ParseAnd data, scope
+            m_skipDepth = m_skipDepth - 1
+            result = True
+        Else
+            result = IsTruthyValue(ParseAnd(data, scope))
+        End If
+    Loop
+    ParseOr = result
+End Function
+
+' a and b: 両方が成り立てば true
+Private Function ParseAnd(data As Object, scope As Object) As Variant
+    Dim result As Variant
+
+    result = ParseComparison(data, scope)
+    Do While ReadLogicalWord("and")
+        If Not IsTruthyValue(result) Then
+            ' 左側で false に決まったので、右側は読むだけにする
+            m_skipDepth = m_skipDepth + 1
+            ParseComparison data, scope
+            m_skipDepth = m_skipDepth - 1
+            result = False
+        Else
+            result = IsTruthyValue(ParseComparison(data, scope))
+        End If
+    Loop
+    ParseAnd = result
+End Function
+
+' 今の位置に and / or があれば読み進めて True を返す。JS や Excel の書き方は、正しい書き方を案内する
+Private Function ReadLogicalWord(word As String) As Boolean
+    Dim nextCharacter As String
+
+    SkipSpaces
+    Select Case Mid(m_expression, m_position, 2)
+        Case "&&"
+            RaiseExpressionError "「かつ」は「and」と書いてください。"
+        Case "||"
+            RaiseExpressionError "「または」は「or」と書いてください。"
+    End Select
+
+    nextCharacter = Mid(m_expression, m_position + Len(word), 1)
+    If nextCharacter <> "" And IsNameCharacter(nextCharacter) Then Exit Function
+    Select Case Mid(m_expression, m_position, Len(word))
+        Case word
+            m_position = m_position + Len(word)
+            ReadLogicalWord = True
+        Case UCase(word), StrConv(word, vbProperCase)
+            RaiseExpressionError "「" & Mid(m_expression, m_position, Len(word)) & "」は小文字の「" & word & "」と書いてください。"
+    End Select
+End Function
+
+' and / or で使う、成り立つかどうか。{{#if 名前}} と同じく、空・false・no は成り立たない
+Private Function IsTruthyValue(value As Variant) As Boolean
+    If VarType(value) = vbBoolean Then
+        IsTruthyValue = value
+    Else
+        Select Case LCase(Trim(ToText(value)))
+            Case "", "false", "no"
+            Case Else
+                IsTruthyValue = True
+        End Select
+    End If
 End Function
 
 Private Function ParseComparison(data As Object, scope As Object) As Variant
@@ -1190,7 +1269,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
 
     If character = "(" Then
         m_position = m_position + 1
-        ParseTerm = ParseComparison(data, scope)
+        ParseTerm = ParseOr(data, scope)
         SkipSpaces
         If Mid(m_expression, m_position, 1) <> ")" Then RaiseExpressionError "「)」が足りません。"
         m_position = m_position + 1
@@ -1216,7 +1295,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         ' 値がない名前は空として扱う
         If ResolveValue(path, data, scope, value) Then
             If IsObject(value) Then
-                Common.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストか項目なので、空として扱いました。", ""
+                If m_skipDepth = 0 Then Common.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストか項目なので、空として扱いました。", ""
             Else
                 ParseTerm = value
             End If
@@ -1232,7 +1311,7 @@ End Function
 
 Private Function CalculateValues(leftValue As Variant, sign As String, rightValue As Variant) As Variant
     CalculateValues = ""
-    If m_calculationFailed Then Exit Function
+    If m_calculationFailed Or m_skipDepth > 0 Then Exit Function
 
     If Not (IsNumber(leftValue) And IsNumber(rightValue)) Then
         m_calculationFailed = True
