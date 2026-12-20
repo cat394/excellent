@@ -724,7 +724,8 @@ End Sub
 
 ' <head>の<class>と<var>を、classes と variables に読み込む。rootName は book か component
 ' コンポーネントの<head>はYamlTemplateモジュールから読む
-' defaults を渡すと、<var default="値">の名前をそこに入れる（<book>に同じ名前があれば<book>の値を使うため）。渡さないときは default を書けない
+' defaults を渡すと、<var default="値">の名前をそこに入れる（<book>に同じ名前があれば<book>の値を使うため）
+' 渡さないとき（<book>）は、default を value として使う。<book>に default を書いた誤りは、YamlTemplateモジュールが値を埋め込むときにログに残す
 Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes As Object, variables As Object, Optional defaults As Object)
     Dim node As Object
     Dim definitionName As String
@@ -754,7 +755,6 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
                     LogProblem "<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。", node.xml
                     defaultValue = ""
                 ElseIf defaultValue <> "" And defaults Is Nothing Then
-                    LogProblem "<" & rootName & ">の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。", node.xml
                     value = defaultValue
                     defaultValue = ""
                 End If

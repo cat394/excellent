@@ -394,13 +394,17 @@ Private Function RemoveComments(text As String) As String
     RemoveComments = result
 End Function
 
-' <book>の<head>の<var>の名前を読む（書き方の誤りは、ブックを作るときにログに残す）
+' <book>の<head>の<var>の名前を読む
+' default を書いた誤りはここでログに残す（RunTests で確かめられるように）。ほかの書き方の誤りは、ブックを作るときにログに残す
 Private Sub ReadBookVariables(variableNodes As Object)
     Dim node As Object
     Dim variableName As String
 
     For Each node In variableNodes
         variableName = node.getAttribute("name") & ""
+        If Trim(node.getAttribute("value") & "") = "" And Trim(node.getAttribute("default") & "") <> "" Then
+            XmlToBook.LogProblem "<book>の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。", node.xml
+        End If
         If variableName <> "" And Trim(node.getAttribute("value") & node.getAttribute("default") & "") <> "" Then
             If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
         End If
