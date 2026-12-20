@@ -126,6 +126,9 @@ Private Sub TestYaml()
     CheckRender """…"" の中の \u", "{{v}}", "v: ""\u3042\x41""", "あA"
     CheckRenderError """…"" の中の使えない \ はエラー", "{{v}}", "v: ""C:\work""", "使えません"
     CheckRenderError """…"" の中の \0 はエラー", "{{v}}", "v: ""a\0""", "入れられません"
+    CheckRender "キーを ""…"" で囲める", "{{v}}", """v"": a", "a"
+    CheckRender "キーを '…' で囲める", "{{v}}", "'v': a", "a"
+    CheckRender "リストの項目のキーも囲める", "{{#each items as item}}{{item.name}}{{/each}}", "items:" & vbLf & "  - ""name"": a" & vbLf & "    'name2': b", "a"
 End Sub
 
 Private Sub TestColor()

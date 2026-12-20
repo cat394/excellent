@@ -610,7 +610,7 @@ Private Sub AddItemValue(item As Object, content As String, lineIndex As Long)
     item.Add key, value
 End Sub
 
-' 「キー: 値」をキーと値に分ける。値の前後の引用符は外す
+' 「キー: 値」をキーと値に分ける。キーと値の前後の引用符は外す
 ' 「:」の後ろに何も書いていなければFalseを返す（引用符で囲んだ空の値 "" はTrue）
 Private Function SplitKeyValue(content As String, key As String, value As String, lineIndex As Long) As Boolean
     Dim colonPosition As Long
@@ -625,12 +625,20 @@ Private Function SplitKeyValue(content As String, key As String, value As String
     value = Trim(Mid(content, colonPosition + 1))
     SplitKeyValue = (value <> "")
 
-    If Len(value) >= 2 Then
-        If Left(value, 1) = """" And Right(value, 1) = """" Then
-            value = ReadDoubleQuoted(Mid(value, 2, Len(value) - 2), lineIndex)
-        ElseIf Left(value, 1) = "'" And Right(value, 1) = "'" Then
+    ' キーも、値と同じく引用符で囲める
+    key = ReadQuoted(key, lineIndex)
+    value = ReadQuoted(value, lineIndex)
+End Function
+
+' "…" か '…' で囲んだ文字を読み、引用符を外す。囲んでいなければ、そのまま返す
+Private Function ReadQuoted(text As String, lineIndex As Long) As String
+    ReadQuoted = text
+    If Len(text) >= 2 Then
+        If Left(text, 1) = """" And Right(text, 1) = """" Then
+            ReadQuoted = ReadDoubleQuoted(Mid(text, 2, Len(text) - 2), lineIndex)
+        ElseIf Left(text, 1) = "'" And Right(text, 1) = "'" Then
             ' '…' の中では、'' が ' 1つになる。\ はそのままの文字
-            value = Replace(Mid(value, 2, Len(value) - 2), "''", "'")
+            ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "''", "'")
         End If
     End If
 End Function
