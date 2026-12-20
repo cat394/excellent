@@ -568,10 +568,16 @@ Private Function ParseYaml(text As String) As Object
         ElseIf content = "-" Or Left(content, 2) = "- " Then
             ' 「- 」で始まる行: リストの新しい項目（字下げはあってもなくてもよい）
             If currentList Is Nothing Then RaiseYamlError lineIndex, "リストの上に「キー:」がありません。"
-            Set currentItem = NewDictionary()
-            currentList.Add currentItem
             content = Trim(Mid(content, 2))
-            If content <> "" Then AddItemValue currentItem, content, lines, lineIndex, Len(lineText) - Len(content)
+            If IsScalarItem(content) Then
+                ' 「- りんご」のような、キーのない項目
+                currentList.Add ReadQuoted(content)
+                Set currentItem = Nothing
+            Else
+                Set currentItem = NewDictionary()
+                currentList.Add currentItem
+                If content <> "" Then AddItemValue currentItem, content, lines, lineIndex, Len(lineText) - Len(content)
+            End If
         ElseIf Left(content, 1) = "-" Then
             RaiseYamlError lineIndex, "リストの「-」の後ろには半角スペースが必要です。"
         ElseIf Left(lineText, 1) <> " " Then
@@ -664,13 +670,24 @@ Private Function SplitKeyValue(content As String, key As String, value As String
     key = Trim(Left(content, colonPosition - 1))
     value = Trim(Mid(content, colonPosition + 1))
     SplitKeyValue = (value <> "")
+    value = ReadQuoted(value)
+End Function
 
-    If Len(value) >= 2 Then
-        If Left(value, 1) = """" And Right(value, 1) = """" Then
-            value = ReadDoubleQuoted(Mid(value, 2, Len(value) - 2))
-        ElseIf Left(value, 1) = "'" And Right(value, 1) = "'" Then
+' 「- 」の後ろが、キーのない値か（「キー: 値」の形でないか、引用符で始まる）
+Private Function IsScalarItem(content As String) As Boolean
+    If content = "" Then Exit Function
+    IsScalarItem = (InStr(content & " ", ": ") = 0 Or Left(content, 1) = """" Or Left(content, 1) = "'")
+End Function
+
+' "…" か '…' で囲んだ値の引用符を外す。囲んでいなければ、そのまま返す
+Private Function ReadQuoted(text As String) As String
+    ReadQuoted = text
+    If Len(text) >= 2 Then
+        If Left(text, 1) = """" And Right(text, 1) = """" Then
+            ReadQuoted = ReadDoubleQuoted(Mid(text, 2, Len(text) - 2))
+        ElseIf Left(text, 1) = "'" And Right(text, 1) = "'" Then
             ' '…' の中では、'' が ' 1つになる。\ はそのままの文字
-            value = Replace(Mid(value, 2, Len(value) - 2), "''", "'")
+            ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "''", "'")
         End If
     End If
 End Function
@@ -1051,7 +1068,7 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
     Dim itemName As String
     Dim indexName As String
     Dim list As Variant
-    Dim item As Object
+    Dim item As Variant
     Dim index As Long
     Dim result As String
 
@@ -1072,7 +1089,7 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
     End If
 
     For Each item In list
-        Set scope(itemName) = item
+        If IsObject(item) Then Set scope(itemName) = item Else scope(itemName) = item
         If indexName <> "" Then scope(indexName) = CStr(index)
         result = result & RenderRange(kinds, texts, first, last, data, scope)
         index = index + 1

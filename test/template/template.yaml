@@ -38,4 +38,9 @@ sizes:
 - label: M
 - label: L
 
+# キーのない値だけのリスト
+fruits:
+  - りんご
+  - "バナナ: 2本"                    # 「: 」を含む値は引用符で囲む
+
 empty_list:
