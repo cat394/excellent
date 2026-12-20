@@ -16,7 +16,7 @@
 
 ### 追加
 
-- 入力規則（Excel の「データの入力規則」）を付けられるようにしました。`<book>` の `<head>` に `<rule name="名前" type="list">` と `<option>` を並べるか、`<rule name="名前" type="number" min="0" max="100" />`（`type="date"` も）で定義し、セルに `rule="名前"` と書きます。
+- 入力規則（Excel の「データの入力規則」）を付けられるようにしました。`<book>` の `<head>` に `<rule name="名前" type="list">` と `<option>` を並べるか、`<rule name="名前" type="number" min="0" max="100" />`（`type="date"` も）で定義し、セルに `rule="名前"` と書きます。コンポーネントの `<head>` に書いた `<rule>` は、そのコンポーネントの中だけで使えます。
 
 ## [3.0.1] - 2026-12-20
 

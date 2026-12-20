@@ -21,15 +21,12 @@
     <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
     <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
 
-    <!-- 「6.入力規則」のシートで使う -->
+    <!-- 「6.入力規則」のシートで使う（percent、positive、due は、そのシートのコンポーネントに書いている） -->
     <rule name="status" type="list">
       <option>未着手</option>
       <option>対応中</option>
       <option>完了</option>
     </rule>
-    <rule name="percent" type="number" min="0" max="100" />
-    <rule name="positive" type="number" min="0" />
-    <rule name="due" type="date" min="2026-01-01" max="2026-12-31" />
   </head>
 
   <cell-values-sheet />

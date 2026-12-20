@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの head の rule を確かめる。値は rule-scope.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="task-sheet" src="components/task-sheet.xml" />
+
+    <param name="states" type="list" />
+
+    <rule name="status" type="list">
+      <option>book の選択肢</option>
+    </rule>
+  </head>
+
+  <task-sheet title="1つ目" states="{{ states }}" />
+  <task-sheet title="2つ目" states="{{ states }}" />
+
+  <sheet name="book">
+    <cell address="A1" rule="status">book の status</cell>
+  </sheet>
+</book>

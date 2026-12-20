@@ -194,7 +194,6 @@ Failed:
 End Sub
 
 ' <head>の<class>と<var>を、classes と variables に読み込む。rootName は book か component
-' <rule>は<book>の<head>にだけ書ける（読むのはXmlToBookモジュール）
 ' <book>の<head>はXmlToBookモジュールから、コンポーネントの<head>はYamlTemplateモジュールから読む
 ' defaults を渡すと、<var default="値">の名前をそこに入れる（<book>に同じ名前があれば<book>の値を使うため）
 ' 渡さないとき（<book>）は、default を value として使う。<book>に default を書いた誤りは、YamlTemplateモジュールが値を埋め込むときにログに残す
@@ -209,11 +208,8 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
         value = Trim(node.getAttribute("value") & "")
 
         Select Case node.nodeName
-            Case "param", "import"
-                ' YamlTemplateモジュールで使う
-            Case "rule"
-                ' <book>の<rule>は、XmlToBookモジュールで読む
-                If rootName <> "book" Then LogProblem "<rule>は<book>の<head>に書いてください。", node.xml
+            Case "param", "import", "rule"
+                ' <param>と<import>はYamlTemplateモジュールで、<rule>はXmlToBookモジュールで使う
             Case "class"
                 If definitionName = "" Or value = "" Then
                     LogProblem "<class>にはnameとvalueを書いてください。", node.xml

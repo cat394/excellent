@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- head に rule を書いたコンポーネント。ここで決めた rule は、このファイルの中だけで使われる -->
+<component>
+  <head>
+    <import name="inner-cell" src="inner-cell.xml" />
+
+    <param name="title" />
+    <param name="states" type="list" />
+
+    <rule name="status" type="list">
+      {{#each states as state}}<option>{{ state }}</option>{{/each}}
+    </rule>
+    <rule name="percent" type="number" min="0" max="100" />
+  </head>
+
+  <sheet name="{{ title }}">
+    <cell address="A1" rule="status">book と同じ名前（コンポーネントの status）</cell>
+    <cell address="A2" rule="percent" type="number">0</cell>
+    <cell address="A3" rule="other">定義していない名前（そのまま）</cell>
+    <inner-cell />
+  </sheet>
+</component>

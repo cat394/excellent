@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book><head><rule name="status@1" type="list">
+      <option>未着手</option><option>対応中</option><option>完了</option>
+    </rule><rule name="percent@1" type="number" min="0" max="100"/><rule name="status@2" type="list">
+      <option>未着手</option><option>対応中</option><option>完了</option>
+    </rule><rule name="percent@2" type="number" min="0" max="100"/></head>
+  <head>
+    <import name="task-sheet" src="components/task-sheet.xml" />
+
+    <param name="states" type="list" />
+
+    <rule name="status" type="list">
+      <option>book の選択肢</option>
+    </rule>
+  </head>
+
+  <sheet name="1つ目">
+    <cell address="A1" rule="status@1">book と同じ名前（コンポーネントの status）</cell>
+    <cell address="A2" rule="percent@1" type="number">0</cell>
+    <cell address="A3" rule="other">定義していない名前（そのまま）</cell>
+    <cell address="A4" rule="status">中のコンポーネント（book の status）</cell>
+  </sheet>
+  <sheet name="2つ目">
+    <cell address="A1" rule="status@2">book と同じ名前（コンポーネントの status）</cell>
+    <cell address="A2" rule="percent@2" type="number">0</cell>
+    <cell address="A3" rule="other">定義していない名前（そのまま）</cell>
+    <cell address="A4" rule="status">中のコンポーネント（book の status）</cell>
+  </sheet>
+
+  <sheet name="book">
+    <cell address="A1" rule="status">book の status</cell>
+  </sheet>
+</book>
