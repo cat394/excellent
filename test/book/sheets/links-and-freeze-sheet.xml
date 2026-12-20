@@ -35,10 +35,10 @@
     <cell address="B7" type="text" class="cell">4-2　メールの作成画面を開く</cell>
     <cell address="C7"><a href="mailto:info@example.com">info@example.com</a></cell>
     <cell address="D7" type="text" class="cell">クリックすると、宛先が info@example.com のメールの作成画面が開く</cell>
-    <cell address="A8" type="text" class="code">&lt;cell address="C8"&gt;&lt;a href="#'3.罫線'!C34"&gt;3.罫線のC34へ&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8"&gt;&lt;a href="#'3.罫線'!D42"&gt;3.罫線のD42へ&lt;/a&gt;&lt;/cell&gt;</cell>
     <cell address="B8" type="text" class="cell">4-3　ブックの中の場所に移る</cell>
-    <cell address="C8"><a href="#'3.罫線'!C34">3.罫線のC34へ</a></cell>
-    <cell address="D8" type="text" class="cell">クリックすると、「3.罫線」シートのC34に移る</cell>
+    <cell address="C8"><a href="#'3.罫線'!D42">3.罫線のD42へ</a></cell>
+    <cell address="D8" type="text" class="cell">クリックすると、「3.罫線」シートのD42に移る</cell>
     <cell address="A9" type="text" class="code">&lt;cell address="C9" class="text-[#C00000]"&gt;&lt;a href="https://example.com"&gt;赤いリンク&lt;/a&gt;&lt;/cell&gt;</cell>
     <cell address="B9" type="text" class="cell">4-4　リンクの色をクラスで変える</cell>
     <cell address="C9" class="text-[#C00000]"><a href="https://example.com">赤いリンク</a></cell>
