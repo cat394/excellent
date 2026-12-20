@@ -12,7 +12,7 @@ quoted: 'シングルクォートの値'
 apostrophe: it's # 値の途中の ' は引用符ではないので、ここはコメント
 single_escape: 'It''s # 10%'         # '…' の中では '' が ' 1つ。# も文字のまま
 "quoted_key": キーを引用符で囲んだ値   # キーも "…" か '…' で囲める
-double_escape: "1行目\n2行目 \"引用\" \\ \u3042"   # "…" の中では \n が改行、\" が "、\\ が \、\u3042 が あ
+double_escape: "1行目\n2行目 \"引用\" \\"   # "…" の中では \n が改行、\" が "、\\ が \
 
 flag_true: true
 text_no: no                         # boolean ではないので、ふつうの文字

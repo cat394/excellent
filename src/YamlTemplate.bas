@@ -643,13 +643,11 @@ Private Function ReadQuoted(text As String, lineIndex As Long) As String
     End If
 End Function
 
-' "…" の中身を読む。\ の後ろの文字（\x、\u、\U は続く16進数）で、特別な文字を表す
+' "…" の中身を読む。\ の後ろの1文字で、特別な文字を表す
+' 文字の番号で書く \x、\u、\U は使わないので、対応しない（書くと中止する）
 Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
     Dim index As Long
     Dim char As String
-    Dim digits As Long
-    Dim hexText As String
-    Dim code As Long
     Dim result As String
 
     index = 1
@@ -660,7 +658,6 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
         Else
             index = index + 1
             char = Mid(text, index, 1)
-            digits = 0
             Select Case char
                 Case "n": result = result & vbLf
                 Case "t", vbTab: result = result & vbTab
@@ -670,9 +667,6 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
                 Case "N": result = result & ChrW(&H85)
                 Case "L": result = result & ChrW(&H2028)
                 Case "P": result = result & ChrW(&H2029)
-                Case "x": digits = 2
-                Case "u": digits = 4
-                Case "U": digits = 8
                 Case "0", "a", "b", "v", "f", "e"
                     RaiseYamlError lineIndex, "「\" & char & "」の文字は、Excelのセルに入れられません。"
                 Case ""
@@ -680,48 +674,10 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
                 Case Else
                     RaiseYamlError lineIndex, "「\" & char & "」は使えません。「\」そのものは「\\」と書いてください。"
             End Select
-
-            If digits > 0 Then
-                hexText = Mid(text, index + 1, digits)
-                code = HexValue(hexText)
-                If Len(hexText) < digits Or code < 0 Then
-                    RaiseYamlError lineIndex, "「\" & char & "」の後ろには、16進数を" & digits & "桁書いてください。"
-                End If
-                If code > &H10FFFF Or (code >= &HD800& And code <= &HDFFF&) Then
-                    RaiseYamlError lineIndex, "「\" & char & hexText & "」は文字の番号として使えません。"
-                ElseIf code < 32 And code <> 9 And code <> 10 And code <> 13 Then
-                    RaiseYamlError lineIndex, "「\" & char & hexText & "」の文字は、Excelのセルに入れられません。"
-                ElseIf code > &HFFFF& Then
-                    ' VBAの1文字は16ビットなので、2文字に分けて表す（サロゲートペア）
-                    code = code - &H10000
-                    result = result & ChrW(&HD800& + code \ &H400&) & ChrW(&HDC00& + (code Mod &H400&))
-                Else
-                    result = result & ChrW(code)
-                End If
-                index = index + digits
-            End If
         End If
         index = index + 1
     Loop
     ReadDoubleQuoted = result
-End Function
-
-' 16進数の文字を数値にする。16進数でない文字があれば -1 を返す
-' 文字の番号の上限（10FFFF）を超えたら、そこで計算をやめる（Long があふれないように）
-Private Function HexValue(text As String) As Long
-    Dim index As Long
-    Dim digit As Long
-    Dim value As Long
-
-    For index = 1 To Len(text)
-        digit = InStr("0123456789ABCDEF", UCase(Mid(text, index, 1))) - 1
-        If digit < 0 Then
-            HexValue = -1
-            Exit Function
-        End If
-        If value <= &H10FFFF Then value = value * 16 + digit
-    Next
-    HexValue = value
 End Function
 
 ' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前が空白でない # は残す

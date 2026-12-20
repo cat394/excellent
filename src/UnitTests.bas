@@ -123,7 +123,7 @@ Private Sub TestYaml()
     CheckRender "'…' の中の \ はそのまま", "{{v}}", "v: 'C:\work'", "C:\work"
     CheckRender """…"" の中の \n は改行", "{{v}}", "v: ""a\nb""", "a" & vbLf & "b"
     CheckRender """…"" の中の \"" と \\", "{{v}}", "v: ""a\"" # \\b"" # c", "a&quot; # \b"
-    CheckRender """…"" の中の \u", "{{v}}", "v: ""\u3042\x41""", "あA"
+    CheckRenderError """…"" の中の \u は使えない", "{{v}}", "v: ""\u3042""", "使えません"
     CheckRenderError """…"" の中の使えない \ はエラー", "{{v}}", "v: ""C:\work""", "使えません"
     CheckRenderError """…"" の中の \0 はエラー", "{{v}}", "v: ""a\0""", "入れられません"
     CheckRender "キーを ""…"" で囲める", "{{v}}", """v"": a", "a"
