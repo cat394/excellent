@@ -1,64 +1,156 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- book.xml の「文字と配置」のシート -->
+<!-- このファイルは、書き方の列と結果の列がずれないように、同じ XML から作っている。直すときは、書き方の列も同じように直す -->
 <component>
   <sheet name="2.文字と配置">
     <head>
-      <column address="A" width="200"/>
-      <column address="B" width="120"/>
-      <column address="C" width="300"/>
-      <row address="10:12" height="50"/>
+      <column address="A" width="400"/>
+      <column address="B" width="230"/>
+      <column address="C" width="150"/>
+      <column address="D" width="320"/>
+      <row address="5" height="24"/>
+      <row address="6" height="26"/>
+      <row address="7" height="44"/>
+      <row address="8" height="26"/>
+      <row address="9" height="26"/>
+      <row address="10" height="40"/>
+      <row address="11" height="50"/>
+      <row address="12" height="50"/>
+      <row address="13" height="50"/>
+      <row address="14" height="24"/>
+      <row address="15" height="26"/>
+      <row address="16" height="44"/>
+      <row address="17" height="36"/>
+      <row address="18" height="44"/>
+      <row address="19" height="24"/>
+      <row address="20" height="44"/>
+      <row address="21" height="44"/>
+      <row address="22" height="44"/>
+      <row address="23" height="44"/>
+      <row address="24" height="44"/>
+      <row address="25" height="44"/>
+      <row address="26" height="24"/>
+      <row address="27" height="40"/>
+      <row address="28" height="40"/>
+      <row address="29" height="24"/>
+      <row address="30" height="44"/>
+      <row address="31" height="44"/>
+      <row address="32" height="36"/>
+      <row address="33" height="44"/>
+      <row address="34" height="40"/>
     </head>
 
-    <cell address="A1" class="font-bold">2. 文字と配置</cell>
-    <table address="A3" class="border">
-      <tr class="font-bold bg-[#DDEBF7]"><th>クラス</th><th>結果</th><th>期待する結果</th></tr>
-      <tr><td>font-bold</td><td class="font-bold">太字</td><td type="text">太字になる</td></tr>
-      <tr><td>text-center</td><td class="text-center">中央</td><td type="text">中央ぞろえになる</td></tr>
-      <tr><td>wrap</td><td class="wrap">折り返して全体を表示する長い文字</td><td type="text">セルの幅で折り返される</td></tr>
-      <tr><td>bg-[#FFF2CC]</td><td class="bg-[#FFF2CC]">背景</td><td type="text">背景が薄い黄色になる</td></tr>
-      <tr><td>text-[#C00000]</td><td class="text-[#C00000]">文字色</td><td type="text">文字が赤になる</td></tr>
-      <tr><td>後のクラスが優先</td><td class="bg-[#FFF2CC] bg-[#DDEBF7]">背景</td><td type="text">背景が後に書いた薄い青になる</td></tr>
-      <tr><td>align-top</td><td class="align-top">上</td><td type="text">セルの上にそろう</td></tr>
-      <tr><td>align-middle</td><td class="align-middle">中央</td><td type="text">セルの縦の中央にそろう</td></tr>
-      <tr><td>align-bottom</td><td class="align-bottom">下</td><td type="text">セルの下にそろう</td></tr>
-      <tr><td>class の別名（status-ok）</td><td class="status-ok">OK</td><td type="text">背景が薄い緑、文字が濃い緑になる</td></tr>
-      <tr><td>別名と元のクラス</td><td class="status-ng font-bold">NG</td><td type="text">背景が薄い赤、文字が濃い赤の太字になる</td></tr>
-      <tr><td>text-left（数値）</td><td type="number" class="text-left">42</td><td type="text">数値でも左にそろう</td></tr>
-      <tr><td>text-right</td><td class="text-right">右</td><td type="text">右にそろう</td></tr>
-      <tr><td>text-[24px]</td><td class="text-[24px]">大</td><td type="text">文字が大きくなる（18ポイント）</td></tr>
-      <tr><td>format="#,##0"</td><td type="number" format="#,##0">1234500</td><td type="text">1,234,500</td></tr>
-      <tr><td>format="¥#,##0"</td><td type="number" format="¥#,##0">1234500</td><td type="text">¥1,234,500</td></tr>
-      <tr><td>format='#,##0"円"'</td><td type="number" format='#,##0"円"'>1234500</td><td type="text">1,234,500円</td></tr>
-      <tr><td>format="0.0%"</td><td type="number" format="0.0%">0.125</td><td type="text">12.5%</td></tr>
-      <tr><td>format="yyyy年m月d日"</td><td type="date" format="yyyy年m月d日">2026/12/19</td><td type="text">2026年12月19日</td></tr>
-      <tr><td>format="ggge年m月d日"</td><td type="date" format="ggge年m月d日">2026/12/19</td><td type="text">令和8年12月19日</td></tr>
-    </table>
-    <cell address="A25">表全体 → 行 → セルの順に適用される: 表全体に格子、1行目だけ太字と青い背景</cell>
+    <cell address="A1" colspan="4" class="font-bold text-[16px]">2. 文字と配置</cell>
+    <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
 
-    <cell address="A27" class="font-bold">結合（B27 に colspan="2" rowspan="2"）</cell>
-    <cell address="B27" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]">結合</cell>
-    <cell address="A28">B27〜C28が1つのセルになり、まん中に「結合」</cell>
-
-    <cell address="A30" class="font-bold">var（変数）: --brand は #1F4E79（濃い青）、--brand-light は #DDEBF7（薄い青）、--big は 24px</cell>
-    <table address="A31" class="border">
-      <tr class="font-bold bg-[#DDEBF7]"><th>クラス</th><th>結果</th><th>期待する結果</th></tr>
-      <tr><td>bg-[--brand-light]</td><td class="bg-[--brand-light]">背景</td><td type="text">背景が薄い青になる</td></tr>
-      <tr><td>text-[--brand]</td><td class="text-[--brand]">文字色</td><td type="text">文字が濃い青になる</td></tr>
-      <tr><td>text-[--big]</td><td class="text-[--big]">大</td><td type="text">文字が大きくなる（18ポイント）</td></tr>
-      <tr><td>border-b border-4 border-[--brand]</td><td class="border-b border-4 border-[--brand]">下線</td><td type="text">下に濃い青の太線</td></tr>
-      <tr><td>class の中で var（brand-head）</td><td class="brand-head">見出し</td><td type="text">太字、薄い青の背景、濃い青の文字</td></tr>
-    </table>
-
-    <cell address="A39" class="font-bold">表の中の結合（colspan / rowspan）</cell>
-    <table address="A40" class="border text-center">
-      <tr class="font-bold bg-[#DDEBF7]"><th rowspan="2">品名</th><th colspan="2">金額</th></tr>
-      <tr class="font-bold bg-[#DDEBF7]"><th>税抜</th><th>税込</th></tr>
-      <tr><td>部品A</td><td type="number">1000</td><td type="number">1100</td></tr>
-      <tr><td rowspan="2">部品B</td><td type="number">500</td><td type="number">550</td></tr>
-      <tr><td type="number">300</td><td type="number">330</td></tr>
-    </table>
-    <cell address="A46">期待する結果: A40〜A41の「品名」とB40〜C40の「金額」が結合されている</cell>
-    <cell address="A47">・「税抜」「税込」はB41とC41に入る</cell>
-    <cell address="A48">・A43〜A44の「部品B」が結合され、300と330はB44とC44に入る</cell>
+    <cell address="A5" colspan="4" class="section">class 属性：文字と配置</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6" class="font-bold"&gt;太字&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">2-1　太字</cell>
+    <cell address="C6" class="font-bold">太字</cell>
+    <cell address="D6" type="text" class="cell">太字になる</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" type="number" class="text-left"&gt;42&lt;/cell&gt;</cell>
+    <cell address="B7" type="text" class="cell">2-2　左にそろえる（数値でも）</cell>
+    <cell address="C7" type="number" class="text-left">42</cell>
+    <cell address="D7" type="text" class="cell">数値でも左にそろう</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8" class="text-center"&gt;中央&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="cell">2-3　中央にそろえる</cell>
+    <cell address="C8" class="text-center">中央</cell>
+    <cell address="D8" type="text" class="cell">中央にそろう</cell>
+    <cell address="A9" type="text" class="code">&lt;cell address="C9" class="text-right"&gt;右&lt;/cell&gt;</cell>
+    <cell address="B9" type="text" class="cell">2-4　右にそろえる</cell>
+    <cell address="C9" class="text-right">右</cell>
+    <cell address="D9" type="text" class="cell">右にそろう</cell>
+    <cell address="A10" type="text" class="code">&lt;cell address="C10" class="wrap"&gt;折り返して全体を表示する長い文字&lt;/cell&gt;</cell>
+    <cell address="B10" type="text" class="cell">2-5　折り返して全体を表示する</cell>
+    <cell address="C10" class="wrap">折り返して全体を表示する長い文字</cell>
+    <cell address="D10" type="text" class="cell">セルの幅で折り返される</cell>
+    <cell address="A11" type="text" class="code">&lt;cell address="C11" class="align-top"&gt;上&lt;/cell&gt;</cell>
+    <cell address="B11" type="text" class="cell">2-6　上にそろえる</cell>
+    <cell address="C11" class="align-top">上</cell>
+    <cell address="D11" type="text" class="cell">セルの上にそろう</cell>
+    <cell address="A12" type="text" class="code">&lt;cell address="C12" class="align-middle"&gt;中央&lt;/cell&gt;</cell>
+    <cell address="B12" type="text" class="cell">2-7　縦の中央にそろえる</cell>
+    <cell address="C12" class="align-middle">中央</cell>
+    <cell address="D12" type="text" class="cell">セルの縦の中央にそろう</cell>
+    <cell address="A13" type="text" class="code">&lt;cell address="C13" class="align-bottom"&gt;下&lt;/cell&gt;</cell>
+    <cell address="B13" type="text" class="cell">2-8　下にそろえる</cell>
+    <cell address="C13" class="align-bottom">下</cell>
+    <cell address="D13" type="text" class="cell">セルの下にそろう</cell>
+    <cell address="A14" colspan="4" class="section">class 属性：色と大きさ</cell>
+    <cell address="A15" type="text" class="code">&lt;cell address="C15" class="bg-[#FFF2CC]"&gt;背景&lt;/cell&gt;</cell>
+    <cell address="B15" type="text" class="cell">2-9　背景色</cell>
+    <cell address="C15" class="bg-[#FFF2CC]">背景</cell>
+    <cell address="D15" type="text" class="cell">背景が薄い黄色になる</cell>
+    <cell address="A16" type="text" class="code">&lt;cell address="C16" class="text-[#C00000]"&gt;文字色&lt;/cell&gt;</cell>
+    <cell address="B16" type="text" class="cell">2-10　文字の色</cell>
+    <cell address="C16" class="text-[#C00000]">文字色</cell>
+    <cell address="D16" type="text" class="cell">文字が赤になる</cell>
+    <cell address="A17" type="text" class="code">&lt;cell address="C17" class="text-[24px]"&gt;大&lt;/cell&gt;</cell>
+    <cell address="B17" type="text" class="cell">2-11　文字の大きさ（ピクセル）</cell>
+    <cell address="C17" class="text-[24px]">大</cell>
+    <cell address="D17" type="text" class="cell">文字が大きくなる（18ポイント）</cell>
+    <cell address="A18" type="text" class="code">&lt;cell address="C18" class="bg-[#FFF2CC] bg-[#DDEBF7]"&gt;背景&lt;/cell&gt;</cell>
+    <cell address="B18" type="text" class="cell">2-12　同じ種類のクラスは、後に書いたほうが優先</cell>
+    <cell address="C18" class="bg-[#FFF2CC] bg-[#DDEBF7]">背景</cell>
+    <cell address="D18" type="text" class="cell">背景が後に書いた薄い青になる</cell>
+    <cell address="A19" colspan="4" class="section">format 属性</cell>
+    <cell address="A20" type="text" class="code">&lt;cell address="C20" type="number" format="#,##0"&gt;1234500&lt;/cell&gt;</cell>
+    <cell address="B20" type="text" class="cell">2-13　3桁ごとのカンマ</cell>
+    <cell address="C20" type="number" format="#,##0">1234500</cell>
+    <cell address="D20" type="text" class="cell">1,234,500</cell>
+    <cell address="A21" type="text" class="code">&lt;cell address="C21" type="number" format="¥#,##0"&gt;1234500&lt;/cell&gt;</cell>
+    <cell address="B21" type="text" class="cell">2-14　円記号</cell>
+    <cell address="C21" type="number" format="¥#,##0">1234500</cell>
+    <cell address="D21" type="text" class="cell">¥1,234,500</cell>
+    <cell address="A22" type="text" class="code">&lt;cell address="C22" type="number" format='#,##0"円"'&gt;1234500&lt;/cell&gt;</cell>
+    <cell address="B22" type="text" class="cell">2-15　" を含む形式（属性を ' で囲む）</cell>
+    <cell address="C22" type="number" format='#,##0"円"'>1234500</cell>
+    <cell address="D22" type="text" class="cell">1,234,500円</cell>
+    <cell address="A23" type="text" class="code">&lt;cell address="C23" type="number" format="0.0%"&gt;0.125&lt;/cell&gt;</cell>
+    <cell address="B23" type="text" class="cell">2-16　パーセント</cell>
+    <cell address="C23" type="number" format="0.0%">0.125</cell>
+    <cell address="D23" type="text" class="cell">12.5%</cell>
+    <cell address="A24" type="text" class="code">&lt;cell address="C24" type="date" format="yyyy年m月d日"&gt;2026/12/19&lt;/cell&gt;</cell>
+    <cell address="B24" type="text" class="cell">2-17　日付</cell>
+    <cell address="C24" type="date" format="yyyy年m月d日">2026/12/19</cell>
+    <cell address="D24" type="text" class="cell">2026年12月19日</cell>
+    <cell address="A25" type="text" class="code">&lt;cell address="C25" type="date" format="ggge年m月d日"&gt;2026/12/19&lt;/cell&gt;</cell>
+    <cell address="B25" type="text" class="cell">2-18　和暦</cell>
+    <cell address="C25" type="date" format="ggge年m月d日">2026/12/19</cell>
+    <cell address="D25" type="text" class="cell">令和8年12月19日</cell>
+    <cell address="A26" colspan="4" class="section">&lt;class&gt;（クラスの別名）</cell>
+    <cell address="A27" type="text" class="code">&lt;cell address="C27" class="status-ok"&gt;OK&lt;/cell&gt;</cell>
+    <cell address="B27" type="text" class="cell">2-19　別名を使う（&lt;class name="status-ok" value="bg-[#C6EFCE] text-[#006100]"/&gt;）</cell>
+    <cell address="C27" class="status-ok">OK</cell>
+    <cell address="D27" type="text" class="cell">背景が薄い緑、文字が濃い緑になる</cell>
+    <cell address="A28" type="text" class="code">&lt;cell address="C28" class="status-ng font-bold"&gt;NG&lt;/cell&gt;</cell>
+    <cell address="B28" type="text" class="cell">2-20　別名と、元からあるクラスを並べる（status-ng は bg-[#FFC7CE] text-[#9C0006]）</cell>
+    <cell address="C28" class="status-ng font-bold">NG</cell>
+    <cell address="D28" type="text" class="cell">背景が薄い赤、文字が濃い赤の太字になる</cell>
+    <cell address="A29" colspan="4" class="section">&lt;var&gt;（変数）：--brand は #1F4E79、--brand-light は #DDEBF7、--big は 24px</cell>
+    <cell address="A30" type="text" class="code">&lt;cell address="C30" class="bg-[--brand-light]"&gt;背景&lt;/cell&gt;</cell>
+    <cell address="B30" type="text" class="cell">2-21　背景色に変数を使う</cell>
+    <cell address="C30" class="bg-[--brand-light]">背景</cell>
+    <cell address="D30" type="text" class="cell">背景が薄い青になる</cell>
+    <cell address="A31" type="text" class="code">&lt;cell address="C31" class="text-[--brand]"&gt;文字色&lt;/cell&gt;</cell>
+    <cell address="B31" type="text" class="cell">2-22　文字の色に変数を使う</cell>
+    <cell address="C31" class="text-[--brand]">文字色</cell>
+    <cell address="D31" type="text" class="cell">文字が濃い青になる</cell>
+    <cell address="A32" type="text" class="code">&lt;cell address="C32" class="text-[--big]"&gt;大&lt;/cell&gt;</cell>
+    <cell address="B32" type="text" class="cell">2-23　文字の大きさに変数を使う</cell>
+    <cell address="C32" class="text-[--big]">大</cell>
+    <cell address="D32" type="text" class="cell">文字が大きくなる（18ポイント）</cell>
+    <cell address="A33" type="text" class="code">&lt;cell address="C33" class="border-b border-4 border-[--brand]"&gt;下線&lt;/cell&gt;</cell>
+    <cell address="B33" type="text" class="cell">2-24　罫線の色に変数を使う</cell>
+    <cell address="C33" class="border-b border-4 border-[--brand]">下線</cell>
+    <cell address="D33" type="text" class="cell">下に濃い青の太線</cell>
+    <cell address="A34" type="text" class="code">&lt;cell address="C34" class="brand-head"&gt;見出し&lt;/cell&gt;</cell>
+    <cell address="B34" type="text" class="cell">2-25　別名の中で変数を使う（brand-head は font-bold bg-[--brand-light] text-[--brand]）</cell>
+    <cell address="C34" class="brand-head">見出し</cell>
+    <cell address="D34" type="text" class="cell">太字、薄い青の背景、濃い青の文字</cell>
   </sheet>
 </component>

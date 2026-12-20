@@ -1,26 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- book.xml の「リンクと固定」のシート -->
+<!-- このファイルは、書き方の列と結果の列がずれないように、同じ XML から作っている。直すときは、書き方の列も同じように直す -->
 <component>
   <sheet name="4.リンクと固定">
     <head>
-      <freeze address="B3" />
-      <column address="A" width="220" />
-      <column address="B" width="200" />
-      <column address="C" width="380" />
+      <column address="A" width="400"/>
+      <column address="B" width="230"/>
+      <column address="C" width="150"/>
+      <column address="D" width="320"/>
+      <freeze address="B5"/>
+      <row address="5" height="24"/>
+      <row address="6" height="44"/>
+      <row address="7" height="44"/>
+      <row address="8" height="44"/>
+      <row address="9" height="44"/>
+      <row address="10" height="44"/>
+      <row address="11" height="24"/>
+      <row address="12" height="44"/>
     </head>
 
-    <cell address="A1" class="font-bold">4. リンクとウィンドウ枠の固定</cell>
-    <table address="A2" class="border">
-      <tr class="font-bold bg-[#DDEBF7]"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
-      <tr><td>URL</td><td><a href="https://example.com">example.com</a></td><td>クリックすると、ブラウザで example.com が開く</td></tr>
-      <tr><td>メール（mailto:）</td><td><a href="mailto:info@example.com">info@example.com</a></td><td>クリックすると、宛先が info@example.com のメールの作成画面が開く</td></tr>
-      <tr><td>ブックの中（#シート名!セル）</td><td><a href="#'3.罫線'!B29">3.罫線のB29へ</a></td><td>クリックすると、「3.罫線」シートのB29に移る</td></tr>
-      <tr><td>リンクの色をクラスで変える</td><td class="text-[#C00000]"><a href="https://example.com">赤いリンク</a></td><td>文字が赤になる（下線は残る）</td></tr>
-      <tr><td>a の前後の文字</td><td>サイト: <a href="https://example.com">example.com</a></td><td>「サイト: example.com」と表示され、セル全体がリンクになる</td></tr>
-      <tr><td>freeze address="B3"</td><td>下と右にスクロール</td><td>1〜2行目とA列が固定され、スクロールしても見えたままになる</td></tr>
-    </table>
+    <cell address="A1" colspan="4" class="font-bold text-[16px]">4. リンクと固定</cell>
+    <cell address="A2" colspan="4" class="wrap">&lt;a&gt;（リンク）と、&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）を確かめる</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
 
-    <cell address="A60">ここまで下にスクロールしても、1〜2行目は見えたまま</cell>
-    <cell address="Z3">ここまで右にスクロールしても、A列は見えたまま</cell>
+    <cell address="A5" colspan="4" class="section">&lt;a&gt;（リンク）</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6"&gt;&lt;a href="https://example.com"&gt;example.com&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">4-1　URL を開く</cell>
+    <cell address="C6"><a href="https://example.com">example.com</a></cell>
+    <cell address="D6" type="text" class="cell">クリックすると、ブラウザで example.com が開く</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7"&gt;&lt;a href="mailto:info@example.com"&gt;info@example.com&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="B7" type="text" class="cell">4-2　メールの作成画面を開く</cell>
+    <cell address="C7"><a href="mailto:info@example.com">info@example.com</a></cell>
+    <cell address="D7" type="text" class="cell">クリックすると、宛先が info@example.com のメールの作成画面が開く</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8"&gt;&lt;a href="#'3.罫線'!C34"&gt;3.罫線のC34へ&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="cell">4-3　ブックの中の場所に移る</cell>
+    <cell address="C8"><a href="#'3.罫線'!C34">3.罫線のC34へ</a></cell>
+    <cell address="D8" type="text" class="cell">クリックすると、「3.罫線」シートのC34に移る</cell>
+    <cell address="A9" type="text" class="code">&lt;cell address="C9" class="text-[#C00000]"&gt;&lt;a href="https://example.com"&gt;赤いリンク&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="B9" type="text" class="cell">4-4　リンクの色をクラスで変える</cell>
+    <cell address="C9" class="text-[#C00000]"><a href="https://example.com">赤いリンク</a></cell>
+    <cell address="D9" type="text" class="cell">文字が赤になる（下線は残る）</cell>
+    <cell address="A10" type="text" class="code">&lt;cell address="C10"&gt;サイト: &lt;a href="https://example.com"&gt;example.com&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="B10" type="text" class="cell">4-5　&lt;a&gt; の前後に文字を書く</cell>
+    <cell address="C10">サイト: <a href="https://example.com">example.com</a></cell>
+    <cell address="D10" type="text" class="cell">「サイト: example.com」と表示され、セル全体がリンクになる</cell>
+    <cell address="A11" colspan="4" class="section">&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）</cell>
+    <cell address="A12" type="text" class="code">&lt;freeze address="B5"/&gt;</cell>
+    <cell address="B12" type="text" class="cell">4-6　書いたセルより上の行と、左の列を固定する</cell>
+    <cell address="A60">ここまで下にスクロールしても、1〜4行目は見えたまま</cell>
+    <cell address="Z12">ここまで右にスクロールしても、A列は見えたまま</cell>
+    <cell address="D12" type="text" class="cell">下と右にスクロールしても、1〜4行目とA列が見えたまま（A60 と Z列に目印がある）</cell>
   </sheet>
 </component>
