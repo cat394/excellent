@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- スタイルの機能を確かめる（YAMLは使わない）。シートは sheets フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
+<!-- スタイルの機能を確かめる（YAMLは使わない）。シートは sheets フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。「書き方」の列は、結果の列に書いた XML そのもの。ログの最後が「終了 …（問題 0 件）」になる -->
 <book>
   <head>
     <import name="cell-values-sheet" src="sheets/cell-values-sheet.xml" />
     <import name="text-and-align-sheet" src="sheets/text-and-align-sheet.xml" />
     <import name="borders-sheet" src="sheets/borders-sheet.xml" />
     <import name="links-and-freeze-sheet" src="sheets/links-and-freeze-sheet.xml" />
+    <import name="tables-and-merge-sheet" src="sheets/tables-and-merge-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -13,6 +14,9 @@
 
     <class name="brand-head" value="font-bold bg-[--brand-light] text-[--brand]" />
     <class name="cell" value="border wrap align-top" />
+    <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
+    <class name="t-head" value="font-bold border bg-[--brand-light] text-[--brand]" />
+    <class name="section" value="font-bold align-middle bg-[--brand] text-[#FFFFFF]" />
     <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
     <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
   </head>
@@ -21,4 +25,5 @@
   <text-and-align-sheet />
   <borders-sheet />
   <links-and-freeze-sheet />
+  <tables-and-merge-sheet />
 </book>

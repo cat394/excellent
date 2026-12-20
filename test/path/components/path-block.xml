@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- path.xml から使うコンポーネント。中でさらに parts/path-badge.xml を使う -->
+<!-- path.xml から使うコンポーネント。中でさらに parts/path-badge.xml を使う。説明は path.xml に書いている -->
 <component>
   <head>
     <import name="path-badge" src="parts/path-badge.xml" />
     <param name="logo" type="path" />
   </head>
-  <cell address="A2" class="border align-middle">type="path" で渡したパス（渡した path.xml が基準）</cell>
-  <img address="B2" src="{{ logo }}" />
-  <cell address="C2" class="border align-middle">B2に青い長方形（images/logo.png）が表示される</cell>
-
-  <cell address="A4" class="border align-middle">コンポーネントに書いた &lt;img src&gt;（このファイルが基準）</cell>
-  <img address="B4" src="parts/mark.png" />
-  <cell address="C4" class="border align-middle">B4にオレンジの丸（components/parts/mark.png）が表示される</cell>
+  <!-- type="path" で渡されたパス（渡した path.xml が基準） -->
+  <img address="C7" src="{{ logo }}" />
+  <!-- このファイルに書いたパス（このファイルが基準） -->
+  <img address="C12" src="parts/mark.png" />
 
   <!-- logo は受け取ったパスをそのまま渡す。icon はこのファイルが基準 -->
   <path-badge logo="{{ logo }}" icon="parts/mark.png" />

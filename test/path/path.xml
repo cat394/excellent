@@ -1,21 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 画像のパスを、それを書いたファイルを基準にして読むかを確かめる -->
-<!-- ログの問題が0件なら、どの画像も見つかっている。できたブックで、B列に画像が並んでいるかも見る -->
+<!-- ログの問題が0件なら、どの画像も見つかっている。できたブックで、C列に画像が並んでいるかも見る -->
+<!-- 説明はこのファイルに、画像はそれぞれのコンポーネントに書いている -->
+<!-- 書き方の列の波かっこは、値の埋め込みとして読まれないように &#123; と &#125; で書いている（コンポーネントの中ではこの書き方が使えないので、説明はこのファイルにまとめた） -->
 <book>
   <head>
     <import name="path-block" src="components/path-block.xml" />
+    <class name="cell" value="border wrap align-top" />
+    <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
+    <class name="t-head" value="font-bold border bg-[#DDEBF7] text-[#1F4E79]" />
+    <class name="section" value="font-bold align-middle bg-[#1F4E79] text-[#FFFFFF]" />
   </head>
   <sheet name="パス">
     <head>
-      <column address="A" width="320"/>
-      <column address="B" width="140"/>
-      <column address="C" width="360"/>
-      <row address="2:13" height="48"/>
+      <column address="A" width="400"/>
+      <column address="B" width="300"/>
+      <column address="C" width="140"/>
+      <column address="D" width="320"/>
+      <row address="3" height="170"/>
+      <row address="6" height="24"/>
+      <row address="7" height="98"/>
+      <row address="8" height="98"/>
+      <row address="9" height="98"/>
+      <row address="10" height="62"/>
+      <row address="11" height="24"/>
+      <row address="12" height="60"/>
+      <row address="13" height="60"/>
     </head>
-    <table address="A1" class="border">
-      <tr class="font-bold bg-[#DDEBF7]"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
-    </table>
-    <!-- path.xml が基準: test/path/images/logo.png -->
+    <cell address="A1" colspan="4" class="font-bold text-[16px]">パス</cell>
+    <cell address="A2" colspan="4" class="wrap">&lt;img src&gt; と &lt;param type="path"&gt; のパスが、それを書いたファイルを基準に読まれるかを確かめる。ファイルの置き場所は次のとおり</cell>
+    <cell address="A3" type="text" class="code">test/path/<br/>  path.xml<br/>  images/<br/>    logo.png<br/>  components/<br/>    path-block.xml<br/>    parts/<br/>      path-badge.xml<br/>      mark.png</cell>
+    <cell address="A5" class="t-head">書き方</cell>
+    <cell address="B5" class="t-head">確かめること</cell>
+    <cell address="C5" class="t-head">結果</cell>
+    <cell address="D5" class="t-head">期待する結果</cell>
+
+    <cell address="A6" colspan="4" class="section">type="path" で渡したパス</cell>
+    <cell address="A7" type="text" class="code">path.xml:<br/>  &lt;path-block logo="images/logo.png" /&gt;<br/>path-block.xml:<br/>  &lt;param name="logo" type="path" /&gt;<br/>  &lt;img src="&#123;&#123; logo &#125;&#125;" /&gt;</cell>
+    <cell address="B7" type="text" class="cell">コンポーネントに渡したパスは、渡した側（path.xml）が基準</cell>
+    <cell address="D7" type="text" class="cell">C7に青い長方形（images/logo.png）が表示される</cell>
+    <cell address="A8" type="text" class="code">path-block.xml:<br/>  &lt;path-badge logo="&#123;&#123; logo &#125;&#125;" /&gt;<br/>path-badge.xml:<br/>  &lt;param name="logo" type="path" /&gt;<br/>  &lt;img src="&#123;&#123; logo &#125;&#125;" /&gt;</cell>
+    <cell address="B8" type="text" class="cell">受け取ったパスをさらに渡しても、最初に書いた path.xml が基準のまま</cell>
+    <cell address="D8" type="text" class="cell">C8に青い長方形が表示される</cell>
+    <cell address="A9" type="text" class="code">path-block.xml:<br/>  &lt;path-badge icon="parts/mark.png" /&gt;<br/>path-badge.xml:<br/>  &lt;param name="icon" type="path" /&gt;<br/>  &lt;img src="&#123;&#123; icon &#125;&#125;" /&gt;</cell>
+    <cell address="B9" type="text" class="cell">中のコンポーネントに渡したパスは、渡した側（path-block.xml）が基準</cell>
+    <cell address="D9" type="text" class="cell">C9にオレンジの丸（components/parts/mark.png）が表示される</cell>
+    <cell address="A10" type="text" class="code">path-badge.xml:<br/>  &lt;param name="mark" type="path" value="mark.png" /&gt;<br/>  &lt;img src="&#123;&#123; mark &#125;&#125;" /&gt;</cell>
+    <cell address="B10" type="text" class="cell">&lt;param&gt; の value に書いたパスは、&lt;param&gt; を書いたファイル（path-badge.xml）が基準</cell>
+    <cell address="D10" type="text" class="cell">C10にオレンジの丸が表示される</cell>
+    <cell address="A11" colspan="4" class="section">&lt;img src&gt; に直接書いたパス</cell>
+    <cell address="A12" type="text" class="code">path-block.xml:<br/>  &lt;img src="parts/mark.png" /&gt;</cell>
+    <cell address="B12" type="text" class="cell">コンポーネントに書いたパスは、そのファイル（path-block.xml）が基準</cell>
+    <cell address="D12" type="text" class="cell">C12にオレンジの丸が表示される</cell>
+    <cell address="A13" type="text" class="code">path-badge.xml:<br/>  &lt;img src="mark.png" /&gt;</cell>
+    <cell address="B13" type="text" class="cell">中のコンポーネントに書いたパスも、そのファイル（path-badge.xml）が基準</cell>
+    <cell address="D13" type="text" class="cell">C13にオレンジの丸が表示される</cell>
+
+    <!-- 結果の列の画像は、ここから下のコンポーネントが置く -->
     <path-block logo="images/logo.png" />
   </sheet>
 </book>

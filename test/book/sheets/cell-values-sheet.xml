@@ -1,66 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- book.xml の「セルと値」のシート -->
+<!-- このファイルは、書き方の列と結果の列がずれないように、同じ XML から作っている。直すときは、書き方の列も同じように直す -->
 <component>
   <sheet name="1.セルと値">
     <head>
-      <column address="A" width="200"/>
-      <column address="B" width="150"/>
-      <column address="C" width="300"/>
-      <column address="H" width="0"/>
-      <row address="14" height="60"/>
+      <column address="A" width="400"/>
+      <column address="B" width="230"/>
+      <column address="C" width="150"/>
+      <column address="D" width="320"/>
+      <column address="G" width="0"/>
+      <row address="5" height="24"/>
+      <row address="6" height="25"/>
+      <row address="7" height="40"/>
+      <row address="8" height="40"/>
+      <row address="9" height="42"/>
+      <row address="10" height="24"/>
+      <row address="11" height="25"/>
+      <row address="12" height="25"/>
+      <row address="13" height="25"/>
+      <row address="14" height="25"/>
+      <row address="15" height="25"/>
+      <row address="16" height="25"/>
+      <row address="17" height="24"/>
+      <row address="18" height="25"/>
+      <row address="19" height="60"/>
+      <row address="20" height="24"/>
+      <row address="21" height="44"/>
+      <row address="22" height="64"/>
     </head>
 
-    <cell address="A1" class="font-bold">1. セルと値</cell>
-    <table address="A2">
-      <tr class="font-bold bg-[#DDEBF7] border">
-        <th>確かめること</th><th>結果</th><th>期待する結果</th>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>文字列</td><td>普通の文字</td><td>「普通の文字」と表示される</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>改行（br/）</td><td>1行目<br/>2行目</td><td>2行に分かれて表示される</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>改行（HTMLの br のまま）</td><td>1行目<br>2行目</td><td>上と同じく2行になる（読み込む前に直される）</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>nbsp（HTMLのまま）</td><td>前&nbsp;後</td><td>「前 後」と、間に空白が入る</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>type なし（数字）</td><td>42</td><td>数値の42（右寄せ）</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>type なし（= で始まる文字）</td><td>=これは文字</td><td>数式にならず「=これは文字」と表示される</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>type="text"</td><td type="text">00123</td><td>「00123」のまま（先頭の0が残る）</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>type="number"</td><td type="number">1234.5</td><td>数値の1234.5（右寄せ）</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>type="date"</td><td type="date">2026/12/19</td><td>日付の2026/12/19</td>
-      </tr>
-      <tr class="border wrap align-top">
-        <td>type="formula"</td><td type="formula">=B10*2</td><td>2469（1234.5 × 2）</td>
-      </tr>
-    </table>
+    <cell address="A1" colspan="4" class="font-bold text-[16px]">1. セルと値</cell>
+    <cell address="A2" colspan="4" class="wrap">セルに書く文字、type 属性、&lt;head&gt; の &lt;column&gt; と &lt;row&gt;、&lt;img&gt; を確かめる</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
 
-    <cell address="A13" class="border">列幅0（非表示）</cell>
-    <cell address="H13">見えない</cell>
-    <cell address="C13" class="border">H列が非表示になっている（G列の次がI列）</cell>
-
-    <cell address="A14" class="border align-middle">行の高さ</cell>
-    <cell address="B14" class="border"></cell>
-    <cell address="C14" class="border align-middle">14行目だけ高くなっている（60px）</cell>
-
-    <cell address="A15" class="border">画像（元の大きさ）</cell>
-    <cell address="C15" class="border">B15に青い長方形（横長）が表示される</cell>
-    <img address="B15" src="../images/logo.png"/>
-
-    <cell address="A17" class="border">画像（幅と高さを指定）</cell>
-    <cell address="C17" class="border">B17に縦横60pxの正方形にゆがめた画像が表示される</cell>
-    <img address="B17" src="../images/logo.png" width="60" height="60"/>
+    <cell address="A5" colspan="4" class="section">セルの中の文字</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6"&gt;普通の文字&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">文字をそのまま書く</cell>
+    <cell address="C6">普通の文字</cell>
+    <cell address="D6" type="text" class="cell">「普通の文字」と表示される</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7"&gt;1行目&lt;br/&gt;2行目&lt;/cell&gt;</cell>
+    <cell address="B7" type="text" class="cell">&lt;br/&gt; で改行する</cell>
+    <cell address="C7">1行目<br/>2行目</cell>
+    <cell address="D7" type="text" class="cell">2行に分かれて表示される</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8"&gt;1行目&lt;br&gt;2行目&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="cell">HTML の &lt;br&gt; のままでも改行する</cell>
+    <cell address="C8">1行目<br>2行目</cell>
+    <cell address="D8" type="text" class="cell">上と同じく2行になる（読み込む前に &lt;br/&gt; に直される）</cell>
+    <cell address="A9" type="text" class="code">&lt;cell address="C9"&gt;前&amp;nbsp;後&lt;/cell&gt;</cell>
+    <cell address="B9" type="text" class="cell">HTML の &amp;nbsp; のままでも空白にする</cell>
+    <cell address="C9">前&nbsp;後</cell>
+    <cell address="D9" type="text" class="cell">「前 後」と、間に空白が入る</cell>
+    <cell address="A10" colspan="4" class="section">type 属性</cell>
+    <cell address="A11" type="text" class="code">&lt;cell address="C11"&gt;42&lt;/cell&gt;</cell>
+    <cell address="B11" type="text" class="cell">type なし：数字</cell>
+    <cell address="C11">42</cell>
+    <cell address="D11" type="text" class="cell">数値の42（右寄せ）</cell>
+    <cell address="A12" type="text" class="code">&lt;cell address="C12"&gt;=これは文字&lt;/cell&gt;</cell>
+    <cell address="B12" type="text" class="cell">type なし：= で始まる文字</cell>
+    <cell address="C12">=これは文字</cell>
+    <cell address="D12" type="text" class="cell">数式にならず「=これは文字」と表示される</cell>
+    <cell address="A13" type="text" class="code">&lt;cell address="C13" type="text"&gt;00123&lt;/cell&gt;</cell>
+    <cell address="B13" type="text" class="cell">type="text"：文字として書く</cell>
+    <cell address="C13" type="text">00123</cell>
+    <cell address="D13" type="text" class="cell">「00123」のまま（先頭の0が残る）</cell>
+    <cell address="A14" type="text" class="code">&lt;cell address="C14" type="number"&gt;1234.5&lt;/cell&gt;</cell>
+    <cell address="B14" type="text" class="cell">type="number"：数値として書く</cell>
+    <cell address="C14" type="number">1234.5</cell>
+    <cell address="D14" type="text" class="cell">数値の1234.5（右寄せ）</cell>
+    <cell address="A15" type="text" class="code">&lt;cell address="C15" type="date"&gt;2026/12/19&lt;/cell&gt;</cell>
+    <cell address="B15" type="text" class="cell">type="date"：日付として書く</cell>
+    <cell address="C15" type="date">2026/12/19</cell>
+    <cell address="D15" type="text" class="cell">日付の2026/12/19</cell>
+    <cell address="A16" type="text" class="code">&lt;cell address="C16" type="formula"&gt;=C14*2&lt;/cell&gt;</cell>
+    <cell address="B16" type="text" class="cell">type="formula"：式として書く</cell>
+    <cell address="C16" type="formula">=C14*2</cell>
+    <cell address="D16" type="text" class="cell">2469（C14 の 1234.5 × 2）</cell>
+    <cell address="A17" colspan="4" class="section">&lt;head&gt; の &lt;column&gt; と &lt;row&gt;</cell>
+    <cell address="A18" type="text" class="code">&lt;column address="G" width="0"/&gt;</cell>
+    <cell address="B18" type="text" class="cell">列幅を0にすると、列が見えなくなる</cell>
+    <cell address="G18">見えない</cell>
+    <cell address="D18" type="text" class="cell">G列が見えない（F列の次がH列）</cell>
+    <cell address="A19" type="text" class="code">&lt;row address="19" height="60"/&gt;</cell>
+    <cell address="B19" type="text" class="cell">行の高さをピクセルで決める</cell>
+    <cell address="D19" type="text" class="cell">この行（19行目）だけ高い（60px）</cell>
+    <cell address="A20" colspan="4" class="section">&lt;img&gt;</cell>
+    <cell address="A21" type="text" class="code">&lt;img address="C21" src="../images/logo.png"/&gt;</cell>
+    <cell address="B21" type="text" class="cell">元の大きさで表示する</cell>
+    <img address="C21" src="../images/logo.png"/>
+    <cell address="D21" type="text" class="cell">C21に青い長方形（横長）が表示される</cell>
+    <cell address="A22" type="text" class="code">&lt;img address="C22" src="../images/logo.png" width="60" height="60"/&gt;</cell>
+    <cell address="B22" type="text" class="cell">幅と高さを決める（縦横比は変わる）</cell>
+    <img address="C22" src="../images/logo.png" width="60" height="60"/>
+    <cell address="D22" type="text" class="cell">C22に縦横60pxの正方形にゆがんだ画像が表示される</cell>
   </sheet>
 </component>
