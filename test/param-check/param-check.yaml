@@ -3,7 +3,7 @@
 # RunTests では、この10件を param-check.expected.txt と比べる
 #   「count」は数値で書いてください: 3個
 #   「due」は日付で書いてください: 2026/13/40
-#   「urgent」は true / false / yes / no のどれかで書いてください: maybe
+#   「urgent」は true か false で書いてください: yes
 #   「missing」がYAMLにありません。
 #   <param>の対応していないtypeです: color
 #   「items」の2番目の「price」は数値で書いてください: 安い
@@ -16,7 +16,7 @@ template: param-check.xml
 customer: 株式会社A     # 正しい
 count: 3個              # 数値ではない
 due: 2026/13/40         # 日付ではない
-urgent: maybe           # true / false / yes / no ではない
+urgent: yes             # true か false ではない（yes / no は使えない）
 kind: red               # <param> の type が対応していない
 tags: abc               # リストではない
 extra: 1                # <param> にない
