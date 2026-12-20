@@ -8,7 +8,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 ## 使い方
 
-1. `excellent.xlsm` を開き、マクロを有効にします。
+1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-1.0.0.zip`）をダウンロードして展開し、`excellent.xlsm` を開いてマクロを有効にします。
 2. VBE(Alt+F11)の「ファイル → ファイルのインポート」で、`src` の4つの `.bas`（`Common`、`XmlToBook`、`YamlTemplate`、`Main`）を取り込み、上書き保存します。
 3. ボタンを押して、XMLかYAMLのファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
 
@@ -21,10 +21,12 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 > エラーや警告は「ログ」シートに残ります。書き方の誤りは中止し、値や見た目の誤りはログに残して続けます。
 
 > [!TIP]
-> `.bas` を直したときは、VBEで古いモジュールを削除してから取り込み直します。
+> 新しいバージョンにするときや `.bas` を直したときは、VBEで古いモジュールを削除してから取り込み直します。変わったことは[変更履歴](CHANGELOG.md)にあります。
 
 > [!WARNING]
-> `.bas` はリポジトリではUTF-8で、`git clone` するとShift_JIS(CP932)になります。「Download ZIP」では変換されず、VBEで文字化けするので、`git clone` で取得してください。
+> 当マクロをダウンロードして利用する際は[最新のリリース](https://github.com/cat394/excellent/releases/latest)から `excellent-バージョン.zip` をダウンロードするか、`git clone` を利用してください。<br>
+> zipファイルはリンク先のページ下部にあります。<br>
+> 「Source code」や、緑の「Code」ボタンの「Download ZIP」は使わないでください。VBEで取り込むと文字化けする `.bas` が含まれています。
 
 ---
 
