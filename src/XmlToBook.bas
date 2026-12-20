@@ -19,7 +19,7 @@ Private m_classDefinitions As Object
 ' <var>で定義した変数の名前(--名前) → 値
 Private m_variables As Object
 
-' <rule>で定義した入力規則の名前 → Array(種類, 比べ方, 値1, 値2)
+' <rule>で定義した入力規則の名前 → Array(種類, 比べ方, 値1, 値2, エラーのスタイル, エラーを出すか)
 Private m_rules As Object
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
@@ -701,18 +701,38 @@ Failed:
     Common.LogProblem Err.Description, node.xml
 End Sub
 
-' <rule>を読み、入力規則の設定 Array(種類, 比べ方, 値1, 値2) を返す。値2を使わないときは空（単体テストからも使う）
+' <rule>を読み、入力規則の設定 Array(種類, 比べ方, 値1, 値2, エラーのスタイル, エラーを出すか) を返す。値2を使わないときは空（単体テストからも使う）
 ' type="list" は子の<option>を選ぶリスト、type="number" と type="date" は min と max の範囲
+' alert は、合わない値を入れたときのExcelの「エラー メッセージ」。書かなければExcelの初期設定と同じ stop
 Public Function ReadRule(node As Object) As Variant
     Dim ruleType As String
     Dim minText As String
     Dim maxText As String
+    Dim alertText As String
     Dim optionNode As Object
     Dim optionText As String
     Dim values As String
     Dim validationType As Long
     Dim minValue As Double
     Dim maxValue As Double
+    Dim alertStyle As Long
+    Dim showError As Boolean
+
+    alertText = node.getAttribute("alert") & ""
+    showError = True
+    Select Case alertText
+        Case "", "stop"
+            alertStyle = xlValidAlertStop
+        Case "warning"
+            alertStyle = xlValidAlertWarning
+        Case "information"
+            alertStyle = xlValidAlertInformation
+        Case "none"
+            alertStyle = xlValidAlertStop
+            showError = False
+        Case Else
+            Err.Raise ERROR_INVALID_INPUT, , "<rule>の対応していないalertです: " & alertText
+    End Select
 
     ruleType = node.getAttribute("type") & ""
     minText = node.getAttribute("min") & ""
@@ -740,20 +760,20 @@ Public Function ReadRule(node As Object) As Variant
             If Len(values) > MAX_LIST_LENGTH Then
                 Err.Raise ERROR_INVALID_INPUT, , "<option>をつないだ長さが" & MAX_LIST_LENGTH & "文字を超えています。"
             End If
-            ReadRule = Array(xlValidateList, xlBetween, values, "")
+            ReadRule = Array(xlValidateList, xlBetween, values, "", alertStyle, showError)
         Case "number", "date"
             If minText = "" And maxText = "" Then Err.Raise ERROR_INVALID_INPUT, , "type=""" & ruleType & """の<rule>にはminかmaxを書いてください。"
             If ruleType = "number" Then validationType = xlValidateDecimal Else validationType = xlValidateDate
             If minText <> "" Then minValue = ReadLimit(ruleType, "min", minText)
             If maxText <> "" Then maxValue = ReadLimit(ruleType, "max", maxText)
             If minText = "" Then
-                ReadRule = Array(validationType, xlLessEqual, CStr(maxValue), "")
+                ReadRule = Array(validationType, xlLessEqual, CStr(maxValue), "", alertStyle, showError)
             ElseIf maxText = "" Then
-                ReadRule = Array(validationType, xlGreaterEqual, CStr(minValue), "")
+                ReadRule = Array(validationType, xlGreaterEqual, CStr(minValue), "", alertStyle, showError)
             ElseIf minValue > maxValue Then
                 Err.Raise ERROR_INVALID_INPUT, , "minはmax以下にしてください。"
             Else
-                ReadRule = Array(validationType, xlBetween, CStr(minValue), CStr(maxValue))
+                ReadRule = Array(validationType, xlBetween, CStr(minValue), CStr(maxValue), alertStyle, showError)
             End If
         Case ""
             Err.Raise ERROR_INVALID_INPUT, , "<rule>にはtypeを書いてください。"
@@ -787,10 +807,11 @@ Private Sub ApplyRule(target As Range, node As Object)
     rule = m_rules(ruleName)
     target.Validation.Delete
     If rule(3) = "" Then
-        target.Validation.Add Type:=rule(0), AlertStyle:=xlValidAlertStop, Operator:=rule(1), Formula1:=rule(2)
+        target.Validation.Add Type:=rule(0), AlertStyle:=rule(4), Operator:=rule(1), Formula1:=rule(2)
     Else
-        target.Validation.Add Type:=rule(0), AlertStyle:=xlValidAlertStop, Operator:=rule(1), Formula1:=rule(2), Formula2:=rule(3)
+        target.Validation.Add Type:=rule(0), AlertStyle:=rule(4), Operator:=rule(1), Formula1:=rule(2), Formula2:=rule(3)
     End If
+    target.Validation.ShowError = rule(5)
 End Sub
 
 ' class属性に書かれた別名を、元のクラスに置き換える（別名の中の別名は置き換えない）

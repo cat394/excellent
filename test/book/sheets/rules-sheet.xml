@@ -6,6 +6,13 @@
     <rule name="percent" type="number" min="0" max="100" />
     <rule name="positive" type="number" min="0" />
     <rule name="due" type="date" min="2026-01-01" max="2026-12-31" />
+    <rule name="percent-warning" type="number" min="0" max="100" alert="warning" />
+    <rule name="percent-information" type="number" min="0" max="100" alert="information" />
+    <rule name="status-free" type="list" alert="none">
+      <option>未着手</option>
+      <option>対応中</option>
+      <option>完了</option>
+    </rule>
   </head>
   <sheet name="6.入力規則">
     <head>
@@ -19,10 +26,14 @@
       <row address="8" height="33"/>
       <row address="9" height="33"/>
       <row address="10" height="33"/>
+      <row address="11" height="18"/>
+      <row address="12" height="33"/>
+      <row address="13" height="33"/>
+      <row address="14" height="33"/>
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-[12pt]">6. 入力規則</cell>
-    <cell address="A2" colspan="4" class="wrap">&lt;rule&gt; と rule 属性（入力規則）を確かめる。status は book.xml の &lt;head&gt; に、percent、positive、due はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルに、期待する結果の値を入れてみる</cell>
+    <cell address="A2" colspan="4" class="wrap">&lt;rule&gt; と rule 属性（入力規則）を確かめる。status は book.xml の &lt;head&gt; に、ほかの &lt;rule&gt; はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルに、期待する結果の値を入れてみる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
@@ -49,5 +60,18 @@
     <cell address="B10" type="text" class="cell">6-5　表のセルに付ける</cell>
     <table address="C10"><tr><td rule="status">完了</td></tr></table>
     <cell address="D10" type="text" class="cell">6-1 と同じく、「未着手」「対応中」「完了」から選べる</cell>
+    <cell address="A11" colspan="4" class="section">alert 属性（合わない値を入れたときのエラー メッセージ）</cell>
+    <cell address="A12" type="text" class="code">&lt;cell address="C12" rule="percent-warning" type="number"&gt;50&lt;/cell&gt;</cell>
+    <cell address="B12" type="text" class="cell">6-6　alert="warning"（注意）</cell>
+    <cell address="C12" rule="percent-warning" type="number">50</cell>
+    <cell address="D12" type="text" class="cell">101 を入れると「続けますか？」と聞かれ、「はい」で入れられる</cell>
+    <cell address="A13" type="text" class="code">&lt;cell address="C13" rule="percent-information" type="number"&gt;50&lt;/cell&gt;</cell>
+    <cell address="B13" type="text" class="cell">6-7　alert="information"（情報）</cell>
+    <cell address="C13" rule="percent-information" type="number">50</cell>
+    <cell address="D13" type="text" class="cell">101 を入れると知らせが出て、「OK」でそのまま入れられる</cell>
+    <cell address="A14" type="text" class="code">&lt;cell address="C14" rule="status-free"&gt;未着手&lt;/cell&gt;</cell>
+    <cell address="B14" type="text" class="cell">6-8　alert="none"（エラー メッセージを出さない）</cell>
+    <cell address="C14" rule="status-free">未着手</cell>
+    <cell address="D14" type="text" class="cell">▼ から「未着手」「対応中」「完了」を選べる。ほかの文字も、何も言われずに入れられる</cell>
   </sheet>
 </component>
