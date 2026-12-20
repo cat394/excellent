@@ -37,23 +37,23 @@
 
     <cell address="A6" colspan="4" class="section">type="path" で渡したパス</cell>
     <cell address="A7" type="text" class="code">path.xml:<br/>  &lt;path-block logo="images/logo.png" /&gt;<br/>path-block.xml:<br/>  &lt;param name="logo" type="path" /&gt;<br/>  &lt;img src="&#123;&#123; logo &#125;&#125;" /&gt;</cell>
-    <cell address="B7" type="text" class="cell">コンポーネントに渡したパスは、渡した側（path.xml）が基準</cell>
+    <cell address="B7" type="text" class="cell">1-1　コンポーネントに渡したパスは、渡した側（path.xml）が基準</cell>
     <cell address="D7" type="text" class="cell">C7に青い長方形（images/logo.png）が表示される</cell>
     <cell address="A8" type="text" class="code">path-block.xml:<br/>  &lt;path-badge logo="&#123;&#123; logo &#125;&#125;" /&gt;<br/>path-badge.xml:<br/>  &lt;param name="logo" type="path" /&gt;<br/>  &lt;img src="&#123;&#123; logo &#125;&#125;" /&gt;</cell>
-    <cell address="B8" type="text" class="cell">受け取ったパスをさらに渡しても、最初に書いた path.xml が基準のまま</cell>
+    <cell address="B8" type="text" class="cell">1-2　受け取ったパスをさらに渡しても、最初に書いた path.xml が基準のまま</cell>
     <cell address="D8" type="text" class="cell">C8に青い長方形が表示される</cell>
     <cell address="A9" type="text" class="code">path-block.xml:<br/>  &lt;path-badge icon="parts/mark.png" /&gt;<br/>path-badge.xml:<br/>  &lt;param name="icon" type="path" /&gt;<br/>  &lt;img src="&#123;&#123; icon &#125;&#125;" /&gt;</cell>
-    <cell address="B9" type="text" class="cell">中のコンポーネントに渡したパスは、渡した側（path-block.xml）が基準</cell>
+    <cell address="B9" type="text" class="cell">1-3　中のコンポーネントに渡したパスは、渡した側（path-block.xml）が基準</cell>
     <cell address="D9" type="text" class="cell">C9にオレンジの丸（components/parts/mark.png）が表示される</cell>
     <cell address="A10" type="text" class="code">path-badge.xml:<br/>  &lt;param name="mark" type="path" value="mark.png" /&gt;<br/>  &lt;img src="&#123;&#123; mark &#125;&#125;" /&gt;</cell>
-    <cell address="B10" type="text" class="cell">&lt;param&gt; の value に書いたパスは、&lt;param&gt; を書いたファイル（path-badge.xml）が基準</cell>
+    <cell address="B10" type="text" class="cell">1-4　&lt;param&gt; の value に書いたパスは、&lt;param&gt; を書いたファイル（path-badge.xml）が基準</cell>
     <cell address="D10" type="text" class="cell">C10にオレンジの丸が表示される</cell>
     <cell address="A11" colspan="4" class="section">&lt;img src&gt; に直接書いたパス</cell>
     <cell address="A12" type="text" class="code">path-block.xml:<br/>  &lt;img src="parts/mark.png" /&gt;</cell>
-    <cell address="B12" type="text" class="cell">コンポーネントに書いたパスは、そのファイル（path-block.xml）が基準</cell>
+    <cell address="B12" type="text" class="cell">1-5　コンポーネントに書いたパスは、そのファイル（path-block.xml）が基準</cell>
     <cell address="D12" type="text" class="cell">C12にオレンジの丸が表示される</cell>
     <cell address="A13" type="text" class="code">path-badge.xml:<br/>  &lt;img src="mark.png" /&gt;</cell>
-    <cell address="B13" type="text" class="cell">中のコンポーネントに書いたパスも、そのファイル（path-badge.xml）が基準</cell>
+    <cell address="B13" type="text" class="cell">1-6　中のコンポーネントに書いたパスも、そのファイル（path-badge.xml）が基準</cell>
     <cell address="D13" type="text" class="cell">C13にオレンジの丸が表示される</cell>
 
     <!-- 結果の列の画像は、ここから下のコンポーネントが置く -->

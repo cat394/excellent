@@ -14,14 +14,14 @@
       <row address="6" height="22"/>
       <row address="7" height="22"/>
       <row address="9" height="24"/>
-      <row address="10" height="43"/>
-      <row address="11" height="43"/>
-      <row address="12" height="43"/>
-      <row address="13" height="43"/>
-      <row address="14" height="43"/>
+      <row address="10" height="45"/>
+      <row address="11" height="45"/>
+      <row address="12" height="45"/>
+      <row address="13" height="45"/>
+      <row address="14" height="45"/>
       <row address="16" height="24"/>
-      <row address="17" height="55"/>
-      <row address="18" height="55"/>
+      <row address="17" height="58"/>
+      <row address="18" height="58"/>
     </head>
 
     <cell address="A1" colspan="6" class="font-bold text-[16px]">5. 表と結合</cell>
@@ -33,12 +33,12 @@
 
     <cell address="A5" colspan="6" class="section">&lt;cell&gt; の結合</cell>
     <cell address="A6" rowspan="2" type="text" class="code">&lt;cell address="C6" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]"&gt;結合&lt;/cell&gt;</cell>
-    <cell address="B6" rowspan="2" type="text" class="cell">右と下に広げて結合する</cell>
+    <cell address="B6" rowspan="2" type="text" class="cell">5-1　右と下に広げて結合する</cell>
     <cell address="C6" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]">結合</cell>
     <cell address="F6" rowspan="2" type="text" class="cell">C6〜D7が1つのセルになり、まん中に「結合」</cell>
     <cell address="A9" colspan="6" class="section">表の中の結合</cell>
     <cell address="A10" rowspan="5" type="text" class="code">&lt;table address="C10" class="border text-center"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;th rowspan="2"&gt;品名&lt;/th&gt;&lt;th colspan="2"&gt;金額&lt;/th&gt;&lt;/tr&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;th&gt;税抜&lt;/th&gt;&lt;th&gt;税込&lt;/th&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;部品A&lt;/td&gt;&lt;td type="number"&gt;1000&lt;/td&gt;&lt;td type="number"&gt;1100&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td rowspan="2"&gt;部品B&lt;/td&gt;&lt;td type="number"&gt;500&lt;/td&gt;&lt;td type="number"&gt;550&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td type="number"&gt;300&lt;/td&gt;&lt;td type="number"&gt;330&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
-    <cell address="B10" rowspan="5" type="text" class="cell">見出しと、列の途中を結合する。広がった分だけ、後ろのセルがずれる</cell>
+    <cell address="B10" rowspan="5" type="text" class="cell">5-2　見出しと、列の途中を結合する。広がった分だけ、後ろのセルがずれる</cell>
     <table address="C10" class="border text-center">
       <tr class="font-bold bg-[#DDEBF7]"><th rowspan="2">品名</th><th colspan="2">金額</th></tr>
       <tr class="font-bold bg-[#DDEBF7]"><th>税抜</th><th>税込</th></tr>
@@ -49,7 +49,7 @@
     <cell address="F10" rowspan="5" type="text" class="cell">C10〜C11の「品名」と、D10〜E10の「金額」が結合される<br/>「税抜」「税込」は D11 と E11 に入る<br/>C13〜C14の「部品B」が結合され、300 と 330 は D14 と E14 に入る</cell>
     <cell address="A16" colspan="6" class="section">表のスタイルが付く順番</cell>
     <cell address="A17" rowspan="2" type="text" class="code">&lt;table address="C17" class="border"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;td&gt;品&lt;/td&gt;&lt;td&gt;数&lt;/td&gt;&lt;td class="bg-[#FFF2CC]"&gt;計&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number"&gt;1&lt;/td&gt;&lt;td type="number"&gt;10&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
-    <cell address="B17" rowspan="2" type="text" class="cell">表全体 → 行 → セル の順に付き、内側が優先</cell>
+    <cell address="B17" rowspan="2" type="text" class="cell">5-3　表全体 → 行 → セル の順に付き、内側が優先</cell>
     <table address="C17" class="border">
       <tr class="font-bold bg-[#DDEBF7]"><td>品</td><td>数</td><td class="bg-[#FFF2CC]">計</td></tr>
       <tr><td>A</td><td type="number">1</td><td type="number">10</td></tr>
