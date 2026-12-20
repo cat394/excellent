@@ -583,7 +583,7 @@ Private Function PeekLine(indent As Long, content As String) As Boolean
             Exit Function
         End If
         lineText = RemoveComment(CStr(m_yamlLines(m_yamlIndex)))
-        content = Trim(lineText)
+        content = TrimWhiteSpace(lineText)
         If lineText = "---" Then
             ' 文書の始まりの印。読むのは1つ目の文書だけなので、2つ目の印はエラーにする
             If m_yamlStarted Then RaiseYamlError m_yamlIndex, "「---」は最初に1回だけ書けます。1つのYAMLに書ける文書は1つだけです。"
@@ -591,6 +591,8 @@ Private Function PeekLine(indent As Long, content As String) As Boolean
         ElseIf content <> "" Then
             m_yamlStarted = True
             indent = Len(lineText) - Len(LTrim(lineText))
+            ' 字下げにはタブを使えない（値の中のタブは、そのまま値になる）
+            If Mid(lineText, indent + 1, 1) = vbTab Then RaiseYamlError m_yamlIndex, "タブは使えません。字下げは半角スペースにしてください。"
             PeekLine = True
             Exit Function
         End If
@@ -672,7 +674,7 @@ Private Function ReadSequence(indent As Long) As Collection
             Exit Do
         End If
 
-        itemContent = Trim(Mid(content, 2))
+        itemContent = TrimWhiteSpace(Mid(content, 2))
         m_yamlIndex = itemLine + 1
         If itemContent = "" Then
             ' 「-」だけの行は、下に深く字下げした「キー: 値」があれば、それを項目にする
@@ -739,14 +741,13 @@ End Function
 Private Function SplitKeyValue(content As String, key As String, value As String, lineIndex As Long) As Boolean
     Dim colonPosition As Long
 
-    If InStr(content, vbTab) > 0 Then RaiseYamlError lineIndex, "タブは使えません。字下げは半角スペースにしてください。"
-
     ' 「:」の後ろは空白か行末でなければならない（10:30 のような値と区別する）
     colonPosition = InStr(content & " ", ": ")
     If colonPosition <= 1 Then RaiseYamlError lineIndex, "「キー: 値」の形になっていません。"
 
-    key = Trim(Left(content, colonPosition - 1))
-    value = Trim(Mid(content, colonPosition + 1))
+    ' 前後のスペースとタブは取り除く。残したいときは引用符で囲む
+    key = TrimWhiteSpace(Left(content, colonPosition - 1))
+    value = TrimWhiteSpace(Mid(content, colonPosition + 1))
     SplitKeyValue = (value <> "")
     value = ReadQuoted(value)
 End Function
@@ -758,46 +759,17 @@ Private Function IsScalarItem(content As String) As Boolean
 End Function
 
 ' "…" か '…' で囲んだ値の引用符を外す。囲んでいなければ、そのまま返す
+' 引用符の中は、書いたとおりの文字にする（\ や '' を、別の文字に置き換えない）
 Private Function ReadQuoted(text As String) As String
     ReadQuoted = text
     If Len(text) >= 2 Then
-        If Left(text, 1) = """" And Right(text, 1) = """" Then
-            ReadQuoted = ReadDoubleQuoted(Mid(text, 2, Len(text) - 2))
-        ElseIf Left(text, 1) = "'" And Right(text, 1) = "'" Then
-            ' '…' の中では、'' が ' 1つになる。\ はそのままの文字
-            ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "''", "'")
+        If (Left(text, 1) = """" Or Left(text, 1) = "'") And Right(text, 1) = Left(text, 1) Then
+            ReadQuoted = Mid(text, 2, Len(text) - 2)
         End If
     End If
 End Function
 
-' "…" の中身を読む。\n は改行、\t はタブ、\" は "、\\ は \ にする
-' YAML のほかの書き方（\r、\u3042 など）は使わないので、書いた文字のままにする
-Private Function ReadDoubleQuoted(text As String) As String
-    Dim index As Long
-    Dim char As String
-    Dim result As String
-
-    index = 1
-    Do While index <= Len(text)
-        char = Mid(text, index, 1)
-        If char <> "\" Then
-            result = result & char
-        Else
-            index = index + 1
-            char = Mid(text, index, 1)
-            Select Case char
-                Case "n": result = result & vbLf
-                Case "t": result = result & vbTab
-                Case """", "\": result = result & char
-                Case Else: result = result & "\" & char    ' ほかの書き方は、そのままの文字にする
-            End Select
-        End If
-        index = index + 1
-    Loop
-    ReadDoubleQuoted = result
-End Function
-
-' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前が空白でない # は残す
+' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前がスペースかタブでない # は残す
 ' 引用符で囲んだ値は、行の先頭か「: 」「- 」の後ろの引用符から始まる（it's の ' は引用符ではない）
 Private Function RemoveComment(lineText As String) As String
     Dim index As Long
@@ -807,25 +779,13 @@ Private Function RemoveComment(lineText As String) As String
     index = 1
     Do While index <= Len(lineText)
         char = Mid(lineText, index, 1)
-        If quote = """" Then
-            If char = "\" Then
-                index = index + 1    ' \" は引用符の終わりではない
-            ElseIf char = quote Then
-                quote = ""
-            End If
-        ElseIf quote = "'" Then
-            If char = quote Then
-                If Mid(lineText, index + 1, 1) = quote Then
-                    index = index + 1    ' '' は ' 1つで、引用符の終わりではない
-                Else
-                    quote = ""
-                End If
-            End If
+        If quote <> "" Then
+            If char = quote Then quote = ""
         ElseIf char = """" Or char = "'" Then
             If IsValueStart(lineText, index) Then quote = char
         ElseIf char = "#" Then
             If index = 1 Then Exit Do
-            If Mid(lineText, index - 1, 1) = " " Then Exit Do
+            If Mid(lineText, index - 1, 1) Like "[ " & vbTab & "]" Then Exit Do
         End If
         index = index + 1
     Loop
