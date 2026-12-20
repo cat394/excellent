@@ -643,8 +643,8 @@ Private Function ReadQuoted(text As String, lineIndex As Long) As String
     End If
 End Function
 
-' "…" の中身を読む。\ の後ろの1文字で、特別な文字を表す
-' 文字の番号で書く \x、\u、\U は使わないので、対応しない（書くと中止する）
+' "…" の中身を読む。\n は改行、\t はタブ、\" は "、\\ は \ にする
+' YAML のほかの書き方（\r、\u3042 など）は使わないので、対応しない（書くと中止する）
 Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
     Dim index As Long
     Dim char As String
@@ -660,11 +660,8 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
             char = Mid(text, index, 1)
             Select Case char
                 Case "n": result = result & vbLf
-                Case "t", vbTab: result = result & vbTab
-                Case "r": result = result & vbCr
-                Case """", "\", "/", " ": result = result & char
-                Case "0", "a", "b", "v", "f", "e"
-                    RaiseYamlError lineIndex, "「\" & char & "」の文字は、Excelのセルに入れられません。"
+                Case "t": result = result & vbTab
+                Case """", "\": result = result & char
                 Case ""
                     RaiseYamlError lineIndex, "「\」の後ろに文字がありません。「\」そのものは「\\」と書いてください。"
                 Case Else
