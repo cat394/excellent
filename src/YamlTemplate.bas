@@ -583,7 +583,7 @@ Private Function PeekLine(indent As Long, content As String) As Boolean
             Exit Function
         End If
         lineText = RemoveComment(CStr(m_yamlLines(m_yamlIndex)))
-        content = Trim(lineText)
+        content = TrimWhiteSpace(lineText)
         If lineText = "---" Then
             ' 文書の始まりの印。読むのは1つ目の文書だけなので、2つ目の印はエラーにする
             If m_yamlStarted Then RaiseYamlError m_yamlIndex, "「---」は最初に1回だけ書けます。1つのYAMLに書ける文書は1つだけです。"
@@ -674,7 +674,7 @@ Private Function ReadSequence(indent As Long) As Collection
             Exit Do
         End If
 
-        itemContent = Trim(Mid(content, 2))
+        itemContent = TrimWhiteSpace(Mid(content, 2))
         m_yamlIndex = itemLine + 1
         If itemContent = "" Then
             ' 「-」だけの行は、下に深く字下げした「キー: 値」があれば、それを項目にする
@@ -745,8 +745,9 @@ Private Function SplitKeyValue(content As String, key As String, value As String
     colonPosition = InStr(content & " ", ": ")
     If colonPosition <= 1 Then RaiseYamlError lineIndex, "「キー: 値」の形になっていません。"
 
-    key = Trim(Left(content, colonPosition - 1))
-    value = Trim(Mid(content, colonPosition + 1))
+    ' 前後のスペースとタブは取り除く。残したいときは引用符で囲む
+    key = TrimWhiteSpace(Left(content, colonPosition - 1))
+    value = TrimWhiteSpace(Mid(content, colonPosition + 1))
     SplitKeyValue = (value <> "")
     value = ReadQuoted(value)
 End Function
@@ -768,7 +769,7 @@ Private Function ReadQuoted(text As String) As String
     End If
 End Function
 
-' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前が空白でない # は残す
+' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前がスペースかタブでない # は残す
 ' 引用符で囲んだ値は、行の先頭か「: 」「- 」の後ろの引用符から始まる（it's の ' は引用符ではない）
 Private Function RemoveComment(lineText As String) As String
     Dim index As Long
@@ -784,7 +785,7 @@ Private Function RemoveComment(lineText As String) As String
             If IsValueStart(lineText, index) Then quote = char
         ElseIf char = "#" Then
             If index = 1 Then Exit Do
-            If Mid(lineText, index - 1, 1) = " " Then Exit Do
+            If Mid(lineText, index - 1, 1) Like "[ " & vbTab & "]" Then Exit Do
         End If
         index = index + 1
     Loop
