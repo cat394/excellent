@@ -8,7 +8,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 ## 使い方
 
-1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-1.1.0.zip`）をダウンロードして展開し、`excellent.xlsm` を開いてマクロを有効にします。
+1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-2.0.0.zip`）をダウンロードして展開し、`excellent.xlsm` を開いてマクロを有効にします。
 2. VBE(Alt+F11)の「ファイル → ファイルのインポート」で、`src` の4つの `.bas`（`Common`、`XmlToBook`、`YamlTemplate`、`Main`）を取り込み、上書き保存します。
 3. ボタンを押して、XMLかYAMLのファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
 
