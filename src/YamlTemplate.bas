@@ -471,7 +471,7 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
 
     Set fragment = Common.ParseXml("<scope>" & text & "</scope>", True)
     If fragment.parseError.errorCode <> 0 Then
-        Err.Raise ERROR_TEMPLATE, , "<head>の<class>と<var>と<rule>を使うために、値を埋め込んだ中身をXMLとして読もうとしましたが、読めませんでした（" & Trim(Replace(fragment.parseError.reason, vbCrLf, "")) & "）"
+        Err.Raise ERROR_TEMPLATE, , "値を埋め込んだ後のXMLを読めません（" & Trim(Replace(fragment.parseError.reason, vbCrLf, "")) & "）"
     End If
 
     For Each element In fragment.selectNodes("//*[@class]")
@@ -640,13 +640,13 @@ Private Function PeekLine(indent As Long, content As String) As Boolean
         content = TrimWhiteSpace(lineText)
         If lineText = "---" Then
             ' 文書の始まりの印。読むのは1つ目の文書だけなので、2つ目の印はエラーにする
-            If m_yamlStarted Then RaiseYamlError m_yamlIndex, "「---」は最初に1回だけ書けます。1つのYAMLに書ける文書は1つだけです。"
+            If m_yamlStarted Then RaiseYamlError m_yamlIndex, "「---」は最初に1回だけ書けます。"
             m_yamlStarted = True
         ElseIf content <> "" Then
             m_yamlStarted = True
             indent = Len(lineText) - Len(LTrim(lineText))
             ' 字下げにはタブを使えない（値の中のタブは、そのまま値になる）
-            If Mid(lineText, indent + 1, 1) = vbTab Then RaiseYamlError m_yamlIndex, "タブは使えません。字下げは半角スペースにしてください。"
+            If Mid(lineText, indent + 1, 1) = vbTab Then RaiseYamlError m_yamlIndex, "字下げにタブは使えません。"
             PeekLine = True
             Exit Function
         End If
@@ -1183,7 +1183,7 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
 
     ' 外側の{{#each}}と同じ名前にすると、外側の値を戻す処理が要るので使えないことにする
     If scope.Exists(itemName) Or scope.Exists(indexName) Or itemName = indexName Then
-        Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}の名前は、外側の{{#each}}で付けた名前や、番号の名前と重ならないようにしてください。"
+        Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}の名前が、外側の名前と重なっています。"
     End If
 
     For Each item In list
