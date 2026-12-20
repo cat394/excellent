@@ -116,6 +116,18 @@ Private Sub TestYaml()
     m_group = "YAML"
     CheckRender "# の後ろはコメント", "{{v}}", "v: a # c", "a"
     CheckRender """ で囲むと # も値になる", "{{v}}", "v: ""a # b""", "a # b"
+    CheckRender "先頭の --- は読み飛ばす", "{{v}}", "# c" & vbLf & "---" & vbLf & "v: a", "a"
+    CheckRenderError "2つ目の --- はエラー", "{{v}}", "v: a" & vbLf & "---", "1回だけ"
+    CheckRender "値の途中の ' は引用符ではない", "{{v}}", "v: it's # c", "it&apos;s"
+    CheckRender "'…' の中の '' は ' 1つ", "{{v}}", "v: 'it''s # c'", "it&apos;s # c"
+    CheckRender "'…' の中の \ はそのまま", "{{v}}", "v: 'C:\work'", "C:\work"
+    CheckRender """…"" の中の \n は改行", "{{v}}", "v: ""a\nb""", "a" & vbLf & "b"
+    CheckRender """…"" の中の \"" と \\", "{{v}}", "v: ""a\"" # \\b"" # c", "a&quot; # \b"
+    CheckRender """…"" の中の使えない \ はそのまま", "{{v}}", "v: ""C:\work\u3042""", "C:\work\u3042"
+    CheckRender """…"" の最後の \ はそのまま", "{{v}}", "v: ""a\""", "a\"
+    CheckRender "キーを ""…"" で囲める", "{{v}}", """v"": a", "a"
+    CheckRender "キーを '…' で囲める", "{{v}}", "'v': a", "a"
+    CheckRender "リストの項目のキーも囲める", "{{#each items as item}}{{item.name}}{{/each}}", "items:" & vbLf & "  - ""name"": a" & vbLf & "    'name2': b", "a"
 End Sub
 
 Private Sub TestColor()

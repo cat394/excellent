@@ -1,6 +1,7 @@
 # テンプレートの機能を確かめるためのデータ
 # CreateXml でこのファイルを選ぶと template.rendered.xml ができるので、template.expected.xml と比べる
 # CreateBook で選ぶと、ブックの「結果」の列と「期待する結果」の列を見比べて確かめられる
+---                                  # 文書の始まりの印（書いても書かなくてもよい）
 template: template.xml
 sheet_title: テンプレート
 
@@ -8,6 +9,10 @@ title: 機能の確認
 company: "A&B <株式会社>"          # & と < はエスケープされて、そのまま表示される
 note: "納期: 2週間 # 予定"           # 「: 」と「 #」を含む値は引用符で囲む
 quoted: 'シングルクォートの値'
+apostrophe: it's # 値の途中の ' は引用符ではないので、ここはコメント
+single_escape: 'It''s # 10%'         # '…' の中では '' が ' 1つ。# も文字のまま
+"quoted_key": キーを引用符で囲んだ値   # キーも "…" か '…' で囲める
+double_escape: "1行目\n2行目 \"引用\" \\"   # "…" の中では \n が改行、\" が "、\\ が \
 
 flag_true: true
 text_no: no                         # boolean ではないので、ふつうの文字

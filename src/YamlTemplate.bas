@@ -551,6 +551,7 @@ Private Function ParseYaml(text As String) As Object
     Dim content As String
     Dim key As String
     Dim value As String
+    Dim started As Boolean
 
     Set data = NewDictionary()
     lines = Split(Replace(text, vbCr, ""), vbLf)
@@ -561,6 +562,9 @@ Private Function ParseYaml(text As String) As Object
 
         If content = "" Then
             ' 空行とコメントだけの行は読み飛ばす
+        ElseIf lineText = "---" Then
+            ' 文書の始まりの印。読むのは1つ目の文書だけなので、2つ目の印はエラーにする
+            If started Then RaiseYamlError lineIndex, "「---」は最初に1回だけ書けます。1つのYAMLに書ける文書は1つだけです。"
         ElseIf content = "-" Or Left(content, 2) = "- " Then
             ' 「- 」で始まる行: リストの新しい項目（字下げはあってもなくてもよい）
             If currentList Is Nothing Then RaiseYamlError lineIndex, "リストの上に「キー:」がありません。"
@@ -590,6 +594,7 @@ Private Function ParseYaml(text As String) As Object
             If currentItem Is Nothing Then RaiseYamlError lineIndex, "字下げが不正です。"
             AddItemValue currentItem, content, lineIndex
         End If
+        If content <> "" Then started = True
     Next
 
     Set ParseYaml = data
@@ -605,7 +610,7 @@ Private Sub AddItemValue(item As Object, content As String, lineIndex As Long)
     item.Add key, value
 End Sub
 
-' 「キー: 値」をキーと値に分ける。値の前後の引用符は外す
+' 「キー: 値」をキーと値に分ける。キーと値の前後の引用符は外す
 ' 「:」の後ろに何も書いていなければFalseを返す（引用符で囲んだ空の値 "" はTrue）
 Private Function SplitKeyValue(content As String, key As String, value As String, lineIndex As Long) As Boolean
     Dim colonPosition As Long
@@ -620,31 +625,97 @@ Private Function SplitKeyValue(content As String, key As String, value As String
     value = Trim(Mid(content, colonPosition + 1))
     SplitKeyValue = (value <> "")
 
-    If Len(value) >= 2 Then
-        If (Left(value, 1) = """" And Right(value, 1) = """") Or (Left(value, 1) = "'" And Right(value, 1) = "'") Then
-            value = Mid(value, 2, Len(value) - 2)
+    ' キーも、値と同じく引用符で囲める
+    key = ReadQuoted(key)
+    value = ReadQuoted(value)
+End Function
+
+' "…" か '…' で囲んだ文字を読み、引用符を外す。囲んでいなければ、そのまま返す
+Private Function ReadQuoted(text As String) As String
+    ReadQuoted = text
+    If Len(text) >= 2 Then
+        If Left(text, 1) = """" And Right(text, 1) = """" Then
+            ReadQuoted = ReadDoubleQuoted(Mid(text, 2, Len(text) - 2))
+        ElseIf Left(text, 1) = "'" And Right(text, 1) = "'" Then
+            ' '…' の中では、'' が ' 1つになる。\ はそのままの文字
+            ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "''", "'")
         End If
     End If
 End Function
 
-' # から行末までのコメントを取り除く。引用符の中の # と、直前が空白でない # は残す
+' "…" の中身を読む。\n は改行、\t はタブ、\" は "、\\ は \ にする
+' YAML のほかの書き方（\r、\u3042 など）は使わないので、書いた文字のままにする
+Private Function ReadDoubleQuoted(text As String) As String
+    Dim index As Long
+    Dim char As String
+    Dim result As String
+
+    index = 1
+    Do While index <= Len(text)
+        char = Mid(text, index, 1)
+        If char <> "\" Then
+            result = result & char
+        Else
+            index = index + 1
+            char = Mid(text, index, 1)
+            Select Case char
+                Case "n": result = result & vbLf
+                Case "t": result = result & vbTab
+                Case """", "\": result = result & char
+                Case Else: result = result & "\" & char    ' ほかの書き方は、そのままの文字にする
+            End Select
+        End If
+        index = index + 1
+    Loop
+    ReadDoubleQuoted = result
+End Function
+
+' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前が空白でない # は残す
+' 引用符で囲んだ値は、行の先頭か「: 」「- 」の後ろの引用符から始まる（it's の ' は引用符ではない）
 Private Function RemoveComment(lineText As String) As String
     Dim index As Long
     Dim char As String
     Dim quote As String
 
-    For index = 1 To Len(lineText)
+    index = 1
+    Do While index <= Len(lineText)
         char = Mid(lineText, index, 1)
-        If quote <> "" Then
-            If char = quote Then quote = ""
+        If quote = """" Then
+            If char = "\" Then
+                index = index + 1    ' \" は引用符の終わりではない
+            ElseIf char = quote Then
+                quote = ""
+            End If
+        ElseIf quote = "'" Then
+            If char = quote Then
+                If Mid(lineText, index + 1, 1) = quote Then
+                    index = index + 1    ' '' は ' 1つで、引用符の終わりではない
+                Else
+                    quote = ""
+                End If
+            End If
         ElseIf char = """" Or char = "'" Then
-            quote = char
+            If IsValueStart(lineText, index) Then quote = char
         ElseIf char = "#" Then
-            If index = 1 Then Exit For
-            If Mid(lineText, index - 1, 1) = " " Then Exit For
+            If index = 1 Then Exit Do
+            If Mid(lineText, index - 1, 1) = " " Then Exit Do
         End If
-    Next
+        index = index + 1
+    Loop
     RemoveComment = RTrim(Left(lineText, index - 1))
+End Function
+
+' index番目の文字が、キーか値の始まりか（行の先頭、または「: 」「- 」の後ろ）
+Private Function IsValueStart(lineText As String, index As Long) As Boolean
+    Dim before As String
+
+    before = Left(lineText, index - 1)
+    If Trim(before) = "" Then
+        IsValueStart = True
+    ElseIf Right(before, 1) = " " Then
+        before = RTrim(before)
+        IsValueStart = (Right(before, 1) = ":" Or Trim(before) = "-")
+    End If
 End Function
 
 Private Sub RaiseYamlError(lineIndex As Long, message As String)

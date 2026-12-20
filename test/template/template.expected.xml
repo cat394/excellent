@@ -6,6 +6,10 @@
     <param name="company" />
     <param name="note" />
     <param name="quoted" />
+    <param name="apostrophe" />
+    <param name="single_escape" />
+    <param name="double_escape" />
+    <param name="quoted_key" />
     <param name="flag_true" type="boolean" />
     <param name="text_no" />
     <param name="flag_false" type="boolean" />
@@ -42,6 +46,11 @@
       <tr><td>エスケープ（&amp; と &lt;）</td><td>A&amp;B &lt;株式会社&gt;</td><td>「A&amp;B &lt;株式会社&gt;」</td></tr>
       <tr><td>引用符の値（「: 」と「 #」を含む）</td><td>納期: 2週間 # 予定</td><td>「納期: 2週間 # 予定」</td></tr>
       <tr><td>シングルクォートの値</td><td>シングルクォートの値</td><td>「シングルクォートの値」</td></tr>
+      <tr><td>値の途中の '（後ろはコメント）</td><td>it&apos;s</td><td>「it's」</td></tr>
+      <tr><td>'…' の中の ''</td><td>It&apos;s # 10%</td><td>「It's # 10%」</td></tr>
+      <tr><td>引用符で囲んだキー</td><td>キーを引用符で囲んだ値</td><td>「キーを引用符で囲んだ値」</td></tr>
+      <tr><td>"…" の中の \n \" \\</td><td>1行目
+2行目 &quot;引用&quot; \</td><td>1行目に「1行目」、2行目に「2行目 "引用" \」（セルの中で改行）</td></tr>
       <tr><td>if（true）</td><td>表示</td><td>「表示」</td></tr>
       <tr><td>if（no という文字）</td><td>表示</td><td>「表示」（no はふつうの文字）</td></tr>
       <tr><td>if（false）</td><td>非表示</td><td>「非表示」</td></tr>
