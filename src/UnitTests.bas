@@ -122,6 +122,7 @@ Private Sub TestYaml()
     CheckRender "'…' の中は書いたとおり（'' は2つのまま）", "{{v}}", "v: 'it''s'", "it&apos;&apos;s"
     CheckRender "'…' の中の "" はただの文字", "{{v}}", "v: 'a ""b"" # c' # d", "a &quot;b&quot; # c"
     CheckRender """…"" の中は書いたとおり（\n は改行にしない）", "{{v}}", "v: ""C:\new\"" # c", "C:\new\"
+    CheckRender """…"" の中の \"" は """, "{{v}}", "v: ""a \""b\"" # c"" # d", "a &quot;b&quot; # c"
     CheckRender """…"" の中の ' はただの文字", "{{v}}", "v: ""it's # c"" # d", "it&apos;s # c"
     CheckRender "値の中のタブはそのまま値になる", "{{v}}", "v: a" & vbTab & "b", "a" & vbTab & "b"
     CheckRender "値の前後のタブは取り除き、タブの後ろの # はコメント", "[{{v}}]", "v: " & vbTab & "a" & vbTab & "# c", "[a]"
