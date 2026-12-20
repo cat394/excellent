@@ -993,7 +993,17 @@ Private Function GetLogSheet() As Worksheet
     If logSheet Is Nothing Then
         Set logSheet = ThisWorkbook.Worksheets.Add(After:=ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count))
         logSheet.Name = LOG_SHEET_NAME
-        logSheet.Range("A1:C1").Value = Array("日時", "内容", "詳細")
+        ' 見出しと列の幅は、テストの結果のシートにそろえる
+        With logSheet
+            .Range("A1:C1").Value = Array("日時", "内容", "詳細")
+            .Range("A1:C1").Font.Bold = True
+            .Range("A1:C1").Interior.Color = RGB(&HDD, &HEB, &HF7)
+            .Columns("A").ColumnWidth = 18
+            .Columns("B").ColumnWidth = 60
+            .Columns("C").ColumnWidth = 80
+            .Columns("A:C").VerticalAlignment = xlTop
+            .Columns("B:C").WrapText = True
+        End With
     End If
     Set GetLogSheet = logSheet
 End Function
