@@ -129,6 +129,10 @@ Private Sub TestYaml()
     CheckRender "|- で複数行の値（# は文字、最後の空行は取り除く）", "{{v}}", "v: |-" & vbLf & "  a # b" & vbLf & "" & vbLf & "  c" & vbLf & "" & vbLf & "w: x", "a # b" & vbLf & vbLf & "c"
     CheckRender "リストの項目でも |- を使える", "{{#each items as item}}{{item.memo}}/{{item.name}}{{/each}}", "items:" & vbLf & "  - memo: |-" & vbLf & "      a" & vbLf & "      b" & vbLf & "    name: A", "a" & vbLf & "b/A"
     CheckRender """|-"" と囲むと、ただの文字", "{{v}}", "v: ""|-""", "|-"
+    CheckRender "リストの項目の中のリスト", "{{#each items as item}}{{item.name}}({{#each item.tags as t}}[{{t}}]{{/each}}){{/each}}", "items:" & vbLf & "  - name: A" & vbLf & "    tags:" & vbLf & "      - 赤" & vbLf & "      - 青" & vbLf & "  - name: B" & vbLf & "    tags:" & vbLf & "      - 緑", "A([赤][青])B([緑])"
+    CheckRender "字下げしたキーはまとまりになる", "{{customer.name}}/{{customer.tel}}/{{v}}", "customer:" & vbLf & "  name: A社" & vbLf & "  tel: 03" & vbLf & "v: x", "A社/03/x"
+    CheckRender "リストの項目の中のまとまり", "{{#each items as item}}{{item.size.w}}x{{item.size.h}};{{/each}}", "items:" & vbLf & "  - name: A" & vbLf & "    size:" & vbLf & "      w: 10" & vbLf & "      h: 20", "10x20;"
+    CheckRenderError "リストの項目のキーの字下げがずれるとエラー", "{{v}}", "items:" & vbLf & "  - name: A" & vbLf & "   price: 1", "3行目"
 End Sub
 
 Private Sub TestColor()

@@ -3,7 +3,7 @@
   <head>
     <import name="price-sheet" src="components/price-sheet.xml" />
 
-    <param name="company" />
+    <param name="company" type="object" />
     <param name="sales_title" />
     <param name="sales_items" type="list" />
     <param name="cost_title" />
@@ -14,6 +14,7 @@
 
   <sheet name="売上">
     <cell address="A1" class="font-bold">A社 売上</cell>
+    <cell address="A2">TEL 03-1234-5678</cell>
     <table address="A3" class="border">
       <tr class="t-head"><th>番号</th><th>品名</th><th>金額</th></tr>
       
@@ -26,6 +27,7 @@
   </sheet>
   <sheet name="経費">
     <cell address="A1" class="font-bold">A社 経費</cell>
+    <cell address="A2">TEL 03-1234-5678</cell>
     <table address="A3" class="border">
       <tr class="t-head"><th>番号</th><th>品名</th><th>金額</th></tr>
       

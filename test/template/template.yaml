@@ -27,10 +27,21 @@ items:
     price: 120
     status: ok
     memo: 青森産
+    tags:                            # 項目の中のリスト
+      - 赤
+      - 甘い
+    size:                            # 項目の中のまとまり（{{ item.size.w }} で使う）
+      w: 8
+      h: 8
 
   - name: バナナ
     price: 80
     status: ng
+    tags:
+      - 黄
+    size:
+      w: 4
+      h: 20
 
 # 字下げなしの「- 」でもリストになる
 sizes:
@@ -44,3 +55,8 @@ fruits:
   - "バナナ: 2本"                    # 「: 」を含む値は引用符で囲む
 
 empty_list:
+
+# 字下げしたキーは、まとまりになる（{{ customer.name }} で使う）
+customer:
+  name: A社
+  tel: 03-1234-5678

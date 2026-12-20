@@ -22,12 +22,21 @@
       <param name="price" type="number" />
       <param name="status" />
       <param name="memo" value="" />
+      <param name="tags" type="list" />
+      <param name="size" type="object">
+        <param name="w" type="number" />
+        <param name="h" type="number" />
+      </param>
     </param>
     <param name="sizes" type="list">
       <param name="label" />
     </param>
     <param name="fruits" type="list" />
     <param name="empty_list" type="list" />
+    <param name="customer" type="object">
+      <param name="name" />
+      <param name="tel" />
+    </param>
 
     <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
     <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
@@ -65,10 +74,13 @@
       <tr><td>each（字下げなしのリスト）</td><td>{{#each sizes as size}}{{ size.label }}{{/each}}</td><td>「SML」</td></tr>
       <tr><td>each（値だけのリスト）</td><td>{{#each fruits as fruit}}[{{ fruit }}]{{/each}}</td><td>「[りんご][バナナ: 2本]」</td></tr>
       <tr><td>each（空のリスト）</td><td>[{{#each empty_list as x}}出ない{{/each}}]</td><td>「[]」</td></tr>
+      <tr><td>まとまり（字下げしたキー）</td><td>{{ customer.name }} / {{ customer.tel }}</td><td>「A社 / 03-1234-5678」</td></tr>
+      <tr><td>リストの項目の中のリスト</td><td>{{#each items as item}}{{ item.name }}（{{#each item.tags as tag}}[{{ tag }}]{{/each}}）{{/each}}</td><td>「りんご（[赤][甘い]）バナナ（[黄]）」</td></tr>
+      <tr><td>リストの項目の中のまとまり</td><td>{{#each items as item}}[{{ item.size.w }}x{{ item.size.h }}]{{/each}}</td><td>「[8x8][4x20]」</td></tr>
     </table>
 
-    <cell address="A23" class="font-bold">each（番号・入れ子・if・値からクラス名）</cell>
-    <table address="A24" class="border">
+    <cell address="A30" class="font-bold">each（番号・入れ子・if・値からクラス名）</cell>
+    <table address="A31" class="border">
       <tr class="font-bold bg-[#DDEBF7]"><th>番号 / 品名</th><th>サイズ（入れ子のeach）</th><th>状態 / 備考（if と値からクラス名）</th></tr>
       {{#each items as item, index}}
       <tr>
@@ -78,9 +90,9 @@
       </tr>
       {{/each}}
     </table>
-    <cell address="A28">期待する結果:</cell>
-    <cell address="A29">・1行目「0: りんご（120円）」「0S 1M 2L」「ok / 青森産」（緑の背景）</cell>
-    <cell address="A30">・2行目「1: バナナ（80円）」「0S 1M 2L」「ng / 備考なし」（赤の背景）</cell>
-    <cell address="A32" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
+    <cell address="A35">期待する結果:</cell>
+    <cell address="A36">・1行目「0: りんご（120円）」「0S 1M 2L」「ok / 青森産」（緑の背景）</cell>
+    <cell address="A37">・2行目「1: バナナ（80円）」「0S 1M 2L」「ng / 備考なし」（赤の背景）</cell>
+    <cell address="A39" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
   </sheet>
 </book>

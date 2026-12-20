@@ -14,6 +14,11 @@
       <param name="price" type="number" />
     </param>
     <param name="tags" type="list" />
+    <param name="address" type="object" />
+    <param name="shop" type="object">
+      <param name="name" />
+      <param name="floor" type="number" />
+    </param>
   </head>
 
   <sheet name="確認">
