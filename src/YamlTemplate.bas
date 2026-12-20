@@ -24,6 +24,7 @@ Option Explicit
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
 '   コンポーネントの<head>の<class>と<var>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
+'   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
@@ -48,6 +49,8 @@ Private m_scopedDefinitions As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
 Private m_componentOutputs As Collection
+' 埋め込み中のファイルのフォルダー（末尾は\）。コンポーネントの属性に書いたパスの基準にする
+Private m_renderingFolder As String
 
 ' 式を計算している間に使う
 Private m_expression As String
@@ -107,7 +110,8 @@ Public Function RenderYaml(yamlPath As String, xmlText As String, templateFolder
     templatePath = XmlToBook.ResolvePath(fso.GetParentFolderName(yamlPath) & "\", data(TEMPLATE_KEY))
     If Not fso.FileExists(templatePath) Then Err.Raise ERROR_TEMPLATE, , "テンプレートが見つかりません: " & templatePath
 
-    xmlText = RenderTemplateFile(templatePath, data)
+    ' YAMLに書いたパスは、YAMLのフォルダーが基準
+    xmlText = RenderTemplateFile(templatePath, data, fso.GetParentFolderName(yamlPath) & "\")
     templateFolder = fso.GetParentFolderName(templatePath) & "\"
     RenderYaml = True
     Exit Function
@@ -120,14 +124,16 @@ End Function
 
 ' <head>にある<param>と値を照らし合わせ、合わないものをログに残す
 ' 値がないものは、<param>のvalueを入れる。<param>が1つもなければ何もしない
-'   <param name="名前" type="string|number|date|boolean|list" value="省略したときの値"/>
+'   <param name="名前" type="string|number|date|boolean|list|path" value="省略したときの値"/>
+'   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
-Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String)
-    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage
+' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
+Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage, valuesFolder, paramFolder
 End Sub
 
 ' paramNodesとvaluesを照らし合わせる。whereは、ログで場所を示す前置き（例: 「items」の1番目の）
-Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String)
+Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
     Dim paramNode As Object
     Dim names As Object
     Dim paramName As String
@@ -145,15 +151,17 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             XmlToBook.LogProblem "<param>にはnameを書いてください。", paramNode.xml
         ElseIf names.Exists(paramName) Then
             XmlToBook.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
-        ElseIf InStr(" string number date boolean list ", " " & paramType & " ") = 0 Then
+        ElseIf InStr(" string number date boolean list path ", " " & paramType & " ") = 0 Then
             names.Add paramName, True
             XmlToBook.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
-            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage
+            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
+            If paramType = "path" And Not IsObject(values(paramName)) Then values(paramName) = ResolvePathValue(valuesFolder, CStr(values(paramName)))
         ElseIf paramType <> "list" And Not IsNull(paramNode.getAttribute("value")) Then
             names.Add paramName, True
             values.Add paramName, CStr(paramNode.getAttribute("value"))
+            If paramType = "path" Then values(paramName) = ResolvePathValue(paramFolder, CStr(values(paramName)))
         Else
             names.Add paramName, True
             XmlToBook.LogProblem where & "「" & paramName & "」" & missingMessage, paramNode.xml
@@ -169,7 +177,7 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
 End Sub
 
 ' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
-Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String)
+Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
     Dim item As Object
     Dim itemNumber As Long
 
@@ -180,7 +188,7 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
             ' 中に<param>がないリストは、項目のキーを照らし合わせない
             For Each item In value
                 itemNumber = itemNumber + 1
-                CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage
+                CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
             Next
         End If
     ElseIf IsObject(value) Then
@@ -199,11 +207,21 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
     End If
 End Sub
 
+' <param type="path">の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
+' すでに場所が決まっている値（C:\… などの絶対パス）は、そのまま使う
+Private Function ResolvePathValue(baseFolder As String, value As String) As String
+    If Trim(value) = "" Then
+        ResolvePathValue = value
+    Else
+        ResolvePathValue = XmlToBook.ResolvePath(baseFolder, Trim(value))
+    End If
+End Function
+
 ' XMLを読み、コンポーネントを展開したXMLの文字列を返す（YAMLの値はないものとして埋め込む）
 ' 進められないときはFalseを返し、理由をreasonに入れる
 Public Function RenderXml(xmlPath As String, xmlText As String, reason As String) As Boolean
     On Error GoTo Failed
-    xmlText = RenderTemplateFile(xmlPath, NewDictionary())
+    xmlText = RenderTemplateFile(xmlPath, NewDictionary(), Left(xmlPath, InStrRev(xmlPath, "\")))
     RenderXml = True
     Exit Function
 
@@ -212,19 +230,21 @@ Failed:
 End Function
 
 ' 一番上のテンプレート(<book>)に値を埋め込む
-Private Function RenderTemplateFile(path As String, data As Object) As String
+' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
+Private Function RenderTemplateFile(path As String, data As Object, valuesFolder As String) As String
     Set m_renderingPaths = NewDictionary()
     Set m_imports = NewDictionary()
     Set m_bookClasses = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentOutputs = Nothing
-    RenderTemplateFile = RenderFile(path, data, "book", "", "がYAMLにありません。")
+    RenderTemplateFile = RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
 ' where と missingMessage は、<param>と照らし合わせたときのログの書き方
 ' コンポーネントは、<component>の<head>を除いた中身に埋め込んで返す
-Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String) As String
+' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
+Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String, valuesFolder As String) As String
     Dim text As String
     Dim xml As Object
     Dim node As Object
@@ -235,12 +255,16 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim hasScope As Boolean
     Dim definitions As Variant
     Dim rendered As String
+    Dim fileFolder As String
+    Dim savedFolder As String
+    Dim imageSource As String
     Dim errorNumber As Long
     Dim errorMessage As String
 
     On Error GoTo Failed
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
 
+    fileFolder = Left(path, InStrRev(path, "\"))
     text = XmlToBook.ReadUtf8(path)
     ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
     Set xml = XmlToBook.ParseXml(text, True)
@@ -250,6 +274,14 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
             Err.Raise ERROR_TEMPLATE, , "コンポーネントをXMLとして読めません（" & xml.parseError.Line & "行目: " & Trim(Replace(xml.parseError.reason, vbCrLf, "")) & "）"
         End If
         If xml.documentElement.nodeName <> "component" Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのファイルは<component>で囲んでください。"
+
+        ' コンポーネントに書いた画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
+        ' {{ }} で始まるもの（渡されたパス）は、渡した側で場所が決まっているのでそのままにする
+        For Each node In xml.selectNodes("//img[@src]")
+            imageSource = Trim(node.getAttribute("src"))
+            If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", XmlToBook.ResolvePath(fileFolder, imageSource)
+        Next
+
         text = ""
         For Each node In xml.documentElement.childNodes
             If node.nodeName <> "head" Then text = text & node.xml
@@ -280,7 +312,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Set savedImports = m_imports
     Set m_imports = NewDictionary()
     If xml.parseError.errorCode = 0 Then
-        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage
+        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage, valuesFolder, fileFolder
         ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
     End If
 
@@ -288,7 +320,10 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     If hasScope Then Set m_componentOutputs = New Collection Else Set m_componentOutputs = Nothing
 
     m_renderingPaths.Add LCase(path), True
+    savedFolder = m_renderingFolder
+    m_renderingFolder = fileFolder
     rendered = Render(text, data)
+    m_renderingFolder = savedFolder
     If hasScope Then rendered = ApplyScope(rendered, classes, variables, m_componentOutputs)
     RenderFile = rendered
     m_renderingPaths.Remove LCase(path)
@@ -483,7 +518,8 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
         End If
     Next
 
-    RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。")
+    ' 属性に書いたパスは、このタグを書いたファイルが基準
+    RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder)
 End Function
 
 ' 前後の空白・タブ・改行を取り除く
@@ -658,6 +694,7 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_bookClasses = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentOutputs = Nothing
+    m_renderingFolder = ""
     RenderText = Render(RemoveComments(template), ParseYaml(yamlText))
 End Function
 

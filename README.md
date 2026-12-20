@@ -283,7 +283,7 @@ items:
 | 属性 | 説明 |
 |---|---|
 | `name`(必須) | YAMLのキー |
-| `type` | `string`（省略時）/ `number` / `date` / `boolean`（true・false・yes・no）/ `list` |
+| `type` | `string`（省略時）/ `number` / `date` / `boolean`（true・false・yes・no）/ `list` / `path`（ファイルの場所。[パスの基準](#パスの基準)） |
 | `value` | 省略したときの値。書くとYAMLで省略できます |
 
 - 合わないものはログに残し、ブックは作ります。
@@ -325,6 +325,36 @@ items:
 - 計算した値を渡したいときは、元の値を渡して、コンポーネントの中で計算します（`index="{{ i }}"` を渡して、中で `{{ index + 1 }}`）。
 - 中で使えるのは、属性で渡した値だけです。コンポーネントの中で、さらにコンポーネントも使えます。
 - コンポーネントの `<head>` の `<class>` と `<var>` は、そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます。中で使ったコンポーネントには届きません。
+
+### パスの基準
+
+パスは、**それを書いたファイルのフォルダー**が基準です。コンポーネントをどこから使っても、書いたときの場所のまま読みます。
+
+| 書く場所 | 基準 |
+|---|---|
+| `<import src>` | `<import>` を書いたファイル |
+| `<img src>` | `<img>` を書いたファイル（コンポーネントの中なら、そのコンポーネントのファイル） |
+| YAML の `template` | YAML のファイル |
+| `<param type="path">` の値 | 値を書いたファイル（YAMLの値は YAML、`value` は `<param>` を書いたファイル） |
+
+コンポーネントに画像のパスを渡すときは、受け取る `<param>` に `type="path"` を書きます。渡した側のファイルを基準にした場所に直してから、コンポーネントに渡します。
+
+```xml
+<!-- root/template.xml -->
+<company-header logo="images/logo.png" />          <!-- root/images/logo.png -->
+
+<!-- root/components/others/company-header.xml -->
+<component>
+  <head>
+    <param name="logo" type="path" />
+  </head>
+  <img address="B2" src="{{ logo }}" />               <!-- root/images/logo.png -->
+  <img address="E2" src="stamp.png" />                <!-- root/components/others/stamp.png -->
+</component>
+```
+
+> [!IMPORTANT]
+> `type="path"` を書かずにパスを渡すと、ただの文字として渡ります。その `<img>` は、一番上のテンプレートのフォルダーを基準に探します。
 
 ---
 
@@ -368,7 +398,7 @@ CheckEqual "#FF0000 は赤", XmlToBook.ConvertColor("[#FF0000]"), RGB(255, 0, 0)
 
 - XMLとYAMLはUTF-8で保存します。
 - `&nbsp;` と `<br>` はそのまま使えます。そのほかの文字参照は `&#169;` のように番号で書きます。
-- `src`（画像、テンプレート、コンポーネント）は、それを書いたファイルのフォルダーが基準です。画像だけは、一番上のテンプレートのフォルダーが基準です。
+- パス（画像、テンプレート、コンポーネント）は、それを書いたファイルのフォルダーが基準です（[パスの基準](#パスの基準)）。
 
 > [!CAUTION]
 > 保存先に同じ名前のファイルがあるときは、上書きするか確認します。同じ名前のブックを開いているときは中止します。
