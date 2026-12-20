@@ -316,6 +316,8 @@ End Sub
 ' 結果を1行書く
 Private Sub AddResult(testName As String, check As String, status As String, detail As String)
     With m_sheet.Rows(m_row)
+        ' 確かめることと詳細は、= で始まっても数式にしない（例: 「=@ が1つだとエラー」）
+        .Cells(1, 2).NumberFormat = "@"
         .Cells(1, 4).NumberFormat = "@"
         .Cells(1, 1).Value = testName
         .Cells(1, 2).Value = check
