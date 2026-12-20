@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book.xml の「入力規則」のシート。使う <rule> は book.xml の <head> に書いている（<rule> はコンポーネントには書けない） -->
+<!-- このファイルは、書き方の列と結果の列がずれないように、同じ XML から作っている。直すときは、書き方の列も同じように直す -->
+<component>
+  <sheet name="6.入力規則">
+    <head>
+      <column address="A" width="49"/>
+      <column address="B" width="28"/>
+      <column address="C" width="18"/>
+      <column address="D" width="39"/>
+      <row address="5" height="18"/>
+      <row address="6" height="33"/>
+      <row address="7" height="33"/>
+      <row address="8" height="33"/>
+      <row address="9" height="33"/>
+      <row address="10" height="33"/>
+    </head>
+
+    <cell address="A1" colspan="4" class="font-bold text-[12pt]">6. 入力規則</cell>
+    <cell address="A2" colspan="4" class="wrap">&lt;rule&gt; と rule 属性（入力規則）を確かめる。&lt;rule&gt; は book.xml の &lt;head&gt; に書いている（status、percent、positive、due）。結果の列のセルに、期待する結果の値を入れてみる</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
+
+    <cell address="A5" colspan="4" class="section">rule 属性</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6" rule="status"&gt;未着手&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">6-1　type="list" の &lt;option&gt; から選ぶ</cell>
+    <cell address="C6" rule="status">未着手</cell>
+    <cell address="D6" type="text" class="cell">セルを選ぶと▼が出て、「未着手」「対応中」「完了」から選べる。ほかの文字を入れると止まる</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" rule="percent" type="number"&gt;50&lt;/cell&gt;</cell>
+    <cell address="B7" type="text" class="cell">6-2　min と max の間の数値</cell>
+    <cell address="C7" rule="percent" type="number">50</cell>
+    <cell address="D7" type="text" class="cell">0〜100 の数値は入れられる。101、-1、文字を入れると止まる</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8" rule="positive" type="number"&gt;0&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="cell">6-3　min だけ書くと、それ以上の数値</cell>
+    <cell address="C8" rule="positive" type="number">0</cell>
+    <cell address="D8" type="text" class="cell">0 以上の数値は入れられる。-1 を入れると止まる</cell>
+    <cell address="A9" type="text" class="code">&lt;cell address="C9" rule="due" type="date" format="yyyy/m/d"&gt;2026-04-01&lt;/cell&gt;</cell>
+    <cell address="B9" type="text" class="cell">6-4　min と max の間の日付</cell>
+    <cell address="C9" rule="due" type="date" format="yyyy/m/d">2026-04-01</cell>
+    <cell address="D9" type="text" class="cell">2026/1/1〜2026/12/31 の日付は入れられる。2027/1/1 を入れると止まる</cell>
+    <cell address="A10" type="text" class="code">&lt;table address="C10"&gt;&lt;tr&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B10" type="text" class="cell">6-5　表のセルに付ける</cell>
+    <table address="C10"><tr><td rule="status">完了</td></tr></table>
+    <cell address="D10" type="text" class="cell">6-1 と同じく、「未着手」「対応中」「完了」から選べる</cell>
+  </sheet>
+</component>

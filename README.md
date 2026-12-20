@@ -55,9 +55,9 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<sheet>` | `name`(必須) | シート |
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
-| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class` | 1つのセル。`<br/>` で改行 |
+| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 1つのセル。`<br/>` で改行 |
 | `<table>` / `<tr>` | `address` / `class` | 表。中に `<tr>` を直接書きます |
-| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class` | 表のセル |
+| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 表のセル |
 | `<a>` | `href`(必須) | セルの中に書くリンク（URL、`mailto:`、`#'シート名'!A1`） |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
 
@@ -106,6 +106,39 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 - `<var>` の名前は `--` で始めます。`bg-[…]`、`text-[…]`、`border-[…]` の中で `[--名前]` と書いて使います。
 - 定義していない名前を使ったときは、ログに残します。
 - コンポーネントで、使う人が値を変えられる変数にするときは `default` を書きます（[テーマの色を変えられるようにする](#テーマの色を変えられるようにするvar-の-default)）。
+
+### 入力規則（rule）
+
+`<book>` の `<head>` に、Excel の「データの入力規則」を `<rule>` で定義します。セルには `rule="名前"` で付けます。
+
+```xml
+<book>
+  <head>
+    <rule name="status" type="list">
+      <option>未着手</option>
+      <option>対応中</option>
+      <option>完了</option>
+    </rule>
+    <rule name="percent" type="number" min="0" max="100" />
+    <rule name="due" type="date" min="2026-01-01" />
+  </head>
+  …
+  <td rule="status">未着手</td>
+  <td rule="percent" type="number">50</td>
+```
+
+| type | 書き方 | 入れられる値 |
+|---|---|---|
+| `list` | 子に `<option>` を並べる | `<option>` のどれか。セルを選ぶと ▼ から選べます |
+| `number` | `min`、`max` | その間の数値。片方だけ書くと、`min` 以上か `max` 以下 |
+| `date` | `min`、`max`（`2026-01-01`） | その間の日付。片方だけ書くと、`min` 以降か `max` 以前 |
+
+- 合わない値を入れると、Excel が止めます。
+- `<option>` にはスペースを含められます。カンマは使えません（Excel の「元の値」と同じく、カンマでつないで渡すため）。つないだ長さは255文字までです。
+- YAML のリストから選ぶ項目を作れます（`{{#each statuses as s}}<option>{{ s }}</option>{{/each}}`）。
+- `rule` は `<cell>`、`<th>`、`<td>` に書きます。
+- `<rule>` は `<book>` の `<head>` にだけ書けます。コンポーネントの中のセルでも、`rule="名前"` で使えます。
+- 書き方に誤りがある `<rule>` は使わずに、ログに残します。定義していない名前を使ったときも、ログに残します。
 
 ---
 
