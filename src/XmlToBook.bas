@@ -1,6 +1,9 @@
 Attribute VB_Name = "XmlToBook"
 Option Explicit
 
+' このマクロのバージョン（CHANGELOG.md と合わせる）
+Public Const EXCELLENT_VERSION As String = "1.0.0"
+
 Private Const POINTS_PER_PIXEL As Double = 0.75
 Private Const LOG_SHEET_NAME As String = "ログ"
 Private Const MAX_COLUMN_WIDTH As Double = 255
@@ -915,7 +918,7 @@ End Function
 Public Sub StartLog(sourcePath As String)
     m_problemCount = 0
     Set m_problems = New Collection
-    WriteLog "開始", sourcePath
+    WriteLog "開始（excellent " & EXCELLENT_VERSION & "）", sourcePath
 End Sub
 
 ' 中止したことを記録して、ユーザーに知らせる（YamlTemplateモジュールからも使う）
