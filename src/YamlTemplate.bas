@@ -683,11 +683,11 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
 
             If digits > 0 Then
                 hexText = Mid(text, index + 1, digits)
-                If Len(hexText) < digits Or Not IsHexText(hexText) Then
+                code = HexValue(hexText)
+                If Len(hexText) < digits Or code < 0 Then
                     RaiseYamlError lineIndex, "「\" & char & "」の後ろには、16進数を" & digits & "桁書いてください。"
                 End If
-                code = CLng("&H" & hexText & "&")
-                If code < 0 Or code > &H10FFFF Or (code >= &HD800& And code <= &HDFFF&) Then
+                If code > &H10FFFF Or (code >= &HD800& And code <= &HDFFF&) Then
                     RaiseYamlError lineIndex, "「\" & char & hexText & "」は文字の番号として使えません。"
                 ElseIf code < 32 And code <> 9 And code <> 10 And code <> 13 Then
                     RaiseYamlError lineIndex, "「\" & char & hexText & "」の文字は、Excelのセルに入れられません。"
@@ -706,14 +706,22 @@ Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
     ReadDoubleQuoted = result
 End Function
 
-' 16進数の数字だけでできているか
-Private Function IsHexText(text As String) As Boolean
+' 16進数の文字を数値にする。16進数でない文字があれば -1 を返す
+' 文字の番号の上限（10FFFF）を超えたら、そこで計算をやめる（Long があふれないように）
+Private Function HexValue(text As String) As Long
     Dim index As Long
+    Dim digit As Long
+    Dim value As Long
 
     For index = 1 To Len(text)
-        If Not Mid(text, index, 1) Like "[0-9A-Fa-f]" Then Exit Function
+        digit = InStr("0123456789ABCDEF", UCase(Mid(text, index, 1))) - 1
+        If digit < 0 Then
+            HexValue = -1
+            Exit Function
+        End If
+        If value <= &H10FFFF Then value = value * 16 + digit
     Next
-    IsHexText = True
+    HexValue = value
 End Function
 
 ' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前が空白でない # は残す
