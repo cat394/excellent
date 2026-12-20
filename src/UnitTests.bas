@@ -116,6 +116,16 @@ Private Sub TestYaml()
     m_group = "YAML"
     CheckRender "# の後ろはコメント", "{{v}}", "v: a # c", "a"
     CheckRender """ で囲むと # も値になる", "{{v}}", "v: ""a # b""", "a # b"
+    CheckRender "先頭の --- は読み飛ばす", "{{v}}", "# c" & vbLf & "---" & vbLf & "v: a", "a"
+    CheckRenderError "2つ目の --- はエラー", "{{v}}", "v: a" & vbLf & "---", "1回だけ"
+    CheckRender "値の途中の ' は引用符ではない", "{{v}}", "v: it's # c", "it&apos;s"
+    CheckRender "'…' の中の '' は ' 1つ", "{{v}}", "v: 'it''s # c'", "it&apos;s # c"
+    CheckRender "'…' の中の \ はそのまま", "{{v}}", "v: 'C:\work'", "C:\work"
+    CheckRender """…"" の中の \n は改行", "{{v}}", "v: ""a\nb""", "a" & vbLf & "b"
+    CheckRender """…"" の中の \"" と \\", "{{v}}", "v: ""a\"" # \\b"" # c", "a&quot; # \b"
+    CheckRender """…"" の中の \u", "{{v}}", "v: ""\u3042\x41""", "あA"
+    CheckRenderError """…"" の中の使えない \ はエラー", "{{v}}", "v: ""C:\work""", "使えません"
+    CheckRenderError """…"" の中の \0 はエラー", "{{v}}", "v: ""a\0""", "入れられません"
 End Sub
 
 Private Sub TestColor()

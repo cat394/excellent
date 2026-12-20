@@ -551,6 +551,7 @@ Private Function ParseYaml(text As String) As Object
     Dim content As String
     Dim key As String
     Dim value As String
+    Dim started As Boolean
 
     Set data = NewDictionary()
     lines = Split(Replace(text, vbCr, ""), vbLf)
@@ -561,6 +562,9 @@ Private Function ParseYaml(text As String) As Object
 
         If content = "" Then
             ' 空行とコメントだけの行は読み飛ばす
+        ElseIf lineText = "---" Then
+            ' 文書の始まりの印。読むのは1つ目の文書だけなので、2つ目の印はエラーにする
+            If started Then RaiseYamlError lineIndex, "「---」は最初に1回だけ書けます。1つのYAMLに書ける文書は1つだけです。"
         ElseIf content = "-" Or Left(content, 2) = "- " Then
             ' 「- 」で始まる行: リストの新しい項目（字下げはあってもなくてもよい）
             If currentList Is Nothing Then RaiseYamlError lineIndex, "リストの上に「キー:」がありません。"
@@ -590,6 +594,7 @@ Private Function ParseYaml(text As String) As Object
             If currentItem Is Nothing Then RaiseYamlError lineIndex, "字下げが不正です。"
             AddItemValue currentItem, content, lineIndex
         End If
+        If content <> "" Then started = True
     Next
 
     Set ParseYaml = data
@@ -621,30 +626,134 @@ Private Function SplitKeyValue(content As String, key As String, value As String
     SplitKeyValue = (value <> "")
 
     If Len(value) >= 2 Then
-        If (Left(value, 1) = """" And Right(value, 1) = """") Or (Left(value, 1) = "'" And Right(value, 1) = "'") Then
-            value = Mid(value, 2, Len(value) - 2)
+        If Left(value, 1) = """" And Right(value, 1) = """" Then
+            value = ReadDoubleQuoted(Mid(value, 2, Len(value) - 2), lineIndex)
+        ElseIf Left(value, 1) = "'" And Right(value, 1) = "'" Then
+            ' '…' の中では、'' が ' 1つになる。\ はそのままの文字
+            value = Replace(Mid(value, 2, Len(value) - 2), "''", "'")
         End If
     End If
 End Function
 
-' # から行末までのコメントを取り除く。引用符の中の # と、直前が空白でない # は残す
+' "…" の中身を読む。\ の後ろの文字（\x、\u、\U は続く16進数）で、特別な文字を表す
+Private Function ReadDoubleQuoted(text As String, lineIndex As Long) As String
+    Dim index As Long
+    Dim char As String
+    Dim digits As Long
+    Dim hexText As String
+    Dim code As Long
+    Dim result As String
+
+    index = 1
+    Do While index <= Len(text)
+        char = Mid(text, index, 1)
+        If char <> "\" Then
+            result = result & char
+        Else
+            index = index + 1
+            char = Mid(text, index, 1)
+            digits = 0
+            Select Case char
+                Case "n": result = result & vbLf
+                Case "t", vbTab: result = result & vbTab
+                Case "r": result = result & vbCr
+                Case """", "\", "/", " ": result = result & char
+                Case "_": result = result & ChrW(&HA0)    ' 改行しないスペース
+                Case "N": result = result & ChrW(&H85)
+                Case "L": result = result & ChrW(&H2028)
+                Case "P": result = result & ChrW(&H2029)
+                Case "x": digits = 2
+                Case "u": digits = 4
+                Case "U": digits = 8
+                Case "0", "a", "b", "v", "f", "e"
+                    RaiseYamlError lineIndex, "「\" & char & "」の文字は、Excelのセルに入れられません。"
+                Case ""
+                    RaiseYamlError lineIndex, "「\」の後ろに文字がありません。「\」そのものは「\\」と書いてください。"
+                Case Else
+                    RaiseYamlError lineIndex, "「\" & char & "」は使えません。「\」そのものは「\\」と書いてください。"
+            End Select
+
+            If digits > 0 Then
+                hexText = Mid(text, index + 1, digits)
+                If Len(hexText) < digits Or Not IsHexText(hexText) Then
+                    RaiseYamlError lineIndex, "「\" & char & "」の後ろには、16進数を" & digits & "桁書いてください。"
+                End If
+                code = CLng("&H" & hexText & "&")
+                If code < 0 Or code > &H10FFFF Or (code >= &HD800& And code <= &HDFFF&) Then
+                    RaiseYamlError lineIndex, "「\" & char & hexText & "」は文字の番号として使えません。"
+                ElseIf code < 32 And code <> 9 And code <> 10 And code <> 13 Then
+                    RaiseYamlError lineIndex, "「\" & char & hexText & "」の文字は、Excelのセルに入れられません。"
+                ElseIf code > &HFFFF& Then
+                    ' VBAの1文字は16ビットなので、2文字に分けて表す（サロゲートペア）
+                    code = code - &H10000
+                    result = result & ChrW(&HD800& + code \ &H400&) & ChrW(&HDC00& + (code Mod &H400&))
+                Else
+                    result = result & ChrW(code)
+                End If
+                index = index + digits
+            End If
+        End If
+        index = index + 1
+    Loop
+    ReadDoubleQuoted = result
+End Function
+
+' 16進数の数字だけでできているか
+Private Function IsHexText(text As String) As Boolean
+    Dim index As Long
+
+    For index = 1 To Len(text)
+        If Not Mid(text, index, 1) Like "[0-9A-Fa-f]" Then Exit Function
+    Next
+    IsHexText = True
+End Function
+
+' # から行末までのコメントを取り除く。引用符で囲んだ値の中の # と、直前が空白でない # は残す
+' 引用符で囲んだ値は、行の先頭か「: 」「- 」の後ろの引用符から始まる（it's の ' は引用符ではない）
 Private Function RemoveComment(lineText As String) As String
     Dim index As Long
     Dim char As String
     Dim quote As String
 
-    For index = 1 To Len(lineText)
+    index = 1
+    Do While index <= Len(lineText)
         char = Mid(lineText, index, 1)
-        If quote <> "" Then
-            If char = quote Then quote = ""
+        If quote = """" Then
+            If char = "\" Then
+                index = index + 1    ' \" は引用符の終わりではない
+            ElseIf char = quote Then
+                quote = ""
+            End If
+        ElseIf quote = "'" Then
+            If char = quote Then
+                If Mid(lineText, index + 1, 1) = quote Then
+                    index = index + 1    ' '' は ' 1つで、引用符の終わりではない
+                Else
+                    quote = ""
+                End If
+            End If
         ElseIf char = """" Or char = "'" Then
-            quote = char
+            If IsValueStart(lineText, index) Then quote = char
         ElseIf char = "#" Then
-            If index = 1 Then Exit For
-            If Mid(lineText, index - 1, 1) = " " Then Exit For
+            If index = 1 Then Exit Do
+            If Mid(lineText, index - 1, 1) = " " Then Exit Do
         End If
-    Next
+        index = index + 1
+    Loop
     RemoveComment = RTrim(Left(lineText, index - 1))
+End Function
+
+' index番目の文字が、キーか値の始まりか（行の先頭、または「: 」「- 」の後ろ）
+Private Function IsValueStart(lineText As String, index As Long) As Boolean
+    Dim before As String
+
+    before = Left(lineText, index - 1)
+    If Trim(before) = "" Then
+        IsValueStart = True
+    ElseIf Right(before, 1) = " " Then
+        before = RTrim(before)
+        IsValueStart = (Right(before, 1) = ":" Or Trim(before) = "-")
+    End If
 End Function
 
 Private Sub RaiseYamlError(lineIndex As Long, message As String)
