@@ -62,6 +62,15 @@ Private m_calculationFailed As Boolean
 ' and / or の右側を、結果が決まっているので計算せずに読み飛ばしているとき 1 以上（ログも残さない）
 Private m_skipDepth As Long
 
+' YAMLを読んでいる間に使う。m_yamlIndex は次に読む行
+Private m_yamlLines As Variant
+Private m_yamlIndex As Long
+Private m_yamlStarted As Boolean    ' 「---」か値の行を、もう読んだか
+' 「- キー: 値」の行（m_itemLine）は、「- 」の後ろの深さと中身で読む
+Private m_itemLine As Long
+Private m_itemIndent As Long
+Private m_itemContent As String
+
 ' YAMLを読み、templateで指定したテンプレートに値を埋め込んだXMLの文字列を返す
 ' templateFolderには、テンプレートのフォルダー（画像の場所の基準）を入れる
 ' 進められないときはFalseを返し、理由をreasonに入れる
@@ -95,7 +104,7 @@ End Function
 
 ' <head>にある<param>と値を照らし合わせ、合わないものをログに残す
 ' 値がないものは、<param>のvalueを入れる。<param>が1つもなければ何もしない
-'   <param name="名前" type="string|number|date|boolean|list|path" value="省略したときの値"/>
+'   <param name="名前" type="string|number|date|boolean|list|object|path" value="省略したときの値"/>
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
 ' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
@@ -122,7 +131,7 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Common.LogProblem "<param>にはnameを書いてください。", paramNode.xml
         ElseIf names.Exists(paramName) Then
             Common.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
-        ElseIf InStr(" string number date boolean list path ", " " & paramType & " ") = 0 Then
+        ElseIf InStr(" string number date boolean list object path ", " " & paramType & " ") = 0 Then
             names.Add paramName, True
             Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
@@ -151,9 +160,10 @@ End Sub
 Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
     Dim item As Object
     Dim itemNumber As Long
+    Dim map As Object
 
     If paramType = "list" Then
-        If Not IsObject(value) Then
+        If TypeName(value) <> "Collection" Then
             Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
         ElseIf paramNode.selectNodes("param").Length > 0 Then
             ' 中に<param>がないリストは、項目のキーを照らし合わせない
@@ -161,6 +171,15 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
                 itemNumber = itemNumber + 1
                 CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
             Next
+        End If
+    ElseIf paramType = "object" Then
+        ' 中に<param>がないまとまりは、キーを照らし合わせない
+        If TypeName(value) <> "Dictionary" Then
+            Common.LogProblem where & "「" & paramName & "」は、下の行に字下げして「キー: 値」で書いてください。", ""
+        ElseIf paramNode.selectNodes("param").Length > 0 Then
+            ' CheckValues は Object で受け取るので、Object の変数に入れて渡す
+            Set map = value
+            CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
         End If
     ElseIf IsObject(value) Then
         Common.LogProblem where & "「" & paramName & "」はリストではなく、「" & paramName & ": 値」と書いてください。", ""
@@ -540,83 +559,142 @@ End Function
 
 ' ---------------------------------------------------------------- YAML
 
-' YAMLを読み、キーと値のDictionaryを返す。リストはDictionaryのCollectionにする
+' YAMLを読み、キーと値のDictionaryを返す
+' 値は、文字、リスト（Collection）、「キー: 値」のまとまり（Dictionary）のどれか。字下げの深さで入れ子にする
 Private Function ParseYaml(text As String) As Object
-    Dim data As Object
-    Dim currentList As Collection
-    Dim currentItem As Object
-    Dim lines As Variant
-    Dim lineIndex As Long
-    Dim lineText As String
-    Dim content As String
-    Dim key As String
-    Dim value As String
-    Dim started As Boolean
-
-    Set data = NewDictionary()
-    lines = Split(Replace(text, vbCr, ""), vbLf)
-
-    For lineIndex = 0 To UBound(lines)
-        lineText = RemoveComment(CStr(lines(lineIndex)))
-        content = Trim(lineText)
-
-        If content = "" Then
-            ' 空行とコメントだけの行は読み飛ばす
-        ElseIf lineText = "---" Then
-            ' 文書の始まりの印。読むのは1つ目の文書だけなので、2つ目の印はエラーにする
-            If started Then RaiseYamlError lineIndex, "「---」は最初に1回だけ書けます。1つのYAMLに書ける文書は1つだけです。"
-        ElseIf content = "-" Or Left(content, 2) = "- " Then
-            ' 「- 」で始まる行: リストの新しい項目（字下げはあってもなくてもよい）
-            If currentList Is Nothing Then RaiseYamlError lineIndex, "リストの上に「キー:」がありません。"
-            content = Trim(Mid(content, 2))
-            If IsScalarItem(content) Then
-                ' 「- りんご」のような、キーのない項目
-                currentList.Add ReadQuoted(content)
-                Set currentItem = Nothing
-            Else
-                Set currentItem = NewDictionary()
-                currentList.Add currentItem
-                If content <> "" Then AddItemValue currentItem, content, lines, lineIndex, Len(lineText) - Len(content)
-            End If
-        ElseIf Left(content, 1) = "-" Then
-            RaiseYamlError lineIndex, "リストの「-」の後ろには半角スペースが必要です。"
-        ElseIf Left(lineText, 1) <> " " Then
-            ' 字下げなし: 一番上のキー
-            ' 値を書いていないキーは、この下にリストが続く
-            If SplitKeyValue(content, key, value, lineIndex) Then
-                Set currentList = Nothing
-            Else
-                Set currentList = New Collection
-            End If
-            If data.Exists(key) Then RaiseYamlError lineIndex, "キー「" & key & "」が2回あります。"
-            If currentList Is Nothing Then
-                If IsBlockStart(content, value) Then value = ReadBlockValue(lines, lineIndex, 0)
-                data.Add key, value
-            Else
-                data.Add key, currentList
-            End If
-            Set currentItem = Nothing
-        Else
-            ' 字下げあり: 項目の続きのキー
-            If currentItem Is Nothing Then RaiseYamlError lineIndex, "字下げが不正です。"
-            AddItemValue currentItem, content, lines, lineIndex, Len(lineText) - Len(content)
-        End If
-        If content <> "" Then started = True
-    Next
-
-    Set ParseYaml = data
+    m_yamlLines = Split(Replace(text, vbCr, ""), vbLf)
+    m_yamlIndex = 0
+    m_yamlStarted = False
+    m_itemLine = -1
+    Set ParseYaml = ReadMapping(0)
 End Function
 
-' リストの項目に「キー: 値」を加える。keyIndent はキーの前の字下げの深さ
-Private Sub AddItemValue(item As Object, content As String, lines As Variant, lineIndex As Long, keyIndent As Long)
+' 次の値の行を探し、字下げの深さと中身を返す。なければFalseを返す
+' 空行とコメントだけの行は読み飛ばす。次に読む行（m_yamlIndex）は、見つけた行にする
+Private Function PeekLine(indent As Long, content As String) As Boolean
+    Dim lineText As String
+
+    Do While m_yamlIndex <= UBound(m_yamlLines)
+        If m_yamlIndex = m_itemLine Then
+            ' 「- キー: 値」の行は、「- 」の後ろからを読む
+            indent = m_itemIndent
+            content = m_itemContent
+            PeekLine = True
+            Exit Function
+        End If
+        lineText = RemoveComment(CStr(m_yamlLines(m_yamlIndex)))
+        content = Trim(lineText)
+        If lineText = "---" Then
+            ' 文書の始まりの印。読むのは1つ目の文書だけなので、2つ目の印はエラーにする
+            If m_yamlStarted Then RaiseYamlError m_yamlIndex, "「---」は最初に1回だけ書けます。1つのYAMLに書ける文書は1つだけです。"
+            m_yamlStarted = True
+        ElseIf content <> "" Then
+            m_yamlStarted = True
+            indent = Len(lineText) - Len(LTrim(lineText))
+            PeekLine = True
+            Exit Function
+        End If
+        m_yamlIndex = m_yamlIndex + 1
+    Loop
+End Function
+
+' indent の深さに並んだ「キー: 値」を読む。浅い行が来たら終わる
+Private Function ReadMapping(indent As Long) As Object
+    Dim map As Object
+    Dim lineIndent As Long
+    Dim content As String
+    Dim keyLine As Long
     Dim key As String
     Dim value As String
 
-    SplitKeyValue content, key, value, lineIndex
-    If item.Exists(key) Then RaiseYamlError lineIndex, "キー「" & key & "」が2回あります。"
-    If IsBlockStart(content, value) Then value = ReadBlockValue(lines, lineIndex, keyIndent)
-    item.Add key, value
-End Sub
+    Set map = NewDictionary()
+    Do While PeekLine(lineIndent, content)
+        If lineIndent < indent Then Exit Do
+        keyLine = m_yamlIndex
+        If lineIndent > indent Then RaiseYamlError keyLine, "字下げが不正です。"
+        If content = "-" Or Left(content, 2) = "- " Then RaiseYamlError keyLine, "リストの上に「キー:」がありません。"
+        If Left(content, 1) = "-" Then RaiseYamlError keyLine, "リストの「-」の後ろには半角スペースが必要です。"
+
+        If SplitKeyValue(content, key, value, keyLine) Then
+            If map.Exists(key) Then RaiseYamlError keyLine, "キー「" & key & "」が2回あります。"
+            If IsBlockStart(content, value) Then value = ReadBlockValue(m_yamlLines, keyLine, indent)
+            m_yamlIndex = keyLine + 1
+            map.Add key, value
+        Else
+            ' 値を書いていないキーは、下の行にリストかまとまりが続く
+            If map.Exists(key) Then RaiseYamlError keyLine, "キー「" & key & "」が2回あります。"
+            m_yamlIndex = keyLine + 1
+            map.Add key, ReadNested(indent)
+        End If
+    Loop
+    Set ReadMapping = map
+End Function
+
+' 値を書いていない「キー:」の下を読む。「- 」が続けばリスト、深く字下げした「キー: 値」が続けばまとまり
+' 何も続かないときは、一番上のキーなら空のリスト、それより深いキーなら空の文字にする
+Private Function ReadNested(indent As Long) As Variant
+    Dim lineIndent As Long
+    Dim content As String
+
+    If PeekLine(lineIndent, content) Then
+        If (content = "-" Or Left(content, 2) = "- ") And lineIndent >= indent Then
+            ' リストは、キーと同じ深さから書いてもよい
+            Set ReadNested = ReadSequence(lineIndent)
+            Exit Function
+        ElseIf lineIndent > indent Then
+            Set ReadNested = ReadMapping(lineIndent)
+            Exit Function
+        End If
+    End If
+
+    If indent = 0 Then
+        Set ReadNested = New Collection
+    Else
+        ReadNested = ""
+    End If
+End Function
+
+' indent の深さに並んだ「- 」の項目を読む。浅い行か、同じ深さの「キー: 値」（外側の続き）が来たら終わる
+Private Function ReadSequence(indent As Long) As Collection
+    Dim list As Collection
+    Dim lineIndent As Long
+    Dim content As String
+    Dim itemLine As Long
+    Dim itemContent As String
+
+    Set list = New Collection
+    Do While PeekLine(lineIndent, content)
+        If lineIndent < indent Then Exit Do
+        itemLine = m_yamlIndex
+        If lineIndent > indent Then RaiseYamlError itemLine, "字下げが不正です。"
+        If Not (content = "-" Or Left(content, 2) = "- ") Then
+            If Left(content, 1) = "-" Then RaiseYamlError itemLine, "リストの「-」の後ろには半角スペースが必要です。"
+            Exit Do
+        End If
+
+        itemContent = Trim(Mid(content, 2))
+        m_yamlIndex = itemLine + 1
+        If itemContent = "" Then
+            ' 「-」だけの行は、下に深く字下げした「キー: 値」があれば、それを項目にする
+            If PeekLine(lineIndent, content) And lineIndent > indent Then
+                list.Add ReadMapping(lineIndent)
+            Else
+                list.Add NewDictionary()
+            End If
+        ElseIf IsScalarItem(itemContent) Then
+            ' 「- りんご」のような、キーのない項目
+            list.Add ReadQuoted(itemContent)
+        Else
+            ' 「- キー: 値」は、「- 」の後ろからを項目のまとまりの最初の行として読む
+            m_itemLine = itemLine
+            m_itemIndent = lineIndent + Len(content) - Len(itemContent)
+            m_itemContent = itemContent
+            m_yamlIndex = itemLine
+            list.Add ReadMapping(m_itemIndent)
+        End If
+    Loop
+    Set ReadSequence = list
+End Function
 
 ' 「キー: |-」の行か（引用符で囲んだ "|-" は、ただの文字）
 Private Function IsBlockStart(content As String, value As String) As Boolean
@@ -1161,42 +1239,31 @@ Private Function IsTruthy(path As String, data As Object, scope As Object) As Bo
     End If
 End Function
 
-' 「名前」または「名前.キー」の値をvalueに入れる。見つかればTrueを返す
+' 「名前」または「名前.キー」（「名前.キー.キー」のように何段でもよい）の値をvalueに入れる。見つかればTrueを返す
 ' 名前は、{{#each}}で付けた名前を先に探し、なければ一番上から探す
 Private Function ResolveValue(path As String, data As Object, scope As Object, value As Variant) As Boolean
-    Dim dotPosition As Long
-    Dim headName As String
-    Dim restName As String
-    Dim source As Variant
+    Dim names As Variant
 
-    dotPosition = InStr(path, ".")
-    If dotPosition = 0 Then
-        headName = path
-    Else
-        headName = Left(path, dotPosition - 1)
-        restName = Mid(path, dotPosition + 1)
+    If path = "" Then Exit Function
+    names = Split(path, ".")
+    If scope.Exists(names(0)) Then
+        ResolveValue = FollowKeys(scope(names(0)), names, 1, value)
+    ElseIf data.Exists(names(0)) Then
+        ResolveValue = FollowKeys(data(names(0)), names, 1, value)
     End If
+End Function
 
-    If scope.Exists(headName) Then
-        AssignValue source, scope(headName)
-    ElseIf data.Exists(headName) Then
-        AssignValue source, data(headName)
-    Else
-        Exit Function
-    End If
-
-    If dotPosition = 0 Then
+' source から、names の index 番目からのキーを1つずつたどり、値を value に入れる。最後の .length はリストの件数
+' 1つ深くなるごとに呼び直すのは、値の入れ物を使い回さないため（オブジェクトが入った入れ物に文字を入れると、オブジェクトの側に入ってしまう）
+Private Function FollowKeys(source As Variant, names As Variant, index As Long, value As Variant) As Boolean
+    If index > UBound(names) Then
         AssignValue value, source
-        ResolveValue = True
+        FollowKeys = True
     ElseIf TypeName(source) = "Dictionary" Then
-        If source.Exists(restName) Then
-            AssignValue value, source(restName)
-            ResolveValue = True
-        End If
-    ElseIf TypeName(source) = "Collection" And restName = "length" Then
-        ' リストの件数
+        If source.Exists(names(index)) Then FollowKeys = FollowKeys(source(names(index)), names, index + 1, value)
+    ElseIf TypeName(source) = "Collection" And names(index) = "length" And index = UBound(names) Then
         value = CStr(source.Count)
-        ResolveValue = True
+        FollowKeys = True
     End If
 End Function
 

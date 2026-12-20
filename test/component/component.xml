@@ -4,7 +4,7 @@
   <head>
     <import name="price-sheet" src="components/price-sheet.xml" />
 
-    <param name="company" />
+    <param name="company" type="object" />
     <param name="sales_title" />
     <param name="sales_items" type="list" />
     <param name="cost_title" />
@@ -13,7 +13,8 @@
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
   </head>
 
-  <!-- 同じコンポーネントに、別の値を渡して2回使う。2回目だけ note を文字で渡す -->
+  <!-- 同じコンポーネントに、別の値を渡して2回使う。2回目だけ note を文字で渡す
+       2回目は、まとまりとリストの後ろに {{ 名前 }} の文字を渡す（属性の順番によらず渡せるか） -->
   <price-sheet title="{{ sales_title }}" company="{{ company }}" items="{{ sales_items }}" />
-  <price-sheet title="{{ cost_title }}" company="{{ company }}" items="{{ cost_items }}" note="経費は税込" />
+  <price-sheet company="{{ company }}" items="{{ cost_items }}" title="{{ cost_title }}" note="経費は税込" />
 </book>

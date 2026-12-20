@@ -5,7 +5,10 @@
     <import name="price-row" src="price-row.xml" />
 
     <param name="title" />
-    <param name="company" />
+    <param name="company" type="object">
+      <param name="name" />
+      <param name="tel" />
+    </param>
     <param name="note" value="備考なし" />
     <param name="items" type="list">
       <param name="name" />
@@ -14,7 +17,8 @@
   </head>
 
   <sheet name="{{ title }}">
-    <cell address="A1" class="font-bold">{{ company }} {{ title }}</cell>
+    <cell address="A1" class="font-bold">{{ company.name }} {{ title }}</cell>
+    <cell address="A2">TEL {{ company.tel }}</cell>
     <table address="A3" class="border">
       <tr class="t-head"><th>番号</th><th>品名</th><th>金額</th></tr>
       {{#each items as item, index}}
