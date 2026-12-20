@@ -1,0 +1,6 @@
+# コンポーネントの <var default> を確かめるためのデータ（埋め込む値はない）
+# CreateXml でこのファイルを選ぶと theme.rendered.xml ができるので、theme.expected.xml と比べる
+# 確かめること: <var default> は、book に同じ名前の <var> があれば book の値を使い、なければ default の値を使う。
+#               <var value> は今までどおり、book に同じ名前があってもコンポーネントの値を使う
+# ログの最後は「終了 …（問題 0 件）」になる
+template: theme.xml

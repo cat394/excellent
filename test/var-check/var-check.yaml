@@ -1,0 +1,6 @@
+# コンポーネントの <var> の書き方の誤りを確かめるためのデータ。わざと間違いを入れている
+# CreateXml か CreateBook でこのファイルを選び、ログに次の2件が、この順に出ることを確かめる
+# RunTests では、この2件を var-check.expected.txt と比べる
+#   <var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。
+#   <var>にはnameと、valueかdefaultを書いてください。
+template: var-check.xml

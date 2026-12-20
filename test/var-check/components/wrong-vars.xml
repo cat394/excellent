@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <var> の書き方をわざと間違えたコンポーネント -->
+<component>
+  <head>
+    <var name="--both" value="#C00000" default="#2F5597" />
+    <var name="--empty" />
+  </head>
+  <cell address="A1" class="text-[--both]">value と default を両方書いた変数</cell>
+</component>

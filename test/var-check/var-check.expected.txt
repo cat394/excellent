@@ -1,0 +1,2 @@
+<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。
+<var>にはnameと、valueかdefaultを書いてください。

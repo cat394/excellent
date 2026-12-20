@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの <var default> を確かめる。book の accent の変数で、テーマの色を青に変える -->
+<book>
+  <head>
+    <import name="theme-card" src="components/theme-card.xml" />
+
+    <var name="--accent" value="#1F4E79" />
+    <var name="--line" value="#FF0000" />
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+    <class name="accent-text" value="text-[--accent]" />
+  </head>
+
+  <sheet name="テーマ">
+    <head>
+      <column address="A" width="420"/>
+      <column address="B" width="160"/>
+      <column address="C" width="460"/>
+    </head>
+
+    <cell address="A1" class="font-bold">コンポーネントの var default（book: --accent は濃い青、--line は赤）</cell>
+    <theme-card address="A3" />
+    <cell address="A11" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
+  </sheet>
+</book>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの <var> の書き方の誤りを確かめる。値は var-check.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="wrong-vars" src="components/wrong-vars.xml" />
+  </head>
+
+  <sheet name="確認">
+    <wrong-vars />
+    <cell address="A4">期待する結果: A1が赤い文字（value と default を両方書いたときは value を使う）</cell>
+  </sheet>
+</book>
