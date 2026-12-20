@@ -175,7 +175,7 @@ End Sub
 
 ' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
 Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
-    Dim item As Object
+    Dim item As Variant
     Dim itemNumber As Long
     Dim map As Object
 
@@ -184,9 +184,15 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
             Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
         ElseIf paramNode.selectNodes("param").Length > 0 Then
             ' 中に<param>がないリストは、項目のキーを照らし合わせない
+            ' キーのない項目（- 値）があれば、リストの書き方の誤りとしてログに残し、項目は照らし合わせない
             For Each item In value
                 itemNumber = itemNumber + 1
-                CheckValues paramNode.selectNodes("param"), item, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
+                If TypeName(item) <> "Dictionary" Then
+                    Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
+                    Exit For
+                End If
+                Set map = item
+                CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
             Next
         End If
     ElseIf paramType = "object" Then

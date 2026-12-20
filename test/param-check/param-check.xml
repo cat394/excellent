@@ -13,6 +13,9 @@
       <param name="name" />
       <param name="price" type="number" />
     </param>
+    <param name="parts" type="list">
+      <param name="name" />
+    </param>
     <param name="tags" type="list" />
     <param name="address" type="object" />
     <param name="shop" type="object">
