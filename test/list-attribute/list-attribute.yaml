@@ -1,0 +1,9 @@
+# コンポーネントの <param type="list"> に、属性の文字でリストを渡すのを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと list-attribute.rendered.xml ができるので、list-attribute.expected.xml と比べる
+# 確かめること: tags="['未着手', 1, true]" のように文字で書くと、リストになる（文字は '…' で囲み、数値と true / false は囲まない）。
+#               [] は空のリスト。{{ 名前 }} で渡したYAMLのリストは、そのまま。type="list" でない属性の [ ] は文字のまま
+# ログの最後は「終了 …（問題 0 件）」になる
+template: list-attribute.xml
+yaml_tags:
+  - 赤
+  - 青

@@ -32,6 +32,7 @@ Option Explicit
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
+'   属性="['文字', 1, true]"                    コンポーネントの<param type="list">に文字で渡すと、リストにする
 '   コンポーネントの<head>の<class>と<var>と<rule>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
@@ -120,12 +121,13 @@ End Function
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
 ' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
-Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
-    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage, valuesFolder, paramFolder
+' textAttributes は、コンポーネントの属性に文字で書いた（{{ 名前 }} でない）属性の名前。type="list" ならリストにする
+Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String, textAttributes As Object)
+    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage, valuesFolder, paramFolder, textAttributes
 End Sub
 
 ' paramNodesとvaluesを照らし合わせる。whereは、ログで場所を示す前置き（例: 「items」の1番目の）
-Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String, Optional textAttributes As Object)
     Dim paramNode As Object
     Dim names As Object
     Dim paramName As String
@@ -148,6 +150,9 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
+            If paramType = "list" And Not textAttributes Is Nothing Then
+                If textAttributes.Exists(paramName) Then Set values(paramName) = ReadListText(CStr(values(paramName)), where & "「" & paramName & "」")
+            End If
             CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
             If paramType = "path" And Not IsObject(values(paramName)) Then values(paramName) = ResolvePathValue(valuesFolder, CStr(values(paramName)))
         ElseIf paramType <> "list" And Not IsNull(paramNode.getAttribute("value")) Then
@@ -209,6 +214,70 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
     End If
 End Sub
 
+' コンポーネントの属性に文字で書いたリスト（例: ['未着手', 1, true]）を読む（単体テストからも使う）
+' 文字は '…' で囲む。数値と true / false は囲まなくてよい。項目は、どれも文字として入れる
+' 書き方が違うときは中止する。label は、エラーで場所を示す前置き（例: <status-cell>の「status」）
+Public Function ReadListText(text As String, label As String) As Collection
+    Dim items As Collection
+    Dim body As String
+    Dim position As Long
+    Dim endPosition As Long
+    Dim word As String
+    Dim usage As String
+
+    usage = label & "は ['文字', 1, true] の形で書いてください: " & text
+    Set items = New Collection
+    body = TrimWhiteSpace(text)
+    If Left(body, 1) <> "[" Or Right(body, 1) <> "]" Then Err.Raise ERROR_TEMPLATE, , usage
+    body = Mid(body, 2, Len(body) - 2)
+
+    position = SkipBlank(body, 1)
+    Do While position <= Len(body)
+        If Mid(body, position, 1) = "'" Then
+            ' 囲んだ中は書いたとおり。中に ' は書けない
+            endPosition = InStr(position + 1, body, "'")
+            If endPosition = 0 Then Err.Raise ERROR_TEMPLATE, , usage
+            items.Add Mid(body, position + 1, endPosition - position - 1)
+            position = endPosition + 1
+        Else
+            endPosition = InStr(position, body, ",")
+            If endPosition = 0 Then endPosition = Len(body) + 1
+            word = TrimWhiteSpace(Mid(body, position, endPosition - position))
+            If Not IsNumberWord(word) And LCase(word) <> "true" And LCase(word) <> "false" Then Err.Raise ERROR_TEMPLATE, , usage
+            items.Add word
+            position = endPosition
+        End If
+
+        ' 項目の後ろは「,」か終わり。「,」の後ろには次の項目が要る
+        position = SkipBlank(body, position)
+        If position <= Len(body) Then
+            If Mid(body, position, 1) <> "," Then Err.Raise ERROR_TEMPLATE, , usage
+            position = SkipBlank(body, position + 1)
+            If position > Len(body) Then Err.Raise ERROR_TEMPLATE, , usage
+        End If
+    Loop
+    Set ReadListText = items
+End Function
+
+' position から、スペースとタブを飛ばした位置を返す
+Private Function SkipBlank(text As String, ByVal position As Long) As Long
+    Do While position <= Len(text)
+        If Mid(text, position, 1) <> " " And Mid(text, position, 1) <> vbTab Then Exit Do
+        position = position + 1
+    Loop
+    SkipBlank = position
+End Function
+
+' 12、-3、2.5 のような数値の言葉か
+Private Function IsNumberWord(word As String) As Boolean
+    Dim digits As String
+
+    digits = word
+    If Left(digits, 1) = "-" Then digits = Mid(digits, 2)
+    If digits = "" Or digits Like "*[!0-9.]*" Then Exit Function
+    IsNumberWord = IsNumeric(digits)
+End Function
+
 ' <param type="path">の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
 ' すでに場所が決まっている値（C:\… などの絶対パス）は、そのまま使う
 Private Function ResolvePathValue(baseFolder As String, value As String) As String
@@ -262,7 +331,7 @@ End Function
 ' where と missingMessage は、<param>と照らし合わせたときのログの書き方
 ' コンポーネントは、<component>の<head>を除いた中身に埋め込んで返す
 ' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
-Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String, valuesFolder As String) As String
+Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String, valuesFolder As String, Optional textAttributes As Object) As String
     Dim text As String
     Dim xml As Object
     Dim node As Object
@@ -354,7 +423,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Set savedImports = m_imports
     Set m_imports = NewDictionary()
     If xml.parseError.errorCode = 0 Then
-        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage, valuesFolder, fileFolder
+        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage, valuesFolder, fileFolder, textAttributes
         ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
     End If
 
@@ -564,6 +633,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     Dim attributeText As String
     Dim valueName As String
     Dim value As Variant
+    Dim textAttributes As Object
 
     Set tag = Common.ParseXml(tagText)
     If tag.parseError.errorCode <> 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのタグを読めません: " & tagText
@@ -571,6 +641,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
 
     Set values = NewDictionary()
+    Set textAttributes = NewDictionary()
     For Each attributeNode In tag.documentElement.Attributes
         attributeText = Trim(attributeNode.Value)
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
@@ -585,11 +656,12 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
             Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attributeNode.Name & "=""" & attributeNode.Value & """"
         Else
             values.Add attributeNode.Name, attributeNode.Value
+            textAttributes.Add attributeNode.Name, True
         End If
     Next
 
     ' 属性に書いたパスは、このタグを書いたファイルが基準
-    RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder)
+    RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
 End Function
 
 ' 前後の空白・タブ・改行を取り除く

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book>
+  <head>
+    <import name="tag-list" src="components/tag-list.xml" />
+
+    <param name="yaml_tags" type="list" />
+  </head>
+
+  <sheet name="文字で書いたリスト">
+    <cell address="A1">6 件</cell>
+    <cell address="B1">[済]</cell>
+    
+    <cell address="A2">未着手</cell>
+    
+    <cell address="A3">A, B</cell>
+    
+    <cell address="A4">1</cell>
+    
+    <cell address="A5">-2.5</cell>
+    
+    <cell address="A6">true</cell>
+    
+    <cell address="A7">False</cell>
+    
+  </sheet>
+  <sheet name="空のリスト">
+    <cell address="A1">0 件</cell>
+    <cell address="B1"></cell>
+    
+  </sheet>
+  <sheet name="YAMLのリスト">
+    <cell address="A1">2 件</cell>
+    <cell address="B1"></cell>
+    
+    <cell address="A2">赤</cell>
+    
+    <cell address="A3">青</cell>
+    
+  </sheet>
+</book>
