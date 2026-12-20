@@ -403,12 +403,12 @@ items:
 | モジュール | すること | 使うモジュール |
 |---|---|---|
 | `Main` | ボタンのマクロ（`CreateBook`、`CreateXml`） | `YamlTemplate`、`XmlToBook`、`Common` |
-| `YamlTemplate` | YAML の値をテンプレートに埋め込み、コンポーネントを展開する | `XmlToBook`（`<head>` の `<class>` と `<var>` を読む）、`Common` |
+| `YamlTemplate` | YAML の値をテンプレートに埋め込み、コンポーネントを展開する | `Common` |
 | `XmlToBook` | XML の文字列からブックを作る（`BuildBook`） | `Common` |
-| `Common` | ログ、ファイルの読み書き、XML の読み込み、パス、バージョン | なし |
+| `Common` | ログ、ファイルの読み書き、XML の読み込み、パス、`<head>` の `<class>` と `<var>` の読み込み、バージョン | なし |
 | `TestRunner` / `UnitTests` | テスト（開発用） | すべて |
 
-`XmlToBook` は `Common` と組み合わせれば、テンプレートなしで使えます。
+`YamlTemplate` と `XmlToBook` は互いに使いません。`XmlToBook` は `Common` と組み合わせれば、テンプレートなしで使えます。
 
 ### テスト
 
