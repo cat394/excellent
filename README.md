@@ -36,8 +36,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 <book>
   <sheet name="見積書">
     <head>
-      <column address="A" width="120"/>   <!-- 列幅(ピクセル)。0で非表示 -->
-      <row address="1" height="32"/>      <!-- 行の高さ(ピクセル) -->
+      <column address="A" width="14.38"/> <!-- 列の幅(文字数)。0で非表示 -->
+      <row address="1" height="24"/>      <!-- 行の高さ(ポイント) -->
       <freeze address="A2"/>              <!-- ウィンドウ枠の固定（1行目） -->
     </head>
     <cell address="A1" colspan="3" class="font-bold">御見積書</cell>
@@ -45,7 +45,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
       <tr><th>品名</th><th>金額</th></tr>
       <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
     </table>
-    <img address="E1" src="logo.png" width="100"/>
+    <img address="E1" src="logo.png" width="2.65"/>
   </sheet>
 </book>
 ```
@@ -53,13 +53,13 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | タグ | 属性 | 説明 |
 |---|---|---|
 | `<sheet>` | `name`(必須) | シート |
-| `<head><column>` / `<row>` | `address`, `width` / `height` | 列幅・行の高さ（ピクセル） |
+| `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class` | 1つのセル。`<br/>` で改行 |
 | `<table>` / `<tr>` | `address` / `class` | 表。中に `<tr>` を直接書きます |
 | `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class` | 表のセル |
 | `<a>` | `href`(必須) | セルの中に書くリンク（URL、`mailto:`、`#'シート名'!A1`） |
-| `<img>` | `address`, `src`(必須), `width`, `height` | 画像。片方だけ書くと縦横比を保ちます |
+| `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
 
 **結合**は HTML と同じく `colspan` と `rowspan` で書きます。表の中では、広がった分だけ後ろのセルがずれます。結合せずに範囲へ罫線を付けるときは、空のセルの表（`<tr><td/><td/></tr>`）を使います。
 
@@ -76,7 +76,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `align-top` / `align-middle` / `align-bottom` | 縦の位置 |
 | `wrap` | 折り返して全体を表示 |
 | `bg-[#DDEBF7]` / `text-[#1F4E79]` | 背景色 / 文字の色 |
-| `text-[14px]` | 文字の大きさ（16px は 12ポイント） |
+| `text-[11pt]` | 文字の大きさ（ポイント。Excel の「フォント サイズ」に出る数値） |
 | `border` / `border-outer` | 格子 / 外枠だけ |
 | `border-t` / `-b` / `-l` / `-r` | 上・下・左・右だけ |
 | `border-2` / `border-4` | 中くらい / 太い線 |

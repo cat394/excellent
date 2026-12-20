@@ -18,15 +18,15 @@
 
   <sheet name="{{ title }}">
     <head>
-      <column address="A" width="16"/>
-      <column address="B" width="200"/>
-      <column address="C" width="120"/>
-      <row address="1" height="12"/>
-      <row address="2" height="40"/>
-      <row address="5:{{ items.length + 6 }}" height="24"/>
+      <column address="A" width="1.38"/>
+      <column address="B" width="24.38"/>
+      <column address="C" width="14.38"/>
+      <row address="1" height="9"/>
+      <row address="2" height="30"/>
+      <row address="5:{{ items.length + 6 }}" height="18"/>
     </head>
-    <cell address="B2" colspan="2" class="font-bold align-middle text-[20px] text-[--accent] border-b border-4 border-[--accent]">{{ title }}</cell>
-    <cell address="B3" colspan="2" class="text-[12px] text-[#595959]">{{ company }}</cell>
+    <cell address="B2" colspan="2" class="font-bold align-middle text-[15pt] text-[--accent] border-b border-4 border-[--accent]">{{ title }}</cell>
+    <cell address="B3" colspan="2" class="text-[9pt] text-[#595959]">{{ company }}</cell>
     <table address="B5" class="align-middle border border-[#BFBFBF]">
       <tr class="t-head"><th>品名</th><th>金額</th></tr>
       {{#each items as item}}
@@ -37,6 +37,6 @@
         <td type="formula" format="#,##0">=SUM(C6:C{{ items.length + 5 }})</td>
       </tr>
     </table>
-    {{#if note}}<cell address="B{{ items.length + 8 }}" colspan="2" class="text-[12px] text-[#595959]">※ {{ note }}</cell>{{/if}}
+    {{#if note}}<cell address="B{{ items.length + 8 }}" colspan="2" class="text-[9pt] text-[#595959]">※ {{ note }}</cell>{{/if}}
   </sheet>
 </component>

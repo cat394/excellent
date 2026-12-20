@@ -1,8 +1,8 @@
 Attribute VB_Name = "XmlToBook"
 Option Explicit
 
-Private Const POINTS_PER_PIXEL As Double = 0.75
-Private Const MAX_COLUMN_WIDTH As Double = 255
+Private Const POINTS_PER_CM As Double = 72 / 2.54
+Private Const MAX_COLUMN_WIDTH As Double = 255  ' 文字数
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
 Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
@@ -222,37 +222,20 @@ Failed:
     Common.LogProblem Err.Description, node.xml
 End Sub
 
-' 行の高さをピクセルで設定する
-Private Sub SetRowHeight(target As Range, pixelHeight As Double)
-    If pixelHeight < 0 Or pixelHeight * POINTS_PER_PIXEL > MAX_ROW_HEIGHT Then
-        Err.Raise ERROR_INVALID_INPUT, , "heightは0から" & Int(MAX_ROW_HEIGHT / POINTS_PER_PIXEL) & "までにしてください。"
+' 行の高さを、Excelの「行の高さ」と同じポイントで設定する
+Private Sub SetRowHeight(target As Range, heightValue As Double)
+    If heightValue < 0 Or heightValue > MAX_ROW_HEIGHT Then
+        Err.Raise ERROR_INVALID_INPUT, , "heightは0から" & MAX_ROW_HEIGHT & "までにしてください。"
     End If
-    target.RowHeight = pixelHeight * POINTS_PER_PIXEL
+    target.RowHeight = heightValue
 End Sub
 
-' 列の幅をピクセルで設定する
-Private Sub SetColumnWidth(target As Range, pixelWidth As Double)
-    Dim count As Long
-    Dim newWidth As Double
-
-    If pixelWidth < 0 Then Err.Raise ERROR_INVALID_INPUT, , "widthは0以上にしてください。"
-
-    ' 0は列を非表示にする指定
-    If pixelWidth = 0 Then
-        target.ColumnWidth = 0
-        Exit Sub
+' 列の幅を、Excelの「列の幅」と同じ文字数で設定する。0は列を非表示にする
+Private Sub SetColumnWidth(target As Range, widthValue As Double)
+    If widthValue < 0 Or widthValue > MAX_COLUMN_WIDTH Then
+        Err.Raise ERROR_INVALID_INPUT, , "widthは0から" & MAX_COLUMN_WIDTH & "までにしてください。"
     End If
-
-    ' 非表示の列は比率を計算できないので、仮の幅を入れておく
-    If target.Columns(1).Width = 0 Then target.ColumnWidth = 8
-
-    ' 列幅は文字数でしか設定できないので、実際の幅との比率で近づける
-    ' 複数列の幅がそろっていないとColumnWidthはNullになるので、1列目の値を使う
-    For count = 1 To 3
-        newWidth = target.Columns(1).ColumnWidth * pixelWidth * POINTS_PER_PIXEL / target.Columns(1).Width
-        If newWidth > MAX_COLUMN_WIDTH Then newWidth = MAX_COLUMN_WIDTH
-        target.ColumnWidth = newWidth
-    Next
+    target.ColumnWidth = widthValue
 End Sub
 
 ' 表の値とスタイルを左上のセルから順に書き込む
@@ -579,7 +562,7 @@ Private Sub ApplyClass(target As Range, node As Object)
 
             Case Left(className, 4) = "bg-["
                 target.Interior.Color = ConvertColor(Mid(className, 4))
-            Case Left(className, 6) = "text-[" And Right(className, 3) = "px]"
+            Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
                 target.Font.Size = ConvertFontSize(Mid(className, 6))
             Case Left(className, 6) = "text-["
                 target.Font.Color = ConvertColor(Mid(className, 6))
@@ -730,43 +713,43 @@ Public Function ConvertColor(colorCode As String) As Long
                        CLng("&H" & Mid(colorCode, 7, 2)))
 End Function
 
-' 文字の大きさ(例: [14px])をポイントに変換する（単体テストからも使う）
+' 文字の大きさ(例: [11pt])を、Excelのフォントサイズと同じポイントの数値にする（単体テストからも使う）
 Public Function ConvertFontSize(sizeText As String) As Double
-    Dim pixelSize As String
+    Dim pointSize As String
 
-    pixelSize = Mid(sizeText, 2, Len(sizeText) - 4)
-    If Not IsNumeric(pixelSize) Then
-        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは[14px]のように、数値とpxで書いてください: " & sizeText
+    pointSize = Mid(sizeText, 2, Len(sizeText) - 4)
+    If Not IsNumeric(pointSize) Then
+        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは[11pt]のように、数値とptで書いてください: " & sizeText
     End If
-    ConvertFontSize = CDbl(pixelSize) * POINTS_PER_PIXEL
+    ConvertFontSize = CDbl(pointSize)
     ' Excelの文字の大きさは1ポイントから409ポイントまで
     If ConvertFontSize < 1 Or ConvertFontSize > MAX_FONT_SIZE Then
-        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは2pxから" & Int(MAX_FONT_SIZE / POINTS_PER_PIXEL) & "pxまでにしてください: " & sizeText
+        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは1ptから" & MAX_FONT_SIZE & "ptまでにしてください: " & sizeText
     End If
 End Function
 
-' 画像をセルの左上に合わせて挿入する
+' 画像をセルの左上に合わせて挿入する。幅と高さは、Excelの「図の書式設定」のサイズと同じcm
 Private Sub InsertImage(target As Range, node As Object, imageFolder As String)
     Dim imagePath As String
     Dim image As Shape
-    Dim pixelWidth As String
-    Dim pixelHeight As String
+    Dim imageWidth As String
+    Dim imageHeight As String
 
     imagePath = Common.ResolvePath(imageFolder, ReadAttribute(node, "src"))
     If Not CreateObject("Scripting.FileSystemObject").FileExists(imagePath) Then
         Err.Raise ERROR_INVALID_INPUT, , "画像が見つかりません: " & imagePath
     End If
 
-    pixelWidth = node.getAttribute("width") & ""
-    pixelHeight = node.getAttribute("height") & ""
-    If pixelWidth <> "" And Not IsNumeric(pixelWidth) Then Err.Raise ERROR_INVALID_INPUT, , "widthは数値で書いてください: " & pixelWidth
-    If pixelHeight <> "" And Not IsNumeric(pixelHeight) Then Err.Raise ERROR_INVALID_INPUT, , "heightは数値で書いてください: " & pixelHeight
+    imageWidth = node.getAttribute("width") & ""
+    imageHeight = node.getAttribute("height") & ""
+    If imageWidth <> "" And Not IsNumeric(imageWidth) Then Err.Raise ERROR_INVALID_INPUT, , "widthは数値で書いてください: " & imageWidth
+    If imageHeight <> "" And Not IsNumeric(imageHeight) Then Err.Raise ERROR_INVALID_INPUT, , "heightは数値で書いてください: " & imageHeight
 
     ' 幅と高さの -1 は、元の大きさで挿入する指定
     Set image = target.Worksheet.Shapes.AddPicture(imagePath, msoFalse, msoTrue, target.Left, target.Top, -1, -1)
 
     ' 幅と高さの両方が指定されたときだけ、縦横比の固定を外す
-    If pixelWidth <> "" And pixelHeight <> "" Then image.LockAspectRatio = msoFalse
-    If pixelWidth <> "" Then image.Width = CDbl(pixelWidth) * POINTS_PER_PIXEL
-    If pixelHeight <> "" Then image.Height = CDbl(pixelHeight) * POINTS_PER_PIXEL
+    If imageWidth <> "" And imageHeight <> "" Then image.LockAspectRatio = msoFalse
+    If imageWidth <> "" Then image.Width = CDbl(imageWidth) * POINTS_PER_CM
+    If imageHeight <> "" Then image.Height = CDbl(imageHeight) * POINTS_PER_CM
 End Sub

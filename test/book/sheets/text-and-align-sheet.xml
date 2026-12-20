@@ -4,43 +4,43 @@
 <component>
   <sheet name="2.文字と配置">
     <head>
-      <column address="A" width="400"/>
-      <column address="B" width="230"/>
-      <column address="C" width="150"/>
-      <column address="D" width="320"/>
-      <row address="5" height="24"/>
-      <row address="6" height="26"/>
-      <row address="7" height="44"/>
-      <row address="8" height="26"/>
-      <row address="9" height="26"/>
-      <row address="10" height="40"/>
-      <row address="11" height="50"/>
-      <row address="12" height="50"/>
-      <row address="13" height="50"/>
-      <row address="14" height="24"/>
-      <row address="15" height="26"/>
-      <row address="16" height="44"/>
-      <row address="17" height="36"/>
-      <row address="18" height="44"/>
-      <row address="19" height="24"/>
-      <row address="20" height="44"/>
-      <row address="21" height="44"/>
-      <row address="22" height="44"/>
-      <row address="23" height="44"/>
-      <row address="24" height="44"/>
-      <row address="25" height="44"/>
-      <row address="26" height="24"/>
-      <row address="27" height="40"/>
-      <row address="28" height="40"/>
-      <row address="29" height="24"/>
-      <row address="30" height="44"/>
-      <row address="31" height="44"/>
-      <row address="32" height="36"/>
-      <row address="33" height="44"/>
-      <row address="34" height="40"/>
+      <column address="A" width="49.38"/>
+      <column address="B" width="28.12"/>
+      <column address="C" width="18.12"/>
+      <column address="D" width="39.38"/>
+      <row address="5" height="18"/>
+      <row address="6" height="19.5"/>
+      <row address="7" height="33"/>
+      <row address="8" height="19.5"/>
+      <row address="9" height="19.5"/>
+      <row address="10" height="30"/>
+      <row address="11" height="37.5"/>
+      <row address="12" height="37.5"/>
+      <row address="13" height="37.5"/>
+      <row address="14" height="18"/>
+      <row address="15" height="19.5"/>
+      <row address="16" height="33"/>
+      <row address="17" height="27"/>
+      <row address="18" height="33"/>
+      <row address="19" height="18"/>
+      <row address="20" height="33"/>
+      <row address="21" height="33"/>
+      <row address="22" height="33"/>
+      <row address="23" height="33"/>
+      <row address="24" height="33"/>
+      <row address="25" height="33"/>
+      <row address="26" height="18"/>
+      <row address="27" height="30"/>
+      <row address="28" height="30"/>
+      <row address="29" height="18"/>
+      <row address="30" height="33"/>
+      <row address="31" height="33"/>
+      <row address="32" height="27"/>
+      <row address="33" height="33"/>
+      <row address="34" height="30"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-[16px]">2. 文字と配置</cell>
+    <cell address="A1" colspan="4" class="font-bold text-[12pt]">2. 文字と配置</cell>
     <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
@@ -89,9 +89,9 @@
     <cell address="B16" type="text" class="cell">2-10　文字の色</cell>
     <cell address="C16" class="text-[#C00000]">文字色</cell>
     <cell address="D16" type="text" class="cell">文字が赤になる</cell>
-    <cell address="A17" type="text" class="code">&lt;cell address="C17" class="text-[24px]"&gt;大&lt;/cell&gt;</cell>
-    <cell address="B17" type="text" class="cell">2-11　文字の大きさ（ピクセル）</cell>
-    <cell address="C17" class="text-[24px]">大</cell>
+    <cell address="A17" type="text" class="code">&lt;cell address="C17" class="text-[18pt]"&gt;大&lt;/cell&gt;</cell>
+    <cell address="B17" type="text" class="cell">2-11　文字の大きさ（ポイント）</cell>
+    <cell address="C17" class="text-[18pt]">大</cell>
     <cell address="D17" type="text" class="cell">文字が大きくなる（18ポイント）</cell>
     <cell address="A18" type="text" class="code">&lt;cell address="C18" class="bg-[#FFF2CC] bg-[#DDEBF7]"&gt;背景&lt;/cell&gt;</cell>
     <cell address="B18" type="text" class="cell">2-12　同じ種類のクラスは、後に書いたほうが優先</cell>
@@ -131,7 +131,7 @@
     <cell address="B28" type="text" class="cell">2-20　別名と、元からあるクラスを並べる（status-ng は bg-[#FFC7CE] text-[#9C0006]）</cell>
     <cell address="C28" class="status-ng font-bold">NG</cell>
     <cell address="D28" type="text" class="cell">背景が薄い赤、文字が濃い赤の太字になる</cell>
-    <cell address="A29" colspan="4" class="section">&lt;var&gt;（変数）：--brand は #1F4E79、--brand-light は #DDEBF7、--big は 24px</cell>
+    <cell address="A29" colspan="4" class="section">&lt;var&gt;（変数）：--brand は #1F4E79、--brand-light は #DDEBF7、--big は 18pt</cell>
     <cell address="A30" type="text" class="code">&lt;cell address="C30" class="bg-[--brand-light]"&gt;背景&lt;/cell&gt;</cell>
     <cell address="B30" type="text" class="cell">2-21　背景色に変数を使う</cell>
     <cell address="C30" class="bg-[--brand-light]">背景</cell>

@@ -4,22 +4,22 @@
 <component>
   <sheet name="4.リンクと固定">
     <head>
-      <column address="A" width="400"/>
-      <column address="B" width="230"/>
-      <column address="C" width="150"/>
-      <column address="D" width="320"/>
+      <column address="A" width="49.38"/>
+      <column address="B" width="28.12"/>
+      <column address="C" width="18.12"/>
+      <column address="D" width="39.38"/>
       <freeze address="B5"/>
-      <row address="5" height="24"/>
-      <row address="6" height="44"/>
-      <row address="7" height="44"/>
-      <row address="8" height="44"/>
-      <row address="9" height="44"/>
-      <row address="10" height="44"/>
-      <row address="11" height="24"/>
-      <row address="12" height="44"/>
+      <row address="5" height="18"/>
+      <row address="6" height="33"/>
+      <row address="7" height="33"/>
+      <row address="8" height="33"/>
+      <row address="9" height="33"/>
+      <row address="10" height="33"/>
+      <row address="11" height="18"/>
+      <row address="12" height="33"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-[16px]">4. リンクと固定</cell>
+    <cell address="A1" colspan="4" class="font-bold text-[12pt]">4. リンクと固定</cell>
     <cell address="A2" colspan="4" class="wrap">&lt;a&gt;（リンク）と、&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）を確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>

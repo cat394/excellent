@@ -44,9 +44,9 @@
 
   <sheet name="{{ sheet_title }}">
     <head>
-      <column address="A" width="230"/>
-      <column address="B" width="200"/>
-      <column address="C" width="330"/>
+      <column address="A" width="28.12"/>
+      <column address="B" width="24.38"/>
+      <column address="C" width="40.62"/>
     </head>
 
     <cell address="A1" class="font-bold">テンプレート（YAMLの値を埋め込む）</cell>
