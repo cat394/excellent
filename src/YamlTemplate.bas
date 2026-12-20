@@ -44,6 +44,8 @@ Private m_imports As Object
 Private m_renderingPaths As Object
 ' <book>の<head>の<class>（名前 → 値）。コンポーネントの<var>を、<book>のクラスの中にも使うため
 Private m_bookClasses As Object
+' <book>の<head>の<var>の名前。コンポーネントの<var default>は、ここにある名前なら<book>の値を使う
+Private m_bookVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
@@ -235,6 +237,7 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_renderingPaths = NewDictionary()
     Set m_imports = NewDictionary()
     Set m_bookClasses = NewDictionary()
+    Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentOutputs = Nothing
     RenderTemplateFile = RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder)
@@ -252,6 +255,8 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim savedOutputs As Collection
     Dim classes As Object
     Dim variables As Object
+    Dim defaults As Object
+    Dim variableName As Variant
     Dim hasScope As Boolean
     Dim definitions As Variant
     Dim rendered As String
@@ -293,7 +298,12 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
             Set classes = NewDictionary()
             Set variables = NewDictionary()
-            XmlToBook.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables
+            Set defaults = NewDictionary()
+            XmlToBook.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables, defaults
+            ' default で書いた<var>は、<book>に同じ名前があれば<book>の値を使うので、ここでは置き換えない
+            For Each variableName In defaults.Keys
+                If m_bookVariables.Exists(variableName) Then variables.Remove variableName
+            Next
             m_scopedDefinitions.Add LCase(path), Array(classes, variables)
         End If
         definitions = m_scopedDefinitions(LCase(path))
@@ -302,6 +312,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         hasScope = (classes.Count + variables.Count > 0)
     ElseIf xml.parseError.errorCode = 0 Then
         ReadBookClasses xml.selectNodes("/book/head/class")
+        ReadBookVariables xml.selectNodes("/book/head/var")
     Else
         XmlToBook.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
     End If
@@ -382,6 +393,23 @@ Private Function RemoveComments(text As String) As String
     Loop
     RemoveComments = result
 End Function
+
+' <book>の<head>の<var>の名前を読む
+' default を書いた誤りはここでログに残す（RunTests で確かめられるように）。ほかの書き方の誤りは、ブックを作るときにログに残す
+Private Sub ReadBookVariables(variableNodes As Object)
+    Dim node As Object
+    Dim variableName As String
+
+    For Each node In variableNodes
+        variableName = node.getAttribute("name") & ""
+        If Trim(node.getAttribute("value") & "") = "" And Trim(node.getAttribute("default") & "") <> "" Then
+            XmlToBook.LogProblem "<book>の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。", node.xml
+        End If
+        If variableName <> "" And Trim(node.getAttribute("value") & node.getAttribute("default") & "") <> "" Then
+            If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
+        End If
+    Next
+End Sub
 
 ' <book>の<head>の<class>を読む（書き方の誤りは、ブックを作るときにログに残す）
 Private Sub ReadBookClasses(classNodes As Object)
@@ -692,6 +720,7 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_renderingPaths = NewDictionary()
     Set m_imports = NewDictionary()
     Set m_bookClasses = NewDictionary()
+    Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentOutputs = Nothing
     m_renderingFolder = ""

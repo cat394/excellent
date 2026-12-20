@@ -1,0 +1,3 @@
+<book>の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。
+<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。
+<var>にはnameと、valueかdefaultを書いてください。
