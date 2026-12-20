@@ -223,7 +223,7 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
             Case "var"
                 defaultValue = Trim(node.getAttribute("default") & "")
                 If value <> "" And defaultValue <> "" Then
-                    LogProblem "<var>にはvalueとdefaultのどちらか1つを書いてください。valueの値を使います。", node.xml
+                    LogProblem "<var>にはvalueがあるためdefaultが無効です。", node.xml
                     defaultValue = ""
                 ElseIf defaultValue <> "" And defaults Is Nothing Then
                     value = defaultValue

@@ -208,7 +208,7 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             ' address はセル1つだけ。結合するときは colspan / rowspan で広げる
             Set target = sheet.Range(ReadAttribute(node, "address"))
             If target.CountLarge > 1 Then
-                Err.Raise ERROR_INVALID_INPUT, , "<cell>のaddressにはセルを1つだけ書きます。結合はcolspan / rowspanで書いてください。"
+                Err.Raise ERROR_INVALID_INPUT, , "<cell>のaddressはセルを1つだけ書けます。"
             End If
             WriteCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
         Case "table"
@@ -442,7 +442,7 @@ Private Sub AddLink(target As Range, node As Object)
 
     Set linkNodes = node.selectNodes(".//a")
     If linkNodes.Length = 0 Then Exit Sub
-    If linkNodes.Length > 1 Then Common.LogProblem "1つのセルに付けられるリンクは1つです。最初の<a>だけを使います。", node.xml
+    If linkNodes.Length > 1 Then Common.LogProblem "1つのセルに複数のリンクを設定しようとしています。", node.xml
 
     href = linkNodes.Item(0).getAttribute("href") & ""
     If href = "" Then Err.Raise ERROR_INVALID_INPUT, , "<a>にはhrefを書いてください。"
@@ -521,7 +521,7 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case className = "align-bottom"
                 target.VerticalAlignment = xlBottom
             Case className = "merge"
-                Common.LogProblem "mergeクラスはなくなりました。結合はcolspan / rowspanで書いてください。", node.xml
+                Common.LogProblem "結合はcolspan / rowspanで書いてください。", node.xml
 
             ' 罫線の位置: 細い黒の実線をすぐに引く
             Case className = "border"
@@ -562,6 +562,8 @@ Private Sub ApplyClass(target As Range, node As Object)
 
             Case Left(className, 4) = "bg-["
                 target.Interior.Color = ConvertColor(Mid(className, 4))
+            Case Left(className, 6) = "text-[" And Right(className, 3) = "px]"
+                Common.LogProblem "文字の大きさはtext-[11pt] のような記載にしてください: " & className, node.xml
             Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
                 target.Font.Size = ConvertFontSize(Mid(className, 6))
             Case Left(className, 6) = "text-["

@@ -3,12 +3,20 @@ Option Explicit
 
 ' YAMLのデータを、テンプレートに埋め込む
 '
-' 対応するYAML
-'   キー: 値
-'   キー:            ← この下に「- キー: 値」を並べるとリストになる
-'     - キー: 値
+' 対応するYAML（値はすべて文字として読む。字下げは半角スペースだけで、タブを使うと中止する）
+'   キー: 値          「: 」（コロンとスペース）で分ける。値の前後のスペースとタブは取り除く
+'   キー:             値を書かないキーの下に「- 」を並べるとリスト
+'     - キー: 値      キーと値の項目。項目の中にも、リストやまとまりを書ける
 '       キー: 値
-'   # コメント、"…" または '…' で囲んだ値
+'     - 値            キーのない値だけの項目
+'   キー:             値を書かないキーの下に、深く字下げした「キー: 値」を並べるとまとまり（{{キー.キー}}）
+'     キー: 値
+'   キー: |-          下の、キーより深く字下げした行を、改行でつないだ1つの値にする（中の # はコメントにしない）
+'     1行目
+'     2行目
+'   # コメント        行頭か、スペースかタブの後ろの # から後ろ
+'   "…" '…'           囲んだ中は書いたとおりの文字にする。"…" の中の \" だけは " にする
+'   ---               先頭の1つは読み飛ばす（1つのファイルに書ける文書は1つだけ）
 '
 ' 対応するテンプレートの書き方
 '   {{名前}}                                 値を入れる（& < > " ' はエスケープする）
@@ -16,7 +24,7 @@ Option Explicit
 '   {{式}}  {{#if 式}}                        + - * / % と == != > >= < <= で計算する（例: {{番号 + 1}}、{{#if type == "total"}}）
 '                                            "文字"、'文字'、数字、( ) も使える。< は &lt; と書く
 '                                            and と or でつなげる（例: {{#if qty >= 10 and price >= 1000}}）
-'   {{名前.キー}}                            {{#each}}で付けた名前の項目から、キーの値を入れる
+'   {{名前.キー}}                            まとまりや、{{#each}}で付けた名前の項目から、キーの値を入れる（{{名前.キー.キー}} のように . はいくつでもつなげる）
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
@@ -391,7 +399,7 @@ Private Sub ReadBookVariables(variableNodes As Object)
     For Each node In variableNodes
         variableName = node.getAttribute("name") & ""
         If Trim(node.getAttribute("value") & "") = "" And Trim(node.getAttribute("default") & "") <> "" Then
-            Common.LogProblem "<book>の<var>にはvalueを書いてください（defaultはコンポーネントの中で使います）。defaultの値を使います。", node.xml
+            Common.LogProblem "<book>の<var>はvalueで書いてください。", node.xml
         End If
         If variableName <> "" And Trim(node.getAttribute("value") & node.getAttribute("default") & "") <> "" Then
             If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
