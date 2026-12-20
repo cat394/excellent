@@ -20,20 +20,32 @@ Private m_sheet As Worksheet
 Private m_row As Long
 Private m_okCount As Long
 Private m_ngCount As Long
+Private m_noMessage As Boolean ' 終わりのメッセージを出さない（run-tests.ps1 から実行するとき）
+
+' RunTests を、終わりのメッセージを出さずに実行する。ターミナルから実行する run-tests.ps1 が使う
+Public Sub RunTestsWithoutMessage()
+    m_noMessage = True
+    RunTests
+    m_noMessage = False
+End Sub
 
 Public Sub RunTests()
     Dim fso As Object
     Dim testFolder As String
     Dim folder As Object
     Dim summary As String
+    Dim message As String
     Dim previousScreenUpdating As Boolean
 
     Set fso = CreateObject("Scripting.FileSystemObject")
     testFolder = GetTestFolder() & "\"
     If Not fso.FolderExists(testFolder) Then
-        MsgBox "テストフォルダーが見つかりません: " & testFolder & vbLf & _
-               "「メニュー」シートの「テストフォルダー」に、テストのフォルダーのパスを書いてください。" & vbLf & _
-               "空のときは、このブックと同じフォルダーの test を使います。", vbExclamation
+        message = "テストフォルダーが見つかりません: " & testFolder & vbLf & _
+                  "「メニュー」シートの「テストフォルダー」に、テストのフォルダーのパスを書いてください。" & vbLf & _
+                  "空のときは、このブックと同じフォルダーの test を使います。"
+        ' メッセージを出さないときは、エラーにして呼び出した側に伝える
+        If m_noMessage Then Err.Raise vbObjectError + 1, , message
+        MsgBox message, vbExclamation
         Exit Sub
     End If
 
@@ -61,7 +73,9 @@ Public Sub RunTests()
     On Error GoTo 0
     Application.ScreenUpdating = previousScreenUpdating
 
-    If m_ngCount = 0 Then
+    If m_noMessage Then
+        Exit Sub
+    ElseIf m_ngCount = 0 Then
         MsgBox "テストが終わりました。" & vbLf & summary, vbInformation
     Else
         MsgBox "テストが終わりました。NG があります。" & vbLf & summary & vbLf & "「" & RESULT_SHEET_NAME & "」シートを見てください。", vbExclamation
