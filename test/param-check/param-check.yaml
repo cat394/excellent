@@ -1,6 +1,6 @@
 # <param> と YAML の照らし合わせを確かめるためのデータ。わざと間違いを入れている
-# CreateXml か CreateBook でこのファイルを選び、ログに次の13件が、この順に出ることを確かめる
-# RunTests では、この13件を param-check.expected.txt と比べる
+# CreateXml か CreateBook でこのファイルを選び、ログに次の15件が、この順に出ることを確かめる
+# RunTests では、この15件を param-check.expected.txt と比べる
 #   「count」は数値で書いてください: 3個
 #   「due」は日付で書いてください: 2026/13/40
 #   「urgent」は true か false で書いてください: yes
@@ -13,8 +13,10 @@
 #   「tags」は、「- キー: 値」のリストで書いてください。
 #   「address」は、下の行に字下げして「キー: 値」で書いてください。
 #   「shop」の「floor」は数値で書いてください: 3階
+#   「company」の「tel」がYAMLにありません。
+#   「memo」がYAMLにありません。
 #   「extra」は、テンプレートの<param>にありません。
-# 最後の行は「終了 …（問題 13 件）」になる
+# 最後の行は「終了 …（問題 15 件）」になる
 template: param-check.xml
 customer: 株式会社A     # 正しい
 count: 3個              # 数値ではない
@@ -26,6 +28,8 @@ address: 東京           # 字下げした「キー: 値」のまとまりで�
 extra: 1                # <param> にない
 # note は書かない（<param> の value「なし」が入る）
 # missing は書かない（value がないので、ログに残る）
+# company は書かない（中の<param>の value でまとまりを作る。value のない tel はログに残る）
+# memo は書かない（object の value は使わないので、ログに残る）
 
 items:
   - name: 部品A

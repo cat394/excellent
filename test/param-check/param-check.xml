@@ -22,11 +22,17 @@
       <param name="name" />
       <param name="floor" type="number" />
     </param>
+    <param name="company" type="object">
+      <param name="name" value="A社" />
+      <param name="tel" />
+    </param>
+    <param name="memo" type="object" value="使わない" />
   </head>
 
   <sheet name="確認">
     <cell address="A1">{{ customer }}</cell>
     <cell address="A2">備考: {{ note }}</cell>
-    <cell address="A4">期待する結果: A1が「株式会社A」、A2が「備考: なし」（YAMLにない note に value の値が入る）</cell>
+    <cell address="A3">会社: {{ company.name }}</cell>
+    <cell address="A4">期待する結果: A1が「株式会社A」、A2が「備考: なし」（YAMLにない note に value の値が入る）、A3が「会社: A社」（YAMLにない company を、中の param の value で作る）</cell>
   </sheet>
 </book>
