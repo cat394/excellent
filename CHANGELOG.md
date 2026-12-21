@@ -16,7 +16,7 @@
 
 ### 追加
 
-- シートの `<head>` の `<print>` で、印刷の設定（Excel の「ページ設定」）をできるようにしました。印刷範囲（`area`）、印刷の向き（`orientation`）、用紙サイズ（`paper`）、拡大/縮小（`scale`）、次のページ数に合わせて印刷（`fit-width` / `fit-height`）、タイトル行・列（`title-rows` / `title-columns`）、ページ中央（`center`）です。
+- シートの `<head>` の `<print>` で、印刷の設定（Excel の「ページ設定」）をできるようにしました。印刷範囲（`area`）、印刷の向き（`orientation`）、用紙サイズ（`paper`）、拡大/縮小（`scale`）、次のページ数に合わせて印刷（`fit-width` / `fit-height`）、タイトル行・列（`title-rows` / `title-columns`）、ページ中央（`center`）、余白（`margin-top` / `margin-bottom` / `margin-left` / `margin-right` / `margin-header` / `margin-footer`、cm）です。
 
 ## [3.2.0] - 2026-12-21
 
