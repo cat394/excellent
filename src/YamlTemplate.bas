@@ -58,6 +58,9 @@ Private m_bookClasses As Object
 Private m_bookVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>の元の名前)）
+' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
+Private m_componentFiles As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
 Private m_componentOutputs As Collection
@@ -284,6 +287,7 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_bookClasses = NewDictionary()
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
+    Set m_componentFiles = NewDictionary()
     Set m_componentOutputs = Nothing
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
@@ -302,6 +306,44 @@ Private Function AddComponentRules(text As String) As String
     If position = 0 Then Exit Function
     position = position + Len("<book>")
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
+End Function
+
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>の元の名前) を返す
+' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
+Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
+    Dim text As String
+    Dim xml As Object
+    Dim node As Object
+    Dim imageSource As String
+    Dim ruleNames As Collection
+
+    text = Common.ReadUtf8(path)
+    ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
+    Set xml = Common.ParseXml(text, True)
+    If xml.parseError.errorCode <> 0 Then
+        Err.Raise ERROR_TEMPLATE, , "コンポーネントをXMLとして読めません（" & xml.parseError.Line & "行目: " & Trim(Replace(xml.parseError.reason, vbCrLf, "")) & "）"
+    End If
+    If xml.documentElement.nodeName <> "component" Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのファイルは<component>で囲んでください。"
+
+    ' {{ }} で始まるもの（渡されたパス）は、渡した側で場所が決まっているのでそのままにする
+    For Each node In xml.selectNodes("//img[@src]")
+        imageSource = Trim(node.getAttribute("src"))
+        If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", Common.ResolvePath(fileFolder, imageSource)
+    Next
+
+    text = ""
+    For Each node In xml.documentElement.childNodes
+        If node.nodeName <> "head" Then text = text & node.xml
+    Next
+    ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
+    text = TrimWhiteSpace(RemoveComments(text))
+
+    Set ruleNames = New Collection
+    For Each node In xml.selectNodes("/component/head/rule")
+        ruleNames.Add node.getAttribute("name") & ""
+    Next
+
+    ReadComponentFile = Array(xml, text, ruleNames)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -326,37 +368,23 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim rendered As String
     Dim fileFolder As String
     Dim savedFolder As String
-    Dim imageSource As String
     Dim errorNumber As Long
     Dim errorMessage As String
+    Dim componentFile As Variant
+    Dim ruleNames As Collection
+    Dim ruleIndex As Long
 
     On Error GoTo Failed
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
 
     fileFolder = Left(path, InStrRev(path, "\"))
-    text = Common.ReadUtf8(path)
-    ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
-    Set xml = Common.ParseXml(text, True)
 
     If rootName = "component" Then
-        If xml.parseError.errorCode <> 0 Then
-            Err.Raise ERROR_TEMPLATE, , "コンポーネントをXMLとして読めません（" & xml.parseError.Line & "行目: " & Trim(Replace(xml.parseError.reason, vbCrLf, "")) & "）"
-        End If
-        If xml.documentElement.nodeName <> "component" Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのファイルは<component>で囲んでください。"
-
-        ' コンポーネントに書いた画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
-        ' {{ }} で始まるもの（渡されたパス）は、渡した側で場所が決まっているのでそのままにする
-        For Each node In xml.selectNodes("//img[@src]")
-            imageSource = Trim(node.getAttribute("src"))
-            If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", Common.ResolvePath(fileFolder, imageSource)
-        Next
-
-        text = ""
-        For Each node In xml.documentElement.childNodes
-            If node.nodeName <> "head" Then text = text & node.xml
-        Next
-        ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
-        text = TrimWhiteSpace(RemoveComments(text))
+        If Not m_componentFiles.Exists(LCase(path)) Then m_componentFiles.Add LCase(path), ReadComponentFile(path, fileFolder)
+        componentFile = m_componentFiles(LCase(path))
+        Set xml = componentFile(0)
+        text = componentFile(1)
+        Set ruleNames = componentFile(2)
 
         ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
@@ -376,22 +404,29 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
 
         ' <head>の<rule>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
         ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
+        ' 取っておいたXMLを使い回すので、名前は元の名前から付け直す
         Set rules = NewDictionary()
         Set ruleNodes = xml.selectNodes("/component/head/rule")
         If ruleNodes.Length > 0 Then m_ruleScopeCount = m_ruleScopeCount + 1
+        ruleIndex = 0
         For Each node In ruleNodes
-            ruleName = node.getAttribute("name") & ""
+            ruleIndex = ruleIndex + 1
+            ruleName = ruleNames(ruleIndex)
             If ruleName <> "" And InStr(ruleName, " ") = 0 Then
                 If Not rules.Exists(ruleName) Then rules.Add ruleName, ruleName & "@" & m_ruleScopeCount
                 node.setAttribute "name", rules(ruleName)
             End If
         Next
         hasScope = (classes.Count + variables.Count + rules.Count > 0)
-    ElseIf xml.parseError.errorCode = 0 Then
-        ReadBookClasses xml.selectNodes("/book/head/class")
-        ReadBookVariables xml.selectNodes("/book/head/var")
     Else
-        Common.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
+        text = Common.ReadUtf8(path)
+        Set xml = Common.ParseXml(text, True)
+        If xml.parseError.errorCode = 0 Then
+            ReadBookClasses xml.selectNodes("/book/head/class")
+            ReadBookVariables xml.selectNodes("/book/head/var")
+        Else
+            Common.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
+        End If
     End If
 
     ' コメントの中の {{ }} を読まないように、埋め込む前にコメントを取り除く
@@ -937,6 +972,7 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_bookClasses = NewDictionary()
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
+    Set m_componentFiles = NewDictionary()
     Set m_componentOutputs = Nothing
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
