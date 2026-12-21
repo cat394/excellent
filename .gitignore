@@ -5,3 +5,5 @@ test/**/*.xlsx
 test/**/*.rendered.xml
 examples/**/*.xlsx
 examples/**/*.rendered.xml
+# VS Code の拡張機能を作ったときにできるファイル
+*.vsix
