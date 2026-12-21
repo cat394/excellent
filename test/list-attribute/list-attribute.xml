@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの属性で、リストを文字で渡すのを確かめる。値は list-attribute.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="tag-list" src="components/tag-list.xml" />
+
+    <param name="yaml_tags" type="list" />
+  </head>
+
+  <!-- カンマ区切り。前後のスペースは取る -->
+  <tag-list title="文字で書いたリスト" tags="未着手, 対応中 ,完了,1" note="済, 未" />
+  <!-- 空のリスト -->
+  <tag-list title="空のリスト" tags="" />
+  <!-- {{ 名前 }} で渡したYAMLのリスト -->
+  <tag-list title="YAMLのリスト" tags="{{ yaml_tags }}" />
+</book>

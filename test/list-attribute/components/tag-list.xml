@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- tags をリストで受け取るコンポーネント。note は文字のまま受け取る -->
+<component>
+  <head>
+    <param name="title" />
+    <param name="tags" type="list" />
+    <param name="note" value="" />
+  </head>
+
+  <sheet name="{{ title }}">
+    <cell address="A1">{{ tags.length }} 件</cell>
+    <cell address="B1">{{ note }}</cell>
+    {{#each tags as tag, i}}
+    <cell address="A{{ i + 2 }}">{{ tag }}</cell>
+    {{/each}}
+  </sheet>
+</component>

@@ -13,6 +13,7 @@ Option Private Module
 '   CheckRenderError   名前, テンプレート, YAML, エラーの説明の一部
 '   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
+'   CheckListTextError 名前, 属性に書いたリストの文字（空の項目のエラーになるか）
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
 
 ' 結果の「テスト」の列に書く、テストのまとまりの名前
@@ -32,6 +33,7 @@ Public Sub RunUnitTests()
     TestColor
     TestFontSize
     TestRule
+    TestListText
     Exit Sub
 
 Failed:
@@ -212,6 +214,17 @@ Private Sub TestRule()
     CheckRuleError "min が max より大きいとエラー", "<rule name='a' type='number' min='10' max='1'/>", "max以下"
 End Sub
 
+Private Sub TestListText()
+    m_group = "属性のリスト"
+    CheckEqual "カンマで区切り、前後のスペースを取る", JoinListText(" 未着手, 対応中 ,完了 "), "未着手|対応中|完了"
+    CheckEqual "カンマがなければ1件", JoinListText("未着手"), "未着手"
+    CheckEqual "[ ] や ' も文字のまま", JoinListText("['a', 1]"), "['a'|1]"
+    CheckEqual "空の文字は空のリスト", YamlTemplate.ReadListText(" ", "x").Count, 0
+    CheckListTextError "空の項目はエラー", "a, , b"
+    CheckListTextError "最後のカンマはエラー", "a, b,"
+    CheckListTextError "最初のカンマはエラー", ",a"
+End Sub
+
 ' ---------------------------------------------------------------- 確かめる道具
 
 Private Sub CheckEqual(testName As String, actual As Variant, expected As Variant)
@@ -293,6 +306,28 @@ Private Sub CheckRuleError(testName As String, xmlText As String, reasonPart As 
     reason = Err.Description
     On Error GoTo 0
     CheckError testName, reason, reasonPart
+End Sub
+
+' YamlTemplate.ReadListText で読んだ項目を | でつないで返す
+Private Function JoinListText(text As String) As String
+    Dim item As Variant
+    Dim result As String
+
+    For Each item In YamlTemplate.ReadListText(text, "x")
+        result = result & "|" & item
+    Next
+    JoinListText = Mid(result, 2)
+End Function
+
+' YamlTemplate.ReadListText で読むと、書き方を案内するエラーになるかを確かめる
+Private Sub CheckListTextError(testName As String, text As String)
+    Dim reason As String
+
+    On Error Resume Next
+    YamlTemplate.ReadListText text, "x"
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError testName, reason, "空の項目"
 End Sub
 
 ' テンプレートに値を埋め込み、終わればTrueを返す
