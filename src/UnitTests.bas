@@ -302,6 +302,10 @@ Private Sub TestPrint()
     CheckEqual "fit-width と fit-height", JoinPrintText("<print fit-width='2' fit-height='3'/>"), "Zoom=False|FitToPagesWide=2|FitToPagesTall=3"
     CheckEqual "タイトル行とタイトル列", JoinPrintText("<print title-rows='1:3' title-columns='A:B'/>"), "PrintTitleRows=$1:$3|PrintTitleColumns=$A:$B"
     CheckEqual "center はスペース区切り", JoinPrintText("<print center='horizontal  vertical'/>"), "CenterHorizontally=True|CenterVertically=True"
+    CheckEqual "余白は cm をポイントにする", JoinPrintText("<print margin-top='2.5' margin-footer='0'/>"), _
+               "TopMargin=" & Application.CentimetersToPoints(2.5) & "|FooterMargin=0"
+    CheckEqual "6つの余白", JoinPrintText("<print margin-top='1' margin-bottom='1' margin-left='1' margin-right='1' margin-header='1' margin-footer='1'/>"), _
+               Replace("TopMargin=#|BottomMargin=#|LeftMargin=#|RightMargin=#|HeaderMargin=#|FooterMargin=#", "#", Application.CentimetersToPoints(1))
 
     CheckPrintError "対応していない orientation はエラー", "<print orientation='wide'/>", "対応していないorientation"
     CheckPrintError "対応していない paper はエラー", "<print paper='A4'/>", "対応していないpaper"
@@ -310,6 +314,8 @@ Private Sub TestPrint()
     CheckPrintError "整数でない fit-height はエラー", "<print fit-height='1.5'/>", "1から32767"
     CheckPrintError "0 の fit-width はエラー", "<print fit-width='0'/>", "1から32767"
     CheckPrintError "対応していない center はエラー", "<print center='middle'/>", "対応していないcenter"
+    CheckPrintError "数値でない余白はエラー", "<print margin-left='1cm'/>", "margin-leftは0以上の数値"
+    CheckPrintError "負の余白はエラー", "<print margin-right='-1'/>", "margin-rightは0以上の数値"
 End Sub
 
 Private Function ReadRuleText(xmlText As String) As Variant

@@ -489,6 +489,7 @@ End Sub
 '   area="A1:F40"  orientation="portrait|landscape"  paper="a3|a4|a5|b4|b5|letter|legal"
 '   scale="10から400"（%）、または fit-width / fit-height（ページ数。片方だけなら、もう一方は自動）
 '   title-rows="1:3"  title-columns="A:B"  center="horizontal vertical"（スペース区切り）
+'   margin-top / margin-bottom / margin-left / margin-right / margin-header / margin-footer（cm。「余白」タブと同じ数値）
 Public Function ReadPrint(node As Object, sheet As Worksheet) As Object
     Dim settings As Object
     Dim text As String
@@ -538,6 +539,16 @@ Public Function ReadPrint(node As Object, sheet As Worksheet) As Object
     If text <> "" Then settings.Add "PrintTitleRows", sheet.Rows(text).Address
     text = node.getAttribute("title-columns") & ""
     If text <> "" Then settings.Add "PrintTitleColumns", sheet.Columns(text).Address
+
+    ' margin-top → TopMargin。Excel にはポイントで渡す
+    For Each word In Array("top", "bottom", "left", "right", "header", "footer")
+        text = node.getAttribute("margin-" & word) & ""
+        If text <> "" Then
+            If Not IsNumeric(text) Then Err.Raise ERROR_INVALID_INPUT, , "margin-" & word & "は0以上の数値で書いてください: " & text
+            If CDbl(text) < 0 Then Err.Raise ERROR_INVALID_INPUT, , "margin-" & word & "は0以上の数値で書いてください: " & text
+            settings.Add StrConv(word, vbProperCase) & "Margin", Application.CentimetersToPoints(CDbl(text))
+        End If
+    Next
 
     For Each word In Split(node.getAttribute("center") & "", " ")
         Select Case word
