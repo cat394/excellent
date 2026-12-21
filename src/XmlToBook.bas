@@ -699,14 +699,30 @@ Private Sub ApplyClass(target As Range, node As Object)
         Select Case True
             Case className = "font-bold"
                 target.Font.Bold = True
+            Case className = "font-normal"
+                target.Font.Bold = False
+            Case className = "italic"
+                target.Font.Italic = True
+            Case className = "not-italic"
+                target.Font.Italic = False
+            Case className = "underline"
+                target.Font.Underline = xlUnderlineStyleSingle
+            Case className = "no-underline"
+                target.Font.Underline = xlUnderlineStyleNone
+            Case className = "line-through"
+                target.Font.Strikethrough = True
             Case className = "text-left"
                 target.HorizontalAlignment = xlLeft
             Case className = "text-center"
                 target.HorizontalAlignment = xlCenter
             Case className = "text-right"
                 target.HorizontalAlignment = xlRight
+            Case className = "text-justify"
+                target.HorizontalAlignment = xlJustify
             Case className = "wrap"
                 target.WrapText = True
+            Case className = "shrink"
+                target.ShrinkToFit = True
             Case className = "align-top"
                 target.VerticalAlignment = xlTop
             Case className = "align-middle"
@@ -749,6 +765,9 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case Left(className, 8) = "border-["
                 If HasBorderPosition(borderSides, node) Then borderColor = ConvertColor(Mid(className, 8))
 
+            ' フォント名の中のスペースは _ で書く（class はスペースで区切るため）
+            Case Left(className, 6) = "font-[" And Right(className, 1) = "]" And Len(className) > 7
+                target.Font.Name = Replace(Mid(className, 7, Len(className) - 7), "_", " ")
             Case Left(className, 4) = "bg-["
                 target.Interior.Color = ConvertColor(Mid(className, 4))
             Case Left(className, 6) = "text-[" And Right(className, 3) = "px]"
