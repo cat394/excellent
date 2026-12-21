@@ -202,6 +202,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<sheetname/>` | シート名（`&A`） |
 
 - 文字の `&` は `&amp;` と書きます（XML の決まり）。Excel の記号にはならず、そのまま `&` が出ます。
+- タグとタグの間のスペースは、`&nbsp;` で書きます（`<printdate/>&nbsp;<printtime/>`）。スペースだけの文字は、XML を読むときに字下げとみなされて消えるためです。`<pagenumber/> / <pagecount/>` のように、ほかの文字と一緒なら、スペースもそのまま残ります。
 
 - `scale` と `fit-width` / `fit-height` は、どちらか一方だけ書けます。
 - よく使う形: 一覧表は `fit-width="1"`（列を横1ページに収め、行は次のページへ続く）、見積書は `fit-width="1" fit-height="1"`（1ページに収める）。
