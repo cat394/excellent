@@ -14,6 +14,7 @@ Option Private Module
 '   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
 '   CheckListTextError 名前, 属性に書いたリストの文字（空の項目のエラーになるか）
+'   CheckPrintError    名前, <print>のXML, エラーの説明の一部
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
 
 ' 結果の「テスト」の列に書く、テストのまとまりの名前
@@ -34,6 +35,7 @@ Public Sub RunUnitTests()
     TestFontSize
     TestRule
     TestListText
+    TestPrint
     Exit Sub
 
 Failed:
@@ -290,6 +292,26 @@ Private Sub CheckError(testName As String, reason As String, reasonPart As Strin
 End Sub
 
 '<rule>のXMLを読み、XmlToBook.ReadRule の結果を返す
+Private Sub TestPrint()
+    m_group = "印刷の設定"
+    CheckEqual "書いていない属性は設定しない", JoinPrintText("<print/>"), ""
+    CheckEqual "印刷範囲と向きと用紙", JoinPrintText("<print area='A1:F40' orientation='landscape' paper='a4'/>"), _
+               "PrintArea=$A$1:$F$40|Orientation=" & xlLandscape & "|PaperSize=" & xlPaperA4
+    CheckEqual "scale は拡大/縮小", JoinPrintText("<print scale='80'/>"), "Zoom=80"
+    CheckEqual "fit-width だけなら縦は自動", JoinPrintText("<print fit-width='1'/>"), "Zoom=False|FitToPagesWide=1|FitToPagesTall=False"
+    CheckEqual "fit-width と fit-height", JoinPrintText("<print fit-width='2' fit-height='3'/>"), "Zoom=False|FitToPagesWide=2|FitToPagesTall=3"
+    CheckEqual "タイトル行とタイトル列", JoinPrintText("<print title-rows='1:3' title-columns='A:B'/>"), "PrintTitleRows=$1:$3|PrintTitleColumns=$A:$B"
+    CheckEqual "center はスペース区切り", JoinPrintText("<print center='horizontal  vertical'/>"), "CenterHorizontally=True|CenterVertically=True"
+
+    CheckPrintError "対応していない orientation はエラー", "<print orientation='wide'/>", "対応していないorientation"
+    CheckPrintError "対応していない paper はエラー", "<print paper='A4'/>", "対応していないpaper"
+    CheckPrintError "scale と fit-width はどちらか一方", "<print scale='80' fit-width='1'/>", "どちらか一方"
+    CheckPrintError "範囲の外の scale はエラー", "<print scale='500'/>", "10から400"
+    CheckPrintError "整数でない fit-height はエラー", "<print fit-height='1.5'/>", "1から32767"
+    CheckPrintError "0 の fit-width はエラー", "<print fit-width='0'/>", "1から32767"
+    CheckPrintError "対応していない center はエラー", "<print center='middle'/>", "対応していないcenter"
+End Sub
+
 Private Function ReadRuleText(xmlText As String) As Variant
     Dim node As Object
 
@@ -298,6 +320,29 @@ Private Function ReadRuleText(xmlText As String) As Variant
 End Function
 
 ' <rule>のXMLを読むと、エラーの説明に reasonPart が含まれるエラーになるかを確かめる
+' <print>を読んだ設定を「キー=値」にして | でつなぐ。範囲は、このブックの1枚目のシートで読む
+Private Function JoinPrintText(xmlText As String) As String
+    Dim settings As Object
+    Dim key As Variant
+    Dim result As String
+
+    Set settings = XmlToBook.ReadPrint(Common.ParseXml(xmlText).documentElement, ThisWorkbook.Worksheets(1))
+    For Each key In settings.Keys
+        result = result & "|" & key & "=" & settings(key)
+    Next
+    JoinPrintText = Mid(result, 2)
+End Function
+
+Private Sub CheckPrintError(testName As String, xmlText As String, reasonPart As String)
+    Dim reason As String
+
+    On Error Resume Next
+    JoinPrintText xmlText
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError testName, reason, reasonPart
+End Sub
+
 Private Sub CheckRuleError(testName As String, xmlText As String, reasonPart As String)
     Dim reason As String
 

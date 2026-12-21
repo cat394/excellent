@@ -91,7 +91,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
 
         ' 値を入れる前に<head>の設定を、行の高さが決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
-            ProcessNode sheet, node, "column row freeze", imageFolder
+            ProcessNode sheet, node, "column row freeze print", imageFolder
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head or self::img)]")
             ProcessNode sheet, node, "cell table", imageFolder
@@ -208,6 +208,8 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             SetRowHeight sheet.Rows(ReadAttribute(node, "address")), ReadNumber(node, "height")
         Case "freeze"
             FreezeAt sheet.Range(ReadAttribute(node, "address"))
+        Case "print"
+            SetupPrint sheet, ReadPrint(node, sheet)
         Case "cell"
             ' address はセル1つだけ。結合するときは colspan / rowspan で広げる
             Set target = sheet.Range(ReadAttribute(node, "address"))
@@ -480,6 +482,119 @@ Private Sub FreezeAt(target As Range)
         .SplitRow = target.Row - 1
         .FreezePanes = True
     End With
+End Sub
+
+' <print>を読み、Excel の「ページ設定」の設定を返す。キーは PageSetup のプロパティの名前（単体テストからも使う）
+' 書いていない属性は入れない（Excel の初期設定のまま）。値に誤りがあればエラーにし、どの設定もしない
+'   area="A1:F40"  orientation="portrait|landscape"  paper="a3|a4|a5|b4|b5|letter|legal"
+'   scale="10から400"（%）、または fit-width / fit-height（ページ数。片方だけなら、もう一方は自動）
+'   title-rows="1:3"  title-columns="A:B"  center="horizontal vertical"（スペース区切り）
+Public Function ReadPrint(node As Object, sheet As Worksheet) As Object
+    Dim settings As Object
+    Dim text As String
+    Dim word As Variant
+
+    Set settings = CreateObject("Scripting.Dictionary")
+
+    text = node.getAttribute("area") & ""
+    If text <> "" Then settings.Add "PrintArea", sheet.Range(text).Address
+
+    Select Case node.getAttribute("orientation") & ""
+        Case ""
+        Case "portrait"
+            settings.Add "Orientation", xlPortrait
+        Case "landscape"
+            settings.Add "Orientation", xlLandscape
+        Case Else
+            Err.Raise ERROR_INVALID_INPUT, , "<print>の対応していないorientationです: " & node.getAttribute("orientation")
+    End Select
+
+    Select Case node.getAttribute("paper") & ""
+        Case ""
+        Case "a3": settings.Add "PaperSize", xlPaperA3
+        Case "a4": settings.Add "PaperSize", xlPaperA4
+        Case "a5": settings.Add "PaperSize", xlPaperA5
+        Case "b4": settings.Add "PaperSize", xlPaperB4
+        Case "b5": settings.Add "PaperSize", xlPaperB5
+        Case "letter": settings.Add "PaperSize", xlPaperLetter
+        Case "legal": settings.Add "PaperSize", xlPaperLegal
+        Case Else
+            Err.Raise ERROR_INVALID_INPUT, , "<print>の対応していないpaperです: " & node.getAttribute("paper")
+    End Select
+
+    ' 「拡大/縮小」と「次のページ数に合わせて印刷」は、どちらか一方だけ
+    If node.getAttribute("scale") & "" <> "" Then
+        If node.getAttribute("fit-width") & "" <> "" Or node.getAttribute("fit-height") & "" <> "" Then
+            Err.Raise ERROR_INVALID_INPUT, , "<print>のscaleとfit-width / fit-heightは、どちらか一方だけ書けます。"
+        End If
+        settings.Add "Zoom", ReadWholeNumber(node, "scale", 10, 400)
+    ElseIf node.getAttribute("fit-width") & "" <> "" Or node.getAttribute("fit-height") & "" <> "" Then
+        settings.Add "Zoom", False
+        settings.Add "FitToPagesWide", ReadFitPages(node, "fit-width")
+        settings.Add "FitToPagesTall", ReadFitPages(node, "fit-height")
+    End If
+
+    text = node.getAttribute("title-rows") & ""
+    If text <> "" Then settings.Add "PrintTitleRows", sheet.Rows(text).Address
+    text = node.getAttribute("title-columns") & ""
+    If text <> "" Then settings.Add "PrintTitleColumns", sheet.Columns(text).Address
+
+    For Each word In Split(node.getAttribute("center") & "", " ")
+        Select Case word
+            Case ""
+            Case "horizontal"
+                If Not settings.Exists("CenterHorizontally") Then settings.Add "CenterHorizontally", True
+            Case "vertical"
+                If Not settings.Exists("CenterVertically") Then settings.Add "CenterVertically", True
+            Case Else
+                Err.Raise ERROR_INVALID_INPUT, , "<print>の対応していないcenterです: " & word
+        End Select
+    Next
+
+    Set ReadPrint = settings
+End Function
+
+' fit-width / fit-height のページ数を読む。書いていなければ False（Excel で空欄にしたときと同じ「自動」）
+Private Function ReadFitPages(node As Object, attributeName As String) As Variant
+    If node.getAttribute(attributeName) & "" = "" Then
+        ReadFitPages = False
+    Else
+        ReadFitPages = ReadWholeNumber(node, attributeName, 1, 32767)
+    End If
+End Function
+
+' 属性を minValue から maxValue までの整数として読む
+Private Function ReadWholeNumber(node As Object, attributeName As String, minValue As Long, maxValue As Long) As Long
+    Dim text As String
+
+    text = node.getAttribute(attributeName) & ""
+    If text = "" Or text Like "*[!0-9]*" Or Len(text) > 5 Then
+        Err.Raise ERROR_INVALID_INPUT, , attributeName & "は" & minValue & "から" & maxValue & "までの整数で書いてください: " & text
+    End If
+    If CLng(text) < minValue Or CLng(text) > maxValue Then
+        Err.Raise ERROR_INVALID_INPUT, , attributeName & "は" & minValue & "から" & maxValue & "までの整数で書いてください: " & text
+    End If
+    ReadWholeNumber = CLng(text)
+End Function
+
+' ページ設定をまとめて設定する。1つずつだとプリンターと通信するたびに遅くなるので、通信を止めて設定する
+' プリンターが対応していない用紙などで設定できないときは、エラーにする
+Private Sub SetupPrint(sheet As Worksheet, settings As Object)
+    Dim key As Variant
+    Dim reason As String
+
+    On Error GoTo Failed
+    Application.PrintCommunication = False
+    For Each key In settings.Keys
+        CallByName sheet.PageSetup, CStr(key), VbLet, settings(key)
+    Next
+    Application.PrintCommunication = True
+    Exit Sub
+
+Failed:
+    reason = Err.Description
+    Application.PrintCommunication = True
+    Err.Raise ERROR_INVALID_INPUT, , "<print>を設定できませんでした: " & reason
 End Sub
 
 ' セルに入れる文字列を読み取る。<br>は改行にし、<a>は中の文字にする
