@@ -12,4 +12,5 @@
 「shop」の「floor」は数値で書いてください: 3階
 「company」の「tel」がYAMLにありません。
 「memo」がYAMLにありません。
+「rows」は、「- キー: 値」のリストで書いてください。
 「extra」は、テンプレートの<param>にありません。

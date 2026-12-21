@@ -371,7 +371,7 @@ items:
 |---|---|
 | `name`(必須) | YAMLのキー |
 | `type` | `string`（省略時）/ `number` / `date` / `boolean`（true・false）/ `list` / `object`（字下げした `キー: 値` のまとまり）/ `path`（ファイルの場所。[パスの基準](#パスの基準)） |
-| `value` | 省略したときの値。書くとYAMLで省略できます。`list` と `object` には使えません |
+| `value` | 省略したときの値。書くとYAMLで省略できます。`list` はカンマ区切り（`value="品名, 単価, 数量"`、`value=""` は空のリスト）。`object` には使えません |
 
 - `object` の中の `<param>` にも `value` を書けます。まとまりごと省略すると、中の `value` でまとまりを作ります（`value` のないキーはログに残ります）。
 - 合わないものはログに残し、ブックは作ります。
