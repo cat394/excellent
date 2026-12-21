@@ -7,20 +7,16 @@
   </head>
 
   <sheet name="文字で書いたリスト">
-    <cell address="A1">6 件</cell>
-    <cell address="B1">[済]</cell>
+    <cell address="A1">4 件</cell>
+    <cell address="B1">済, 未</cell>
     
     <cell address="A2">未着手</cell>
     
-    <cell address="A3">A, B</cell>
+    <cell address="A3">対応中</cell>
     
-    <cell address="A4">1</cell>
+    <cell address="A4">完了</cell>
     
-    <cell address="A5">-2.5</cell>
-    
-    <cell address="A6">true</cell>
-    
-    <cell address="A7">False</cell>
+    <cell address="A5">1</cell>
     
   </sheet>
   <sheet name="空のリスト">

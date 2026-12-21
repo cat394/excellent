@@ -13,7 +13,7 @@ Option Private Module
 '   CheckRenderError   名前, テンプレート, YAML, エラーの説明の一部
 '   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
-'   CheckListTextError 名前, 属性に書いたリストの文字（書き方を案内するエラーになるか）
+'   CheckListTextError 名前, 属性に書いたリストの文字（空の項目のエラーになるか）
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
 
 ' 結果の「テスト」の列に書く、テストのまとまりの名前
@@ -216,16 +216,13 @@ End Sub
 
 Private Sub TestListText()
     m_group = "属性のリスト"
-    CheckEqual "文字・数値・true / false を項目にする", JoinListText("['未着手', 'A, B', 1, -2.5, true, False]"), "未着手|A, B|1|-2.5|true|False"
-    CheckEqual "[] は空のリスト", JoinListText("[]"), ""
-    CheckEqual "前後と区切りのスペースは読み飛ばす", JoinListText("  [ 'a' ,1 ]  "), "a|1"
-    CheckListTextError "[ ] で囲まないとエラー", "'a', 'b'"
-    CheckListTextError "囲まない文字はエラー", "[a, b]"
-    CheckListTextError "閉じていない ' はエラー", "['a]"
-    CheckListTextError "項目の中の ' はエラー", "['it's']"
-    CheckListTextError "空の項目はエラー", "['a', , 'b']"
-    CheckListTextError "最後の , はエラー", "['a',]"
-    CheckListTextError ", で区切らないとエラー", "['a' 'b']"
+    CheckEqual "カンマで区切り、前後のスペースを取る", JoinListText(" 未着手, 対応中 ,完了 "), "未着手|対応中|完了"
+    CheckEqual "カンマがなければ1件", JoinListText("未着手"), "未着手"
+    CheckEqual "[ ] や ' も文字のまま", JoinListText("['a', 1]"), "['a'|1]"
+    CheckEqual "空の文字は空のリスト", YamlTemplate.ReadListText(" ", "x").Count, 0
+    CheckListTextError "空の項目はエラー", "a, , b"
+    CheckListTextError "最後のカンマはエラー", "a, b,"
+    CheckListTextError "最初のカンマはエラー", ",a"
 End Sub
 
 ' ---------------------------------------------------------------- 確かめる道具
@@ -330,7 +327,7 @@ Private Sub CheckListTextError(testName As String, text As String)
     YamlTemplate.ReadListText text, "x"
     reason = Err.Description
     On Error GoTo 0
-    CheckError testName, reason, "['文字', 1, true] の形"
+    CheckError testName, reason, "空の項目"
 End Sub
 
 ' テンプレートに値を埋め込み、終わればTrueを返す

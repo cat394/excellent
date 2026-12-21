@@ -7,10 +7,10 @@
     <param name="yaml_tags" type="list" />
   </head>
 
-  <!-- 文字、カンマとスペースを含む文字、数値、true / false -->
-  <tag-list title="文字で書いたリスト" tags="['未着手', 'A, B', 1, -2.5, true, False]" note="[済]" />
+  <!-- カンマ区切り。前後のスペースは取る -->
+  <tag-list title="文字で書いたリスト" tags="未着手, 対応中 ,完了,1" note="済, 未" />
   <!-- 空のリスト -->
-  <tag-list title="空のリスト" tags="[]" />
+  <tag-list title="空のリスト" tags="" />
   <!-- {{ 名前 }} で渡したYAMLのリスト -->
   <tag-list title="YAMLのリスト" tags="{{ yaml_tags }}" />
 </book>

@@ -32,7 +32,7 @@ Option Explicit
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
-'   属性="['文字', 1, true]"                    コンポーネントの<param type="list">に文字で渡すと、リストにする
+'   属性="文字, 文字"                            コンポーネントの<param type="list">にカンマ区切りの文字で渡すと、リストにする
 '   コンポーネントの<head>の<class>と<var>と<rule>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
@@ -220,68 +220,23 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
     End If
 End Sub
 
-' コンポーネントの属性に文字で書いたリスト（例: ['未着手', 1, true]）を読む（単体テストからも使う）
-' 文字は '…' で囲む。数値と true / false は囲まなくてよい。項目は、どれも文字として入れる
-' 書き方が違うときは中止する。label は、エラーで場所を示す前置き（例: <status-cell>の「status」）
+' コンポーネントの属性に文字で書いたリスト（例: 未着手, 対応中, 完了）を読む（単体テストからも使う）
+' カンマで区切り、項目の前後のスペースは取る。項目にカンマは書けない。空の文字は空のリスト
+' 空の項目があるときは中止する。label は、エラーで場所を示す前置き（例: <status-cell>の「status」）
 Public Function ReadListText(text As String, label As String) As Collection
     Dim items As Collection
-    Dim body As String
-    Dim position As Long
-    Dim endPosition As Long
-    Dim word As String
-    Dim usage As String
+    Dim part As Variant
+    Dim item As String
 
-    usage = label & "は ['文字', 1, true] の形で書いてください: " & text
     Set items = New Collection
-    body = TrimWhiteSpace(text)
-    If Left(body, 1) <> "[" Or Right(body, 1) <> "]" Then Err.Raise ERROR_TEMPLATE, , usage
-    body = Mid(body, 2, Len(body) - 2)
-
-    position = SkipBlank(body, 1)
-    Do While position <= Len(body)
-        If Mid(body, position, 1) = "'" Then
-            ' 囲んだ中は書いたとおり。中に ' は書けない
-            endPosition = InStr(position + 1, body, "'")
-            If endPosition = 0 Then Err.Raise ERROR_TEMPLATE, , usage
-            items.Add Mid(body, position + 1, endPosition - position - 1)
-            position = endPosition + 1
-        Else
-            endPosition = InStr(position, body, ",")
-            If endPosition = 0 Then endPosition = Len(body) + 1
-            word = TrimWhiteSpace(Mid(body, position, endPosition - position))
-            If Not IsNumberWord(word) And LCase(word) <> "true" And LCase(word) <> "false" Then Err.Raise ERROR_TEMPLATE, , usage
-            items.Add word
-            position = endPosition
-        End If
-
-        ' 項目の後ろは「,」か終わり。「,」の後ろには次の項目が要る
-        position = SkipBlank(body, position)
-        If position <= Len(body) Then
-            If Mid(body, position, 1) <> "," Then Err.Raise ERROR_TEMPLATE, , usage
-            position = SkipBlank(body, position + 1)
-            If position > Len(body) Then Err.Raise ERROR_TEMPLATE, , usage
-        End If
-    Loop
+    If TrimWhiteSpace(text) <> "" Then
+        For Each part In Split(text, ",")
+            item = TrimWhiteSpace(CStr(part))
+            If item = "" Then Err.Raise ERROR_TEMPLATE, , label & "に空の項目があります: " & text
+            items.Add item
+        Next
+    End If
     Set ReadListText = items
-End Function
-
-' position から、スペースとタブを飛ばした位置を返す
-Private Function SkipBlank(text As String, ByVal position As Long) As Long
-    Do While position <= Len(text)
-        If Mid(text, position, 1) <> " " And Mid(text, position, 1) <> vbTab Then Exit Do
-        position = position + 1
-    Loop
-    SkipBlank = position
-End Function
-
-' 12、-3、2.5 のような数値の言葉か
-Private Function IsNumberWord(word As String) As Boolean
-    Dim digits As String
-
-    digits = word
-    If Left(digits, 1) = "-" Then digits = Mid(digits, 2)
-    If digits = "" Or digits Like "*[!0-9.]*" Then Exit Function
-    IsNumberWord = IsNumeric(digits)
 End Function
 
 ' <param type="path">の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
