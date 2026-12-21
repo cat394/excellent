@@ -28,6 +28,9 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 > zipファイルはリンク先のページ下部にあります。<br>
 > 「Source code」や、緑の「Code」ボタンの「Download ZIP」は使わないでください。VBEで取り込むと文字化けする `.bas` が含まれています。
 
+> [!TIP]
+> VS Code を使うなら、[`editors/vscode`](editors/vscode) の拡張機能で、テンプレートの `{{ }}` を色分けできます。入れ方は、そのフォルダーの README にあります。
+
 ---
 
 ## XMLの書き方

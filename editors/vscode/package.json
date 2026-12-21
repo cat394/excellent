@@ -1,0 +1,32 @@
+{
+  "name": "excellent-template",
+  "displayName": "excellent template",
+  "description": "excellent のテンプレート（XML）の {{ }} を色分けします",
+  "version": "0.1.0",
+  "publisher": "cat394",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cat394/excellent"
+  },
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "files": [
+    "syntaxes",
+    "README.md"
+  ],
+  "contributes": {
+    "grammars": [
+      {
+        "scopeName": "excellent.template.injection",
+        "path": "./syntaxes/excellent.injection.tmLanguage.json",
+        "injectTo": [
+          "text.xml"
+        ]
+      }
+    ]
+  }
+}
