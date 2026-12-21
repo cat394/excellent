@@ -307,8 +307,8 @@ Private Sub TestPrint()
     CheckEqual "6つの余白", JoinPrintText("<print margin-top='1' margin-bottom='1' margin-left='1' margin-right='1' margin-header='1' margin-footer='1'/>"), _
                Replace("TopMargin=#|BottomMargin=#|LeftMargin=#|RightMargin=#|HeaderMargin=#|FooterMargin=#", "#", Application.CentimetersToPoints(1))
 
-    CheckEqual "ヘッダーとフッターの左・中央・右", JoinPrintText("<print><header><left>A</left><right>B</right></header><footer><center>C</center></footer></print>"), _
-               "LeftHeader=A|RightHeader=B|CenterFooter=C"
+    CheckEqual "ヘッダーとフッターの左・中央・右", JoinPrintText("<print><header><left>A</left><center>B</center><right>C</right></header><footer><left>D</left><center>E</center><right>F</right></footer></print>"), _
+               "LeftHeader=A|CenterHeader=B|RightHeader=C|LeftFooter=D|CenterFooter=E|RightFooter=F"
     CheckEqual "ページ番号などを Excel の記号にする", JoinPrintText("<print><footer><center><pagenumber/> / <pagecount/> ページ</center></footer></print>"), _
                "CenterFooter=&P / &N ページ"
     CheckEqual "7つの記号", JoinPrintText("<print><header><left><pagenumber/><pagecount/><printdate/><printtime/><filename/><filepath/><sheetname/></left></header></print>"), _

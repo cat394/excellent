@@ -19,6 +19,7 @@
         <footer>
           <left><filename/></left>
           <center><pagenumber/> / <pagecount/> ページ</center>
+          <right><filepath/></right>
         </footer>
       </print>
     </head>
@@ -31,54 +32,54 @@
     <cell address="D4" class="t-head">期待する結果</cell>
 
     <cell address="A5" colspan="4" class="section">「ページ」タブ</cell>
-    <cell address="A6" type="text" class="code">orientation="landscape"</cell>
+    <cell address="A6" type="text" class="code">&lt;print orientation="landscape" /&gt;</cell>
     <cell address="B6" type="text" class="cell">7-1　印刷の向き</cell>
     <cell address="C6" type="text" class="cell">「ページ」タブの印刷の向き</cell>
     <cell address="D6" type="text" class="cell">横</cell>
-    <cell address="A7" type="text" class="code">fit-width="1"</cell>
+    <cell address="A7" type="text" class="code">&lt;print fit-width="1" /&gt;</cell>
     <cell address="B7" type="text" class="cell">7-2　次のページ数に合わせて印刷（片方だけ書くと、もう一方は自動）</cell>
     <cell address="C7" type="text" class="cell">「ページ」タブの拡大縮小印刷</cell>
     <cell address="D7" type="text" class="cell">次のページ数に合わせて印刷: 横 1 × 縦 空欄</cell>
-    <cell address="A8" type="text" class="code">paper="a4"</cell>
+    <cell address="A8" type="text" class="code">&lt;print paper="a4" /&gt;</cell>
     <cell address="B8" type="text" class="cell">7-3　用紙サイズ</cell>
     <cell address="C8" type="text" class="cell">「ページ」タブの用紙サイズ</cell>
     <cell address="D8" type="text" class="cell">A4</cell>
     <cell address="A9" colspan="4" class="section">「余白」タブ</cell>
-    <cell address="A10" type="text" class="code">margin-top="2.5" margin-bottom="2"</cell>
+    <cell address="A10" type="text" class="code">&lt;print margin-top="2.5" margin-bottom="2" /&gt;</cell>
     <cell address="B10" type="text" class="cell">7-4　上と下の余白（cm）</cell>
     <cell address="C10" type="text" class="cell">「余白」タブの上・下</cell>
     <cell address="D10" type="text" class="cell">上 2.5、下 2</cell>
-    <cell address="A11" type="text" class="code">margin-left="1" margin-right="1.5"</cell>
+    <cell address="A11" type="text" class="code">&lt;print margin-left="1" margin-right="1.5" /&gt;</cell>
     <cell address="B11" type="text" class="cell">7-5　左と右の余白（cm）</cell>
     <cell address="C11" type="text" class="cell">「余白」タブの左・右</cell>
     <cell address="D11" type="text" class="cell">左 1、右 1.5</cell>
-    <cell address="A12" type="text" class="code">margin-header="1" margin-footer="0.5"</cell>
+    <cell address="A12" type="text" class="code">&lt;print margin-header="1" margin-footer="0.5" /&gt;</cell>
     <cell address="B12" type="text" class="cell">7-6　ヘッダーとフッターの位置（cm）</cell>
     <cell address="C12" type="text" class="cell">「余白」タブのヘッダー・フッター</cell>
     <cell address="D12" type="text" class="cell">ヘッダー 1、フッター 0.5</cell>
-    <cell address="A13" type="text" class="code">center="horizontal"</cell>
+    <cell address="A13" type="text" class="code">&lt;print center="horizontal" /&gt;</cell>
     <cell address="B13" type="text" class="cell">7-7　ページ中央</cell>
     <cell address="C13" type="text" class="cell">「余白」タブのページ中央</cell>
     <cell address="D13" type="text" class="cell">水平だけにチェック</cell>
     <cell address="A14" colspan="4" class="section">「ヘッダー/フッター」タブ</cell>
-    <cell address="A15" type="text" class="code">&lt;header&gt;<br/>  &lt;left&gt;excellent &amp;amp; テスト&lt;/left&gt;<br/>  &lt;center&gt;&lt;sheetname/&gt;&lt;/center&gt;<br/>  &lt;right&gt;&lt;printdate/&gt; &lt;printtime/&gt;&lt;/right&gt;<br/>&lt;/header&gt;</cell>
+    <cell address="A15" type="text" class="code">&lt;print&gt;<br/>  &lt;header&gt;<br/>    &lt;left&gt;excellent &amp;amp; テスト&lt;/left&gt;<br/>    &lt;center&gt;&lt;sheetname/&gt;&lt;/center&gt;<br/>    &lt;right&gt;&lt;printdate/&gt; &lt;printtime/&gt;&lt;/right&gt;<br/>  &lt;/header&gt;<br/>&lt;/print&gt;</cell>
     <cell address="B15" type="text" class="cell">7-8　ヘッダーの左・中央・右と、シート名・日付・時刻（文字の &amp; は &amp;&amp; にする）</cell>
     <cell address="C15" type="text" class="cell">「ヘッダー/フッター」タブの「ヘッダーの編集」</cell>
     <cell address="D15" type="text" class="cell">左側「excellent &amp;&amp; テスト」（印刷プレビューでは「excellent &amp; テスト」）、中央部「&amp;[シート名]」、右側「&amp;[日付] &amp;[時刻]」</cell>
-    <cell address="A16" type="text" class="code">&lt;footer&gt;<br/>  &lt;left&gt;&lt;filename/&gt;&lt;/left&gt;<br/>  &lt;center&gt;&lt;pagenumber/&gt; / &lt;pagecount/&gt; ページ&lt;/center&gt;<br/>&lt;/footer&gt;</cell>
-    <cell address="B16" type="text" class="cell">7-9　フッターと、ファイル名・ページ番号・総ページ数</cell>
+    <cell address="A16" type="text" class="code">&lt;print&gt;<br/>  &lt;footer&gt;<br/>    &lt;left&gt;&lt;filename/&gt;&lt;/left&gt;<br/>    &lt;center&gt;&lt;pagenumber/&gt; / &lt;pagecount/&gt; ページ&lt;/center&gt;<br/>    &lt;right&gt;&lt;filepath/&gt;&lt;/right&gt;<br/>  &lt;/footer&gt;<br/>&lt;/print&gt;</cell>
+    <cell address="B16" type="text" class="cell">7-9　フッターの左・中央・右と、ファイル名・ページ番号・総ページ数・ファイルの場所</cell>
     <cell address="C16" type="text" class="cell">「ヘッダー/フッター」タブの「フッターの編集」</cell>
-    <cell address="D16" type="text" class="cell">左側「&amp;[ファイル名]」、中央部「&amp;[ページ番号] / &amp;[総ページ数] ページ」</cell>
+    <cell address="D16" type="text" class="cell">左側「&amp;[ファイル名]」、中央部「&amp;[ページ番号] / &amp;[総ページ数] ページ」、右側「&amp;[パス]」</cell>
     <cell address="A17" colspan="4" class="section">「シート」タブ</cell>
-    <cell address="A18" type="text" class="code">area="A1:D20"</cell>
+    <cell address="A18" type="text" class="code">&lt;print area="A1:D20" /&gt;</cell>
     <cell address="B18" type="text" class="cell">7-10　印刷範囲</cell>
     <cell address="C18" type="text" class="cell">「シート」タブの印刷範囲</cell>
     <cell address="D18" type="text" class="cell">$A$1:$D$20</cell>
-    <cell address="A19" type="text" class="code">title-rows="1:4"</cell>
+    <cell address="A19" type="text" class="code">&lt;print title-rows="1:4" /&gt;</cell>
     <cell address="B19" type="text" class="cell">7-11　タイトル行</cell>
     <cell address="C19" type="text" class="cell">「シート」タブのタイトル行</cell>
     <cell address="D19" type="text" class="cell">$1:$4</cell>
-    <cell address="A20" type="text" class="code">title-columns="A:A"</cell>
+    <cell address="A20" type="text" class="code">&lt;print title-columns="A:A" /&gt;</cell>
     <cell address="B20" type="text" class="cell">7-12　タイトル列</cell>
     <cell address="C20" type="text" class="cell">「シート」タブのタイトル列</cell>
     <cell address="D20" type="text" class="cell">$A:$A</cell>
