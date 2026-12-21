@@ -11,10 +11,14 @@ XML の色分け、タグの折りたたみ、XML の拡張機能（閉じ忘れ
 
 ## 入れ方
 
-1. このフォルダーで `.vsix` を作ります（Node.js が必要です）。
+1. `excellent-template-バージョン.vsix` を用意します。
+   - 拡張機能を変えたリリースには、ZIP とは別に `.vsix` を添付しています。[リリースの一覧](https://github.com/cat394/excellent/releases)から、いちばん新しい `.vsix` をダウンロードします。
+   - 自分で作るときは、このフォルダーで次のコマンドを実行します（Node.js が必要です）。
 
-   ```bash
-   npx @vscode/vsce package --skip-license
-   ```
+     ```bash
+     npx @vscode/vsce package --skip-license
+     ```
 
-2. VS Code の「拡張機能」の画面で、右上の「…」→「VSIX からのインストール…」を選び、できた `excellent-template-バージョン.vsix` を選びます。
+2. VS Code の「拡張機能」の画面で、右上の「…」→「VSIX からのインストール…」を選び、`.vsix` を選びます。
+
+一度入れれば、拡張機能を変えたときだけ入れ直します。
