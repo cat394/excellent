@@ -7,8 +7,15 @@
   </head>
 
   <sheet name="確認">
-    <wrong-vars />
-    <cell address="A2" class="text-[--book-default]">book に default で書いた変数</cell>
-    <cell address="A4">期待する結果: A1が赤い文字（value と default を両方書いたときは value を使う）、A2が青い文字（book の default は value として使う）</cell>
+    <head>
+      <column address="A" width="40"/>
+      <column address="B" width="12"/>
+      <column address="C" width="40"/>
+    </head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+      <wrong-vars />
+      <tr><td>book に default で書いた変数</td><td class="text-[--book-default]">文字</td><td>青い文字（book の default は value として使う）</td></tr>
+    </table>
   </sheet>
 </book>

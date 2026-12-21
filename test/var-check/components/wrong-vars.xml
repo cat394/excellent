@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- <var> の書き方をわざと間違えたコンポーネント -->
+<!-- <var> の書き方をわざと間違えたコンポーネント。表の1行 -->
 <component>
   <head>
     <var name="--both" value="#C00000" default="#2F5597" />
     <var name="--empty" />
   </head>
-  <cell address="A1" class="text-[--both]">value と default を両方書いた変数</cell>
+  <tr><td>value と default を両方書いた変数</td><td class="text-[--both]">文字</td><td>赤い文字（両方書いたときは value を使う）</td></tr>
 </component>
