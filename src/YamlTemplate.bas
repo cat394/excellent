@@ -120,7 +120,8 @@ End Function
 '   <param name="名前" type="string|number|date|boolean|list|object|path" value="省略したときの値"/>
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
-'   list と object は value を使わない。中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
+'   list の value はカンマ区切りで書く（ReadListText）。value="" は空のリスト
+'   object は value を使わない。中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
 ' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
 ' textAttributes は、コンポーネントの属性に文字で書いた（{{ 名前 }} でない）属性の名前。type="list" ならリストにする
 Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String, textAttributes As Object)
@@ -163,7 +164,12 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Set map = NewDictionary()
             values.Add paramName, map
             CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
-        ElseIf paramType <> "list" And paramType <> "object" And Not IsNull(paramNode.getAttribute("value")) Then
+        ElseIf paramType = "list" And Not IsNull(paramNode.getAttribute("value")) Then
+            ' 項目は文字なので、中に<param>があれば「- キー: 値」でないとログに残る
+            names.Add paramName, True
+            values.Add paramName, ReadListText(CStr(paramNode.getAttribute("value")), where & "「" & paramName & "」")
+            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
+        ElseIf paramType <> "object" And Not IsNull(paramNode.getAttribute("value")) Then
             names.Add paramName, True
             values.Add paramName, CStr(paramNode.getAttribute("value"))
             If paramType = "path" Then values(paramName) = ResolvePathValue(paramFolder, CStr(values(paramName)))
