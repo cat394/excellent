@@ -14,6 +14,7 @@ Option Private Module
 '   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
 '   CheckListTextError 名前, 属性に書いたリストの文字（書き方を案内するエラーになるか）
+'   CheckObjectTextError 名前, 属性に書いたまとまりの文字（書き方を案内するエラーになるか）
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
 
 ' 結果の「テスト」の列に書く、テストのまとまりの名前
@@ -34,6 +35,7 @@ Public Sub RunUnitTests()
     TestFontSize
     TestRule
     TestListText
+    TestObjectText
     Exit Sub
 
 Failed:
@@ -228,6 +230,30 @@ Private Sub TestListText()
     CheckListTextError ", で区切らないとエラー", "['a' 'b']"
 End Sub
 
+Private Sub TestObjectText()
+    Dim firstCount As Long
+
+    m_group = "属性のまとまり"
+    CheckEqual "文字・数値・true / false を値にする", JoinObjectText("{name: '本店', floor: 3, open: true}"), "name=本店|floor=3|open=true"
+    CheckEqual "{} は空のまとまり", JoinObjectText("{}"), ""
+    CheckEqual ": と , の前後のスペースはなくてもよい", JoinObjectText("  {a:'x, y',b : -1}  "), "a=x, y|b=-1"
+    CheckEqual "日本語のキー", JoinObjectText("{名前: 'A社'}"), "名前=A社"
+    CheckObjectTextError "{ } で囲まないとエラー", "name: 'a'"
+    CheckObjectTextError "囲まない文字の値はエラー", "{name: a}"
+    CheckObjectTextError ": がないとエラー", "{name}"
+    CheckObjectTextError "空のキーはエラー", "{: 'a'}"
+    CheckObjectTextError "スペースのあるキーはエラー", "{a b: 1}"
+    CheckObjectTextError "囲んだキーはエラー", "{'a': 1}"
+    CheckObjectTextError "値がないとエラー", "{a: }"
+    CheckObjectTextError "値のリストはエラー", "{tags: ['a']}"
+    CheckObjectTextError "最後の , はエラー", "{a: 1,}"
+    CheckObjectTextError ", で区切らないとエラー", "{a: 1 b: 2}"
+
+    firstCount = Common.ProblemCount()
+    CheckEqual "同じキーが2回あると、前の値を使う", JoinObjectText("{a: 1, a: 2}"), "a=1"
+    CheckEqual "同じキーが2回あると、ログに残す", Common.ProblemCount() - firstCount, 1
+End Sub
+
 ' ---------------------------------------------------------------- 確かめる道具
 
 Private Sub CheckEqual(testName As String, actual As Variant, expected As Variant)
@@ -321,6 +347,30 @@ Private Function JoinListText(text As String) As String
     Next
     JoinListText = Mid(result, 2)
 End Function
+
+' YamlTemplate.ReadObjectText で読んだキーと値を、キー=値 にして | でつないで返す
+Private Function JoinObjectText(text As String) As String
+    Dim map As Object
+    Dim key As Variant
+    Dim result As String
+
+    Set map = YamlTemplate.ReadObjectText(text, "x")
+    For Each key In map.Keys
+        result = result & "|" & key & "=" & map(key)
+    Next
+    JoinObjectText = Mid(result, 2)
+End Function
+
+' YamlTemplate.ReadObjectText で読むと、書き方を案内するエラーになるかを確かめる
+Private Sub CheckObjectTextError(testName As String, text As String)
+    Dim reason As String
+
+    On Error Resume Next
+    YamlTemplate.ReadObjectText text, "x"
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError testName, reason, "{キー: '文字', キー: 1} の形"
+End Sub
 
 ' YamlTemplate.ReadListText で読むと、書き方を案内するエラーになるかを確かめる
 Private Sub CheckListTextError(testName As String, text As String)

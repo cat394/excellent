@@ -33,6 +33,7 @@ Option Explicit
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
 '   属性="['文字', 1, true]"                    コンポーネントの<param type="list">に文字で渡すと、リストにする
+'   属性="{キー: '文字', キー: 1}"              コンポーネントの<param type="object">に文字で渡すと、まとまりにする
 '   コンポーネントの<head>の<class>と<var>と<rule>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
@@ -121,7 +122,7 @@ End Function
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
 ' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
-' textAttributes は、コンポーネントの属性に文字で書いた（{{ 名前 }} でない）属性の名前。type="list" ならリストにする
+' textAttributes は、コンポーネントの属性に文字で書いた（{{ 名前 }} でない）属性の名前。type="list" ならリストに、type="object" ならまとまりにする
 Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String, textAttributes As Object)
     If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage, valuesFolder, paramFolder, textAttributes
 End Sub
@@ -150,8 +151,11 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
-            If paramType = "list" And Not textAttributes Is Nothing Then
-                If textAttributes.Exists(paramName) Then Set values(paramName) = ReadListText(CStr(values(paramName)), where & "「" & paramName & "」")
+            If Not textAttributes Is Nothing Then
+                If textAttributes.Exists(paramName) Then
+                    If paramType = "list" Then Set values(paramName) = ReadListText(CStr(values(paramName)), where & "「" & paramName & "」")
+                    If paramType = "object" Then Set values(paramName) = ReadObjectText(CStr(values(paramName)), where & "「" & paramName & "」")
+                End If
             End If
             CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
             If paramType = "path" And Not IsObject(values(paramName)) Then values(paramName) = ResolvePathValue(valuesFolder, CStr(values(paramName)))
@@ -227,8 +231,6 @@ Public Function ReadListText(text As String, label As String) As Collection
     Dim items As Collection
     Dim body As String
     Dim position As Long
-    Dim endPosition As Long
-    Dim word As String
     Dim usage As String
 
     usage = label & "は ['文字', 1, true] の形で書いてください: " & text
@@ -239,30 +241,86 @@ Public Function ReadListText(text As String, label As String) As Collection
 
     position = SkipBlank(body, 1)
     Do While position <= Len(body)
-        If Mid(body, position, 1) = "'" Then
-            ' 囲んだ中は書いたとおり。中に ' は書けない
-            endPosition = InStr(position + 1, body, "'")
-            If endPosition = 0 Then Err.Raise ERROR_TEMPLATE, , usage
-            items.Add Mid(body, position + 1, endPosition - position - 1)
-            position = endPosition + 1
-        Else
-            endPosition = InStr(position, body, ",")
-            If endPosition = 0 Then endPosition = Len(body) + 1
-            word = TrimWhiteSpace(Mid(body, position, endPosition - position))
-            If Not IsNumberWord(word) And LCase(word) <> "true" And LCase(word) <> "false" Then Err.Raise ERROR_TEMPLATE, , usage
-            items.Add word
-            position = endPosition
-        End If
-
-        ' 項目の後ろは「,」か終わり。「,」の後ろには次の項目が要る
-        position = SkipBlank(body, position)
-        If position <= Len(body) Then
-            If Mid(body, position, 1) <> "," Then Err.Raise ERROR_TEMPLATE, , usage
-            position = SkipBlank(body, position + 1)
-            If position > Len(body) Then Err.Raise ERROR_TEMPLATE, , usage
-        End If
+        items.Add ReadTextValue(body, position, usage)
+        position = SkipSeparator(body, position, usage)
     Loop
     Set ReadListText = items
+End Function
+
+' コンポーネントの属性に文字で書いたまとまり（例: {name: '本店', floor: 3}）を読む（単体テストからも使う）
+' キーは囲まずに書く。値は ReadListText の項目と同じ。値にリストやまとまりは書けない
+' 同じキーが2回あるときはログに残し、前の値を使う
+' 書き方が違うときは中止する。label は、エラーで場所を示す前置き（例: <shop-card>の「shop」）
+Public Function ReadObjectText(text As String, label As String) As Object
+    Dim map As Object
+    Dim body As String
+    Dim position As Long
+    Dim colonPosition As Long
+    Dim key As String
+    Dim value As String
+    Dim index As Long
+    Dim usage As String
+
+    usage = label & "は {キー: '文字', キー: 1} の形で書いてください: " & text
+    Set map = NewDictionary()
+    body = TrimWhiteSpace(text)
+    If Left(body, 1) <> "{" Or Right(body, 1) <> "}" Then Err.Raise ERROR_TEMPLATE, , usage
+    body = Mid(body, 2, Len(body) - 2)
+
+    position = SkipBlank(body, 1)
+    Do While position <= Len(body)
+        colonPosition = InStr(position, body, ":")
+        If colonPosition = 0 Then Err.Raise ERROR_TEMPLATE, , usage
+        key = TrimWhiteSpace(Mid(body, position, colonPosition - position))
+        If key = "" Then Err.Raise ERROR_TEMPLATE, , usage
+        For index = 1 To Len(key)
+            If InStr(" " & vbTab & "'"",{}[]", Mid(key, index, 1)) > 0 Then Err.Raise ERROR_TEMPLATE, , usage
+        Next
+
+        position = SkipBlank(body, colonPosition + 1)
+        If position > Len(body) Then Err.Raise ERROR_TEMPLATE, , usage
+        value = ReadTextValue(body, position, usage)
+        If map.Exists(key) Then
+            Common.LogProblem label & "のキー「" & key & "」が2回あります。後の値は使いません。", text
+        Else
+            map.Add key, value
+        End If
+        position = SkipSeparator(body, position, usage)
+    Loop
+    Set ReadObjectText = map
+End Function
+
+' body の position から値を1つ読む。'文字' は囲んだ中を、囲まないときは数値か true / false だけを読む
+' position は値の後ろに進める。書き方が違うときは usage を説明にして中止する
+Private Function ReadTextValue(body As String, position As Long, usage As String) As String
+    Dim endPosition As Long
+    Dim word As String
+
+    If Mid(body, position, 1) = "'" Then
+        ' 囲んだ中は書いたとおり。中に ' は書けない
+        endPosition = InStr(position + 1, body, "'")
+        If endPosition = 0 Then Err.Raise ERROR_TEMPLATE, , usage
+        ReadTextValue = Mid(body, position + 1, endPosition - position - 1)
+        position = endPosition + 1
+    Else
+        endPosition = InStr(position, body, ",")
+        If endPosition = 0 Then endPosition = Len(body) + 1
+        word = TrimWhiteSpace(Mid(body, position, endPosition - position))
+        If Not IsNumberWord(word) And LCase(word) <> "true" And LCase(word) <> "false" Then Err.Raise ERROR_TEMPLATE, , usage
+        ReadTextValue = word
+        position = endPosition
+    End If
+End Function
+
+' 値の後ろの「,」を読み飛ばし、次の値の位置を返す。値の後ろは「,」か終わりで、「,」の後ろには次の値が要る
+Private Function SkipSeparator(body As String, ByVal position As Long, usage As String) As Long
+    position = SkipBlank(body, position)
+    If position <= Len(body) Then
+        If Mid(body, position, 1) <> "," Then Err.Raise ERROR_TEMPLATE, , usage
+        position = SkipBlank(body, position + 1)
+        If position > Len(body) Then Err.Raise ERROR_TEMPLATE, , usage
+    End If
+    SkipSeparator = position
 End Function
 
 ' position から、スペースとタブを飛ばした位置を返す

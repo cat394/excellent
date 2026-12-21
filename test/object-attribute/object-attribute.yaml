@@ -1,0 +1,10 @@
+# コンポーネントの <param type="object"> に、属性の文字でまとまりを渡すのを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと object-attribute.rendered.xml ができるので、object-attribute.expected.xml と比べる
+# 確かめること: shop="{name: '本店', floor: 3, open: true}" のように文字で書くと、まとまりになる（キーは囲まず、文字の値は '…' で囲み、数値と true / false は囲まない）。
+#               {{ 名前 }} で渡したYAMLのまとまりは、そのまま。type="object" でない属性の { } は文字のまま。同じキーが2回あると前の値を使う
+# ログの最後は「終了 …（問題 1 件）」になる（同じキーが2回ある1件）
+template: object-attribute.xml
+yaml_shop:
+  name: 駅前店
+  floor: 1
+  open: false

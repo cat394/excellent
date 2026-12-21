@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの属性で、まとまりを文字で渡すのを確かめる。値は object-attribute.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="shop-card" src="components/shop-card.xml" />
+
+    <param name="yaml_shop" type="object" />
+  </head>
+
+  <!-- 文字、数値、true / false -->
+  <shop-card title="文字で書いたまとまり" shop="{name: '本店', floor: 3, open: true}" note="{済}" />
+  <!-- {{ 名前 }} で渡したYAMLのまとまり -->
+  <shop-card title="YAMLのまとまり" shop="{{ yaml_shop }}" />
+  <!-- 同じキーが2回 → ログに残り、前の値を使う -->
+  <shop-card title="同じキー" shop="{name: '前', floor: 2, open: true, name: '後'}" />
+</book>

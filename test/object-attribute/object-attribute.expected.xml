@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book>
+  <head>
+    <import name="shop-card" src="components/shop-card.xml" />
+
+    <param name="yaml_shop" type="object" />
+  </head>
+
+  <sheet name="文字で書いたまとまり">
+    <cell address="A1">本店</cell>
+    <cell address="B1">3 階</cell>
+    <cell address="C1">true</cell>
+    <cell address="D1">{済}</cell>
+  </sheet>
+  <sheet name="YAMLのまとまり">
+    <cell address="A1">駅前店</cell>
+    <cell address="B1">1 階</cell>
+    <cell address="C1">false</cell>
+    <cell address="D1"></cell>
+  </sheet>
+  <sheet name="同じキー">
+    <cell address="A1">前</cell>
+    <cell address="B1">2 階</cell>
+    <cell address="C1">true</cell>
+    <cell address="D1"></cell>
+  </sheet>
+</book>

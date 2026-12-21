@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- shop をまとまりで受け取るコンポーネント。note は文字のまま受け取る -->
+<component>
+  <head>
+    <param name="title" />
+    <param name="shop" type="object">
+      <param name="name" />
+      <param name="floor" type="number" />
+      <param name="open" type="boolean" />
+    </param>
+    <param name="note" value="" />
+  </head>
+
+  <sheet name="{{ title }}">
+    <cell address="A1">{{ shop.name }}</cell>
+    <cell address="B1">{{ shop.floor }} 階</cell>
+    <cell address="C1">{{ shop.open }}</cell>
+    <cell address="D1">{{ note }}</cell>
+  </sheet>
+</component>
