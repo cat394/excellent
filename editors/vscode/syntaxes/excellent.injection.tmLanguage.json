@@ -1,0 +1,29 @@
+{
+  "scopeName": "excellent.template.injection",
+  "injectionSelector": "L:text.xml -comment",
+  "patterns": [
+    { "include": "#template" }
+  ],
+  "repository": {
+    "template": {
+      "begin": "\\{\\{",
+      "end": "\\}\\}",
+      "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.excellent" } },
+      "endCaptures": { "0": { "name": "punctuation.section.embedded.end.excellent" } },
+      "contentName": "meta.embedded.expression.excellent",
+      "patterns": [
+        { "match": "#(each|if)\\b", "name": "keyword.control.excellent" },
+        { "match": ":else(\\s+if)?\\b", "name": "keyword.control.excellent" },
+        { "match": "/(each|if)\\b", "name": "keyword.control.excellent" },
+        { "match": "\\bas\\b", "name": "keyword.other.excellent" },
+        { "match": "\\b(and|or)\\b", "name": "keyword.operator.logical.excellent" },
+        { "match": "\"[^\"]*\"", "name": "string.quoted.double.excellent" },
+        { "match": "'[^']*'", "name": "string.quoted.single.excellent" },
+        { "match": "\\b[0-9]+(\\.[0-9]+)?\\b", "name": "constant.numeric.excellent" },
+        { "match": "==|!=|>=|<=|&lt;=|&lt;|&gt;=|&gt;|>|<|[-+*/%]", "name": "keyword.operator.excellent" },
+        { "match": "[\\p{L}_][\\p{L}\\p{N}_]*(\\.[\\p{L}\\p{N}_]+)*", "name": "variable.other.excellent" },
+        { "match": "[(),]", "name": "punctuation.excellent" }
+      ]
+    }
+  }
+}
