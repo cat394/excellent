@@ -35,10 +35,18 @@
   </head>
 
   <sheet name="確認">
-    <cell address="A1">{{ customer }}</cell>
-    <cell address="A2">備考: {{ note }}</cell>
-    <cell address="A3">会社: {{ company.name }}</cell>
-    <cell address="A4">期待する結果: A1が「株式会社A」、A2が「備考: なし」（YAMLにない note に value の値が入る）、A3が「会社: A社」（YAMLにない company を、中の param の value で作る）、A5が「見出し: [品名][単価][数量]（3 件）、空: 0 件」（list の value をカンマで区切る）</cell>
-    <cell address="A5">見出し: {{#each headers as header}}[{{ header }}]{{/each}}（{{ headers.length }} 件）、空: {{ empty.length }} 件</cell>
+    <head>
+      <column address="A" width="40"/>
+      <column address="B" width="36"/>
+      <column address="C" width="36"/>
+    </head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+      <tr><td>YAMLに書いた値</td><td>{{ customer }}</td><td>株式会社A</td></tr>
+      <tr><td>YAMLにない note に value の値が入る</td><td>備考: {{ note }}</td><td>備考: なし</td></tr>
+      <tr><td>YAMLにない company を、中の param の value で作る</td><td>会社: {{ company.name }}</td><td>会社: A社</td></tr>
+      <tr><td>list の value をカンマで区切る</td><td>見出し: {{#each headers as header}}[{{ header }}]{{/each}}（{{ headers.length }} 件）</td><td>見出し: [品名][単価][数量]（3 件）</td></tr>
+      <tr><td>list の value="" は空のリスト</td><td>空: {{ empty.length }} 件</td><td>空: 0 件</td></tr>
+    </table>
   </sheet>
 </book>
