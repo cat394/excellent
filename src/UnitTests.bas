@@ -307,6 +307,14 @@ Private Sub TestPrint()
     CheckEqual "6つの余白", JoinPrintText("<print margin-top='1' margin-bottom='1' margin-left='1' margin-right='1' margin-header='1' margin-footer='1'/>"), _
                Replace("TopMargin=#|BottomMargin=#|LeftMargin=#|RightMargin=#|HeaderMargin=#|FooterMargin=#", "#", Application.CentimetersToPoints(1))
 
+    CheckEqual "ヘッダーとフッターの左・中央・右", JoinPrintText("<print><header><left>A</left><right>B</right></header><footer><center>C</center></footer></print>"), _
+               "LeftHeader=A|RightHeader=B|CenterFooter=C"
+    CheckEqual "ページ番号などを Excel の記号にする", JoinPrintText("<print><footer><center><pagenumber/> / <pagecount/> ページ</center></footer></print>"), _
+               "CenterFooter=&P / &N ページ"
+    CheckEqual "7つの記号", JoinPrintText("<print><header><left><pagenumber/><pagecount/><printdate/><printtime/><filename/><filepath/><sheetname/></left></header></print>"), _
+               "LeftHeader=&P&N&D&T&F&Z&A"
+    CheckEqual "文字の & は && にする", JoinPrintText("<print><header><left>A&amp;B</left></header></print>"), "LeftHeader=A&&B"
+
     CheckPrintError "対応していない orientation はエラー", "<print orientation='wide'/>", "対応していないorientation"
     CheckPrintError "対応していない paper はエラー", "<print paper='A4'/>", "対応していないpaper"
     CheckPrintError "scale と fit-width はどちらか一方", "<print scale='80' fit-width='1'/>", "どちらか一方"
@@ -316,6 +324,10 @@ Private Sub TestPrint()
     CheckPrintError "対応していない center はエラー", "<print center='middle'/>", "対応していないcenter"
     CheckPrintError "数値でない余白はエラー", "<print margin-left='1cm'/>", "margin-leftは0以上の数値"
     CheckPrintError "負の余白はエラー", "<print margin-right='-1'/>", "margin-rightは0以上の数値"
+    CheckPrintError "<print> の中の <header> と <footer> 以外はエラー", "<print><left>A</left></print>", "<header>と<footer>だけ"
+    CheckPrintError "<header> の中の <left> などの外の文字はエラー", "<print><header>A</header></print>", "<left>、<center>、<right>だけ"
+    CheckPrintError "同じ <left> が2つあるとエラー", "<print><header><left>A</left><left>B</left></header></print>", "<left>が2回"
+    CheckPrintError "対応していない記号のタグはエラー", "<print><header><left><page/></left></header></print>", "書けないタグです: <page>"
 End Sub
 
 Private Function ReadRuleText(xmlText As String) As Variant

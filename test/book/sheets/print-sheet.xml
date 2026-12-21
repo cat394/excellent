@@ -5,13 +5,23 @@
     <head>
       <column address="A" width="49"/>
       <column address="B" width="39"/>
-      <print area="A1:B15" orientation="landscape" paper="a4" fit-width="1"
+      <print area="A1:B17" orientation="landscape" paper="a4" fit-width="1"
              title-rows="1:4" title-columns="A:A" center="horizontal"
-             margin-top="2.5" margin-bottom="2" margin-left="1" margin-right="1.5" margin-header="1" margin-footer="0.5" />
+             margin-top="2.5" margin-bottom="2" margin-left="1" margin-right="1.5" margin-header="1" margin-footer="0.5">
+        <header>
+          <left>excellent &amp; テスト</left>
+          <center><sheetname/></center>
+          <right><printdate/> <printtime/></right>
+        </header>
+        <footer>
+          <left><filename/></left>
+          <center><pagenumber/> / <pagecount/> ページ</center>
+        </footer>
+      </print>
     </head>
 
     <cell address="A1" colspan="2" class="font-bold text-[12pt]">7. 印刷の設定</cell>
-    <cell address="A2" colspan="2" class="wrap">&lt;head&gt; の &lt;print area="A1:B15" orientation="landscape" paper="a4" fit-width="1" title-rows="1:4" title-columns="A:A" center="horizontal" margin-top="2.5" margin-bottom="2" margin-left="1" margin-right="1.5" margin-header="1" margin-footer="0.5" /&gt; を確かめる。「ページ レイアウト」→「ページ設定」の右下の矢印で開き、期待する結果と見比べる</cell>
+    <cell address="A2" colspan="2" class="wrap">&lt;head&gt; の &lt;print area="A1:B17" orientation="landscape" paper="a4" fit-width="1" title-rows="1:4" title-columns="A:A" center="horizontal" margin-top="2.5" margin-bottom="2" margin-left="1" margin-right="1.5" margin-header="1" margin-footer="0.5"&gt; と、中の &lt;header&gt; と &lt;footer&gt; を確かめる。「ページ レイアウト」→「ページ設定」の右下の矢印で開き、期待する結果と見比べる</cell>
     <table address="A4" class="border">
       <tr class="t-head"><th>確かめること</th><th>期待する結果</th></tr>
       <tr><td>「ページ」タブの印刷の向き（orientation）</td><td>横</td></tr>
@@ -21,7 +31,9 @@
       <tr><td>「余白」タブの左・右（margin-left / margin-right）</td><td>左 1、右 1.5</td></tr>
       <tr><td>「余白」タブのヘッダー・フッター（margin-header / margin-footer）</td><td>ヘッダー 1、フッター 0.5</td></tr>
       <tr><td>「余白」タブのページ中央（center）</td><td>水平だけにチェック</td></tr>
-      <tr><td>「シート」タブの印刷範囲（area）</td><td>$A$1:$B$15</td></tr>
+      <tr><td>「ヘッダー/フッター」タブの「ヘッダーの編集」（&lt;header&gt;）</td><td>左側「excellent &amp;&amp; テスト」（印刷プレビューでは「excellent &amp; テスト」）、中央部「&amp;[シート名]」、右側「&amp;[日付] &amp;[時刻]」</td></tr>
+      <tr><td>「ヘッダー/フッター」タブの「フッターの編集」（&lt;footer&gt;）</td><td>左側「&amp;[ファイル名]」、中央部「&amp;[ページ番号] / &amp;[総ページ数] ページ」</td></tr>
+      <tr><td>「シート」タブの印刷範囲（area）</td><td>$A$1:$B$17</td></tr>
       <tr><td>「シート」タブのタイトル行（title-rows）</td><td>$1:$4</td></tr>
       <tr><td>「シート」タブのタイトル列（title-columns）</td><td>$A:$A</td></tr>
     </table>

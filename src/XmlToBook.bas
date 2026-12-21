@@ -490,10 +490,14 @@ End Sub
 '   scale="10から400"（%）、または fit-width / fit-height（ページ数。片方だけなら、もう一方は自動）
 '   title-rows="1:3"  title-columns="A:B"  center="horizontal vertical"（スペース区切り）
 '   margin-top / margin-bottom / margin-left / margin-right / margin-header / margin-footer（cm。「余白」タブと同じ数値）
+'   子の<header>と<footer>に<left>・<center>・<right>を書くと、ヘッダーとフッター（ReadHeaderText）
 Public Function ReadPrint(node As Object, sheet As Worksheet) As Object
     Dim settings As Object
     Dim text As String
     Dim word As Variant
+    Dim sectionNode As Object
+    Dim partNode As Object
+    Dim key As String
 
     Set settings = CreateObject("Scripting.Dictionary")
 
@@ -562,7 +566,61 @@ Public Function ReadPrint(node As Object, sheet As Worksheet) As Object
         End Select
     Next
 
+    ' <footer>の<left> → LeftFooter
+    For Each sectionNode In node.childNodes
+        If sectionNode.nodeName <> "#comment" Then
+            If sectionNode.nodeName <> "header" And sectionNode.nodeName <> "footer" Then
+                Err.Raise ERROR_INVALID_INPUT, , "<print>の中には<header>と<footer>だけを書けます。"
+            End If
+            For Each partNode In sectionNode.childNodes
+                If partNode.nodeName <> "#comment" Then
+                    If InStr(" left center right ", " " & partNode.nodeName & " ") = 0 Then
+                        Err.Raise ERROR_INVALID_INPUT, , "<" & sectionNode.nodeName & ">の中には<left>、<center>、<right>だけを書けます。"
+                    End If
+                    key = StrConv(partNode.nodeName, vbProperCase) & StrConv(sectionNode.nodeName, vbProperCase)
+                    If settings.Exists(key) Then
+                        Err.Raise ERROR_INVALID_INPUT, , "<" & sectionNode.nodeName & ">の<" & partNode.nodeName & ">が2回あります。"
+                    End If
+                    settings.Add key, ReadHeaderText(partNode)
+                End If
+            Next
+        End If
+    Next
+
     Set ReadPrint = settings
+End Function
+
+' <header>・<footer>の<left>・<center>・<right>の中身を、Excel のヘッダーの書き方にする
+' <pagenumber/> などは Excel の記号（&P など）にし、文字の & は && にする
+' 前後のスペースを残すため、文字は .Text ではなく nodeValue で読む
+Private Function ReadHeaderText(node As Object) As String
+    Dim childNode As Object
+    Dim text As String
+
+    For Each childNode In node.childNodes
+        Select Case childNode.nodeName
+            Case "#text"
+                text = text & Replace(childNode.nodeValue, "&", "&&")
+            Case "#comment"
+            Case "pagenumber"
+                text = text & "&P"
+            Case "pagecount"
+                text = text & "&N"
+            Case "printdate"
+                text = text & "&D"
+            Case "printtime"
+                text = text & "&T"
+            Case "filename"
+                text = text & "&F"
+            Case "filepath"
+                text = text & "&Z"
+            Case "sheetname"
+                text = text & "&A"
+            Case Else
+                Err.Raise ERROR_INVALID_INPUT, , "<" & node.nodeName & ">の中には書けないタグです: <" & childNode.nodeName & ">"
+        End Select
+    Next
+    ReadHeaderText = text
 End Function
 
 ' fit-width / fit-height のページ数を読む。書いていなければ False（Excel で空欄にしたときと同じ「自動」）
