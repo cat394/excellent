@@ -58,7 +58,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<sheet>` | `name`(必須) | シート |
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
-| `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定（[印刷の設定](#印刷の設定print)） |
+| `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](#印刷の設定print)） |
 | `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 1つのセル。`<br/>` で改行 |
 | `<table>` / `<tr>` | `address` / `class` | 表。中に `<tr>` を直接書きます |
 | `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 表のセル |
@@ -178,6 +178,30 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `margin-top` / `margin-bottom` / `margin-left` / `margin-right` | cm | 余白 → 上・下・左・右 |
 | `margin-header` / `margin-footer` | cm | 余白 → ヘッダー・フッター（紙の端からの位置） |
 | `center` | `horizontal` / `vertical`（両方はスペースで区切る） | 余白 → ページ中央（水平・垂直） |
+
+**ヘッダーとフッター**は、`<print>` の中に `<header>` と `<footer>` を書き、その中に `<left>`、`<center>`、`<right>`（Excel の「ヘッダーの編集」の左側・中央部・右側）を書きます。書いていない場所は空のままです。
+
+```xml
+<print fit-width="1">
+  <header>
+    <left>株式会社A</left>
+    <right><printdate/></right>
+  </header>
+  <footer>
+    <center><pagenumber/> / <pagecount/> ページ</center>
+  </footer>
+</print>
+```
+
+| タグ | 入るもの（Excel の記号） |
+|---|---|
+| `<pagenumber/>` | ページ番号（`&P`） |
+| `<pagecount/>` | 総ページ数（`&N`） |
+| `<printdate/>` / `<printtime/>` | 印刷した日付・時刻（`&D` / `&T`） |
+| `<filename/>` / `<filepath/>` | ファイル名・ファイルの場所（`&F` / `&Z`） |
+| `<sheetname/>` | シート名（`&A`） |
+
+- 文字の `&` は `&amp;` と書きます（XML の決まり）。Excel の記号にはならず、そのまま `&` が出ます。
 
 - `scale` と `fit-width` / `fit-height` は、どちらか一方だけ書けます。
 - よく使う形: 一覧表は `fit-width="1"`（列を横1ページに収め、行は次のページへ続く）、見積書は `fit-width="1" fit-height="1"`（1ページに収める）。
