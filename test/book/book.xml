@@ -8,6 +8,7 @@
     <import name="links-and-freeze-sheet" src="sheets/links-and-freeze-sheet.xml" />
     <import name="tables-and-merge-sheet" src="sheets/tables-and-merge-sheet.xml" />
     <import name="rules-sheet" src="sheets/rules-sheet.xml" />
+    <import name="print-sheet" src="sheets/print-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -35,4 +36,5 @@
   <links-and-freeze-sheet />
   <tables-and-merge-sheet />
   <rules-sheet />
+  <print-sheet />
 </book>

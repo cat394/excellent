@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book.xml の「印刷の設定」のシート。<print> の設定は、Excel の「ページ レイアウト」→「ページ設定」で確かめる -->
+<component>
+  <sheet name="7.印刷の設定">
+    <head>
+      <column address="A" width="49"/>
+      <column address="B" width="39"/>
+      <print area="A1:B12" orientation="landscape" paper="a4" fit-width="1"
+             title-rows="1:4" title-columns="A:A" center="horizontal" />
+    </head>
+
+    <cell address="A1" colspan="2" class="font-bold text-[12pt]">7. 印刷の設定</cell>
+    <cell address="A2" colspan="2" class="wrap">&lt;head&gt; の &lt;print area="A1:B12" orientation="landscape" paper="a4" fit-width="1" title-rows="1:4" title-columns="A:A" center="horizontal" /&gt; を確かめる。「ページ レイアウト」→「ページ設定」の右下の矢印で開き、期待する結果と見比べる</cell>
+    <table address="A4" class="border">
+      <tr class="t-head"><th>確かめること</th><th>期待する結果</th></tr>
+      <tr><td>「ページ」タブの印刷の向き（orientation）</td><td>横</td></tr>
+      <tr><td>「ページ」タブの拡大縮小印刷（fit-width）</td><td>次のページ数に合わせて印刷: 横 1 × 縦 空欄</td></tr>
+      <tr><td>「ページ」タブの用紙サイズ（paper）</td><td>A4</td></tr>
+      <tr><td>「余白」タブのページ中央（center）</td><td>水平だけにチェック</td></tr>
+      <tr><td>「シート」タブの印刷範囲（area）</td><td>$A$1:$B$12</td></tr>
+      <tr><td>「シート」タブのタイトル行（title-rows）</td><td>$1:$4</td></tr>
+      <tr><td>「シート」タブのタイトル列（title-columns）</td><td>$A:$A</td></tr>
+    </table>
+  </sheet>
+</component>

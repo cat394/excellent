@@ -58,6 +58,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<sheet>` | `name`(必須) | シート |
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
+| `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center` | 印刷の設定（[印刷の設定](#印刷の設定print)） |
 | `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 1つのセル。`<br/>` で改行 |
 | `<table>` / `<tr>` | `address` / `class` | 表。中に `<tr>` を直接書きます |
 | `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 表のセル |
@@ -152,6 +153,33 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 - コンポーネントの `<head>` にも書けます。そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます（`<class>` と同じです）。`<option>` には、属性で渡した値を埋め込めます。
 - コンポーネントの `<rule>` は、`名前@番号` の名前にして `<book>` のすぐ後ろの `<head>` に足します。「XMLを作る」で保存したXMLでは、この名前になっています。
 - 書き方に誤りがある `<rule>` は使わずに、ログに残します。定義していない名前を使ったときも、ログに残します。
+
+### 印刷の設定（print）
+
+シートの `<head>` に書くと、Excel の「ページ設定」を設定します。書いていない属性は、Excel の初期設定のままです。
+
+```xml
+<sheet name="明細">
+  <head>
+    <print area="A1:F40" orientation="landscape" paper="a4" fit-width="1" title-rows="1:3" center="horizontal" />
+  </head>
+  …
+</sheet>
+```
+
+| 属性 | 値 | Excel の「ページ設定」 |
+|---|---|---|
+| `area` | `A1:F40` | シート → 印刷範囲 |
+| `orientation` | `portrait`（縦）/ `landscape`（横） | ページ → 印刷の向き |
+| `paper` | `a3` / `a4` / `a5` / `b4` / `b5` / `letter` / `legal` | ページ → 用紙サイズ（`b4` / `b5` は JIS） |
+| `scale` | `10` から `400`（%） | ページ → 拡大/縮小 |
+| `fit-width` / `fit-height` | ページ数（`1` から） | ページ → 次のページ数に合わせて印刷（横 × 縦）。片方だけ書くと、もう一方は自動 |
+| `title-rows` / `title-columns` | `1:3` / `A:B` | シート → タイトル行・タイトル列 |
+| `center` | `horizontal` / `vertical`（両方はスペースで区切る） | 余白 → ページ中央（水平・垂直） |
+
+- `scale` と `fit-width` / `fit-height` は、どちらか一方だけ書けます。
+- よく使う形: 一覧表は `fit-width="1"`（列を横1ページに収め、行は次のページへ続く）、見積書は `fit-width="1" fit-height="1"`（1ページに収める）。
+- 値に誤りがあるときや、プリンターが対応していない用紙のときは、ログに残し、その `<print>` の設定はしません。
 
 ---
 
