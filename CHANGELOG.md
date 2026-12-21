@@ -19,6 +19,10 @@
 - シートの `<head>` の `<print>` で、印刷の設定（Excel の「ページ設定」）をできるようにしました。印刷範囲（`area`）、印刷の向き（`orientation`）、用紙サイズ（`paper`）、拡大/縮小（`scale`）、次のページ数に合わせて印刷（`fit-width` / `fit-height`）、タイトル行・列（`title-rows` / `title-columns`）、ページ中央（`center`）、余白（`margin-top` / `margin-bottom` / `margin-left` / `margin-right` / `margin-header` / `margin-footer`、cm）です。
 - `<print>` の中の `<header>` と `<footer>` で、ヘッダーとフッターを設定できるようにしました。`<left>`、`<center>`、`<right>` に文字と、ページ番号（`<pagenumber/>`）、総ページ数（`<pagecount/>`）、印刷した日付・時刻（`<printdate/>`、`<printtime/>`）、ファイル名・場所（`<filename/>`、`<filepath/>`）、シート名（`<sheetname/>`）を書けます。
 
+### 変更
+
+- テンプレートに値を埋め込むとき、出力の文字を少しずつつながず、最後に1回でつなぐようにしました。行の多いテンプレートで速くなります。
+
 ## [3.2.0] - 2026-12-21
 
 ### 追加

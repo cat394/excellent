@@ -64,7 +64,8 @@ Private m_componentOutputs As Collection
 ' 埋め込み中のファイルのフォルダー（末尾は\）。コンポーネントの属性に書いたパスの基準にする
 Private m_renderingFolder As String
 ' コンポーネントの<head>の<rule>（値を埋め込み、名前を「名前@番号」にしたもの）。最後に<book>の<head>に足す
-Private m_componentRules As String
+Private m_componentRules() As String
+Private m_componentRuleCount As Long
 ' <rule>のあるコンポーネントを使った回数。<rule>の名前を、使うたびに別の名前にするため
 Private m_ruleScopeCount As Long
 
@@ -284,7 +285,8 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentOutputs = Nothing
-    m_componentRules = ""
+    ReDim m_componentRules(15)
+    m_componentRuleCount = 0
     m_ruleScopeCount = 0
     RenderTemplateFile = AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder))
 End Function
@@ -295,11 +297,11 @@ Private Function AddComponentRules(text As String) As String
     Dim position As Long
 
     AddComponentRules = text
-    If m_componentRules = "" Then Exit Function
+    If m_componentRuleCount = 0 Then Exit Function
     position = InStr(text, "<book>")
     If position = 0 Then Exit Function
     position = position + Len("<book>")
-    AddComponentRules = Left(text, position - 1) & "<head>" & m_componentRules & "</head>" & Mid(text, position)
+    AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -412,7 +414,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     ' <rule>の中にも値を埋め込む（<option>を{{#each}}で作れるように）
     If rootName = "component" Then
         For Each node In ruleNodes
-            m_componentRules = m_componentRules & Render(node.xml & "", data)
+            AddPart m_componentRules, m_componentRuleCount, Render(node.xml & "", data)
         Next
     End If
     m_renderingFolder = savedFolder
@@ -510,6 +512,8 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
     Dim element As Object
     Dim node As Object
     Dim result As String
+    Dim parts() As String
+    Dim partCount As Long
     Dim index As Long
     Dim ruleName As String
 
@@ -526,9 +530,11 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
         If rules.Exists(ruleName) Then element.setAttribute "rule", rules(ruleName)
     Next
 
+    ReDim parts(15)
     For Each node In fragment.documentElement.childNodes
-        result = result & node.xml
+        AddPart parts, partCount, node.xml
     Next
+    result = JoinParts(parts, partCount)
     For index = 1 To outputs.Count
         result = Replace(result, ChrW(&HE000) & index & ChrW(&HE001), outputs(index))
     Next
@@ -932,6 +938,8 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentOutputs = Nothing
+    ReDim m_componentRules(15)
+    m_componentRuleCount = 0
     m_renderingFolder = ""
     RenderText = Render(RemoveComments(template), ParseYaml(yamlText))
 End Function
@@ -1076,44 +1084,61 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
     End If
 End Sub
 
+' 文字を配列に足していく。& で何度もつなぐと、つなぐたびに全体を作り直して遅くなるため
+' parts は ReDim parts(15) のように、先に大きさを決めておく
+Private Sub AddPart(parts() As String, partCount As Long, ByVal text As String)
+    If partCount > UBound(parts) Then ReDim Preserve parts(partCount * 2)
+    parts(partCount) = text
+    partCount = partCount + 1
+End Sub
+
+' AddPartで足した文字を、1回でつなぐ
+Private Function JoinParts(parts() As String, partCount As Long) As String
+    If partCount = 0 Then Exit Function
+    ReDim Preserve parts(partCount - 1)
+    JoinParts = Join(parts, "")
+End Function
+
 ' first番目からlast番目の手前までのトークンを埋め込む
 Private Function RenderRange(kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
-    Dim result As String
+    Dim parts() As String
+    Dim partCount As Long
     Dim componentText As String
     Dim position As Long
     Dim elsePosition As Long
     Dim endPosition As Long
 
+    ReDim parts(15)
     position = first
     Do While position < last
         Select Case kinds(position)
             Case TOKEN_TEXT
-                result = result & texts(position)
+                AddPart parts, partCount, texts(position)
                 position = position + 1
 
             Case TOKEN_VARIABLE
-                result = result & EscapeXml(LookupText(texts(position), data, scope))
+                AddPart parts, partCount, EscapeXml(LookupText(texts(position), data, scope))
                 position = position + 1
 
             Case TOKEN_EACH
                 FindBlockEnd kinds, texts, position, last, elsePosition, endPosition
                 If elsePosition >= 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & texts(position) & "}}の中に{{:else}}や{{:else if …}}は書けません。"
-                result = result & RenderEach(texts(position), kinds, texts, position + 1, endPosition, data, scope)
+                AddPart parts, partCount, RenderEach(texts(position), kinds, texts, position + 1, endPosition, data, scope)
                 position = endPosition + 1
 
             Case TOKEN_IF
                 FindBlockEnd kinds, texts, position, last, elsePosition, endPosition
-                result = result & RenderIf(kinds, texts, position, endPosition, data, scope)
+                AddPart parts, partCount, RenderIf(kinds, texts, position, endPosition, data, scope)
                 position = endPosition + 1
 
             Case TOKEN_COMPONENT
                 componentText = RenderComponent(texts(position), data, scope)
                 If m_componentOutputs Is Nothing Then
-                    result = result & componentText
+                    AddPart parts, partCount, componentText
                 Else
                     ' スコープのクラスを付けないように、目印に置き換えておく（ApplyScopeで戻す）
                     m_componentOutputs.Add componentText
-                    result = result & ChrW(&HE000) & m_componentOutputs.Count & ChrW(&HE001)
+                    AddPart parts, partCount, ChrW(&HE000) & m_componentOutputs.Count & ChrW(&HE001)
                 End If
                 position = position + 1
 
@@ -1125,7 +1150,7 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
         End Select
     Loop
 
-    RenderRange = result
+    RenderRange = JoinParts(parts, partCount)
 End Function
 
 ' {{#if}} から {{/if}} までのうち、条件が最初に合ったところだけを出す
@@ -1215,7 +1240,8 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
     Dim list As Variant
     Dim item As Variant
     Dim index As Long
-    Dim result As String
+    Dim parts() As String
+    Dim partCount As Long
 
     ReadEachHeader header, listName, itemName, indexName
 
@@ -1233,17 +1259,18 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
         Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}の名前が、外側の名前と重なっています。"
     End If
 
+    ReDim parts(15)
     For Each item In list
         If IsObject(item) Then Set scope(itemName) = item Else scope(itemName) = item
         If indexName <> "" Then scope(indexName) = CStr(index)
-        result = result & RenderRange(kinds, texts, first, last, data, scope)
+        AddPart parts, partCount, RenderRange(kinds, texts, first, last, data, scope)
         index = index + 1
     Next
 
     ' この{{#each}}の外では、付けた名前を使えないようにする
     If scope.Exists(itemName) Then scope.Remove itemName
     If scope.Exists(indexName) Then scope.Remove indexName
-    RenderEach = result
+    RenderEach = JoinParts(parts, partCount)
 End Function
 
 ' 「リスト as 名前」または「リスト as 名前, 番号の名前」を分ける
