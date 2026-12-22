@@ -565,10 +565,8 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
     Dim fragment As Object
     Dim element As Object
     Dim node As Object
-    Dim result As String
     Dim parts() As String
     Dim partCount As Long
-    Dim index As Long
     Dim ruleName As String
 
     Set fragment = Common.ParseXml("<scope>" & text & "</scope>", True)
@@ -588,11 +586,43 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
     For Each node In fragment.documentElement.childNodes
         AddPart parts, partCount, node.xml
     Next
-    result = JoinParts(parts, partCount)
-    For index = 1 To outputs.Count
-        result = Replace(result, ChrW(&HE000) & index & ChrW(&HE001), outputs(index))
+    ApplyScope = RestoreOutputs(JoinParts(parts, partCount), outputs)
+End Function
+
+' 目印（ChrW(&HE000) & 番号 & ChrW(&HE001)）を、取っておいた出力に戻す
+' 目印ごとにReplaceすると出力全体を何度も探すので、目印の始まりで1回だけ区切り、かけらを順につなぎ直す
+Private Function RestoreOutputs(text As String, outputs As Collection) As String
+    Dim outputTexts() As String
+    Dim output As Variant
+    Dim pieces As Variant
+    Dim parts() As String
+    Dim partCount As Long
+    Dim index As Long
+    Dim closePosition As Long
+
+    If outputs.Count = 0 Then
+        RestoreOutputs = text
+        Exit Function
+    End If
+
+    ' Collectionは番号で取り出すと遅くなることがあるので、先に配列に移す
+    ReDim outputTexts(1 To outputs.Count)
+    index = 1
+    For Each output In outputs
+        outputTexts(index) = output
+        index = index + 1
     Next
-    ApplyScope = result
+
+    ' 区切った2つ目からのかけらは、必ず「番号」「ChrW(&HE001)」「次の目印までの文字」になる
+    pieces = Split(text, ChrW(&HE000))
+    ReDim parts(UBound(pieces) * 2)
+    AddPart parts, partCount, CStr(pieces(0))
+    For index = 1 To UBound(pieces)
+        closePosition = InStr(pieces(index), ChrW(&HE001))
+        AddPart parts, partCount, outputTexts(CLng(Left(pieces(index), closePosition - 1)))
+        AddPart parts, partCount, Mid(pieces(index), closePosition + 1)
+    Next
+    RestoreOutputs = JoinParts(parts, partCount)
 End Function
 
 ' クラス名を1つずつ置き換える。コンポーネントの<class>を<book>の<class>より優先する
