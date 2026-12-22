@@ -75,10 +75,14 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 | クラス | 効果 |
 |---|---|
-| `font-bold` | 太字 |
+| `font-bold` / `italic` | 太字 / 斜体 |
+| `underline` / `line-through` | 下線 / 取り消し線 |
+| `font-normal` / `not-italic` / `no-underline` | 太字・斜体・下線にしない（表の行に付けたものを、セルで打ち消すときなど） |
+| `font-[メイリオ]` | フォント名。スペースは `_` で書きます（`font-[Yu_Gothic_UI]`） |
 | `text-left` / `text-center` / `text-right` | 横の位置 |
 | `align-top` / `align-middle` / `align-bottom` | 縦の位置 |
 | `wrap` | 折り返して全体を表示 |
+| `shrink` | 縮小して全体を表示 |
 | `bg-[#DDEBF7]` / `text-[#1F4E79]` | 背景色 / 文字の色 |
 | `text-[11pt]` | 文字の大きさ（ポイント。Excel の「フォント サイズ」に出る数値） |
 | `border` / `border-outer` | 格子 / 外枠だけ |

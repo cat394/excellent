@@ -38,10 +38,22 @@
       <row address="32" height="27"/>
       <row address="33" height="33"/>
       <row address="34" height="30"/>
+      <row address="35" height="18"/>
+      <row address="36" height="33"/>
+      <row address="37" height="33"/>
+      <row address="38" height="33"/>
+      <row address="39" height="33"/>
+      <row address="40" height="33"/>
+      <row address="41" height="18"/>
+      <row address="42" height="33"/>
+      <row address="43" height="33"/>
+      <row address="44" height="33"/>
+      <row address="45" height="18"/>
+      <row address="46" height="33"/>
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-[12pt]">2. 文字と配置</cell>
-    <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
+    <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ、文字の飾りとフォント）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
@@ -152,5 +164,44 @@
     <cell address="B34" type="text" class="cell">2-25　別名の中で変数を使う（brand-head は font-bold bg-[--brand-light] text-[--brand]）</cell>
     <cell address="C34" class="brand-head">見出し</cell>
     <cell address="D34" type="text" class="cell">太字、薄い青の背景、濃い青の文字</cell>
+    <cell address="A35" colspan="4" class="section">class 属性：文字の飾りとフォント</cell>
+    <cell address="A36" type="text" class="code">&lt;cell address="C36" class="italic"&gt;斜体&lt;/cell&gt;</cell>
+    <cell address="B36" type="text" class="cell">2-26　斜体</cell>
+    <cell address="C36" class="italic">斜体</cell>
+    <cell address="D36" type="text" class="cell">斜体になる</cell>
+    <cell address="A37" type="text" class="code">&lt;cell address="C37" class="underline"&gt;下線&lt;/cell&gt;</cell>
+    <cell address="B37" type="text" class="cell">2-27　下線</cell>
+    <cell address="C37" class="underline">下線</cell>
+    <cell address="D37" type="text" class="cell">一重の下線が付く</cell>
+    <cell address="A38" type="text" class="code">&lt;cell address="C38" class="line-through"&gt;取り消し&lt;/cell&gt;</cell>
+    <cell address="B38" type="text" class="cell">2-28　取り消し線</cell>
+    <cell address="C38" class="line-through">取り消し</cell>
+    <cell address="D38" type="text" class="cell">取り消し線が付く</cell>
+    <cell address="A39" type="text" class="code">&lt;cell address="C39" class="font-[メイリオ]"&gt;メイリオ&lt;/cell&gt;</cell>
+    <cell address="B39" type="text" class="cell">2-29　フォント名</cell>
+    <cell address="C39" class="font-[メイリオ]">メイリオ</cell>
+    <cell address="D39" type="text" class="cell">フォントがメイリオになる</cell>
+    <cell address="A40" type="text" class="code">&lt;cell address="C40" class="font-[Yu_Gothic_UI]"&gt;Yu Gothic UI&lt;/cell&gt;</cell>
+    <cell address="B40" type="text" class="cell">2-30　スペースのあるフォント名は _ で書く</cell>
+    <cell address="C40" class="font-[Yu_Gothic_UI]">Yu Gothic UI</cell>
+    <cell address="D40" type="text" class="cell">フォントが Yu Gothic UI になる</cell>
+    <cell address="A41" colspan="4" class="section">class 属性：打ち消す（表は「表 → 行 → セル」の順に付け、内側が優先）</cell>
+    <cell address="A42" type="text" class="code">&lt;table address="C42"&gt;&lt;tr class="font-bold"&gt;&lt;td class="font-normal"&gt;太字なし&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B42" type="text" class="cell">2-31　行の太字をセルで打ち消す</cell>
+    <table address="C42"><tr class="font-bold"><td class="font-normal">太字なし</td></tr></table>
+    <cell address="D42" type="text" class="cell">太字にならない</cell>
+    <cell address="A43" type="text" class="code">&lt;table address="C43"&gt;&lt;tr class="italic"&gt;&lt;td class="not-italic"&gt;斜体なし&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B43" type="text" class="cell">2-32　行の斜体をセルで打ち消す</cell>
+    <table address="C43"><tr class="italic"><td class="not-italic">斜体なし</td></tr></table>
+    <cell address="D43" type="text" class="cell">斜体にならない</cell>
+    <cell address="A44" type="text" class="code">&lt;table address="C44"&gt;&lt;tr class="underline"&gt;&lt;td class="no-underline"&gt;下線なし&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B44" type="text" class="cell">2-33　行の下線をセルで打ち消す</cell>
+    <table address="C44"><tr class="underline"><td class="no-underline">下線なし</td></tr></table>
+    <cell address="D44" type="text" class="cell">下線が付かない</cell>
+    <cell address="A45" colspan="4" class="section">class 属性：配置</cell>
+    <cell address="A46" type="text" class="code">&lt;cell address="C46" class="shrink"&gt;縮小して全体を表示する長い文字&lt;/cell&gt;</cell>
+    <cell address="B46" type="text" class="cell">2-34　縮小して全体を表示</cell>
+    <cell address="C46" class="shrink">縮小して全体を表示する長い文字</cell>
+    <cell address="D46" type="text" class="cell">文字が小さくなり、1行で C 列の幅に収まる</cell>
   </sheet>
 </component>
