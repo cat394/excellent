@@ -791,6 +791,9 @@ Private Sub MergeRange(target As Range, node As Object)
     Dim previousAlerts As Boolean
     Dim mergeError As String
 
+    ' colspan も rowspan も書いていなければ1セルなので、Excelに聞かずに終える
+    If IsNull(node.getAttribute("colspan")) And IsNull(node.getAttribute("rowspan")) Then Exit Sub
+    ' colspan="1" のように1を書いたときは、1セルなので結合しない
     If target.CountLarge = 1 Then Exit Sub
 
     ' 範囲の全部のセルに値が入っているので、確認を出さずに左上の値だけを残す
