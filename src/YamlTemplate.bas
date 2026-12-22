@@ -58,7 +58,7 @@ Private m_bookClasses As Object
 Private m_bookVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
-' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>の元の名前)）
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>の元の名前, トークンの種類, トークンの文字, トークンの数)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
@@ -308,7 +308,8 @@ Private Function AddComponentRules(text As String) As String
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
-' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>の元の名前) を返す
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
+' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
 ' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
 Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
     Dim text As String
@@ -316,6 +317,9 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Dim node As Object
     Dim imageSource As String
     Dim ruleNames As Collection
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
 
     text = Common.ReadUtf8(path)
     ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
@@ -343,7 +347,9 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
         ruleNames.Add node.getAttribute("name") & ""
     Next
 
-    ReadComponentFile = Array(xml, text, ruleNames)
+    tokenCount = Tokenize(text, kinds, texts)
+
+    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -373,6 +379,9 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim componentFile As Variant
     Dim ruleNames As Collection
     Dim ruleIndex As Long
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
 
     On Error GoTo Failed
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
@@ -385,6 +394,9 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         Set xml = componentFile(0)
         text = componentFile(1)
         Set ruleNames = componentFile(2)
+        kinds = componentFile(3)
+        texts = componentFile(4)
+        tokenCount = componentFile(5)
 
         ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
@@ -445,7 +457,11 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     m_renderingPaths.Add LCase(path), True
     savedFolder = m_renderingFolder
     m_renderingFolder = fileFolder
-    rendered = Render(text, data)
+    If rootName = "component" Then
+        rendered = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
+    Else
+        rendered = Render(text, data)
+    End If
     ' <rule>の中にも値を埋め込む（<option>を{{#each}}で作れるように）
     If rootName = "component" Then
         For Each node In ruleNodes
