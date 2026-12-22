@@ -733,7 +733,7 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case className = "border-0"
                 DrawBorders target, borderSides, borderStyle, borderWeight, borderColor
                 borderSides = Empty
-                target.Borders.LineStyle = xlLineStyleNone
+                ClearBorders target
 
             ' 罫線の太さ・種類・色: 直前に書いた位置の設定を変える
             Case className = "border-2"
@@ -815,6 +815,16 @@ Private Sub StartBorders(target As Range, newSides As Variant, sides As Variant,
     sideStyle = xlContinuous
     sideWeight = xlThin
     sideColor = Empty
+End Sub
+
+' 罫線を消す。隣のセルと共有する線も消えるように、辺ごとに消す
+' （target.Bordersにまとめて設定すると、隣のセルの側に付いた線が残る）
+Private Sub ClearBorders(target As Range)
+    Dim side As Variant
+
+    For Each side In Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal)
+        If HasBorderSide(target, side) Then target.Borders(side).LineStyle = xlLineStyleNone
+    Next
 End Sub
 
 ' 太さ・種類・色の前に、罫線の位置を書いたか
