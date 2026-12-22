@@ -685,7 +685,11 @@ End Function
 ' 罫線は書いた順に適用する。太さ・種類・色は、直前に書いた位置(border, border-b など)に適用する
 Private Sub ApplyClass(target As Range, node As Object)
     Dim className As Variant
-    Dim borderSides As Variant ' 直前に書いた罫線の位置（xlEdgeTop などの配列）
+    ' 罫線は、位置と、その後ろの太さ・種類・色を覚えておき、次の位置かクラスの最後でまとめて引く
+    Dim borderSides As Variant  ' 直前に書いた罫線の位置（xlEdgeTop などの配列）
+    Dim borderStyle As Long
+    Dim borderWeight As Long
+    Dim borderColor As Variant  ' 色を書いていないときは Empty（自動の色）
 
     On Error GoTo Failed
 
@@ -712,42 +716,38 @@ Private Sub ApplyClass(target As Range, node As Object)
             Case className = "merge"
                 Common.LogProblem "結合はcolspan / rowspanで書いてください。", node.xml
 
-            ' 罫線の位置: 細い黒の実線をすぐに引く
+            ' 罫線の位置: 細い黒の実線にする
+            ' 外側の4辺は、配列の先頭に並べる（DrawBordersでBorderAroundの1回で引くため）
             Case className = "border"
-                borderSides = Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal)
-                SetBorders target, borderSides, "draw", 0, node
+                StartBorders target, Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-outer"
-                borderSides = Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight)
-                SetBorders target, borderSides, "draw", 0, node
+                StartBorders target, Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-t"
-                borderSides = Array(xlEdgeTop)
-                SetBorders target, borderSides, "draw", 0, node
+                StartBorders target, Array(xlEdgeTop), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-b"
-                borderSides = Array(xlEdgeBottom)
-                SetBorders target, borderSides, "draw", 0, node
+                StartBorders target, Array(xlEdgeBottom), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-l"
-                borderSides = Array(xlEdgeLeft)
-                SetBorders target, borderSides, "draw", 0, node
+                StartBorders target, Array(xlEdgeLeft), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-r"
-                borderSides = Array(xlEdgeRight)
-                SetBorders target, borderSides, "draw", 0, node
+                StartBorders target, Array(xlEdgeRight), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-0"
-                SetBorders target, Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal), "clear", 0, node
+                DrawBorders target, borderSides, borderStyle, borderWeight, borderColor
                 borderSides = Empty
+                target.Borders.LineStyle = xlLineStyleNone
 
-            ' 罫線の太さ・種類・色: 直前に書いた位置に適用する
+            ' 罫線の太さ・種類・色: 直前に書いた位置の設定を変える
             Case className = "border-2"
-                SetBorders target, borderSides, "weight", xlMedium, node
+                If HasBorderPosition(borderSides, node) Then borderWeight = xlMedium
             Case className = "border-4"
-                SetBorders target, borderSides, "weight", xlThick, node
+                If HasBorderPosition(borderSides, node) Then borderWeight = xlThick
             Case className = "border-dashed"
-                SetBorders target, borderSides, "style", xlDash, node
+                If HasBorderPosition(borderSides, node) Then borderStyle = xlDash
             Case className = "border-dotted"
-                SetBorders target, borderSides, "style", xlDot, node
+                If HasBorderPosition(borderSides, node) Then borderStyle = xlDot
             Case className = "border-double"
-                SetBorders target, borderSides, "style", xlDouble, node
+                If HasBorderPosition(borderSides, node) Then borderStyle = xlDouble
             Case Left(className, 8) = "border-["
-                SetBorders target, borderSides, "color", ConvertColor(Mid(className, 8)), node
+                If HasBorderPosition(borderSides, node) Then borderColor = ConvertColor(Mid(className, 8))
 
             Case Left(className, 4) = "bg-["
                 target.Interior.Color = ConvertColor(Mid(className, 4))
@@ -761,6 +761,7 @@ Private Sub ApplyClass(target As Range, node As Object)
                 Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select
     Next
+    DrawBorders target, borderSides, borderStyle, borderWeight, borderColor
     Exit Sub
 
 Failed:
@@ -807,32 +808,48 @@ Private Sub EndFastMode()
 End Sub
 
 ' sidesの位置の罫線を変える。actionは draw(引く) / clear(消す) / weight(太さ) / style(種類) / color(色)
-Private Sub SetBorders(target As Range, sides As Variant, action As String, value As Long, node As Object)
-    Dim side As Variant
+' 覚えておいた罫線を引いてから、新しい位置を覚える。線は細い黒の実線から始める
+Private Sub StartBorders(target As Range, newSides As Variant, sides As Variant, sideStyle As Long, sideWeight As Long, sideColor As Variant)
+    DrawBorders target, sides, sideStyle, sideWeight, sideColor
+    sides = newSides
+    sideStyle = xlContinuous
+    sideWeight = xlThin
+    sideColor = Empty
+End Sub
 
-    If IsEmpty(sides) Then
-        Common.LogProblem "罫線の太さ・種類・色は、border や border-b など線の位置の後ろに書いてください。", node.xml
-        Exit Sub
+' 太さ・種類・色の前に、罫線の位置を書いたか
+Private Function HasBorderPosition(sides As Variant, node As Object) As Boolean
+    HasBorderPosition = Not IsEmpty(sides)
+    If Not HasBorderPosition Then Common.LogProblem "罫線の太さ・種類・色は、border や border-b など線の位置の後ろに書いてください。", node.xml
+End Function
+
+' 覚えておいた罫線を引く。外側の4辺がそろっているときは、BorderAroundの1回で引く
+' 二重線に太さを設定すると線の種類が変わることがあるので、二重線には太さを渡さない
+Private Sub DrawBorders(target As Range, sides As Variant, sideStyle As Long, sideWeight As Long, sideColor As Variant)
+    Dim index As Long
+    Dim first As Long
+
+    If IsEmpty(sides) Then Exit Sub
+
+    If UBound(sides) >= 3 Then
+        If IsEmpty(sideColor) And sideStyle = xlDouble Then
+            target.BorderAround LineStyle:=sideStyle, ColorIndex:=xlColorIndexAutomatic
+        ElseIf IsEmpty(sideColor) Then
+            target.BorderAround LineStyle:=sideStyle, Weight:=sideWeight, ColorIndex:=xlColorIndexAutomatic
+        ElseIf sideStyle = xlDouble Then
+            target.BorderAround LineStyle:=sideStyle, Color:=sideColor
+        Else
+            target.BorderAround LineStyle:=sideStyle, Weight:=sideWeight, Color:=sideColor
+        End If
+        first = 4
     End If
 
-    For Each side In sides
-        If HasBorderSide(target, side) Then
-            With target.Borders(side)
-                Select Case action
-                    Case "draw"
-                        .LineStyle = xlContinuous
-                        .Weight = xlThin
-                        .ColorIndex = xlColorIndexAutomatic
-                    Case "clear"
-                        .LineStyle = xlLineStyleNone
-                    Case "weight"
-                        ' 二重線に太さを設定すると線の種類が変わることがあるので、二重線の太さは変えない
-                        If .LineStyle <> xlDouble Then .Weight = value
-                    Case "style"
-                        .LineStyle = value
-                    Case "color"
-                        .Color = value
-                End Select
+    For index = first To UBound(sides)
+        If HasBorderSide(target, sides(index)) Then
+            With target.Borders(sides(index))
+                .LineStyle = sideStyle
+                If sideStyle <> xlDouble Then .Weight = sideWeight
+                If IsEmpty(sideColor) Then .ColorIndex = xlColorIndexAutomatic Else .Color = sideColor
             End With
         End If
     Next
