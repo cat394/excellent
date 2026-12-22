@@ -818,17 +818,13 @@ Private Sub StartBorders(target As Range, newSides As Variant, sides As Variant,
 End Sub
 
 ' 罫線を消す。隣のセルと共有する線も消えるように、辺ごとに消す
-' （target.BordersにまとめてやBorderAroundで消すと、隣のセルの側に付いた線が残る）
+' （target.Bordersにまとめて設定すると、隣のセルの側に付いた線が残る）
 Private Sub ClearBorders(target As Range)
     Dim side As Variant
 
-    For Each side In Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight)
-        target.Borders(side).LineStyle = xlLineStyleNone
+    For Each side In Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal)
+        If HasBorderSide(target, side) Then target.Borders(side).LineStyle = xlLineStyleNone
     Next
-    ' 1セルには内側の線がないので、範囲の大きさを1回だけ確かめる
-    If target.CountLarge = 1 Then Exit Sub
-    If target.Columns.Count > 1 Then target.Borders(xlInsideVertical).LineStyle = xlLineStyleNone
-    If target.Rows.Count > 1 Then target.Borders(xlInsideHorizontal).LineStyle = xlLineStyleNone
 End Sub
 
 ' 太さ・種類・色の前に、罫線の位置を書いたか
