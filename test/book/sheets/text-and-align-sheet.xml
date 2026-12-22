@@ -49,8 +49,7 @@
       <row address="43" height="33"/>
       <row address="44" height="33"/>
       <row address="45" height="18"/>
-      <row address="46" height="52"/>
-      <row address="47" height="33"/>
+      <row address="46" height="33"/>
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-[12pt]">2. 文字と配置</cell>
@@ -200,13 +199,9 @@
     <table address="C44"><tr class="underline"><td class="no-underline">下線なし</td></tr></table>
     <cell address="D44" type="text" class="cell">下線が付かない</cell>
     <cell address="A45" colspan="4" class="section">class 属性：配置</cell>
-    <cell address="A46" type="text" class="code">&lt;cell address="C46" class="wrap text-justify"&gt;両端揃えは、折り返した行の左右の端を揃える&lt;/cell&gt;</cell>
-    <cell address="B46" type="text" class="cell">2-34　両端揃え（wrap と一緒に）</cell>
-    <cell address="C46" class="wrap text-justify">両端揃えは、折り返した行の左右の端を揃える</cell>
-    <cell address="D46" type="text" class="cell">折り返した各行の左右の端がそろう（最後の行は左寄せ）</cell>
-    <cell address="A47" type="text" class="code">&lt;cell address="C47" class="shrink"&gt;縮小して全体を表示する長い文字&lt;/cell&gt;</cell>
-    <cell address="B47" type="text" class="cell">2-35　縮小して全体を表示</cell>
-    <cell address="C47" class="shrink">縮小して全体を表示する長い文字</cell>
-    <cell address="D47" type="text" class="cell">文字が小さくなり、1行で C 列の幅に収まる</cell>
+    <cell address="A46" type="text" class="code">&lt;cell address="C46" class="shrink"&gt;縮小して全体を表示する長い文字&lt;/cell&gt;</cell>
+    <cell address="B46" type="text" class="cell">2-34　縮小して全体を表示</cell>
+    <cell address="C46" class="shrink">縮小して全体を表示する長い文字</cell>
+    <cell address="D46" type="text" class="cell">文字が小さくなり、1行で C 列の幅に収まる</cell>
   </sheet>
 </component>

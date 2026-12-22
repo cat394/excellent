@@ -717,8 +717,6 @@ Private Sub ApplyClass(target As Range, node As Object)
                 target.HorizontalAlignment = xlCenter
             Case className = "text-right"
                 target.HorizontalAlignment = xlRight
-            Case className = "text-justify"
-                target.HorizontalAlignment = xlJustify
             Case className = "wrap"
                 target.WrapText = True
             Case className = "shrink"

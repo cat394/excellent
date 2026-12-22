@@ -79,7 +79,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `underline` / `line-through` | 下線 / 取り消し線 |
 | `font-normal` / `not-italic` / `no-underline` | 太字・斜体・下線にしない（表の行に付けたものを、セルで打ち消すときなど） |
 | `font-[メイリオ]` | フォント名。スペースは `_` で書きます（`font-[Yu_Gothic_UI]`） |
-| `text-left` / `text-center` / `text-right` / `text-justify` | 横の位置（`text-justify` は両端揃え） |
+| `text-left` / `text-center` / `text-right` | 横の位置 |
 | `align-top` / `align-middle` / `align-bottom` | 縦の位置 |
 | `wrap` | 折り返して全体を表示 |
 | `shrink` | 縮小して全体を表示 |

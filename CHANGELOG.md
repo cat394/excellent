@@ -16,7 +16,7 @@
 
 ### 追加
 
-- 文字の飾りとフォントの class を足しました。斜体（`italic`）、下線（`underline`）、取り消し線（`line-through`）、フォント名（`font-[メイリオ]`。スペースは `_`）、打ち消し（`font-normal`、`not-italic`、`no-underline`）、両端揃え（`text-justify`）、縮小して全体を表示（`shrink`）です。
+- 文字の飾りとフォントの class を足しました。斜体（`italic`）、下線（`underline`）、取り消し線（`line-through`）、フォント名（`font-[メイリオ]`。スペースは `_`）、打ち消し（`font-normal`、`not-italic`、`no-underline`）、縮小して全体を表示（`shrink`）です。
 - シートの `<head>` の `<print>` で、印刷の設定（Excel の「ページ設定」）をできるようにしました。印刷範囲（`area`）、印刷の向き（`orientation`）、用紙サイズ（`paper`）、拡大/縮小（`scale`）、次のページ数に合わせて印刷（`fit-width` / `fit-height`）、タイトル行・列（`title-rows` / `title-columns`）、ページ中央（`center`）、余白（`margin-top` / `margin-bottom` / `margin-left` / `margin-right` / `margin-header` / `margin-footer`、cm）です。
 - `<print>` の中の `<header>` と `<footer>` で、ヘッダーとフッターを設定できるようにしました。`<left>`、`<center>`、`<right>` に文字と、ページ番号（`<pagenumber/>`）、総ページ数（`<pagecount/>`）、印刷した日付・時刻（`<printdate/>`、`<printtime/>`）、ファイル名・場所（`<filename/>`、`<filepath/>`）、シート名（`<sheetname/>`）を書けます。
 
