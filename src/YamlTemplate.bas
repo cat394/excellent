@@ -61,6 +61,8 @@ Private m_scopedDefinitions As Object
 ' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>の元の名前, トークンの種類, トークンの文字, トークンの数)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
+' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
+Private m_componentTags As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
 Private m_componentOutputs As Collection
@@ -288,6 +290,7 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentFiles = NewDictionary()
+    Set m_componentTags = NewDictionary()
     Set m_componentOutputs = Nothing
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
@@ -658,42 +661,74 @@ End Sub
 ' 属性の値は、文字か {{ 名前 }} だけ。{{ 名前 }} なら、リストもそのまま渡す
 ' コンポーネントの中で使えるのは、属性で渡した値だけ
 Private Function RenderComponent(tagText As String, data As Object, scope As Object) As String
-    Dim tag As Object
+    Dim componentTag As Variant
     Dim componentName As String
+    Dim attributeNames As Variant
+    Dim attributeValues As Variant
+    Dim attributeName As String
+    Dim attributeIndex As Long
     Dim values As Object
-    Dim attributeNode As Object
     Dim attributeText As String
     Dim valueName As String
     Dim value As Variant
     Dim textAttributes As Object
 
-    Set tag = Common.ParseXml(tagText)
-    If tag.parseError.errorCode <> 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのタグを読めません: " & tagText
-    componentName = tag.documentElement.nodeName
+    If Not m_componentTags.Exists(tagText) Then m_componentTags.Add tagText, ReadComponentTag(tagText)
+    componentTag = m_componentTags(tagText)
+    componentName = componentTag(0)
+    attributeNames = componentTag(1)
+    attributeValues = componentTag(2)
     If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
 
     Set values = NewDictionary()
     Set textAttributes = NewDictionary()
-    For Each attributeNode In tag.documentElement.Attributes
-        attributeText = Trim(attributeNode.Value)
+    For attributeIndex = 0 To UBound(attributeNames)
+        attributeName = attributeNames(attributeIndex)
+        attributeText = Trim(attributeValues(attributeIndex))
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
             valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
             If ResolveValue(valueName, data, scope, value) Then
-                values.Add attributeNode.Name, value
+                values.Add attributeName, value
             Else
-                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeNode.Name & "には空を渡しました。", tagText
-                values.Add attributeNode.Name, ""
+                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeName & "には空を渡しました。", tagText
+                values.Add attributeName, ""
             End If
         ElseIf InStr(attributeText, "{{") > 0 Then
-            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attributeNode.Name & "=""" & attributeNode.Value & """"
+            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attributeName & "=""" & attributeValues(attributeIndex) & """"
         Else
-            values.Add attributeNode.Name, attributeNode.Value
-            textAttributes.Add attributeNode.Name, True
+            values.Add attributeName, attributeValues(attributeIndex)
+            textAttributes.Add attributeName, True
         End If
     Next
 
     ' 属性に書いたパスは、このタグを書いたファイルが基準
     RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
+End Function
+
+' コンポーネントのタグを読み、Array(タグの名前, 属性の名前の配列, 属性の値の配列) を返す
+Private Function ReadComponentTag(tagText As String) As Variant
+    Dim tag As Object
+    Dim attributeList As Object
+    Dim attributeNames As Variant
+    Dim attributeValues As Variant
+    Dim index As Long
+
+    Set tag = Common.ParseXml(tagText)
+    If tag.parseError.errorCode <> 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのタグを読めません: " & tagText
+
+    Set attributeList = tag.documentElement.Attributes
+    attributeNames = Array()
+    attributeValues = Array()
+    If attributeList.Length > 0 Then
+        ReDim attributeNames(attributeList.Length - 1)
+        ReDim attributeValues(attributeList.Length - 1)
+    End If
+    For index = 0 To attributeList.Length - 1
+        attributeNames(index) = attributeList.Item(index).Name
+        attributeValues(index) = attributeList.Item(index).Value
+    Next
+
+    ReadComponentTag = Array(tag.documentElement.nodeName, attributeNames, attributeValues)
 End Function
 
 ' 前後の空白・タブ・改行を取り除く
@@ -989,6 +1024,7 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentFiles = NewDictionary()
+    Set m_componentTags = NewDictionary()
     Set m_componentOutputs = Nothing
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
