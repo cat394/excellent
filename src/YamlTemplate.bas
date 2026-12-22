@@ -58,6 +58,11 @@ Private m_bookClasses As Object
 Private m_bookVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>の元の名前, トークンの種類, トークンの文字, トークンの数)）
+' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
+Private m_componentFiles As Object
+' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
+Private m_componentTags As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
 Private m_componentOutputs As Collection
@@ -284,6 +289,8 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_bookClasses = NewDictionary()
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
+    Set m_componentFiles = NewDictionary()
+    Set m_componentTags = NewDictionary()
     Set m_componentOutputs = Nothing
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
@@ -302,6 +309,50 @@ Private Function AddComponentRules(text As String) As String
     If position = 0 Then Exit Function
     position = position + Len("<book>")
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
+End Function
+
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
+' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
+' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
+Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
+    Dim text As String
+    Dim xml As Object
+    Dim node As Object
+    Dim imageSource As String
+    Dim ruleNames As Collection
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
+
+    text = Common.ReadUtf8(path)
+    ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
+    Set xml = Common.ParseXml(text, True)
+    If xml.parseError.errorCode <> 0 Then
+        Err.Raise ERROR_TEMPLATE, , "コンポーネントをXMLとして読めません（" & xml.parseError.Line & "行目: " & Trim(Replace(xml.parseError.reason, vbCrLf, "")) & "）"
+    End If
+    If xml.documentElement.nodeName <> "component" Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのファイルは<component>で囲んでください。"
+
+    ' {{ }} で始まるもの（渡されたパス）は、渡した側で場所が決まっているのでそのままにする
+    For Each node In xml.selectNodes("//img[@src]")
+        imageSource = Trim(node.getAttribute("src"))
+        If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", Common.ResolvePath(fileFolder, imageSource)
+    Next
+
+    text = ""
+    For Each node In xml.documentElement.childNodes
+        If node.nodeName <> "head" Then text = text & node.xml
+    Next
+    ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
+    text = TrimWhiteSpace(RemoveComments(text))
+
+    Set ruleNames = New Collection
+    For Each node In xml.selectNodes("/component/head/rule")
+        ruleNames.Add node.getAttribute("name") & ""
+    Next
+
+    tokenCount = Tokenize(text, kinds, texts)
+
+    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -326,37 +377,29 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim rendered As String
     Dim fileFolder As String
     Dim savedFolder As String
-    Dim imageSource As String
     Dim errorNumber As Long
     Dim errorMessage As String
+    Dim componentFile As Variant
+    Dim ruleNames As Collection
+    Dim ruleIndex As Long
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
 
     On Error GoTo Failed
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
 
     fileFolder = Left(path, InStrRev(path, "\"))
-    text = Common.ReadUtf8(path)
-    ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
-    Set xml = Common.ParseXml(text, True)
 
     If rootName = "component" Then
-        If xml.parseError.errorCode <> 0 Then
-            Err.Raise ERROR_TEMPLATE, , "コンポーネントをXMLとして読めません（" & xml.parseError.Line & "行目: " & Trim(Replace(xml.parseError.reason, vbCrLf, "")) & "）"
-        End If
-        If xml.documentElement.nodeName <> "component" Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのファイルは<component>で囲んでください。"
-
-        ' コンポーネントに書いた画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
-        ' {{ }} で始まるもの（渡されたパス）は、渡した側で場所が決まっているのでそのままにする
-        For Each node In xml.selectNodes("//img[@src]")
-            imageSource = Trim(node.getAttribute("src"))
-            If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", Common.ResolvePath(fileFolder, imageSource)
-        Next
-
-        text = ""
-        For Each node In xml.documentElement.childNodes
-            If node.nodeName <> "head" Then text = text & node.xml
-        Next
-        ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
-        text = TrimWhiteSpace(RemoveComments(text))
+        If Not m_componentFiles.Exists(LCase(path)) Then m_componentFiles.Add LCase(path), ReadComponentFile(path, fileFolder)
+        componentFile = m_componentFiles(LCase(path))
+        Set xml = componentFile(0)
+        text = componentFile(1)
+        Set ruleNames = componentFile(2)
+        kinds = componentFile(3)
+        texts = componentFile(4)
+        tokenCount = componentFile(5)
 
         ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
@@ -376,22 +419,29 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
 
         ' <head>の<rule>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
         ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
+        ' 取っておいたXMLを使い回すので、名前は元の名前から付け直す
         Set rules = NewDictionary()
         Set ruleNodes = xml.selectNodes("/component/head/rule")
         If ruleNodes.Length > 0 Then m_ruleScopeCount = m_ruleScopeCount + 1
+        ruleIndex = 0
         For Each node In ruleNodes
-            ruleName = node.getAttribute("name") & ""
+            ruleIndex = ruleIndex + 1
+            ruleName = ruleNames(ruleIndex)
             If ruleName <> "" And InStr(ruleName, " ") = 0 Then
                 If Not rules.Exists(ruleName) Then rules.Add ruleName, ruleName & "@" & m_ruleScopeCount
                 node.setAttribute "name", rules(ruleName)
             End If
         Next
         hasScope = (classes.Count + variables.Count + rules.Count > 0)
-    ElseIf xml.parseError.errorCode = 0 Then
-        ReadBookClasses xml.selectNodes("/book/head/class")
-        ReadBookVariables xml.selectNodes("/book/head/var")
     Else
-        Common.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
+        text = Common.ReadUtf8(path)
+        Set xml = Common.ParseXml(text, True)
+        If xml.parseError.errorCode = 0 Then
+            ReadBookClasses xml.selectNodes("/book/head/class")
+            ReadBookVariables xml.selectNodes("/book/head/var")
+        Else
+            Common.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
+        End If
     End If
 
     ' コメントの中の {{ }} を読まないように、埋め込む前にコメントを取り除く
@@ -410,7 +460,11 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     m_renderingPaths.Add LCase(path), True
     savedFolder = m_renderingFolder
     m_renderingFolder = fileFolder
-    rendered = Render(text, data)
+    If rootName = "component" Then
+        rendered = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
+    Else
+        rendered = Render(text, data)
+    End If
     ' <rule>の中にも値を埋め込む（<option>を{{#each}}で作れるように）
     If rootName = "component" Then
         For Each node In ruleNodes
@@ -607,42 +661,74 @@ End Sub
 ' 属性の値は、文字か {{ 名前 }} だけ。{{ 名前 }} なら、リストもそのまま渡す
 ' コンポーネントの中で使えるのは、属性で渡した値だけ
 Private Function RenderComponent(tagText As String, data As Object, scope As Object) As String
-    Dim tag As Object
+    Dim componentTag As Variant
     Dim componentName As String
+    Dim attributeNames As Variant
+    Dim attributeValues As Variant
+    Dim attributeName As String
+    Dim attributeIndex As Long
     Dim values As Object
-    Dim attributeNode As Object
     Dim attributeText As String
     Dim valueName As String
     Dim value As Variant
     Dim textAttributes As Object
 
-    Set tag = Common.ParseXml(tagText)
-    If tag.parseError.errorCode <> 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのタグを読めません: " & tagText
-    componentName = tag.documentElement.nodeName
+    If Not m_componentTags.Exists(tagText) Then m_componentTags.Add tagText, ReadComponentTag(tagText)
+    componentTag = m_componentTags(tagText)
+    componentName = componentTag(0)
+    attributeNames = componentTag(1)
+    attributeValues = componentTag(2)
     If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
 
     Set values = NewDictionary()
     Set textAttributes = NewDictionary()
-    For Each attributeNode In tag.documentElement.Attributes
-        attributeText = Trim(attributeNode.Value)
+    For attributeIndex = 0 To UBound(attributeNames)
+        attributeName = attributeNames(attributeIndex)
+        attributeText = Trim(attributeValues(attributeIndex))
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
             valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
             If ResolveValue(valueName, data, scope, value) Then
-                values.Add attributeNode.Name, value
+                values.Add attributeName, value
             Else
-                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeNode.Name & "には空を渡しました。", tagText
-                values.Add attributeNode.Name, ""
+                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeName & "には空を渡しました。", tagText
+                values.Add attributeName, ""
             End If
         ElseIf InStr(attributeText, "{{") > 0 Then
-            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attributeNode.Name & "=""" & attributeNode.Value & """"
+            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attributeName & "=""" & attributeValues(attributeIndex) & """"
         Else
-            values.Add attributeNode.Name, attributeNode.Value
-            textAttributes.Add attributeNode.Name, True
+            values.Add attributeName, attributeValues(attributeIndex)
+            textAttributes.Add attributeName, True
         End If
     Next
 
     ' 属性に書いたパスは、このタグを書いたファイルが基準
     RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
+End Function
+
+' コンポーネントのタグを読み、Array(タグの名前, 属性の名前の配列, 属性の値の配列) を返す
+Private Function ReadComponentTag(tagText As String) As Variant
+    Dim tag As Object
+    Dim attributeList As Object
+    Dim attributeNames As Variant
+    Dim attributeValues As Variant
+    Dim index As Long
+
+    Set tag = Common.ParseXml(tagText)
+    If tag.parseError.errorCode <> 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのタグを読めません: " & tagText
+
+    Set attributeList = tag.documentElement.Attributes
+    attributeNames = Array()
+    attributeValues = Array()
+    If attributeList.Length > 0 Then
+        ReDim attributeNames(attributeList.Length - 1)
+        ReDim attributeValues(attributeList.Length - 1)
+    End If
+    For index = 0 To attributeList.Length - 1
+        attributeNames(index) = attributeList.Item(index).Name
+        attributeValues(index) = attributeList.Item(index).Value
+    Next
+
+    ReadComponentTag = Array(tag.documentElement.nodeName, attributeNames, attributeValues)
 End Function
 
 ' 前後の空白・タブ・改行を取り除く
@@ -937,6 +1023,8 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_bookClasses = NewDictionary()
     Set m_bookVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
+    Set m_componentFiles = NewDictionary()
+    Set m_componentTags = NewDictionary()
     Set m_componentOutputs = Nothing
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
