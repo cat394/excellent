@@ -7,6 +7,7 @@ Option Explicit
 '   名前.yaml と 名前.expected.xml: 値を埋め込んだXMLを比べる（名前.rendered.xml も保存する）
 '   名前.yaml と 名前.expected.txt: ログに出た問題を、書いた順と比べる
 '   名前.xml（名前.yaml がない）: ブックを作り、問題が0件かを確かめる。見た目は、できたブックで見比べる
+'   名前.xml と 名前.expected.txt: ブックを作り、ログに出た問題を、出た順と比べる
 ' テストフォルダーは、「メニュー」シートの「テストフォルダー」（名前 TestFolder）に書く
 ' 空のときは、このブックと同じフォルダーの test を使う
 
@@ -151,8 +152,6 @@ Private Sub TestProblems(testFolder As String, testName As String)
     Dim xmlText As String
     Dim templateFolder As String
     Dim reason As String
-    Dim actualText As String
-    Dim message As Variant
 
     On Error GoTo Failed
     yamlPath = testFolder & testName & ".yaml"
@@ -164,19 +163,14 @@ Private Sub TestProblems(testFolder As String, testName As String)
         Exit Sub
     End If
     Common.Finish "XML", yamlPath
-
-    For Each message In Common.ProblemMessages()
-        actualText = actualText & message & vbLf
-    Next
-    AddComparison testName, "ログの問題が " & testName & ".expected.txt と同じ（同じ順）", _
-                  FindDifference(actualText, Common.ReadUtf8(testFolder & testName & ".expected.txt"))
+    AddProblemComparison testFolder, testName
     Exit Sub
 
 Failed:
     AddResult testName, "テストを実行できる", STATUS_NG, Err.Description
 End Sub
 
-' 「名前.xml」からブックを作り、問題が0件かを確かめる
+' 「名前.xml」からブックを作り、問題が0件かを確かめる。「名前.expected.txt」があれば、ログに出た問題と比べる
 Private Sub TestBook(testFolder As String, testName As String)
     Dim xmlPath As String
     Dim savePath As String
@@ -215,6 +209,10 @@ Private Sub TestBook(testFolder As String, testName As String)
     Else
         AddResult testName, "ブックを作って保存できる", STATUS_NG, "「ログ」シートを見てください。"
     End If
+    If CreateObject("Scripting.FileSystemObject").FileExists(testFolder & testName & ".expected.txt") Then
+        AddProblemComparison testFolder, testName
+        Exit Sub
+    End If
     AddProblemCheck testName
     AddResult testName, "各シートの「結果」と「期待する結果」が同じ", STATUS_CHECK, _
               "できたブック（" & testName & ".xlsx）は開いたままにしています。各シートを見比べてください。"
@@ -222,6 +220,18 @@ Private Sub TestBook(testFolder As String, testName As String)
 
 Failed:
     AddResult testName, "テストを実行できる", STATUS_NG, Err.Description
+End Sub
+
+' StartLog からログに残した問題を「名前.expected.txt」と比べ、結果に書く
+Private Sub AddProblemComparison(testFolder As String, testName As String)
+    Dim actualText As String
+    Dim message As Variant
+
+    For Each message In Common.ProblemMessages()
+        actualText = actualText & message & vbLf
+    Next
+    AddComparison testName, "ログの問題が " & testName & ".expected.txt と同じ（同じ順）", _
+                  FindDifference(actualText, Common.ReadUtf8(testFolder & testName & ".expected.txt"))
 End Sub
 
 ' StartLog からログに残した問題が0件かを、結果に書く
