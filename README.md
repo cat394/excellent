@@ -59,10 +59,9 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](#印刷の設定print)） |
-| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 1つのセル。`<br/>` で改行 |
+| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 1つのセル。`<br/>` で改行 |
 | `<table>` / `<tr>` | `address` / `class` | 表。中に `<tr>` を直接書きます |
-| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule` | 表のセル |
-| `<a>` | `href`(必須) | セルの中に書くリンク（URL、`mailto:`、`#'シート名'!A1`） |
+| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 表のセル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
 
 **結合**は HTML と同じく `colspan` と `rowspan` で書きます。表の中では、広がった分だけ後ろのセルがずれます。結合せずに範囲へ罫線を付けるときは、空のセルの表（`<tr><td/><td/></tr>`）を使います。
@@ -70,6 +69,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 **type**: なし（自動。`=` で始まっても文字列）、`text`、`number`、`date`、`formula`（英語版の書き方 `=SUM(A1:A3)`）
 
 **format**: Excelの「ユーザー定義」の表示形式（`#,##0`、`0.0%`、`yyyy年m月d日`）。`"` を含むときは `format='#,##0"円"'` と書きます。
+
+**link**: セル全体に付くリンク。URL（`https://example.com`）、メール（`mailto:info@example.com`）、ブックの中の場所（`#'シート名'!A1`）を書きます。空ならリンクを付けません。
 
 ### class
 
