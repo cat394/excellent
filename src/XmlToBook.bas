@@ -33,6 +33,9 @@ Private m_occupied As Object
 ' まだExcelに設定していないスタイル: 設定の名前 → (ブロックの "行,列" → Array(値, ブロック))
 Private m_styles As Object
 
+' まだExcelに書き込んでいない値: 書き込み方（text、Value、Formula） → ブロックのCollection。ブロックの後ろに、値を足している
+Private m_values As Object
+
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
 ' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
 Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String)
@@ -58,6 +61,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Set m_cells = New Collection
     Set m_occupied = CreateObject("Scripting.Dictionary")
     Set m_styles = CreateObject("Scripting.Dictionary")
+    Set m_values = CreateObject("Scripting.Dictionary")
 
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
@@ -286,14 +290,15 @@ Private Sub AddCell(target As Range, node As Object)
 End Sub
 
 ' m_cellsのセルを、値 → 結合 → クラスと入力規則の順に書き込む
+' 値は、縦に続くセルをまとめて書き込む（SetValueで覚え、ApplyValuesで書き込む）
 ' スタイルと入力規則は、同じ設定のセルをまとめて設定する（SetStyleで覚え、ApplyStylesで設定する）
 Private Sub ApplyCells()
     Dim block As Variant
 
     For Each block In m_cells
-        WriteCell block
+        ReadCell block
     Next
-    ApplyStyles
+    ApplyValues
 
     ' colspan / rowspan で広げたセルは、結合して1つのセルにする
     For Each block In m_cells
@@ -438,9 +443,8 @@ Private Function ReadSpan(node As Object, attributeName As String) As Long
     End If
 End Function
 
-' 1つのセル（colspan / rowspan で広げたときは結合する範囲）に値とリンクを書き込み、表示形式を覚える
-Private Sub WriteCell(block As Variant)
-    Dim target As Range
+' 1つのセル（colspan / rowspan で広げたときは結合する範囲）の値と表示形式を読んで、覚える
+Private Sub ReadCell(block As Variant)
     Dim node As Object
     Dim cellText As String
     Dim cellType As String
@@ -448,7 +452,6 @@ Private Sub WriteCell(block As Variant)
 
     On Error GoTo Failed
 
-    Set target = block(0)
     Set node = block(1)
     cellText = ReadCellText(node)
     cellType = node.getAttribute("type") & ""
@@ -456,44 +459,40 @@ Private Sub WriteCell(block As Variant)
 
     Select Case cellType
         Case "text"
-            ' 文字列の書式は、値を入れる前に設定しないと効かない
-            target.NumberFormat = "@"
-            target.Value = cellText
+            SetValue block, "text", cellText
         Case "number"
             If cellText = "" Then
-                target.Value = Empty
+                SetValue block, "Value", Empty
             ElseIf IsNumeric(cellText) Then
-                target.Value = CDbl(cellText)
+                SetValue block, "Value", CDbl(cellText)
             Else
                 Common.LogProblem "数値として読めないため、文字列で書き込みました: " & cellText, node.xml
-                target.Value = "'" & cellText
+                SetValue block, "Value", "'" & cellText
             End If
         Case "date"
             If cellText = "" Then
-                target.Value = Empty
+                SetValue block, "Value", Empty
             ElseIf IsDate(cellText) Then
-                target.Value = CDate(cellText)
+                SetValue block, "Value", CDate(cellText)
             Else
                 Common.LogProblem "日付として読めないため、文字列で書き込みました: " & cellText, node.xml
-                target.Value = "'" & cellText
+                SetValue block, "Value", "'" & cellText
             End If
         Case "formula"
             ' 関数名と区切り文字は英語版の書き方(例: =SUM(A1:A3))
-            ' formatがない数式には、Excelが参照先の表示形式を付けることがあるので、前のセルの表示形式を先に設定する
-            If formatText = "" Then ApplyStyles
-            target.Formula = cellText
+            ' formatがない数式には、Excelが参照先の表示形式を付けることがあるので、前のセルの後、次のセルの前に書き込む
+            If formatText = "" Then ApplyValues
+            SetValue block, "Formula", cellText
+            If formatText = "" Then ApplyValues
         Case Else
             If cellType <> "" Then Common.LogProblem "対応していないtypeです: " & cellType, node.xml
             ' 数式はtype="formula"のときだけにして、= で始まる文字列が意図せず数式になるのを防ぐ
             If Left(cellText, 1) = "=" Then
-                target.Value = "'" & cellText
+                SetValue block, "Value", "'" & cellText
             Else
-                target.Value = cellText
+                SetValue block, "Value", cellText
             End If
     End Select
-
-    ' リンクを付けるとExcelのリンクの書式になるので、表示形式とクラスより先に付ける
-    AddLink target, node
 
     ' 表示形式はExcelの「セルの書式設定」の「ユーザー定義」と同じ書き方(例: #,##0)
     If formatText <> "" Then SetStyle block, "NumberFormatLocal", formatText
@@ -505,6 +504,76 @@ Failed:
     Common.LogProblem Err.Description, node.xml
     Resume Next
 End Sub
+
+' 値を1つ覚える。kindは書き込み方で、text（文字列の書式にしてから書き込む）、Value、Formula のどれか
+Private Sub SetValue(block As Variant, kind As String, cellValue As Variant)
+    If Not m_values.Exists(kind) Then m_values.Add kind, New Collection
+    m_values(kind).Add Array(block(0), block(1), block(2), block(3), block(4), block(5), cellValue)
+End Sub
+
+' 覚えた値とリンクを書き込んでから、覚えたスタイルを設定する
+Private Sub ApplyValues()
+    Dim kind As Variant
+    Dim block As Variant
+
+    ' 文字列の書式は、値を入れる前に設定しないと効かない
+    If m_values.Exists("text") Then ApplyStyleGroup "NumberFormat", "@", m_values("text")
+    For Each kind In Array("text", "Value", "Formula")
+        If m_values.Exists(kind) Then WriteValues m_values(kind), kind = "Formula"
+    Next
+
+    ' リンクを付けるとExcelのリンクの書式になるので、表示形式とクラスより先に付ける
+    For Each kind In m_values.Keys
+        For Each block In m_values(kind)
+            AddLink block
+        Next
+    Next
+    m_values.RemoveAll
+    ApplyStyles
+End Sub
+
+' 値を付けたブロックを書き込む。縦に続くブロックは、配列にして1回で書き込む（単体テストからも使う）
+' まとめて書き込めないときは1つずつ書き込み、書き込めなかったタグをログに残す
+Public Sub WriteValues(ByVal blocks As Collection, isFormula As Boolean)
+    Dim run As Variant
+    Dim block As Variant
+    Dim values() As Variant
+    Dim rowIndex As Long
+    Dim columnIndex As Long
+    Dim reason As String
+
+    For Each run In JoinBlocks(blocks)
+        reason = ""
+        If run(4).Count > 1 Then
+            ReDim values(1 To run(2), 1 To run(3))
+            For Each block In run(4)
+                For rowIndex = 1 To block(4)
+                    For columnIndex = 1 To block(5)
+                        values(block(2) - run(0) + rowIndex, columnIndex) = block(6)
+                    Next
+                Next
+            Next
+            TryWriteValue run(4)(1)(0).Cells(1, 1).Resize(run(2), run(3)), values, isFormula, reason
+        End If
+        If run(4).Count = 1 Or reason <> "" Then
+            For Each block In run(4)
+                If Not TryWriteValue(block(0), block(6), isFormula, reason) Then Common.LogProblem reason, block(1).xml
+            Next
+        End If
+    Next
+End Sub
+
+' 値か数式を、Excelに書き込む。書き込めないときはFalseを返し、理由をreasonに入れる
+Private Function TryWriteValue(ByVal target As Range, cellValue As Variant, isFormula As Boolean, reason As String) As Boolean
+    On Error GoTo Failed
+    If isFormula Then target.Formula = cellValue Else target.Value = cellValue
+    TryWriteValue = True
+    Exit Function
+
+Failed:
+    reason = Err.Description
+    If reason = "" Then reason = "値を書き込めませんでした。"
+End Function
 
 ' スタイルを1つ覚える。同じブロックに同じ設定をもう一度すると、後のほうを使う
 ' styleNameは、RangeのプロパティをFont.Boldのように書いたもの。入力規則はruleで、値は<rule>の名前
@@ -577,39 +646,46 @@ Failed:
     If reason = "" Then reason = "スタイルを設定できませんでした: " & styleName
 End Function
 
-' ブロックの番地を "A1:A3,C1" のようにカンマでつないで返す（単体テストからも使う）
-' 縦に続くブロックは1つの範囲にする。Rangeに渡せる長さを超えるときは、いくつかに分ける
-Public Function JoinAddresses(sheet As Worksheet, blocks As Collection) As Collection
-    Dim runs As Object  ' "列,列数" → 縦に続いている範囲 Array(行, 列, 行数, 列数)
+' 縦に続くブロックを1つの範囲にまとめ、Array(行, 列, 行数, 列数, まとめたブロックのCollection) を並べて返す
+Private Function JoinBlocks(blocks As Collection) As Collection
+    Dim runs As Object  ' "列,列数" → 縦に続いている範囲
     Dim areas As Collection
     Dim block As Variant
     Dim run As Variant
     Dim key As String
-    Dim areaText As String
-    Dim joined As String
-    Dim result As Collection
 
     Set runs = CreateObject("Scripting.Dictionary")
     Set areas = New Collection
     For Each block In blocks
         key = block(3) & "," & block(5)
-        run = Array(block(2), block(3), block(4), block(5))
+        run = Array(block(2), block(3), block(4), block(5), New Collection)
         If runs.Exists(key) Then
             If runs(key)(0) + runs(key)(2) = block(2) Then
-                run(0) = runs(key)(0)
-                run(2) = runs(key)(2) + block(4)
+                run = runs(key)
+                run(2) = run(2) + block(4)
             Else
                 areas.Add runs(key)
             End If
         End If
+        run(4).Add block
         runs(key) = run
     Next
     For Each run In runs.Items
         areas.Add run
     Next
+    Set JoinBlocks = areas
+End Function
+
+' ブロックの番地を "A1:A3,C1" のようにカンマでつないで返す（単体テストからも使う）
+' Rangeに渡せる長さを超えるときは、いくつかに分ける
+Public Function JoinAddresses(sheet As Worksheet, blocks As Collection) As Collection
+    Dim run As Variant
+    Dim areaText As String
+    Dim joined As String
+    Dim result As Collection
 
     Set result = New Collection
-    For Each run In areas
+    For Each run In JoinBlocks(blocks)
         areaText = sheet.Cells(run(0), run(1)).Resize(run(2), run(3)).Address(False, False)
         If joined = "" Then
             joined = areaText
@@ -626,11 +702,15 @@ End Function
 
 ' link属性のリンクを、セル全体に付ける。空なら付けない
 ' #で始まるものは、ブックの中の場所(例: #'シート名'!A1)
-Private Sub AddLink(target As Range, node As Object)
+Private Sub AddLink(block As Variant)
+    Dim target As Range
     Dim linkText As String
 
-    linkText = node.getAttribute("link") & ""
+    linkText = block(1).getAttribute("link") & ""
     If linkText = "" Then Exit Sub
+
+    On Error GoTo Failed
+    Set target = block(0)
 
     ' 表示する文字は、書き込んだセルの値をそのまま使う
     If Left(linkText, 1) = "#" Then
@@ -638,6 +718,10 @@ Private Sub AddLink(target As Range, node As Object)
     Else
         target.Worksheet.Hyperlinks.Add Anchor:=target, Address:=linkText
     End If
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, block(1).xml
 End Sub
 
 ' ウィンドウ枠を固定する。targetのセルより上の行と左の列が固定される
