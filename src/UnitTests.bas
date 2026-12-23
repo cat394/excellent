@@ -314,7 +314,7 @@ Private Sub TestPrint()
                "CenterFooter=&P / &N ページ"
     CheckEqual "7つの記号", JoinPrintText("<print><header><left><pagenumber/><pagecount/><printdate/><printtime/><filename/><filepath/><sheetname/></left></header></print>"), _
                "LeftHeader=&P&N&D&T&F&Z&A"
-    CheckEqual "タグの間は &nbsp; で空ける", JoinPrintText("<print><header><right><printdate/>&nbsp;<printtime/></right></header></print>"), "RightHeader=&D" & ChrW(160) & "&T"
+    CheckEqual "タグの間は &#160; で空ける", JoinPrintText("<print><header><right><printdate/>&#160;<printtime/></right></header></print>"), "RightHeader=&D" & ChrW(160) & "&T"
     CheckEqual "文字の & は && にする", JoinPrintText("<print><header><left>A&amp;B</left></header></print>"), "LeftHeader=A&&B"
 
     CheckPrintError "対応していない orientation はエラー", "<print orientation='wide'/>", "対応していないorientation"
