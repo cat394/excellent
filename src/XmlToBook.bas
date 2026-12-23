@@ -628,8 +628,6 @@ End Function
 Private Sub AddLink(target As Range, node As Object)
     Dim linkText As String
 
-    If node.selectNodes(".//a").Length > 0 Then Common.LogProblem "<a>は使えません。リンクはセルのlink属性で書いてください。", node.xml
-
     linkText = node.getAttribute("link") & ""
     If linkText = "" Then Exit Sub
 
