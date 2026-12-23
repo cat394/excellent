@@ -458,6 +458,7 @@ Private Sub TestBorders()
     For Each lineText In Array(xlContinuous & "|" & xlThin & "|", xlDash & "|" & xlMedium & "|255", xlDouble & "|" & xlThin & "|", xlLineStyleNone & "||")
         For Each side In Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight)
             CheckSameBorders sheet, CStr(lineText), CLng(side), 1
+            CheckSameBorders sheet, CStr(lineText), CLng(side), 1, True
         Next
         CheckSameBorders sheet, CStr(lineText), xlEdgeBottom, 3
         CheckSameBorders sheet, CStr(lineText), xlInsideVertical, 3
@@ -468,16 +469,19 @@ Private Sub TestBorders()
 End Sub
 
 ' B列からの表に1つずつ、L列からの表にまとめて同じ罫線を引き、比べる。5行目は空けて、離れた範囲も作る
-Private Sub CheckSameBorders(sheet As Worksheet, lineText As String, side As Long, columnCount As Long)
+' まとめるのは列ごと。allColumnsがTrueのときは、隣り合う2列も一度に引く
+Private Sub CheckSameBorders(sheet As Worksheet, lineText As String, side As Long, columnCount As Long, Optional allColumns As Boolean)
     Dim blocks As Collection
-    Dim allBlocks As New Collection
+    Dim allBlocks As Collection
     Dim rowIndex As Variant
     Dim columnIndex As Variant
 
     sheet.Cells.Clear
-    ' 罫線を消すテストでは、先に全部のセルに引いておく
-    If lineText = xlLineStyleNone & "||" Then sheet.Range("A1:R8").Borders.LineStyle = xlContinuous
+    ' 前の線が残らないかも確かめるため、先に全部のセルに太い線を引いておく
+    sheet.Range("A1:R8").Borders.LineStyle = xlContinuous
+    sheet.Range("A1:R8").Borders.Weight = xlThick
 
+    Set allBlocks = New Collection
     For Each columnIndex In Array(2, 2 + columnCount)
         For Each rowIndex In Array(2, 3, 4, 6)
             Set blocks = New Collection
@@ -485,9 +489,13 @@ Private Sub CheckSameBorders(sheet As Worksheet, lineText As String, side As Lon
             XmlToBook.ApplyStyleGroup "border." & side, lineText, blocks
             allBlocks.Add Array(sheet.Cells(rowIndex, columnIndex + 10).Resize(1, columnCount), Nothing, rowIndex, columnIndex + 10, 1, columnCount)
         Next
+        If Not allColumns Then
+            XmlToBook.ApplyStyleGroup "border." & side, lineText, allBlocks
+            Set allBlocks = New Collection
+        End If
     Next
-    XmlToBook.ApplyStyleGroup "border." & side, lineText, allBlocks
-    CheckEqual "位置 " & side & "、線 " & lineText & "、" & columnCount & "列", DescribeBorders(sheet.Range("L2:Q6")), DescribeBorders(sheet.Range("B2:G6"))
+    If allColumns Then XmlToBook.ApplyStyleGroup "border." & side, lineText, allBlocks
+    CheckEqual "位置 " & side & "、線 " & lineText & "、" & columnCount & "列" & IIf(allColumns, "、隣の列も一度に", ""), DescribeBorders(sheet.Range("L2:Q6")), DescribeBorders(sheet.Range("B2:G6"))
 End Sub
 
 ' B2に太い線、隣のセルに細い線を順に引いたときと、隣のセルの細い線だけを引いたときを比べる

@@ -581,7 +581,7 @@ End Function
 
 ' スタイルを1つ覚える。同じブロックに同じ設定をもう一度すると、後のほうを使う
 ' styleNameは、RangeのプロパティをFont.Boldのように書いたもの。入力規則はruleで、値は<rule>の名前
-' 罫線はborder.位置で、値は "種類|太さ|色"
+' 罫線はborder.位置.列で、値は "種類|太さ|色"
 Private Sub SetStyle(block As Variant, styleName As String, styleValue As Variant)
     If Not m_styles.Exists(styleName) Then m_styles.Add styleName, CreateObject("Scripting.Dictionary")
     m_styles(styleName)(block(2) & "," & block(3)) = Array(styleValue, block)
@@ -595,7 +595,7 @@ Private Sub ApplyStyles()
     Dim group As Variant
 
     For Each entry In m_borders.Items
-        SetStyle entry(0), "border." & entry(1), entry(2)
+        SetStyle entry(0), "border." & entry(1) & "." & entry(0)(3), entry(2)
     Next
     m_borders.RemoveAll
 
@@ -641,7 +641,7 @@ Private Function TryApplyStyle(ByVal target As Range, styleName As String, style
     If styleName = "rule" Then
         AddValidation target, m_rules(styleValue)
     ElseIf Left(styleName, 7) = "border." Then
-        DrawJoinedBorders target, CLng(Mid(styleName, 8)), Split(styleValue, "|")
+        DrawJoinedBorders target, CLng(Split(styleName, ".")(1)), Split(styleValue, "|")
     ElseIf dotPosition > 0 Then
         ' Font.Bold → target.Font の Bold
         Set owner = CallByName(target, Left(styleName, dotPosition - 1), VbGet)
@@ -1179,10 +1179,24 @@ End Sub
 
 ' 縦に続くブロックをつないだ範囲に、罫線を引く。linePartsは Array(種類, 太さ, 色)
 ' つないだブロックの間の線は、範囲の内側の線になる
+' 隣り合う範囲に一度に引くと、Excelは間の線の片側しか変えないので、上から順に並んだ範囲でなければ1つずつ引く
 Private Sub DrawJoinedBorders(target As Range, side As Long, lineParts As Variant)
     Dim area As Range
+    Dim lastRow As Long
+    Dim separate As Boolean
 
-    SetBorder target.Borders(side), lineParts
+    For Each area In target.Areas
+        If area.Row <= lastRow Then separate = True
+        lastRow = area.Row + area.Rows.Count - 1
+    Next
+    If separate Then
+        For Each area In target.Areas
+            SetBorder area.Borders(side), lineParts
+        Next
+    Else
+        SetBorder target.Borders(side), lineParts
+    End If
+
     If side <> xlEdgeTop And side <> xlEdgeBottom Then Exit Sub
     For Each area In target.Areas
         If area.Rows.Count > 1 Then SetBorder area.Borders(xlInsideHorizontal), lineParts
