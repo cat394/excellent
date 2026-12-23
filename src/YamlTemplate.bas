@@ -33,6 +33,7 @@ Option Explicit
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
+'                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="文字, 文字"                            コンポーネントの<param type="list">にカンマ区切りの文字で渡すと、リストにする
 '   コンポーネントの<head>の<class>と<var>と<rule>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
@@ -689,7 +690,7 @@ Private Sub ReadImports(importNodes As Object, filePath As String)
 End Sub
 
 ' コンポーネントのタグ(<名前-名前 属性="…" />)を、そのファイルの中身に置き換える
-' 属性の値は、文字か {{ 名前 }} だけ。{{ 名前 }} なら、リストもそのまま渡す
+' 属性の値が {{ 名前 }} だけなら、リストもそのまま渡す。式や、文字と混ぜたものは、計算した文字を渡す
 ' コンポーネントの中で使えるのは、属性で渡した値だけ
 Private Function RenderComponent(tagText As String, data As Object, scope As Object) As String
     Dim componentTag As Variant
@@ -720,12 +721,14 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
             valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
             If ResolveValue(valueName, data, scope, value) Then
                 values.Add attributeName, value
+            ElseIf Not IsPlainName(valueName) Then
+                values.Add attributeName, RenderAttribute(attributeText, data, scope)
             Else
                 Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeName & "には空を渡しました。", tagText
                 values.Add attributeName, ""
             End If
         ElseIf InStr(attributeText, "{{") > 0 Then
-            Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性には、文字か {{ 名前 }} のどちらかだけを書いてください: " & attributeName & "=""" & attributeValues(attributeIndex) & """"
+            values.Add attributeName, RenderAttribute(CStr(attributeValues(attributeIndex)), data, scope)
         Else
             values.Add attributeName, attributeValues(attributeIndex)
             textAttributes.Add attributeName, True
@@ -734,6 +737,28 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
 
     ' 属性に書いたパスは、このタグを書いたファイルが基準
     RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
+End Function
+
+' コンポーネントの属性の {{ }} に値を埋め込む。XMLには書き出さず、値として渡すので、エスケープはしない
+Private Function RenderAttribute(text As String, data As Object, scope As Object) As String
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
+    Dim index As Long
+    Dim result As String
+
+    TokenizeText text, kinds, texts, tokenCount
+    For index = 0 To tokenCount - 1
+        Select Case kinds(index)
+            Case TOKEN_TEXT
+                result = result & texts(index)
+            Case TOKEN_VARIABLE
+                result = result & LookupText(texts(index), data, scope)
+            Case Else
+                Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性に{{#if}}や{{#each}}は書けません: " & text
+        End Select
+    Next
+    RenderAttribute = result
 End Function
 
 ' コンポーネントのタグを読み、Array(タグの名前, 属性の名前の配列, 属性の値の配列) を返す
@@ -1138,7 +1163,7 @@ Private Function FindComponentTag(text As String, startPosition As Long, tagStar
             tagName = Mid(text, position + 1, nameEnd - position - 1)
 
             If tagName Like "[A-Za-z]*-*" Then
-                tagEnd = InStr(nameEnd, text, ">")
+                tagEnd = FindTagEnd(text, nameEnd)
                 If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "<" & tagName & "の「>」がありません。"
                 If Mid(text, tagEnd - 1, 1) <> "/" Then
                     Err.Raise ERROR_TEMPLATE, , "コンポーネントは <" & tagName & " … /> の形で書いてください（中にタグは書けません）。"
@@ -1150,6 +1175,25 @@ Private Function FindComponentTag(text As String, startPosition As Long, tagStar
         End If
         position = InStr(position + 1, text, "<")
     Loop
+End Function
+
+' タグを閉じる「>」の位置を返す。属性の値の中の「>」（{{ i > 3 }} など）は飛ばす。なければ0
+Private Function FindTagEnd(text As String, startPosition As Long) As Long
+    Dim position As Long
+    Dim character As String
+    Dim quote As String
+
+    For position = startPosition To Len(text)
+        character = Mid(text, position, 1)
+        If quote <> "" Then
+            If character = quote Then quote = ""
+        ElseIf character = """" Or character = "'" Then
+            quote = character
+        ElseIf character = ">" Then
+            FindTagEnd = position
+            Exit Function
+        End If
+    Next
 End Function
 
 Private Sub AddToken(kinds() As Long, texts() As String, tokenCount As Long, kind As Long, text As String)

@@ -1,0 +1,12 @@
+# コンポーネントの属性に、式や、文字と混ぜた {{ }} を書けるかを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと component-attribute.rendered.xml ができるので、component-attribute.expected.xml と比べる
+# ログの最後は「終了 …（問題 0 件）」になる
+template: component-attribute.xml
+company: A & B社
+note: 至急
+tags: 赤, 青
+items:
+  - name: りんご
+    price: 1200
+  - name: バナナ
+    price: 800

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 渡されたリストの件数を出す -->
+<component>
+  <head>
+    <param name="address" />
+    <param name="items" type="list">
+      <param name="name" />
+      <param name="price" type="number" />
+    </param>
+  </head>
+
+  <cell address="{{ address }}">{{ items.length }} 件</cell>
+</component>

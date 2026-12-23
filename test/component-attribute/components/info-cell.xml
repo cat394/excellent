@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 渡された場所に、渡された文字を出す -->
+<component>
+  <head>
+    <param name="address" />
+    <param name="text" />
+  </head>
+
+  <cell address="{{ address }}">{{ text }}</cell>
+</component>
