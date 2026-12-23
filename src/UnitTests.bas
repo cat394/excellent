@@ -194,8 +194,8 @@ Private Sub TestRule()
     CheckEqual "日付はシリアル値にする", rule(0) & " " & rule(2), xlValidateDate & " " & CDbl(DateSerial(2026, 1, 1))
     rule = ReadRuleText("<rule name='a' type='number' min='0'/>")
     CheckEqual "alert を書かないと停止", rule(4) & " " & rule(5), xlValidAlertStop & " " & True
-    rule = ReadRuleText("<rule name='a' type='number' min='0' alert='warning'/>")
-    CheckEqual "alert=""warning"" は注意", rule(4) & " " & rule(5), xlValidAlertWarning & " " & True
+    rule = ReadRuleText("<rule name='a' type='number' min='0' alert='warn'/>")
+    CheckEqual "alert=""warn"" は注意", rule(4) & " " & rule(5), xlValidAlertWarning & " " & True
     rule = ReadRuleText("<rule name='a' type='number' min='0' alert='info'/>")
     CheckEqual "alert=""info"" は情報", rule(4) & " " & rule(5), xlValidAlertInformation & " " & True
     rule = ReadRuleText("<rule name='a' type='number' min='0' alert='none'/>")
@@ -213,7 +213,7 @@ Private Sub TestRule()
     CheckRuleError "number に min も max もないとエラー", "<rule name='a' type='number'/>", "minかmax"
     CheckRuleError "数値でない min はエラー", "<rule name='a' type='number' min='x'/>", "minは数値"
     CheckRuleError "日付でない max はエラー", "<rule name='a' type='date' max='x'/>", "maxは日付"
-    CheckRuleError "対応していない alert はエラー", "<rule name='a' type='number' min='0' alert='info'/>", "対応していないalert"
+    CheckRuleError "対応していない alert はエラー", "<rule name='a' type='number' min='0' alert='error'/>", "対応していないalert"
     CheckRuleError "min が max より大きいとエラー", "<rule name='a' type='number' min='10' max='1'/>", "max以下"
 End Sub
 

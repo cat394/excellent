@@ -6,7 +6,7 @@
     <rule name="percent" type="number" min="0" max="100" />
     <rule name="positive" type="number" min="0" />
     <rule name="due" type="date" min="2026-01-01" max="2026-12-31" />
-    <rule name="percent-warning" type="number" min="0" max="100" alert="warning" />
+    <rule name="percent-warn" type="number" min="0" max="100" alert="warn" />
     <rule name="percent-info" type="number" min="0" max="100" alert="info" />
     <rule name="status-free" type="list" alert="none">
       <option>未着手</option>
@@ -61,9 +61,9 @@
     <table address="C10"><tr><td rule="status">完了</td></tr></table>
     <cell address="D10" type="text" class="cell">6-1 と同じく、「未着手」「対応中」「完了」から選べる</cell>
     <cell address="A11" colspan="4" class="section">alert 属性（合わない値を入れたときのエラー メッセージ）</cell>
-    <cell address="A12" type="text" class="code">&lt;cell address="C12" rule="percent-warning" type="number"&gt;50&lt;/cell&gt;</cell>
-    <cell address="B12" type="text" class="cell">6-6　alert="warning"（注意）</cell>
-    <cell address="C12" rule="percent-warning" type="number">50</cell>
+    <cell address="A12" type="text" class="code">&lt;cell address="C12" rule="percent-warn" type="number"&gt;50&lt;/cell&gt;</cell>
+    <cell address="B12" type="text" class="cell">6-6　alert="warn"（注意）</cell>
+    <cell address="C12" rule="percent-warn" type="number">50</cell>
     <cell address="D12" type="text" class="cell">101 を入れると「続けますか？」と聞かれ、「はい」で入れられる</cell>
     <cell address="A13" type="text" class="code">&lt;cell address="C13" rule="percent-info" type="number"&gt;50&lt;/cell&gt;</cell>
     <cell address="B13" type="text" class="cell">6-7　alert="info"（情報）</cell>
