@@ -27,6 +27,7 @@ Option Explicit
 '   {{名前.キー}}                            まとまりや、{{#each}}で付けた名前の項目から、キーの値を入れる（{{名前.キー.キー}} のように . はいくつでもつなげる）
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
+'   {{#each 数 as 名前}}…{{/each}}             名前を1からその数まで変えながら繰り返す（数は式でもよい）
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
 '   {{#if 式}}…{{:else if 式}}…{{:else}}…{{/if}}   上から順に調べて、最初に合ったところだけを出す
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
@@ -1350,7 +1351,7 @@ Private Sub FindBlockEnd(kinds() As Long, texts() As String, openPosition As Lon
     Err.Raise ERROR_TEMPLATE, , "{{#" & keyword & " " & texts(openPosition) & "}}に対応する{{/" & keyword & "}}がありません。"
 End Sub
 
-' {{#each リスト as 名前, 番号の名前}} の中身を、リストの件数だけ出力する
+' {{#each リスト as 名前, 番号の名前}} の中身を、リストの件数だけ出力する。リストの代わりに数を書くと、1からその数までのリストとして扱う
 Private Function RenderEach(header As String, kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
     Dim listName As String
     Dim itemName As String
@@ -1363,12 +1364,18 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
 
     ReadEachHeader header, listName, itemName, indexName
 
+    ' 名前として見つからないときは、10 や 10 - items.length のような式として計算する
     If Not ResolveValue(listName, data, scope, list) Then
-        Common.LogProblem "「" & listName & "」の値がないため、{{#each}}の中は出力しません。", ""
-        Exit Function
+        If IsPlainName(listName) Then
+            Common.LogProblem "「" & listName & "」の値がないため、{{#each}}の中は出力しません。", ""
+            Exit Function
+        End If
+        EvaluateExpression listName, data, scope, list
+        If m_calculationFailed Then Exit Function
     End If
+    If IsWholeNumber(list) Then Set list = CountUp(CLng(list))
     If TypeName(list) <> "Collection" Then
-        Common.LogProblem "「" & listName & "」はリストではないため、{{#each}}の中は出力しません。", ""
+        Common.LogProblem "「" & listName & "」はリストでも整数でもないため、{{#each}}の中は出力しません。", ""
         Exit Function
     End If
 
@@ -1389,6 +1396,23 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
     If scope.Exists(itemName) Then scope.Remove itemName
     If scope.Exists(indexName) Then scope.Remove indexName
     RenderEach = JoinParts(parts, partCount)
+End Function
+
+Private Function IsWholeNumber(value As Variant) As Boolean
+    If IsObject(value) Then Exit Function
+    If IsNumber(value) Then IsWholeNumber = (CDbl(value) = Fix(CDbl(value)))
+End Function
+
+' 1からcountまでの番号のリストを返す。countが0以下なら空のリスト
+Private Function CountUp(count As Long) As Collection
+    Dim numbers As Collection
+    Dim number As Long
+
+    Set numbers = New Collection
+    For number = 1 To count
+        numbers.Add CStr(number)
+    Next
+    Set CountUp = numbers
 End Function
 
 ' 「リスト as 名前」または「リスト as 名前, 番号の名前」を分ける
