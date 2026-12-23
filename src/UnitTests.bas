@@ -213,7 +213,7 @@ Private Sub TestRule()
     CheckRuleError "number に min も max もないとエラー", "<rule name='a' type='number'/>", "minかmax"
     CheckRuleError "数値でない min はエラー", "<rule name='a' type='number' min='x'/>", "minは数値"
     CheckRuleError "日付でない max はエラー", "<rule name='a' type='date' max='x'/>", "maxは日付"
-    CheckRuleError "対応していない alert はエラー", "<rule name='a' type='number' min='0' alert='info'/>", "対応していないalert"
+    CheckRuleError "対応していない alert はエラー", "<rule name='a' type='number' min='0' alert='error'/>", "対応していないalert"
     CheckRuleError "min が max より大きいとエラー", "<rule name='a' type='number' min='10' max='1'/>", "max以下"
 End Sub
 
