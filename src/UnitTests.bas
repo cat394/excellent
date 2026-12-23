@@ -196,8 +196,8 @@ Private Sub TestRule()
     CheckEqual "alert を書かないと停止", rule(4) & " " & rule(5), xlValidAlertStop & " " & True
     rule = ReadRuleText("<rule name='a' type='number' min='0' alert='warning'/>")
     CheckEqual "alert=""warning"" は注意", rule(4) & " " & rule(5), xlValidAlertWarning & " " & True
-    rule = ReadRuleText("<rule name='a' type='number' min='0' alert='information'/>")
-    CheckEqual "alert=""information"" は情報", rule(4) & " " & rule(5), xlValidAlertInformation & " " & True
+    rule = ReadRuleText("<rule name='a' type='number' min='0' alert='info'/>")
+    CheckEqual "alert=""info"" は情報", rule(4) & " " & rule(5), xlValidAlertInformation & " " & True
     rule = ReadRuleText("<rule name='a' type='number' min='0' alert='none'/>")
     CheckEqual "alert=""none"" はエラー メッセージを出さない", rule(5), False
 
