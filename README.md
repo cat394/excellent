@@ -60,7 +60,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](#印刷の設定print)） |
 | `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 1つのセル。`<br/>` で改行 |
-| `<table>` / `<tr>` | `address` / `class` | 表。中に `<tr>` を直接書きます |
+| `<table>` / `<tr>` | `address` / `class` | 表。`address` は左上のセル。中に `<tr>` を直接書きます |
 | `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 表のセル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
 

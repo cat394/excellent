@@ -226,15 +226,17 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             FreezeAt sheet.Range(ReadAttribute(node, "address"))
         Case "print"
             SetupPrint sheet, ReadPrint(node, sheet)
-        Case "cell"
-            ' address はセル1つだけ。結合するときは colspan / rowspan で広げる
+        Case "cell", "table"
+            ' address はセル1つだけ。セルは colspan / rowspan で広げ、表は中のセルの数で広がる
             Set target = sheet.Range(ReadAttribute(node, "address"))
             If target.CountLarge > 1 Then
-                Err.Raise ERROR_INVALID_INPUT, , "<cell>のaddressはセルを1つだけ書けます。"
+                Err.Raise ERROR_INVALID_INPUT, , "<" & node.nodeName & ">のaddressはセルを1つだけ書けます。"
             End If
-            AddCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
-        Case "table"
-            WriteTable sheet.Range(ReadAttribute(node, "address")).Cells(1, 1), node
+            If node.nodeName = "cell" Then
+                AddCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
+            Else
+                WriteTable target, node
+            End If
         Case "img"
             InsertImage sheet.Range(ReadAttribute(node, "address")), node, imageFolder
     End Select
@@ -909,8 +911,6 @@ Private Sub ApplyClass(block As Variant)
                 SetStyle block, "VerticalAlignment", xlCenter
             Case className = "align-bottom"
                 SetStyle block, "VerticalAlignment", xlBottom
-            Case className = "merge"
-                Common.LogProblem "結合はcolspan / rowspanで書いてください。", node.xml
 
             ' 罫線の位置: 細い黒の実線にする
             ' 外側の4辺は、配列の先頭に並べる（DrawBordersでBorderAroundの1回で引くため）
@@ -950,8 +950,6 @@ Private Sub ApplyClass(block As Variant)
                 SetStyle block, "Font.Name", Replace(Mid(className, 7, Len(className) - 7), "_", " ")
             Case Left(className, 4) = "bg-["
                 SetStyle block, "Interior.Color", ConvertColor(Mid(className, 4))
-            Case Left(className, 6) = "text-[" And Right(className, 3) = "px]"
-                Common.LogProblem "文字の大きさはtext-[11pt] のような記載にしてください: " & className, node.xml
             Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
                 SetStyle block, "Font.Size", ConvertFontSize(Mid(className, 6))
             Case Left(className, 6) = "text-["
