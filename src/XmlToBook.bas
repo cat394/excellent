@@ -1266,7 +1266,7 @@ End Function
 Public Function ConvertColor(colorCode As String) As Long
     ' Likeでは # が「数字1文字」の意味になるので、文字の # は [#] と書く
     If Not colorCode Like "[[][#][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]]" Then
-        Err.Raise ERROR_INVALID_INPUT, , "色は[#DDEBF7]のように、#と6桁の16進数で書いてください: " & colorCode
+        Err.Raise ERROR_INVALID_INPUT, , "不正な値です: " & colorCode
     End If
     ConvertColor = RGB(CLng("&H" & Mid(colorCode, 3, 2)), _
                        CLng("&H" & Mid(colorCode, 5, 2)), _
@@ -1279,12 +1279,12 @@ Public Function ConvertFontSize(sizeText As String) As Double
 
     pointSize = Mid(sizeText, 2, Len(sizeText) - 4)
     If Not IsNumeric(pointSize) Then
-        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは[11pt]のように、数値とptで書いてください: " & sizeText
+        Err.Raise ERROR_INVALID_INPUT, , "不正な値です: " & sizeText
     End If
     ConvertFontSize = CDbl(pointSize)
     ' Excelの文字の大きさは1ポイントから409ポイントまで
     If ConvertFontSize < 1 Or ConvertFontSize > MAX_FONT_SIZE Then
-        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは1ptから" & MAX_FONT_SIZE & "ptまでにしてください: " & sizeText
+        Err.Raise ERROR_INVALID_INPUT, , "不正な値です: " & sizeText
     End If
 End Function
 

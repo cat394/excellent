@@ -156,7 +156,7 @@ Private Sub TestColor()
     XmlToBook.ConvertColor "[#F00]"
     reason = Err.Description
     On Error GoTo 0
-    CheckError "3桁はエラー", reason, "6桁"
+    CheckError "3桁はエラー", reason, "不正な値です"
 End Sub
 
 Private Sub TestFontSize()
@@ -169,13 +169,13 @@ Private Sub TestFontSize()
     XmlToBook.ConvertFontSize "[0.5pt]"
     reason = Err.Description
     On Error GoTo 0
-    CheckError "0.5pt は小さすぎてエラー", reason, "1ptから"
+    CheckError "0.5pt は小さすぎてエラー", reason, "不正な値です"
 
     On Error Resume Next
     XmlToBook.ConvertFontSize "[bigpt]"
     reason = Err.Description
     On Error GoTo 0
-    CheckError "数値でないとエラー", reason, "数値とpt"
+    CheckError "数値でないとエラー", reason, "不正な値です"
 End Sub
 
 Private Sub TestRule()
