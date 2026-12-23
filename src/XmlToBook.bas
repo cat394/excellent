@@ -209,8 +209,6 @@ End Function
 
 ' タグを1つ処理する。allowedTagsにないタグと、処理中のエラーは記録して先へ進む
 Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As String, imageFolder As String)
-    Dim target As Range
-
     On Error GoTo Failed
 
     If InStr(" " & allowedTags & " ", " " & node.nodeName & " ") = 0 Then
@@ -223,28 +221,29 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
         Case "row"
             SetRowHeight sheet.Rows(ReadAttribute(node, "address")), ReadNumber(node, "height")
         Case "freeze"
-            FreezeAt sheet.Range(ReadAttribute(node, "address"))
+            FreezeAt ReadCellAddress(sheet, node)
         Case "print"
             SetupPrint sheet, ReadPrint(node, sheet)
-        Case "cell", "table"
-            ' address はセル1つだけ。セルは colspan / rowspan で広げ、表は中のセルの数で広がる
-            Set target = sheet.Range(ReadAttribute(node, "address"))
-            If target.CountLarge > 1 Then
-                Err.Raise ERROR_INVALID_INPUT, , "<" & node.nodeName & ">のaddressはセルを1つだけ書けます。"
-            End If
-            If node.nodeName = "cell" Then
-                AddCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
-            Else
-                WriteTable target, node
-            End If
+        Case "cell"
+            AddCell ReadCellAddress(sheet, node).Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
+        Case "table"
+            WriteTable ReadCellAddress(sheet, node), node
         Case "img"
-            InsertImage sheet.Range(ReadAttribute(node, "address")), node, imageFolder
+            InsertImage ReadCellAddress(sheet, node), node, imageFolder
     End Select
     Exit Sub
 
 Failed:
     Common.LogProblem Err.Description, node.xml
 End Sub
+
+' addressのセルを返す。セルは1つだけで、範囲ならエラーにする
+Private Function ReadCellAddress(sheet As Worksheet, node As Object) As Range
+    Set ReadCellAddress = sheet.Range(ReadAttribute(node, "address"))
+    If ReadCellAddress.CountLarge > 1 Then
+        Err.Raise ERROR_INVALID_INPUT, , "<" & node.nodeName & ">のaddressはセルを1つだけ書けます。"
+    End If
+End Function
 
 ' 行の高さを、Excelの「行の高さ」と同じポイントで設定する
 Private Sub SetRowHeight(target As Range, heightValue As Double)
@@ -644,10 +643,6 @@ End Sub
 ' ウィンドウ枠を固定する。targetのセルより上の行と左の列が固定される
 ' 固定はウィンドウの設定なので、シートを開いてから設定する
 Private Sub FreezeAt(target As Range)
-    If target.Rows.Count > 1 Or target.Columns.Count > 1 Then
-        Err.Raise ERROR_INVALID_INPUT, , "<freeze>のaddressには、セルを1つだけ書いてください。"
-    End If
-
     ' ログのシートを作ると、マクロのブックが前に出ることがあるので、作成中のブックから開く
     target.Worksheet.Parent.Activate
     target.Worksheet.Activate

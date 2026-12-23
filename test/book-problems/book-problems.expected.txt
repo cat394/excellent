@@ -1,3 +1,6 @@
+<freeze>のaddressはセルを1つだけ書けます。
+<cell>のaddressはセルを1つだけ書けます。
 <table>のaddressはセルを1つだけ書けます。
 対応していないクラスです: merge
 不正な値です: [14px]
+<img>のaddressはセルを1つだけ書けます。
