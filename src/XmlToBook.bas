@@ -36,6 +36,9 @@ Private m_styles As Object
 ' まだExcelに書き込んでいない値: 書き込み方（text、Value、Formula） → ブロックのCollection。ブロックの後ろに、値を足している
 Private m_values As Object
 
+' まだExcelに引いていない罫線: 線の場所 → Array(ブロック, 位置, "種類|太さ|色")
+Private m_borders As Object
+
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
 ' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
 Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String)
@@ -62,6 +65,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Set m_occupied = CreateObject("Scripting.Dictionary")
     Set m_styles = CreateObject("Scripting.Dictionary")
     Set m_values = CreateObject("Scripting.Dictionary")
+    Set m_borders = CreateObject("Scripting.Dictionary")
 
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
@@ -577,6 +581,7 @@ End Function
 
 ' スタイルを1つ覚える。同じブロックに同じ設定をもう一度すると、後のほうを使う
 ' styleNameは、RangeのプロパティをFont.Boldのように書いたもの。入力規則はruleで、値は<rule>の名前
+' 罫線はborder.位置.列で、値は "種類|太さ|色"
 Private Sub SetStyle(block As Variant, styleName As String, styleValue As Variant)
     If Not m_styles.Exists(styleName) Then m_styles.Add styleName, CreateObject("Scripting.Dictionary")
     m_styles(styleName)(block(2) & "," & block(3)) = Array(styleValue, block)
@@ -588,6 +593,11 @@ Private Sub ApplyStyles()
     Dim entry As Variant
     Dim groups As Object  ' 値 → Array(値, ブロックのCollection)
     Dim group As Variant
+
+    For Each entry In m_borders.Items
+        SetStyle entry(0), "border." & entry(1) & "." & entry(0)(3), entry(2)
+    Next
+    m_borders.RemoveAll
 
     For Each styleName In m_styles.Keys
         Set groups = CreateObject("Scripting.Dictionary")
@@ -602,9 +612,9 @@ Private Sub ApplyStyles()
     m_styles.RemoveAll
 End Sub
 
-' 同じスタイルのブロックを、まとめて設定する
+' 同じスタイルのブロックを、まとめて設定する（単体テストからも使う）
 ' まとめて設定できないときは1つずつ設定し、設定できなかったタグをログに残す
-Private Sub ApplyStyleGroup(styleName As String, styleValue As Variant, ByVal blocks As Collection)
+Public Sub ApplyStyleGroup(styleName As String, styleValue As Variant, ByVal blocks As Collection)
     Dim sheet As Worksheet
     Dim areaText As Variant
     Dim block As Variant
@@ -630,6 +640,8 @@ Private Function TryApplyStyle(ByVal target As Range, styleName As String, style
     dotPosition = InStr(styleName, ".")
     If styleName = "rule" Then
         AddValidation target, m_rules(styleValue)
+    ElseIf Left(styleName, 7) = "border." Then
+        DrawJoinedBorders target, CLng(Split(styleName, ".")(1)), Split(styleValue, "|")
     ElseIf dotPosition > 0 Then
         ' Font.Bold → target.Font の Bold
         Set owner = CallByName(target, Left(styleName, dotPosition - 1), VbGet)
@@ -939,10 +951,9 @@ Private Function ReadCellText(node As Object) As String
     ReadCellText = cellText
 End Function
 
-' class属性のスタイルを、ブロックに適用する。罫線はここで引き、ほかのスタイルはSetStyleで覚える
+' class属性のスタイルを、ブロックに適用する。スタイルはSetStyleで、罫線はDrawBordersで覚える
 ' 罫線は書いた順に適用する。太さ・種類・色は、直前に書いた位置(border, border-b など)に適用する
 Private Sub ApplyClass(block As Variant)
-    Dim target As Range
     Dim node As Object
     Dim className As Variant
     ' 罫線は、位置と、その後ろの太さ・種類・色を覚えておき、次の位置かクラスの最後でまとめて引く
@@ -953,7 +964,6 @@ Private Sub ApplyClass(block As Variant)
 
     On Error GoTo Failed
 
-    Set target = block(0)
     Set node = block(1)
 
     ' class属性がないときはNullになるので、& "" で空文字にする
@@ -994,21 +1004,21 @@ Private Sub ApplyClass(block As Variant)
             ' 罫線の位置: 細い黒の実線にする
             ' 外側の4辺は、配列の先頭に並べる（DrawBordersでBorderAroundの1回で引くため）
             Case className = "border"
-                StartBorders target, Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal), borderSides, borderStyle, borderWeight, borderColor
+                StartBorders block, Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-outer"
-                StartBorders target, Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight), borderSides, borderStyle, borderWeight, borderColor
+                StartBorders block, Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-t"
-                StartBorders target, Array(xlEdgeTop), borderSides, borderStyle, borderWeight, borderColor
+                StartBorders block, Array(xlEdgeTop), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-b"
-                StartBorders target, Array(xlEdgeBottom), borderSides, borderStyle, borderWeight, borderColor
+                StartBorders block, Array(xlEdgeBottom), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-l"
-                StartBorders target, Array(xlEdgeLeft), borderSides, borderStyle, borderWeight, borderColor
+                StartBorders block, Array(xlEdgeLeft), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-r"
-                StartBorders target, Array(xlEdgeRight), borderSides, borderStyle, borderWeight, borderColor
+                StartBorders block, Array(xlEdgeRight), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-0"
-                DrawBorders target, borderSides, borderStyle, borderWeight, borderColor
+                DrawBorders block, borderSides, borderStyle, borderWeight, borderColor
                 borderSides = Empty
-                ClearBorders target
+                ClearBorders block
 
             ' 罫線の太さ・種類・色: 直前に書いた位置の設定を変える
             Case className = "border-2"
@@ -1037,7 +1047,7 @@ Private Sub ApplyClass(block As Variant)
                 Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select
     Next
-    DrawBorders target, borderSides, borderStyle, borderWeight, borderColor
+    DrawBorders block, borderSides, borderStyle, borderWeight, borderColor
     Exit Sub
 
 Failed:
@@ -1087,8 +1097,8 @@ Private Sub EndFastMode()
 End Sub
 
 ' 覚えておいた罫線を引いてから、新しい位置を覚える。線は細い黒の実線から始める
-Private Sub StartBorders(target As Range, newSides As Variant, sides As Variant, sideStyle As Long, sideWeight As Long, sideColor As Variant)
-    DrawBorders target, sides, sideStyle, sideWeight, sideColor
+Private Sub StartBorders(block As Variant, newSides As Variant, sides As Variant, sideStyle As Long, sideWeight As Long, sideColor As Variant)
+    DrawBorders block, sides, sideStyle, sideWeight, sideColor
     sides = newSides
     sideStyle = xlContinuous
     sideWeight = xlThin
@@ -1097,12 +1107,109 @@ End Sub
 
 ' 罫線を消す。隣のセルと共有する線も消えるように、辺ごとに消す
 ' （target.Bordersにまとめて設定すると、隣のセルの側に付いた線が残る）
-Private Sub ClearBorders(target As Range)
+Private Sub ClearBorders(block As Variant)
+    Dim sides As Variant
     Dim side As Variant
 
-    For Each side In Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal)
-        If HasBorderSide(target, side) Then target.Borders(side).LineStyle = xlLineStyleNone
+    sides = Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight, xlInsideVertical, xlInsideHorizontal)
+    If CanJoinBorders(block) Then
+        KeepBorders block, sides, xlLineStyleNone & "||"
+        Exit Sub
+    End If
+
+    ForgetBorders block, sides
+    For Each side In sides
+        If HasBorderSide(block, side) Then block(0).Borders(side).LineStyle = xlLineStyleNone
     Next
+End Sub
+
+' 罫線をまとめて引けるか。まとめるのは、行と、広げていないセルだけ
+' 表全体は1回で引けて、結合したセルは範囲の一部だけに引くと線が崩れることがあるので、まとめない
+Private Function CanJoinBorders(block As Variant) As Boolean
+    CanJoinBorders = (block(1).nodeName = "tr" Or block(4) * block(5) = 1)
+End Function
+
+' 罫線を覚える。隣のセルと共有する線は1本なので、後に書いたほうだけを残す
+Private Sub KeepBorders(block As Variant, sides As Variant, lineText As String)
+    Dim side As Variant
+    Dim key As String
+
+    For Each side In sides
+        If HasBorderSide(block, side) Then
+            key = BorderKey(block(2), block(3), block(4), block(5), side)
+            If m_borders.Exists(key) Then m_borders.Remove key
+            m_borders.Add key, Array(block, side, lineText)
+        End If
+    Next
+End Sub
+
+' 線の場所。上のセルの下の線と、下のセルの上の線は、同じ場所になる（左右も同じ）
+Private Function BorderKey(ByVal rowIndex As Long, ByVal columnIndex As Long, ByVal rowCount As Long, ByVal columnCount As Long, ByVal side As Long) As String
+    Select Case side
+        Case xlEdgeTop: BorderKey = "横," & rowIndex & "," & columnIndex
+        Case xlEdgeBottom: BorderKey = "横," & (rowIndex + rowCount) & "," & columnIndex
+        Case xlEdgeLeft: BorderKey = "縦," & rowIndex & "," & columnIndex
+        Case xlEdgeRight: BorderKey = "縦," & rowIndex & "," & (columnIndex + columnCount)
+        Case Else: BorderKey = "内側," & rowIndex & "," & columnIndex
+    End Select
+End Function
+
+' まとめずに引く範囲と共有する線を、覚えた罫線から除く。残すと、後から引いて上書きしてしまう
+Private Sub ForgetBorders(block As Variant, sides As Variant)
+    Dim side As Variant
+    Dim index As Long
+    Dim key As String
+
+    If m_borders.Count = 0 Then Exit Sub
+    For Each side In sides
+        Select Case side
+            Case xlEdgeTop, xlEdgeBottom
+                For index = block(3) To block(3) + block(5) - 1
+                    key = BorderKey(block(2), index, block(4), 1, side)
+                    If m_borders.Exists(key) Then m_borders.Remove key
+                Next
+            Case xlEdgeLeft, xlEdgeRight
+                For index = block(2) To block(2) + block(4) - 1
+                    key = BorderKey(index, block(3), 1, block(5), side)
+                    If m_borders.Exists(key) Then m_borders.Remove key
+                Next
+        End Select
+    Next
+End Sub
+
+' 縦に続くブロックをつないだ範囲に、罫線を引く。linePartsは Array(種類, 太さ, 色)
+' つないだブロックの間の線は、範囲の内側の線になる
+' 隣り合う範囲に一度に引くと、Excelは間の線の片側しか変えないので、上から順に並んだ範囲でなければ1つずつ引く
+Private Sub DrawJoinedBorders(target As Range, side As Long, lineParts As Variant)
+    Dim area As Range
+    Dim lastRow As Long
+    Dim separate As Boolean
+
+    For Each area In target.Areas
+        If area.Row <= lastRow Then separate = True
+        lastRow = area.Row + area.Rows.Count - 1
+    Next
+    If separate Then
+        For Each area In target.Areas
+            SetBorder area.Borders(side), lineParts
+        Next
+    Else
+        SetBorder target.Borders(side), lineParts
+    End If
+
+    If side <> xlEdgeTop And side <> xlEdgeBottom Then Exit Sub
+    For Each area In target.Areas
+        If area.Rows.Count > 1 Then SetBorder area.Borders(xlInsideHorizontal), lineParts
+    Next
+End Sub
+
+' 線の種類、太さ、色を設定する。linePartsは Array(種類, 太さ, 色) で、色が空なら自動の色
+' 二重線に太さを設定すると線の種類が変わることがあるので、二重線には太さを設定しない
+Private Sub SetBorder(border As Object, lineParts As Variant)
+    border.LineStyle = CLng(lineParts(0))
+    If CLng(lineParts(0)) = xlLineStyleNone Then Exit Sub
+    If CLng(lineParts(0)) <> xlDouble Then border.Weight = CLng(lineParts(1))
+    If lineParts(2) = "" Then border.ColorIndex = xlColorIndexAutomatic Else border.Color = CLng(lineParts(2))
 End Sub
 
 ' 太さ・種類・色の前に、罫線の位置を書いたか
@@ -1111,13 +1218,25 @@ Private Function HasBorderPosition(sides As Variant, node As Object) As Boolean
     If Not HasBorderPosition Then Common.LogProblem "罫線の太さ・種類・色は、border や border-b など線の位置の後ろに書いてください。", node.xml
 End Function
 
-' 覚えておいた罫線を引く。外側の4辺がそろっているときは、BorderAroundの1回で引く
+' 1つの位置の罫線が決まったので、まとめて引けるものは覚え、ほかはすぐに引く
+' すぐに引くときは、外側の4辺がそろっていれば、BorderAroundの1回で引く
 ' 二重線に太さを設定すると線の種類が変わることがあるので、二重線には太さを渡さない
-Private Sub DrawBorders(target As Range, sides As Variant, sideStyle As Long, sideWeight As Long, sideColor As Variant)
+Private Sub DrawBorders(block As Variant, sides As Variant, sideStyle As Long, sideWeight As Long, sideColor As Variant)
+    Dim target As Range
+    Dim lineText As String
     Dim index As Long
     Dim first As Long
 
     If IsEmpty(sides) Then Exit Sub
+
+    lineText = sideStyle & "|" & sideWeight & "|" & sideColor
+    If CanJoinBorders(block) Then
+        KeepBorders block, sides, lineText
+        Exit Sub
+    End If
+
+    ForgetBorders block, sides
+    Set target = block(0)
 
     If UBound(sides) >= 3 Then
         If IsEmpty(sideColor) And sideStyle = xlDouble Then
@@ -1133,23 +1252,17 @@ Private Sub DrawBorders(target As Range, sides As Variant, sideStyle As Long, si
     End If
 
     For index = first To UBound(sides)
-        If HasBorderSide(target, sides(index)) Then
-            With target.Borders(sides(index))
-                .LineStyle = sideStyle
-                If sideStyle <> xlDouble Then .Weight = sideWeight
-                If IsEmpty(sideColor) Then .ColorIndex = xlColorIndexAutomatic Else .Color = sideColor
-            End With
-        End If
+        If HasBorderSide(block, sides(index)) Then SetBorder target.Borders(sides(index)), Split(lineText, "|")
     Next
 End Sub
 
 ' 1列の範囲には縦の内側の線が、1行の範囲には横の内側の線がない
-Private Function HasBorderSide(target As Range, side As Variant) As Boolean
+Private Function HasBorderSide(block As Variant, side As Variant) As Boolean
     Select Case side
         Case xlInsideVertical
-            HasBorderSide = (target.Columns.Count > 1)
+            HasBorderSide = (block(5) > 1)
         Case xlInsideHorizontal
-            HasBorderSide = (target.Rows.Count > 1)
+            HasBorderSide = (block(4) > 1)
         Case Else
             HasBorderSide = True
     End Select

@@ -38,6 +38,7 @@ Public Sub RunUnitTests()
     TestPrint
     TestAddresses
     TestValues
+    TestBorders
     Exit Sub
 
 Failed:
@@ -442,6 +443,91 @@ Private Function DescribeCell(cell As Range) As String
     ' 長い文字列は、Formulaでは読めない
     If cell.HasFormula Then content = cell.Formula Else content = CStr(cell.Value2)
     DescribeCell = TypeName(cell.Value) & " | " & content & " | " & cell.NumberFormat & " | " & cell.PrefixCharacter
+End Function
+
+' 罫線をまとめて引いても、1つずつ引いたときと同じになるか。新しいブックに引き、保存せずに閉じる
+Private Sub TestBorders()
+    Dim book As Workbook
+    Dim sheet As Worksheet
+    Dim lineText As Variant
+    Dim side As Variant
+
+    m_group = "罫線をまとめて引く"
+    Set book = Workbooks.Add
+    Set sheet = book.Worksheets(1)
+    For Each lineText In Array(xlContinuous & "|" & xlThin & "|", xlDash & "|" & xlMedium & "|255", xlDouble & "|" & xlThin & "|", xlLineStyleNone & "||")
+        For Each side In Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight)
+            CheckSameBorders sheet, CStr(lineText), CLng(side), 1
+            CheckSameBorders sheet, CStr(lineText), CLng(side), 1, True
+        Next
+        CheckSameBorders sheet, CStr(lineText), xlEdgeBottom, 3
+        CheckSameBorders sheet, CStr(lineText), xlInsideVertical, 3
+    Next
+    CheckSharedBorder sheet, "上下のセルで共有する線は、後に引いたほうだけになる", 1, 0, xlEdgeBottom, xlEdgeTop
+    CheckSharedBorder sheet, "左右のセルで共有する線は、後に引いたほうだけになる", 0, 1, xlEdgeRight, xlEdgeLeft
+    book.Close SaveChanges:=False
+End Sub
+
+' B列からの表に1つずつ、L列からの表にまとめて同じ罫線を引き、比べる。5行目は空けて、離れた範囲も作る
+' まとめるのは列ごと。allColumnsがTrueのときは、隣り合う2列も一度に引く
+Private Sub CheckSameBorders(sheet As Worksheet, lineText As String, side As Long, columnCount As Long, Optional allColumns As Boolean)
+    Dim blocks As Collection
+    Dim allBlocks As Collection
+    Dim rowIndex As Variant
+    Dim columnIndex As Variant
+
+    sheet.Cells.Clear
+    ' 前の線が残らないかも確かめるため、先に全部のセルに太い線を引いておく
+    sheet.Range("A1:R8").Borders.LineStyle = xlContinuous
+    sheet.Range("A1:R8").Borders.Weight = xlThick
+
+    Set allBlocks = New Collection
+    For Each columnIndex In Array(2, 2 + columnCount)
+        For Each rowIndex In Array(2, 3, 4, 6)
+            Set blocks = New Collection
+            blocks.Add Array(sheet.Cells(rowIndex, columnIndex).Resize(1, columnCount), Nothing, rowIndex, columnIndex, 1, columnCount)
+            XmlToBook.ApplyStyleGroup "border." & side, lineText, blocks
+            allBlocks.Add Array(sheet.Cells(rowIndex, columnIndex + 10).Resize(1, columnCount), Nothing, rowIndex, columnIndex + 10, 1, columnCount)
+        Next
+        If Not allColumns Then
+            XmlToBook.ApplyStyleGroup "border." & side, lineText, allBlocks
+            Set allBlocks = New Collection
+        End If
+    Next
+    If allColumns Then XmlToBook.ApplyStyleGroup "border." & side, lineText, allBlocks
+    CheckEqual "位置 " & side & "、線 " & lineText & "、" & columnCount & "列" & IIf(allColumns, "、隣の列も一度に", ""), DescribeBorders(sheet.Range("L2:Q6")), DescribeBorders(sheet.Range("B2:G6"))
+End Sub
+
+' B2に太い線、隣のセルに細い線を順に引いたときと、隣のセルの細い線だけを引いたときを比べる
+Private Sub CheckSharedBorder(sheet As Worksheet, testName As String, rowOffset As Long, columnOffset As Long, firstSide As Long, secondSide As Long)
+    sheet.Cells.Clear
+    sheet.Range("B2").Borders(firstSide).LineStyle = xlContinuous
+    sheet.Range("B2").Borders(firstSide).Weight = xlThick
+    sheet.Range("B2").Borders(firstSide).Color = 255
+    DrawThinBorder sheet.Range("B2").Offset(rowOffset, columnOffset).Borders(secondSide)
+    DrawThinBorder sheet.Range("L2").Offset(rowOffset, columnOffset).Borders(secondSide)
+    CheckEqual testName, DescribeBorders(sheet.Range("B2:C3")), DescribeBorders(sheet.Range("L2:M3"))
+End Sub
+
+Private Sub DrawThinBorder(target As Border)
+    target.LineStyle = xlContinuous
+    target.Weight = xlThin
+    target.ColorIndex = xlColorIndexAutomatic
+End Sub
+
+' 各セルの4辺の、線の種類、太さ、色を並べて返す
+Private Function DescribeBorders(target As Range) As String
+    Dim cell As Range
+    Dim side As Variant
+
+    For Each cell In target.Cells
+        For Each side In Array(xlEdgeTop, xlEdgeBottom, xlEdgeLeft, xlEdgeRight)
+            With cell.Borders(side)
+                DescribeBorders = DescribeBorders & .LineStyle & "," & .Weight & "," & .Color & " "
+            End With
+        Next
+        DescribeBorders = DescribeBorders & "/ "
+    Next
 End Function
 
 ' XMLとして読めるか
