@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- わざと間違えた書き方で、ブックを作るときのログを確かめる。RunTests では book-problems.expected.txt と比べる -->
+<book>
+  <sheet name="確認">
+    <table address="A1:C3"><tr><td>この表は出ない</td></tr></table>
+    <cell address="A5" class="merge">対応していないクラス</cell>
+    <cell address="A6" class="text-[14px]">不正な値</cell>
+  </sheet>
+</book>

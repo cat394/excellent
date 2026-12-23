@@ -598,6 +598,7 @@ powershell -ExecutionPolicy Bypass -File test\run-tests.ps1
 |---|---|
 | `名前.yaml` と `名前.expected.xml` | 埋め込んだXMLが同じか（`名前.rendered.xml` にも保存） |
 | `名前.yaml` と `名前.expected.txt` | ログに出た問題が同じ順で出るか |
+| `名前.xml` と `名前.expected.txt` | ブックを作るときに、ログに出た問題が同じ順で出るか |
 | `名前.xml` だけ | ブックを作れるか。見た目は、開いた `名前.xlsx` で見比べます |
 
 見た目を確かめるシートは、「書き方」（結果の列に書いたXML）・「確かめること」・「結果」・「期待する結果」の列で並べ、確かめる構文ごとに見出しの行で分けています。
