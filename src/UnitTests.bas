@@ -437,7 +437,11 @@ Private Sub CheckSameValues(sheet As Worksheet, columnIndex As Long, formatText 
 End Sub
 
 Private Function DescribeCell(cell As Range) As String
-    DescribeCell = TypeName(cell.Value) & " | " & cell.Formula & " | " & cell.NumberFormat & " | " & cell.PrefixCharacter
+    Dim content As String
+
+    ' 長い文字列は、Formulaでは読めない
+    If cell.HasFormula Then content = cell.Formula Else content = CStr(cell.Value2)
+    DescribeCell = TypeName(cell.Value) & " | " & content & " | " & cell.NumberFormat & " | " & cell.PrefixCharacter
 End Function
 
 ' XMLとして読めるか
