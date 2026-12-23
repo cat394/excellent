@@ -1138,7 +1138,7 @@ Public Function ReadRule(node As Object) As Variant
             alertStyle = xlValidAlertStop
         Case "warning"
             alertStyle = xlValidAlertWarning
-        Case "information"
+        Case "info"
             alertStyle = xlValidAlertInformation
         Case "none"
             alertStyle = xlValidAlertStop
