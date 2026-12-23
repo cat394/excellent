@@ -488,7 +488,6 @@ Failed:
     Err.Raise errorNumber, , errorMessage
 End Function
 
-' <import name="名前-名前" src="ファイル"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
 ' <!-- --> のコメントを取り除く。コメントだけの行は、行ごと取り除く
 ' 閉じていないコメントは残す（XMLとして読むときに知らせる）
 Private Function RemoveComments(text As String) As String
@@ -665,6 +664,7 @@ Private Function ReplaceScopedVariable(className As String, variables As Object)
     End If
 End Function
 
+' <import name="名前-名前" src="ファイル"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
 Private Sub ReadImports(importNodes As Object, filePath As String)
     Dim node As Object
     Dim componentName As String
@@ -1485,8 +1485,7 @@ End Function
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
 '   数字、"文字"、'文字'、名前、( )
-' 名前だけのときは、これまでどおり値をそのまま返す
-
+' 名前だけのときは、値をそのまま返す
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
     If IsPlainName(expression) Then
         EvaluateExpression = ResolveValue(expression, data, scope, value)

@@ -292,7 +292,6 @@ Private Sub CheckError(testName As String, reason As String, reasonPart As Strin
     End If
 End Sub
 
-'<rule>のXMLを読み、XmlToBook.ReadRule の結果を返す
 Private Sub TestPrint()
     m_group = "印刷の設定"
     CheckEqual "書いていない属性は設定しない", JoinPrintText("<print/>"), ""
@@ -380,6 +379,7 @@ Private Function JoinBlockText(blockText As String) As String
     JoinBlockText = Mid(result, 2)
 End Function
 
+' <rule>のXMLを読み、XmlToBook.ReadRule の結果を返す
 Private Function ReadRuleText(xmlText As String) As Variant
     Dim node As Object
 
@@ -387,7 +387,6 @@ Private Function ReadRuleText(xmlText As String) As Variant
     ReadRuleText = XmlToBook.ReadRule(node)
 End Function
 
-' <rule>のXMLを読むと、エラーの説明に reasonPart が含まれるエラーになるかを確かめる
 ' <print>を読んだ設定を「キー=値」にして | でつなぐ。範囲は、このブックの1枚目のシートで読む
 Private Function JoinPrintText(xmlText As String) As String
     Dim settings As Object
@@ -411,6 +410,7 @@ Private Sub CheckPrintError(testName As String, xmlText As String, reasonPart As
     CheckError testName, reason, reasonPart
 End Sub
 
+' <rule>のXMLを読むと、エラーの説明に reasonPart が含まれるエラーになるかを確かめる
 Private Sub CheckRuleError(testName As String, xmlText As String, reasonPart As String)
     Dim reason As String
 

@@ -1007,7 +1007,6 @@ Private Sub EndFastMode()
     Application.ScreenUpdating = m_previousScreenUpdating
 End Sub
 
-' sidesの位置の罫線を変える。actionは draw(引く) / clear(消す) / weight(太さ) / style(種類) / color(色)
 ' 覚えておいた罫線を引いてから、新しい位置を覚える。線は細い黒の実線から始める
 Private Sub StartBorders(target As Range, newSides As Variant, sides As Variant, sideStyle As Long, sideWeight As Long, sideColor As Variant)
     DrawBorders target, sides, sideStyle, sideWeight, sideColor
