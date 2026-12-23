@@ -1,0 +1,18 @@
+<class>にはnameとvalueを書いてください。
+<class>のnameにスペースは使えません: two words
+<class>の「twice」が2回定義されています。後の定義は使いません。
+<var>にはnameと、valueかdefaultを書いてください。
+<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: brand
+<var>の「--twice」が2回定義されています。後の定義は使いません。
+<book>の<head>には書けないタグです。
+<rule>にはnameを書いてください。
+<rule>のnameにスペースは使えません: two words
+<rule>の「twice」が2回定義されています。後の定義は使いません。
+<rule>の対応していないtypeです: text
+addressがありません。
+widthがありません。
+widthは数値で書いてください: 広い
+widthは0から255までにしてください。
+heightは0から409までにしてください。
+<cell>はここには書けません。
+<print>の対応していないorientationです: wide

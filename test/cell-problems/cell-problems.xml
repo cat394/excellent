@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- セル、表、画像のわざと間違えた書き方で、ログを確かめる。RunTests では cell-problems.expected.txt と比べる -->
+<book>
+  <sheet name="確認">
+    <column address="A" width="10" />
+    <cell>address がない</cell>
+    <cell address="A1" type="money">対応していない type</cell>
+    <cell address="A2" type="number">千円</cell>
+    <cell address="A3" type="date">来週</cell>
+    <cell address="A4" colspan="0">1以上でない colspan</cell>
+    <cell address="A5" rowspan="2.5">整数でない rowspan</cell>
+    <cell address="A6" class="border-2">位置のない罫線の太さ</cell>
+    <cell address="A7" class="bg-[--none]">定義していない変数</cell>
+    <cell address="A8" rule="none">定義していないルール</cell>
+    <table address="C1" />
+    <table address="C2"><tr /></table>
+    <table address="C3"><thead /><tr><td>表の中に書けないタグ</td></tr></table>
+    <table address="C5">
+      <tr><td>1</td><td rowspan="2">2</td></tr>
+      <tr><td colspan="2">上から伸びたセルと重なる</td></tr>
+    </table>
+    <table address="XFD1"><tr><td>1</td><td>シートの端を越える</td></tr></table>
+    <img address="E1" />
+    <img address="E1" src="../book/images/logo.png" width="3cm" />
+    <img address="E1" src="../book/images/logo.png" height="高い" />
+  </sheet>
+</book>

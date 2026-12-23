@@ -57,6 +57,9 @@ Private Sub TestExpression()
     CheckRenderProblem "0で割ると空にする", "{{ 1 / 0 }}", "", "", "0で割ろう"
     CheckRenderError "最後に値がないとエラー", "{{ 1 + }}", "", "最後に値が足りません"
     CheckRenderError ") がないとエラー", "{{ (1 + 2 }}", "", "「)」が足りません"
+    CheckRenderError "文字を閉じないとエラー", "{{ a == ""x }}", "a: 1", "文字を閉じる"
+    CheckRenderError "読めない記号はエラー", "{{ 1 + * 2 }}", "", "書き方が分かりません"
+    CheckRenderProblem "式の中のリストは空にする", "{{ items == """" }}", "items:" & vbLf & "  - a", "true", "リストか項目"
 End Sub
 
 Private Sub TestCompare()
@@ -66,6 +69,8 @@ Private Sub TestCompare()
     CheckRender "&lt; は < として読む", "{{#if 1 &lt; 2}}y{{:else}}n{{/if}}", "", "y"
     CheckRender "文字と比べる", "{{#if type == ""total""}}y{{:else}}n{{/if}}", "type: total", "y"
     CheckRender "!=", "{{#if type != ""total""}}y{{:else}}n{{/if}}", "type: total", "n"
+    CheckRender "両方が数字なら、数字として比べる", "{{#if a > 9}}y{{:else}}n{{/if}}", "a: 10", "y"
+    CheckRender "大文字と小文字を区別する", "{{#if type == ""total""}}y{{:else}}n{{/if}}", "type: Total", "n"
     CheckRenderError "= が1つだとエラー", "{{#if n = 1}}y{{/if}}", "n: 1", "「==」と書いて"
 End Sub
 
@@ -99,6 +104,17 @@ Private Sub TestIf()
     CheckRender "false は成り立たない", "{{#if v}}y{{:else}}n{{/if}}", "v: false", "n"
     CheckRender "値があれば成り立つ", "{{#if v}}y{{:else}}n{{/if}}", "v: x", "y"
     CheckRender "値がなければ成り立たない", "{{#if v}}y{{:else}}n{{/if}}", "", "n"
+    CheckRender "0 は成り立つ", "{{#if v}}y{{:else}}n{{/if}}", "v: 0", "y"
+    CheckRender "スペースだけの値は成り立たない", "{{#if v}}y{{:else}}n{{/if}}", "v: ""  """, "n"
+    CheckRender "空のリストは成り立たない", "{{#if v}}y{{:else}}n{{/if}}", "v:", "n"
+    CheckRender "入れ子の if", "{{#if a}}{{#if b}}1{{:else}}2{{/if}}{{:else}}3{{/if}}", "a: x", "2"
+    CheckRenderError "閉じないとエラー", "{{#if v}}y", "", "対応する{{/if}}がありません"
+    CheckRenderError "{{#if}} のない {{/if}} はエラー", "y{{/if}}", "", "対応する{{#if"
+    CheckRenderError "{{#if}} のない {{:else}} はエラー", "y{{:else}}n", "", "対応する{{#if"
+    CheckRenderError "{{/each}} で閉じるとエラー", "{{#if v}}y{{/each}}", "", "{{/each}}になっています"
+    CheckRenderError "{{:else}} の後ろの {{:else if}} はエラー", "{{#if v}}a{{:else}}b{{:else if w}}c{{/if}}", "", "最後に書いて"
+    CheckRenderError "条件がないとエラー", "{{#if}}y{{/if}}", "", "後ろに名前"
+    CheckRenderError "{{:else if}} に条件がないとエラー", "{{#if v}}a{{:else if}}b{{/if}}", "", "後ろに条件"
 End Sub
 
 Private Sub TestEach()
@@ -109,6 +125,14 @@ Private Sub TestEach()
     CheckRender "項目と番号", "{{#each items as item, i}}{{i}}{{item.name}},{{/each}}", items, "0A,1B,2C,"
     CheckRender "件数", "{{items.length}}", items, "3"
     CheckRender "偶数と奇数", "{{#each items as item, i}}{{#if i % 2 == 0}}e{{:else}}o{{/if}}{{/each}}", items, "eoe"
+    CheckRender "空のリストは何も出さない", "[{{#each items as item}}x{{/each}}]", "items:", "[]"
+    CheckRender "入れ子の each", "{{#each a as x}}{{#each b as y}}{{x}}{{y}},{{/each}}{{/each}}", "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3" & vbLf & "  - 4", "13,14,23,24,"
+    CheckRenderProblem "リストがないと何も出さない", "[{{#each items as item}}x{{/each}}]", "", "[]", "値がないため"
+    CheckRenderProblem "リストでないと何も出さない", "[{{#each items as item}}x{{/each}}]", "items: a", "[]", "リストではない"
+    CheckRenderError "as がないとエラー", "{{#each items}}x{{/each}}", items, "リスト as 名前"
+    CheckRenderError "「,」の後ろに名前がないとエラー", "{{#each items as item, }}x{{/each}}", items, "番号の名前"
+    CheckRenderError "外側と同じ名前はエラー", "{{#each items as a}}{{#each items as a}}x{{/each}}{{/each}}", items, "重なっています"
+    CheckRenderError "each の中の {{:else}} はエラー", "{{#each items as a}}x{{:else}}y{{/each}}", items, "書けません"
 End Sub
 
 Private Sub TestText()
@@ -117,6 +141,15 @@ Private Sub TestText()
     CheckRender "{{ }} の内側の空白は無視する", "{{ v }}", "v: 1", "1"
     CheckRender "コメントの中は埋め込まない", "a<!-- {{x}} -->b", "", "ab"
     CheckRenderProblem "値がないと空にする", "{{x}}", "", "", "値がないため"
+    CheckRenderProblem "リストをそのまま書くと空にする", "[{{v}}]", "v:" & vbLf & "  - a", "[]", "そのままは書けません"
+    CheckRenderError "}} がないとエラー", "{{ v", "v: 1", "対応する「}}」"
+    CheckRenderError "対応していない # はエラー", "{{#unless v}}y{{/unless}}", "v: 1", "使えません"
+    CheckRenderError "対応していない : はエラー", "{{:elseif v}}", "v: 1", "対応していない書き方"
+    CheckRenderError "コンポーネントを /> で閉じないとエラー", "<my-tag></my-tag>", "", "の形で書いてください"
+    CheckEqual "<br/> は XML として読める", CanParse("<a>x<br/>y</a>"), True
+    CheckEqual "<br></br> も XML として読める", CanParse("<a>x<br></br>y</a>"), True
+    CheckEqual "閉じていない <br> は読めない", CanParse("<a>x<br>y</a>"), False
+    CheckEqual "&nbsp; は読めない", CanParse("<a>x&nbsp;y</a>"), False
 End Sub
 
 Private Sub TestYaml()
@@ -143,6 +176,13 @@ Private Sub TestYaml()
     CheckRender "字下げしたキーはまとまりになる", "{{customer.name}}/{{customer.tel}}/{{v}}", "customer:" & vbLf & "  name: A社" & vbLf & "  tel: 03" & vbLf & "v: x", "A社/03/x"
     CheckRender "リストの項目の中のまとまり", "{{#each items as item}}{{item.size.w}}x{{item.size.h}};{{/each}}", "items:" & vbLf & "  - name: A" & vbLf & "    size:" & vbLf & "      w: 10" & vbLf & "      h: 20", "10x20;"
     CheckRenderError "リストの項目のキーの字下げがずれるとエラー", "{{v}}", "items:" & vbLf & "  - name: A" & vbLf & "   price: 1", "3行目"
+    CheckRender "リストは、キーと同じ深さから書ける", "{{#each tags as t}}[{{t}}]{{/each}}", "tags:" & vbLf & "- a" & vbLf & "- b" & vbLf & "v: x", "[a][b]"
+    CheckRenderError "キーの字下げがずれるとエラー", "{{v}}", "a: 1" & vbLf & "  b: 2", "2行目: 字下げ"
+    CheckRenderError "同じキーが2つあるとエラー", "{{v}}", "v: 1" & vbLf & "v: 2", "「v」が2回"
+    CheckRenderError "「:」がないとエラー", "{{v}}", "v 1", "「キー: 値」の形"
+    CheckRenderError "「:」の後ろにスペースがないとエラー", "{{v}}", "v:1", "「キー: 値」の形"
+    CheckRenderError "「-」の後ろにスペースがないとエラー", "{{v}}", "items:" & vbLf & "  -a", "半角スペースが必要"
+    CheckRenderError "キーのないリストはエラー", "{{v}}", "- a", "リストの上に"
 End Sub
 
 Private Sub TestColor()
@@ -360,6 +400,11 @@ Private Sub CheckLongAddresses()
     CheckEqual "長い番地は255文字以下に分ける", maxLength <= 255, True
     CheckEqual "分けてもセルは減らない", cellCount, 200
 End Sub
+
+' XMLとして読めるか
+Private Function CanParse(xmlText As String) As Boolean
+    CanParse = (Common.ParseXml(xmlText).parseError.errorCode = 0)
+End Function
 
 ' "行,列,行数,列数" をスペースで区切ったブロックの番地を、XmlToBook.JoinAddresses でつなぐ。分かれたときは | でつなぐ
 Private Function JoinBlockText(blockText As String) As String

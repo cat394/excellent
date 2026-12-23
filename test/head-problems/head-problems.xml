@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book とシートの head のわざと間違えた書き方で、ログを確かめる。RunTests では head-problems.expected.txt と比べる -->
+<book>
+  <head>
+    <class name="no-value" />
+    <class name="two words" value="font-bold" />
+    <class name="twice" value="font-bold" />
+    <class name="twice" value="italic" />
+    <var name="--no-value" />
+    <var name="brand" value="#1F4E79" />
+    <var name="--twice" value="#1F4E79" />
+    <var name="--twice" value="#C00000" />
+    <rule type="number" min="0" />
+    <rule name="two words" type="number" min="0" />
+    <rule name="twice" type="number" min="0" />
+    <rule name="twice" type="number" min="1" />
+    <rule name="wrong-type" type="text" />
+    <style name="a" />
+  </head>
+  <sheet name="確認">
+    <head>
+      <column width="10" />
+      <column address="A" />
+      <column address="A" width="広い" />
+      <column address="A" width="256" />
+      <row address="1" height="410" />
+      <cell address="A1">head には書けない</cell>
+      <print orientation="wide" />
+    </head>
+    <cell address="A1">このシートは、ログだけを確かめる</cell>
+  </sheet>
+</book>
