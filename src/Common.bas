@@ -61,13 +61,10 @@ End Sub
 Public Function ParseXml(ByVal xmlText As String, Optional keepWhiteSpace As Boolean = False) As Object
     Dim xml As Object
 
-    ' HTMLの書き方のうち、XMLでは使えないものを直す
-    xmlText = Replace(Replace(RemoveXmlDeclaration(xmlText), "&nbsp;", "&#160;"), "<br>", "<br/>")
-
     Set xml = CreateObject("MSXML2.DOMDocument.6.0")
     xml.async = False
     xml.preserveWhiteSpace = keepWhiteSpace
-    xml.loadXML xmlText
+    xml.loadXML RemoveXmlDeclaration(xmlText)
     Set ParseXml = xml
 End Function
 

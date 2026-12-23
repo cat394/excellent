@@ -45,13 +45,13 @@
     <cell address="B7" type="text" class="cell">1-2　&lt;br/&gt; で改行する</cell>
     <cell address="C7">1行目<br/>2行目</cell>
     <cell address="D7" type="text" class="cell">2行に分かれて表示される</cell>
-    <cell address="A8" type="text" class="code">&lt;cell address="C8"&gt;1行目&lt;br&gt;2行目&lt;/cell&gt;</cell>
-    <cell address="B8" type="text" class="cell">1-3　HTML の &lt;br&gt; のままでも改行する</cell>
-    <cell address="C8">1行目<br>2行目</cell>
-    <cell address="D8" type="text" class="cell">上と同じく2行になる（読み込む前に &lt;br/&gt; に直される）</cell>
-    <cell address="A9" type="text" class="code">&lt;cell address="C9"&gt;前&amp;nbsp;後&lt;/cell&gt;</cell>
-    <cell address="B9" type="text" class="cell">1-4　HTML の &amp;nbsp; のままでも空白にする</cell>
-    <cell address="C9">前&nbsp;後</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8"&gt;1行目&lt;br&gt;&lt;/br&gt;2行目&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="cell">1-3　&lt;br&gt;&lt;/br&gt; と書いても改行する</cell>
+    <cell address="C8">1行目<br></br>2行目</cell>
+    <cell address="D8" type="text" class="cell">上と同じく2行に分かれて表示される</cell>
+    <cell address="A9" type="text" class="code">&lt;cell address="C9"&gt;前&amp;#160;後&lt;/cell&gt;</cell>
+    <cell address="B9" type="text" class="cell">1-4　&amp;#160; で空白を書く</cell>
+    <cell address="C9">前&#160;後</cell>
     <cell address="D9" type="text" class="cell">「前 後」と、間に空白が入る</cell>
     <cell address="A10" colspan="4" class="section">type 属性</cell>
     <cell address="A11" type="text" class="code">&lt;cell address="C11"&gt;42&lt;/cell&gt;</cell>

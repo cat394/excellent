@@ -14,7 +14,7 @@
         <header>
           <left>excellent &amp; テスト</left>
           <center><sheetname/></center>
-          <right><printdate/>&nbsp;<printtime/></right>
+          <right><printdate/>&#160;<printtime/></right>
         </header>
         <footer>
           <left><filename/></left>
@@ -62,8 +62,8 @@
     <cell address="C13" type="text" class="cell">「余白」タブのページ中央</cell>
     <cell address="D13" type="text" class="cell">水平だけにチェック</cell>
     <cell address="A14" colspan="4" class="section">「ヘッダー/フッター」タブ</cell>
-    <cell address="A15" type="text" class="code">&lt;print&gt;<br/>  &lt;header&gt;<br/>    &lt;left&gt;excellent &amp;amp; テスト&lt;/left&gt;<br/>    &lt;center&gt;&lt;sheetname/&gt;&lt;/center&gt;<br/>    &lt;right&gt;&lt;printdate/&gt;&amp;nbsp;&lt;printtime/&gt;&lt;/right&gt;<br/>  &lt;/header&gt;<br/>&lt;/print&gt;</cell>
-    <cell address="B15" type="text" class="cell">7-8　ヘッダーの左・中央・右と、シート名・日付・時刻（文字の &amp; は &amp;&amp; にする。タグの間は &amp;nbsp; で空ける）</cell>
+    <cell address="A15" type="text" class="code">&lt;print&gt;<br/>  &lt;header&gt;<br/>    &lt;left&gt;excellent &amp;amp; テスト&lt;/left&gt;<br/>    &lt;center&gt;&lt;sheetname/&gt;&lt;/center&gt;<br/>    &lt;right&gt;&lt;printdate/&gt;&amp;#160;&lt;printtime/&gt;&lt;/right&gt;<br/>  &lt;/header&gt;<br/>&lt;/print&gt;</cell>
+    <cell address="B15" type="text" class="cell">7-8　ヘッダーの左・中央・右と、シート名・日付・時刻（文字の &amp; は &amp;&amp; にする。タグの間は &amp;#160; で空ける）</cell>
     <cell address="C15" type="text" class="cell">「ヘッダー/フッター」タブの「ヘッダーの編集」</cell>
     <cell address="D15" type="text" class="cell">左側「excellent &amp;&amp; テスト」（印刷プレビューでは「excellent &amp; テスト」）、中央部「&amp;[シート名]」、右側「&amp;[日付] &amp;[時刻]」</cell>
     <cell address="A16" type="text" class="code">&lt;print&gt;<br/>  &lt;footer&gt;<br/>    &lt;left&gt;&lt;filename/&gt;&lt;/left&gt;<br/>    &lt;center&gt;&lt;pagenumber/&gt; / &lt;pagecount/&gt; ページ&lt;/center&gt;<br/>    &lt;right&gt;&lt;filepath/&gt;&lt;/right&gt;<br/>  &lt;/footer&gt;<br/>&lt;/print&gt;</cell>
