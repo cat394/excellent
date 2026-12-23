@@ -623,24 +623,19 @@ Public Function JoinAddresses(sheet As Worksheet, blocks As Collection) As Colle
     Set JoinAddresses = result
 End Function
 
-' セルの中の<a href="…">のリンクを付ける。#で始まるものは、ブックの中の場所(例: #'シート名'!A1)
-' Excelのリンクはセル全体に付くので、1つのセルには1つだけ
+' link属性のリンクを、セル全体に付ける。空なら付けない
+' #で始まるものは、ブックの中の場所(例: #'シート名'!A1)
 Private Sub AddLink(target As Range, node As Object)
-    Dim linkNodes As Object
-    Dim href As String
+    Dim linkText As String
 
-    Set linkNodes = node.selectNodes(".//a")
-    If linkNodes.Length = 0 Then Exit Sub
-    If linkNodes.Length > 1 Then Common.LogProblem "1つのセルに複数のリンクを設定しようとしています。", node.xml
-
-    href = linkNodes.Item(0).getAttribute("href") & ""
-    If href = "" Then Err.Raise ERROR_INVALID_INPUT, , "<a>にはhrefを書いてください。"
+    linkText = node.getAttribute("link") & ""
+    If linkText = "" Then Exit Sub
 
     ' 表示する文字は、書き込んだセルの値をそのまま使う
-    If Left(href, 1) = "#" Then
-        target.Worksheet.Hyperlinks.Add Anchor:=target, Address:="", SubAddress:=Mid(href, 2)
+    If Left(linkText, 1) = "#" Then
+        target.Worksheet.Hyperlinks.Add Anchor:=target, Address:="", SubAddress:=Mid(linkText, 2)
     Else
-        target.Worksheet.Hyperlinks.Add Anchor:=target, Address:=href
+        target.Worksheet.Hyperlinks.Add Anchor:=target, Address:=linkText
     End If
 End Sub
 
@@ -848,7 +843,7 @@ Failed:
     Err.Raise ERROR_INVALID_INPUT, , "<print>を設定できませんでした: " & reason
 End Sub
 
-' セルに入れる文字列を読み取る。<br>は改行にし、<a>は中の文字にする
+' セルに入れる文字列を読み取る。<br>は改行にし、ほかのタグは中の文字にする
 Private Function ReadCellText(node As Object) As String
     Dim childNode As Object
     Dim cellText As String

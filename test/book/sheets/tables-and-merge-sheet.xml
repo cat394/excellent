@@ -77,9 +77,9 @@
     <cell address="C24" class="bg-[#FFF2CC] font-bold">前</cell>
     <cell address="C24" class="font-normal">後</cell>
     <cell address="F24" type="text" class="cell">「後」と表示され、太字にならない。背景は先に書いた黄色のまま</cell>
-    <cell address="A25" type="text" class="code">&lt;table address="C25"&gt;&lt;tr class="text-[#C00000]"&gt;&lt;td&gt;赤&lt;/td&gt;&lt;td&gt;&lt;a href="https://example.com"&gt;青&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="A25" type="text" class="code">&lt;table address="C25"&gt;&lt;tr class="text-[#C00000]"&gt;&lt;td&gt;赤&lt;/td&gt;&lt;td link="https://example.com"&gt;青&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
     <cell address="B25" type="text" class="cell">5-6　文字の色を付けた行にリンクを書く</cell>
-    <table address="C25"><tr class="text-[#C00000]"><td>赤</td><td><a href="https://example.com">青</a></td></tr></table>
+    <table address="C25"><tr class="text-[#C00000]"><td>赤</td><td link="https://example.com">青</td></tr></table>
     <cell address="F25" type="text" class="cell">「赤」は赤い文字。「青」はリンクの色（青）と下線になる</cell>
   </sheet>
 </component>

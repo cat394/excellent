@@ -20,33 +20,33 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-[12pt]">4. リンクと固定</cell>
-    <cell address="A2" colspan="4" class="wrap">&lt;a&gt;（リンク）と、&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）を確かめる</cell>
+    <cell address="A2" colspan="4" class="wrap">link 属性（リンク）と、&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）を確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
     <cell address="D4" class="t-head">期待する結果</cell>
 
-    <cell address="A5" colspan="4" class="section">&lt;a&gt;（リンク）</cell>
-    <cell address="A6" type="text" class="code">&lt;cell address="C6"&gt;&lt;a href="https://example.com"&gt;example.com&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="A5" colspan="4" class="section">link 属性（リンク）</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6" link="https://example.com"&gt;example.com&lt;/cell&gt;</cell>
     <cell address="B6" type="text" class="cell">4-1　URL を開く</cell>
-    <cell address="C6"><a href="https://example.com">example.com</a></cell>
+    <cell address="C6" link="https://example.com">example.com</cell>
     <cell address="D6" type="text" class="cell">クリックすると、ブラウザで example.com が開く</cell>
-    <cell address="A7" type="text" class="code">&lt;cell address="C7"&gt;&lt;a href="mailto:info@example.com"&gt;info@example.com&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" link="mailto:info@example.com"&gt;info@example.com&lt;/cell&gt;</cell>
     <cell address="B7" type="text" class="cell">4-2　メールの作成画面を開く</cell>
-    <cell address="C7"><a href="mailto:info@example.com">info@example.com</a></cell>
+    <cell address="C7" link="mailto:info@example.com">info@example.com</cell>
     <cell address="D7" type="text" class="cell">クリックすると、宛先が info@example.com のメールの作成画面が開く</cell>
-    <cell address="A8" type="text" class="code">&lt;cell address="C8"&gt;&lt;a href="#'3.罫線'!D42"&gt;3.罫線のD42へ&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8" link="#'3.罫線'!D42"&gt;3.罫線のD42へ&lt;/cell&gt;</cell>
     <cell address="B8" type="text" class="cell">4-3　ブックの中の場所に移る</cell>
-    <cell address="C8"><a href="#'3.罫線'!D42">3.罫線のD42へ</a></cell>
+    <cell address="C8" link="#'3.罫線'!D42">3.罫線のD42へ</cell>
     <cell address="D8" type="text" class="cell">クリックすると、「3.罫線」シートのD42に移る</cell>
-    <cell address="A9" type="text" class="code">&lt;cell address="C9" class="text-[#C00000]"&gt;&lt;a href="https://example.com"&gt;赤いリンク&lt;/a&gt;&lt;/cell&gt;</cell>
+    <cell address="A9" type="text" class="code">&lt;cell address="C9" class="text-[#C00000]" link="https://example.com"&gt;赤いリンク&lt;/cell&gt;</cell>
     <cell address="B9" type="text" class="cell">4-4　リンクの色をクラスで変える</cell>
-    <cell address="C9" class="text-[#C00000]"><a href="https://example.com">赤いリンク</a></cell>
+    <cell address="C9" class="text-[#C00000]" link="https://example.com">赤いリンク</cell>
     <cell address="D9" type="text" class="cell">文字が赤になる（下線は残る）</cell>
-    <cell address="A10" type="text" class="code">&lt;cell address="C10"&gt;サイト: &lt;a href="https://example.com"&gt;example.com&lt;/a&gt;&lt;/cell&gt;</cell>
-    <cell address="B10" type="text" class="cell">4-5　&lt;a&gt; の前後に文字を書く</cell>
-    <cell address="C10">サイト: <a href="https://example.com">example.com</a></cell>
-    <cell address="D10" type="text" class="cell">「サイト: example.com」と表示され、セル全体がリンクになる</cell>
+    <cell address="A10" type="text" class="code">&lt;cell address="C10" link=""&gt;リンクなし&lt;/cell&gt;</cell>
+    <cell address="B10" type="text" class="cell">4-5　link が空</cell>
+    <cell address="C10" link="">リンクなし</cell>
+    <cell address="D10" type="text" class="cell">ふつうの文字になり、クリックしても何も開かない</cell>
     <cell address="A11" colspan="4" class="section">&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）</cell>
     <cell address="A12" type="text" class="code">&lt;freeze address="B5"/&gt;</cell>
     <cell address="B12" type="text" class="cell">4-6　書いたセルより上の行と、左の列を固定する</cell>
