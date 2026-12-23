@@ -36,6 +36,7 @@ Public Sub RunUnitTests()
     TestRule
     TestListText
     TestPrint
+    TestAddresses
     Exit Sub
 
 Failed:
@@ -330,6 +331,54 @@ Private Sub TestPrint()
     CheckPrintError "同じ <left> が2つあるとエラー", "<print><header><left>A</left><left>B</left></header></print>", "<left>が2回"
     CheckPrintError "対応していない記号のタグはエラー", "<print><header><left><page/></left></header></print>", "書けないタグです: <page>"
 End Sub
+
+Private Sub TestAddresses()
+    m_group = "番地をつなぐ"
+    CheckEqual "1つのセル", JoinBlockText("2,3,1,1"), "C2"
+    CheckEqual "縦に続くセルは1つの範囲にする", JoinBlockText("2,3,1,1 3,3,1,1 4,3,1,1"), "C2:C4"
+    CheckEqual "離れたセルはカンマでつなぐ", JoinBlockText("2,3,1,1 4,3,1,1 6,3,1,1"), "C2,C4,C6"
+    CheckEqual "列ごとに縦につなぐ", JoinBlockText("1,1,1,1 1,2,1,1 2,1,1,1 2,2,1,1"), "A1:A2,B1:B2"
+    CheckEqual "幅の違うブロックはつながない", JoinBlockText("1,1,1,2 2,1,1,1"), "A1:B1,A2"
+    CheckEqual "結合するブロックも、縦に続けばつなぐ", JoinBlockText("1,1,2,2 3,1,1,2"), "A1:B3"
+    CheckLongAddresses
+End Sub
+
+' 1行おきの200セルが、255文字以下に分かれて、全部残るか
+Private Sub CheckLongAddresses()
+    Dim blockText As String
+    Dim areaText As Variant
+    Dim cellCount As Long
+    Dim maxLength As Long
+    Dim index As Long
+
+    For index = 1 To 200
+        blockText = blockText & " " & index * 2 & ",1,1,1"
+    Next
+    For Each areaText In Split(JoinBlockText(Mid(blockText, 2)), "|")
+        If Len(areaText) > maxLength Then maxLength = Len(areaText)
+        cellCount = cellCount + UBound(Split(areaText, ",")) + 1
+    Next
+    CheckEqual "長い番地は255文字以下に分ける", maxLength <= 255, True
+    CheckEqual "分けてもセルは減らない", cellCount, 200
+End Sub
+
+' "行,列,行数,列数" をスペースで区切ったブロックの番地を、XmlToBook.JoinAddresses でつなぐ。分かれたときは | でつなぐ
+Private Function JoinBlockText(blockText As String) As String
+    Dim blocks As New Collection
+    Dim item As Variant
+    Dim parts As Variant
+    Dim areaText As Variant
+    Dim result As String
+
+    For Each item In Split(blockText, " ")
+        parts = Split(item, ",")
+        blocks.Add Array(Nothing, Nothing, CLng(parts(0)), CLng(parts(1)), CLng(parts(2)), CLng(parts(3)))
+    Next
+    For Each areaText In XmlToBook.JoinAddresses(ThisWorkbook.Worksheets(1), blocks)
+        result = result & "|" & areaText
+    Next
+    JoinBlockText = Mid(result, 2)
+End Function
 
 Private Function ReadRuleText(xmlText As String) As Variant
     Dim node As Object

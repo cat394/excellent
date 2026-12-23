@@ -50,6 +50,7 @@
       <row address="44" height="33"/>
       <row address="45" height="18"/>
       <row address="46" height="33"/>
+      <row address="47" height="48"/>
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-[12pt]">2. 文字と配置</cell>
@@ -203,5 +204,9 @@
     <cell address="B46" type="text" class="cell">2-34　縮小して全体を表示</cell>
     <cell address="C46" class="shrink">縮小して全体を表示する長い文字</cell>
     <cell address="D46" type="text" class="cell">文字が小さくなり、1行で C 列の幅に収まる</cell>
+    <cell address="A47" type="text" class="code">&lt;cell address="C47" class="wrap shrink"&gt;折り返しと縮小を両方書いた長い文字&lt;/cell&gt;</cell>
+    <cell address="B47" type="text" class="cell">2-35　折り返しと縮小を両方書く</cell>
+    <cell address="C47" class="wrap shrink">折り返しと縮小を両方書いた長い文字</cell>
+    <cell address="D47" type="text" class="cell">折り返しが優先され、文字は小さくならない</cell>
   </sheet>
 </component>

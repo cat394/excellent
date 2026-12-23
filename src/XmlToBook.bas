@@ -6,6 +6,7 @@ Private Const MAX_COLUMN_WIDTH As Double = 255  ' 文字数
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
 Private Const MAX_LIST_LENGTH As Long = 255     ' 入力規則のリストに直接書ける文字数
+Private Const MAX_ADDRESS_LENGTH As Long = 255  ' Rangeに一度に渡せる番地の文字数
 Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 
 ' ブックを作っている間だけ、画面の更新と自動計算を止める。止める前の設定を取っておく
@@ -21,6 +22,16 @@ Private m_variables As Object
 
 ' <rule>で定義した入力規則の名前 → Array(種類, 比べ方, 値1, 値2, エラーのスタイル, エラーを出すか)
 Private m_rules As Object
+
+' これから書き込む<cell>・<th>・<td>。ApplyCellsで、値、結合、クラスの順にまとめて書き込む
+' 1つは Array(範囲, タグ, 行, 列, 行数, 列数)（この形を「ブロック」と呼ぶ。表全体や表の1行もこの形で扱う）
+Private m_cells As Collection
+
+' m_cellsの<cell>で埋まったセル（キーは "行,列"）
+Private m_occupied As Object
+
+' まだExcelに設定していないスタイル: 設定の名前 → (ブロックの "行,列" → Array(値, ブロック))
+Private m_styles As Object
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
 ' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
@@ -43,6 +54,10 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Common.Abort "構文ミスのため、ブックを作成していません。"
         Exit Sub
     End If
+
+    Set m_cells = New Collection
+    Set m_occupied = CreateObject("Scripting.Dictionary")
+    Set m_styles = CreateObject("Scripting.Dictionary")
 
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
@@ -96,6 +111,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         For Each node In sheetNode.selectNodes("*[not(self::head or self::img)]")
             ProcessNode sheet, node, "cell table", imageFolder
         Next
+        ApplyCells
         For Each node In sheetNode.selectNodes("img")
             ProcessNode sheet, node, "img", imageFolder
         Next
@@ -216,7 +232,7 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             If target.CountLarge > 1 Then
                 Err.Raise ERROR_INVALID_INPUT, , "<cell>のaddressはセルを1つだけ書けます。"
             End If
-            WriteCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
+            AddCell target.Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
         Case "table"
             WriteTable sheet.Range(ReadAttribute(node, "address")).Cells(1, 1), node
         Case "img"
@@ -244,7 +260,56 @@ Private Sub SetColumnWidth(target As Range, widthValue As Double)
     target.ColumnWidth = widthValue
 End Sub
 
-' 表の値とスタイルを左上のセルから順に書き込む
+' <cell>を、これから書き込むセルに足す
+' 前の<cell>と重なるときは、後に書いたほうが優先になるように、前の分を先に書き込む
+Private Sub AddCell(target As Range, node As Object)
+    Dim block As Variant
+    Dim rowIndex As Long
+    Dim columnIndex As Long
+    Dim overlapped As Boolean
+
+    block = Array(target, node, target.Row, target.Column, target.Rows.Count, target.Columns.Count)
+    For rowIndex = block(2) To block(2) + block(4) - 1
+        For columnIndex = block(3) To block(3) + block(5) - 1
+            If m_occupied.Exists(rowIndex & "," & columnIndex) Then overlapped = True
+        Next
+    Next
+    If overlapped Then ApplyCells
+
+    For rowIndex = block(2) To block(2) + block(4) - 1
+        For columnIndex = block(3) To block(3) + block(5) - 1
+            m_occupied(rowIndex & "," & columnIndex) = True
+        Next
+    Next
+    m_cells.Add block
+End Sub
+
+' m_cellsのセルを、値 → 結合 → クラスと入力規則の順に書き込む
+' スタイルと入力規則は、同じ設定のセルをまとめて設定する（SetStyleで覚え、ApplyStylesで設定する）
+Private Sub ApplyCells()
+    Dim block As Variant
+
+    For Each block In m_cells
+        WriteCell block
+    Next
+    ApplyStyles
+
+    ' colspan / rowspan で広げたセルは、結合して1つのセルにする
+    For Each block In m_cells
+        MergeRange block(0), block(1)
+    Next
+
+    For Each block In m_cells
+        ApplyClass block
+        ApplyRule block
+    Next
+    ApplyStyles
+
+    Set m_cells = New Collection
+    m_occupied.RemoveAll
+End Sub
+
+' 表の値とスタイルを書き込む
 ' colspan / rowspan で広がったセルがあると、HTMLと同じように、そこを飛ばして次のセルを置く
 Private Sub WriteTable(startCell As Range, tableNode As Object)
     Dim rowNodes As Object
@@ -254,6 +319,7 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
     Dim occupied As Object        ' 埋まったセル（キーは "行,列"）
     Dim placements As Collection  ' 置く場所が決まったセル: Array(セル, 行, 列, 行数, 列数)
     Dim placement As Variant
+    Dim target As Range
     Dim rowIndex As Long
     Dim columnIndex As Long
     Dim rowSpan As Long
@@ -326,19 +392,27 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
     ' ここから先のエラーは、記録して次のセルへ進む
     On Error GoTo Failed
 
+    ' 表の前に書いた<cell>と重なったり、罫線を共有したりしても、書いた順に優先されるように先に書き込む
+    ApplyCells
+
     ' 表全体 → 行 → セルの順に適用し、内側の指定を優先する
-    ApplyClass startCell.Resize(rowCount, columnCount), tableNode
+    Set target = startCell.Resize(rowCount, columnCount)
+    ApplyClass Array(target, tableNode, startCell.Row, startCell.Column, rowCount, columnCount)
+    ApplyStyles
 
     rowIndex = 0
     For Each rowNode In rowNodes
-        ApplyClass startCell.Offset(rowIndex, 0).Resize(1, columnCount), rowNode
+        Set target = startCell.Offset(rowIndex, 0).Resize(1, columnCount)
+        ApplyClass Array(target, rowNode, startCell.Row + rowIndex, startCell.Column, 1, columnCount)
         rowIndex = rowIndex + 1
     Next
+    ApplyStyles
 
     For Each placement In placements
-        Set cellNode = placement(0)
-        WriteCell startCell.Offset(placement(1), placement(2)).Resize(placement(3), placement(4)), cellNode
+        Set target = startCell.Offset(placement(1), placement(2)).Resize(placement(3), placement(4))
+        m_cells.Add Array(target, placement(0), startCell.Row + placement(1), startCell.Column + placement(2), placement(3), placement(4))
     Next
+    ApplyCells
     Exit Sub
 
 Failed:
@@ -363,16 +437,21 @@ Private Function ReadSpan(node As Object, attributeName As String) As Long
     End If
 End Function
 
-' 1つのセル（colspan / rowspan で広げたときは結合する範囲）に値とスタイルを書き込む
-Private Sub WriteCell(target As Range, node As Object)
+' 1つのセル（colspan / rowspan で広げたときは結合する範囲）に値とリンクを書き込み、表示形式を覚える
+Private Sub WriteCell(block As Variant)
+    Dim target As Range
+    Dim node As Object
     Dim cellText As String
     Dim cellType As String
     Dim formatText As String
 
     On Error GoTo Failed
 
+    Set target = block(0)
+    Set node = block(1)
     cellText = ReadCellText(node)
     cellType = node.getAttribute("type") & ""
+    formatText = node.getAttribute("format") & ""
 
     Select Case cellType
         Case "text"
@@ -399,6 +478,8 @@ Private Sub WriteCell(target As Range, node As Object)
             End If
         Case "formula"
             ' 関数名と区切り文字は英語版の書き方(例: =SUM(A1:A3))
+            ' formatがない数式には、Excelが参照先の表示形式を付けることがあるので、前のセルの表示形式を先に設定する
+            If formatText = "" Then ApplyStyles
             target.Formula = cellText
         Case Else
             If cellType <> "" Then Common.LogProblem "対応していないtypeです: " & cellType, node.xml
@@ -414,16 +495,9 @@ Private Sub WriteCell(target As Range, node As Object)
     AddLink target, node
 
     ' 表示形式はExcelの「セルの書式設定」の「ユーザー定義」と同じ書き方(例: #,##0)
-    formatText = node.getAttribute("format") & ""
-    If formatText <> "" Then SetNumberFormat target, formatText
+    If formatText <> "" Then SetStyle block, "NumberFormatLocal", formatText
 
-    If InStr(cellText, vbLf) > 0 Then target.WrapText = True
-
-    ' colspan / rowspan で広げたセルは、結合して1つのセルにする
-    MergeRange target, node
-
-    ApplyClass target, node
-    ApplyRule target, node
+    If InStr(cellText, vbLf) > 0 Then SetStyle block, "WrapText", True
     Exit Sub
 
 Failed:
@@ -431,15 +505,123 @@ Failed:
     Resume Next
 End Sub
 
-' 表示形式を設定する。Excelが受け付けない書き方なら、わかるメッセージにして返す
-Private Sub SetNumberFormat(target As Range, formatText As String)
+' スタイルを1つ覚える。同じブロックに同じ設定をもう一度すると、後のほうを使う
+' styleNameは、RangeのプロパティをFont.Boldのように書いたもの。入力規則はruleで、値は<rule>の名前
+Private Sub SetStyle(block As Variant, styleName As String, styleValue As Variant)
+    If Not m_styles.Exists(styleName) Then m_styles.Add styleName, CreateObject("Scripting.Dictionary")
+    m_styles(styleName)(block(2) & "," & block(3)) = Array(styleValue, block)
+End Sub
+
+' 覚えたスタイルを、設定と値が同じブロックごとにまとめて設定する
+Private Sub ApplyStyles()
+    Dim styleName As Variant
+    Dim entry As Variant
+    Dim groups As Object  ' 値 → Array(値, ブロックのCollection)
+    Dim group As Variant
+
+    For Each styleName In m_styles.Keys
+        Set groups = CreateObject("Scripting.Dictionary")
+        For Each entry In m_styles(styleName).Items
+            If Not groups.Exists(CStr(entry(0))) Then groups.Add CStr(entry(0)), Array(entry(0), New Collection)
+            groups(CStr(entry(0)))(1).Add entry(1)
+        Next
+        For Each group In groups.Items
+            ApplyStyleGroup CStr(styleName), group(0), group(1)
+        Next
+    Next
+    m_styles.RemoveAll
+End Sub
+
+' 同じスタイルのブロックを、まとめて設定する
+' まとめて設定できないときは1つずつ設定し、設定できなかったタグをログに残す
+Private Sub ApplyStyleGroup(styleName As String, styleValue As Variant, ByVal blocks As Collection)
+    Dim sheet As Worksheet
+    Dim areaText As Variant
+    Dim block As Variant
+    Dim reason As String
+
+    Set sheet = blocks(1)(0).Worksheet
+    For Each areaText In JoinAddresses(sheet, blocks)
+        If Not TryApplyStyle(sheet.Range(areaText), styleName, styleValue, reason) Then Exit For
+    Next
+    If reason = "" Then Exit Sub
+
+    For Each block In blocks
+        If Not TryApplyStyle(block(0), styleName, styleValue, reason) Then Common.LogProblem reason, block(1).xml
+    Next
+End Sub
+
+' スタイルを1つ、Excelに設定する。設定できないときはFalseを返し、理由をreasonに入れる
+Private Function TryApplyStyle(ByVal target As Range, styleName As String, styleValue As Variant, reason As String) As Boolean
+    Dim dotPosition As Long
+    Dim owner As Object
+
     On Error GoTo Failed
-    target.NumberFormatLocal = formatText
-    Exit Sub
+    dotPosition = InStr(styleName, ".")
+    If styleName = "rule" Then
+        AddValidation target, m_rules(styleValue)
+    ElseIf dotPosition > 0 Then
+        ' Font.Bold → target.Font の Bold
+        Set owner = CallByName(target, Left(styleName, dotPosition - 1), VbGet)
+        CallByName owner, Mid(styleName, dotPosition + 1), VbLet, styleValue
+    Else
+        CallByName target, styleName, VbLet, styleValue
+    End If
+    TryApplyStyle = True
+    Exit Function
 
 Failed:
-    Err.Raise ERROR_INVALID_INPUT, , "表示形式(format)が正しくありません: " & formatText
-End Sub
+    reason = Err.Description
+    If styleName = "NumberFormatLocal" Then reason = "表示形式(format)が正しくありません: " & styleValue
+    If reason = "" Then reason = "スタイルを設定できませんでした: " & styleName
+End Function
+
+' ブロックの番地を "A1:A3,C1" のようにカンマでつないで返す（単体テストからも使う）
+' 縦に続くブロックは1つの範囲にする。Rangeに渡せる長さを超えるときは、いくつかに分ける
+Public Function JoinAddresses(sheet As Worksheet, blocks As Collection) As Collection
+    Dim runs As Object  ' "列,列数" → 縦に続いている範囲 Array(行, 列, 行数, 列数)
+    Dim areas As Collection
+    Dim block As Variant
+    Dim run As Variant
+    Dim key As String
+    Dim areaText As String
+    Dim joined As String
+    Dim result As Collection
+
+    Set runs = CreateObject("Scripting.Dictionary")
+    Set areas = New Collection
+    For Each block In blocks
+        key = block(3) & "," & block(5)
+        run = Array(block(2), block(3), block(4), block(5))
+        If runs.Exists(key) Then
+            If runs(key)(0) + runs(key)(2) = block(2) Then
+                run(0) = runs(key)(0)
+                run(2) = runs(key)(2) + block(4)
+            Else
+                areas.Add runs(key)
+            End If
+        End If
+        runs(key) = run
+    Next
+    For Each run In runs.Items
+        areas.Add run
+    Next
+
+    Set result = New Collection
+    For Each run In areas
+        areaText = sheet.Cells(run(0), run(1)).Resize(run(2), run(3)).Address(False, False)
+        If joined = "" Then
+            joined = areaText
+        ElseIf Len(joined) + 1 + Len(areaText) > MAX_ADDRESS_LENGTH Then
+            result.Add joined
+            joined = areaText
+        Else
+            joined = joined & "," & areaText
+        End If
+    Next
+    If joined <> "" Then result.Add joined
+    Set JoinAddresses = result
+End Function
 
 ' セルの中の<a href="…">のリンクを付ける。#で始まるものは、ブックの中の場所(例: #'シート名'!A1)
 ' Excelのリンクはセル全体に付くので、1つのセルには1つだけ
@@ -681,9 +863,11 @@ Private Function ReadCellText(node As Object) As String
     ReadCellText = cellText
 End Function
 
-' class属性のスタイルをセル範囲に適用する
+' class属性のスタイルを、ブロックに適用する。罫線はここで引き、ほかのスタイルはSetStyleで覚える
 ' 罫線は書いた順に適用する。太さ・種類・色は、直前に書いた位置(border, border-b など)に適用する
-Private Sub ApplyClass(target As Range, node As Object)
+Private Sub ApplyClass(block As Variant)
+    Dim target As Range
+    Dim node As Object
     Dim className As Variant
     ' 罫線は、位置と、その後ろの太さ・種類・色を覚えておき、次の位置かクラスの最後でまとめて引く
     Dim borderSides As Variant  ' 直前に書いた罫線の位置（xlEdgeTop などの配列）
@@ -693,40 +877,43 @@ Private Sub ApplyClass(target As Range, node As Object)
 
     On Error GoTo Failed
 
+    Set target = block(0)
+    Set node = block(1)
+
     ' class属性がないときはNullになるので、& "" で空文字にする
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
         className = ExpandVariable(CStr(className), node)
         Select Case True
             Case className = "font-bold"
-                target.Font.Bold = True
+                SetStyle block, "Font.Bold", True
             Case className = "font-normal"
-                target.Font.Bold = False
+                SetStyle block, "Font.Bold", False
             Case className = "italic"
-                target.Font.Italic = True
+                SetStyle block, "Font.Italic", True
             Case className = "not-italic"
-                target.Font.Italic = False
+                SetStyle block, "Font.Italic", False
             Case className = "underline"
-                target.Font.Underline = xlUnderlineStyleSingle
+                SetStyle block, "Font.Underline", xlUnderlineStyleSingle
             Case className = "no-underline"
-                target.Font.Underline = xlUnderlineStyleNone
+                SetStyle block, "Font.Underline", xlUnderlineStyleNone
             Case className = "line-through"
-                target.Font.Strikethrough = True
+                SetStyle block, "Font.Strikethrough", True
             Case className = "text-left"
-                target.HorizontalAlignment = xlLeft
+                SetStyle block, "HorizontalAlignment", xlLeft
             Case className = "text-center"
-                target.HorizontalAlignment = xlCenter
+                SetStyle block, "HorizontalAlignment", xlCenter
             Case className = "text-right"
-                target.HorizontalAlignment = xlRight
+                SetStyle block, "HorizontalAlignment", xlRight
             Case className = "wrap"
-                target.WrapText = True
+                SetStyle block, "WrapText", True
             Case className = "shrink"
-                target.ShrinkToFit = True
+                SetStyle block, "ShrinkToFit", True
             Case className = "align-top"
-                target.VerticalAlignment = xlTop
+                SetStyle block, "VerticalAlignment", xlTop
             Case className = "align-middle"
-                target.VerticalAlignment = xlCenter
+                SetStyle block, "VerticalAlignment", xlCenter
             Case className = "align-bottom"
-                target.VerticalAlignment = xlBottom
+                SetStyle block, "VerticalAlignment", xlBottom
             Case className = "merge"
                 Common.LogProblem "結合はcolspan / rowspanで書いてください。", node.xml
 
@@ -765,15 +952,15 @@ Private Sub ApplyClass(target As Range, node As Object)
 
             ' フォント名の中のスペースは _ で書く（class はスペースで区切るため）
             Case Left(className, 6) = "font-[" And Right(className, 1) = "]" And Len(className) > 7
-                target.Font.Name = Replace(Mid(className, 7, Len(className) - 7), "_", " ")
+                SetStyle block, "Font.Name", Replace(Mid(className, 7, Len(className) - 7), "_", " ")
             Case Left(className, 4) = "bg-["
-                target.Interior.Color = ConvertColor(Mid(className, 4))
+                SetStyle block, "Interior.Color", ConvertColor(Mid(className, 4))
             Case Left(className, 6) = "text-[" And Right(className, 3) = "px]"
                 Common.LogProblem "文字の大きさはtext-[11pt] のような記載にしてください: " & className, node.xml
             Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
-                target.Font.Size = ConvertFontSize(Mid(className, 6))
+                SetStyle block, "Font.Size", ConvertFontSize(Mid(className, 6))
             Case Left(className, 6) = "text-["
-                target.Font.Color = ConvertColor(Mid(className, 6))
+                SetStyle block, "Font.Color", ConvertColor(Mid(className, 6))
             Case className <> ""
                 Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select
@@ -787,7 +974,7 @@ Failed:
 End Sub
 
 ' セル範囲を結合する。1つのセルのときは何もしない
-Private Sub MergeRange(target As Range, node As Object)
+Private Sub MergeRange(ByVal target As Range, ByVal node As Object)
     Dim previousAlerts As Boolean
     Dim mergeError As String
 
@@ -1024,18 +1211,21 @@ Private Function ReadLimit(ruleType As String, attributeName As String, text As 
     End If
 End Function
 
-' rule属性に書いた<rule>の入力規則を、セル（結合したときは結合した範囲）に付ける
-Private Sub ApplyRule(target As Range, node As Object)
+' rule属性に書いた<rule>の入力規則を、ブロックに付ける（SetStyleで覚える）
+Private Sub ApplyRule(block As Variant)
     Dim ruleName As String
-    Dim rule As Variant
 
-    ruleName = node.getAttribute("rule") & ""
+    ruleName = block(1).getAttribute("rule") & ""
     If ruleName = "" Then Exit Sub
-    If Not m_rules.Exists(ruleName) Then
-        Err.Raise ERROR_INVALID_INPUT, , "ルール「" & ruleName & "」は<rule>で定義されていません。"
+    If m_rules.Exists(ruleName) Then
+        SetStyle block, "rule", ruleName
+    Else
+        Common.LogProblem "ルール「" & ruleName & "」は<rule>で定義されていません。", block(1).xml
     End If
+End Sub
 
-    rule = m_rules(ruleName)
+' 入力規則をExcelに設定する。ruleはReadRuleの結果
+Private Sub AddValidation(target As Range, rule As Variant)
     target.Validation.Delete
     If rule(3) = "" Then
         target.Validation.Add Type:=rule(0), AlertStyle:=rule(4), Operator:=rule(1), Formula1:=rule(2)

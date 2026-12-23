@@ -22,6 +22,13 @@
       <row address="16" height="18"/>
       <row address="17" height="44"/>
       <row address="18" height="44"/>
+      <row address="19" height="18"/>
+      <row address="20" height="50"/>
+      <row address="21" height="50"/>
+      <row address="22" height="50"/>
+      <row address="23" height="50"/>
+      <row address="24" height="48"/>
+      <row address="25" height="48"/>
     </head>
 
     <cell address="A1" colspan="6" class="font-bold text-[12pt]">5. 表と結合</cell>
@@ -55,5 +62,24 @@
       <tr><td>A</td><td type="number">1</td><td type="number">10</td></tr>
     </table>
     <cell address="F17" rowspan="2" type="text" class="cell">表全体に格子。1行目は太字で青い背景、1行目の「計」だけ黄色の背景</cell>
+    <cell address="A19" colspan="6" class="section">まとめて付けるスタイル</cell>
+    <cell address="A20" rowspan="4" type="text" class="code">&lt;table address="C20"&gt;<br/>  &lt;tr class="bg-[#DDEBF7]"&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;1000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#FFF2CC]"&gt;&lt;td&gt;B&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;2000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#DDEBF7]"&gt;&lt;td&gt;C&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;3000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#FFF2CC]"&gt;&lt;td&gt;D&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;4000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="B20" rowspan="4" type="text" class="cell">5-4　離れた行に同じ背景色、同じ列に同じ表示形式と入力規則</cell>
+    <table address="C20">
+      <tr class="bg-[#DDEBF7]"><td>A</td><td type="number" format="#,##0">1000</td><td rule="status">完了</td></tr>
+      <tr class="bg-[#FFF2CC]"><td>B</td><td type="number" format="#,##0">2000</td><td rule="status">完了</td></tr>
+      <tr class="bg-[#DDEBF7]"><td>C</td><td type="number" format="#,##0">3000</td><td rule="status">完了</td></tr>
+      <tr class="bg-[#FFF2CC]"><td>D</td><td type="number" format="#,##0">4000</td><td rule="status">完了</td></tr>
+    </table>
+    <cell address="F20" rowspan="4" type="text" class="cell">C〜E が、20・22行目は青、21・23行目は黄色の背景<br/>D列は 1,000 のように桁区切りが付く<br/>E列の4つのセルは、どれも▼から「未着手」「対応中」「完了」を選べる</cell>
+    <cell address="A24" type="text" class="code">&lt;cell address="C24" class="bg-[#FFF2CC] font-bold"&gt;前&lt;/cell&gt;<br/>&lt;cell address="C24" class="font-normal"&gt;後&lt;/cell&gt;</cell>
+    <cell address="B24" type="text" class="cell">5-5　同じセルに2回書く</cell>
+    <cell address="C24" class="bg-[#FFF2CC] font-bold">前</cell>
+    <cell address="C24" class="font-normal">後</cell>
+    <cell address="F24" type="text" class="cell">「後」と表示され、太字にならない。背景は先に書いた黄色のまま</cell>
+    <cell address="A25" type="text" class="code">&lt;table address="C25"&gt;&lt;tr class="text-[#C00000]"&gt;&lt;td&gt;赤&lt;/td&gt;&lt;td&gt;&lt;a href="https://example.com"&gt;青&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B25" type="text" class="cell">5-6　文字の色を付けた行にリンクを書く</cell>
+    <table address="C25"><tr class="text-[#C00000]"><td>赤</td><td><a href="https://example.com">青</a></td></tr></table>
+    <cell address="F25" type="text" class="cell">「赤」は赤い文字。「青」はリンクの色（青）と下線になる</cell>
   </sheet>
 </component>
