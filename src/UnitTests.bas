@@ -37,6 +37,7 @@ Public Sub RunUnitTests()
     TestListText
     TestPrint
     TestAddresses
+    TestSpans
     TestValues
     TestBorders
     Exit Sub
@@ -409,6 +410,34 @@ Private Sub CheckLongAddresses()
     Next
     CheckEqual "長い番地は255文字以下に分ける", maxLength <= 255, True
     CheckEqual "分けてもセルは減らない", cellCount, 200
+End Sub
+
+' <span>のある文字の読み取り。期待する値は "セルの文字|何文字目からか,文字数"。改行は / で書く
+Private Sub TestSpans()
+    m_group = "span"
+    CheckSpans "文字の途中", "締切は<span class=""italic"">12月25日</span>です", "締切は12月25日です|4,6"
+    CheckSpans "<span>の外側の空白", "Due <span class=""italic"">Dec</span> 25", "Due Dec 25|5,3"
+    CheckSpans "<span>の間の空白", "<span class=""italic"">Due</span> <span class=""italic"">Dec</span>", "Due Dec|1,3|5,3"
+    CheckSpans "空白がなければ、つなげる", "<span class=""italic"">Due</span><span class=""italic"">Dec</span>", "DueDec|1,3|4,3"
+    CheckSpans "改行と字下げは、スペース1つ", vbLf & "  a" & vbLf & "  <span class=""italic"">b</span>" & vbLf & "  <span class=""italic"">c</span>" & vbLf, "a b c|3,1|5,1"
+    CheckSpans "<span>の中の<br/>", "a<span class=""italic"">b<br/>c</span>", "ab/c|2,3"
+    CheckSpans "入れ子は内側が先", "<span class=""italic"">a<span class=""underline"">b</span>c</span>", "abc|2,1|1,3"
+    CheckSpans "classがなければ、文字だけを読む", "a <span>b</span>", "a b"
+    CheckSpans "空の<span>", "a<span class=""italic""></span>b", "ab"
+    CheckSpans "<span>がないときは、前後の空白を取り除く", " a <br/> b ", "a/b"
+End Sub
+
+Private Sub CheckSpans(testName As String, content As String, expected As String)
+    Dim spans As Collection
+    Dim span As Variant
+    Dim actual As String
+
+    Set spans = New Collection
+    actual = Replace(XmlToBook.ReadCellText(Common.ParseXml(XmlToBook.MarkSpanSpaces("<cell>" & content & "</cell>")).documentElement, spans), vbLf, "/")
+    For Each span In spans
+        actual = actual & "|" & span(1) & "," & span(2)
+    Next
+    CheckEqual testName, actual, expected
 End Sub
 
 ' 値をまとめて書き込んでも、1つずつ書き込んだときと同じになるか。新しいブックに書き込み、保存せずに閉じる

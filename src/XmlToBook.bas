@@ -7,6 +7,8 @@ Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
 Private Const MAX_LIST_LENGTH As Long = 255     ' 入力規則のリストに直接書ける文字数
 Private Const MAX_ADDRESS_LENGTH As Long = 255  ' Rangeに一度に渡せる番地の文字数
+' </span> と <span> の間の空白は、XMLを読むと消える。消えないように、空白の前に入れておく目印（使われない文字）
+Private Const SPACE_MARK_CODE As Long = &HE002
 Private Const ERROR_INVALID_INPUT As Long = vbObjectError + 1
 
 ' ブックを作っている間だけ、画面の更新と自動計算を止める。止める前の設定を取っておく
@@ -36,6 +38,9 @@ Private m_styles As Object
 ' まだExcelに書き込んでいない値: 書き込み方（text、Value、Formula） → ブロックのCollection。ブロックの後ろに、値を足している
 Private m_values As Object
 
+' まだExcelに設定していない<span>の書式: Array(ブロック, セルの文字, <span>の位置のCollection)
+Private m_spans As Collection
+
 ' まだExcelに引いていない罫線: 線の場所 → Array(ブロック, 位置, "種類|太さ|色")
 Private m_borders As Object
 
@@ -53,7 +58,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Dim previousAlerts As Boolean
     Dim saveError As String
 
-    Set xml = Common.ParseXml(xmlText)
+    Set xml = Common.ParseXml(MarkSpanSpaces(xmlText))
     If xml.parseError.errorCode <> 0 Then
         ' YAMLのときの行番号は、値を埋め込んだ後のもの。srcTextで場所を探してもらう
         Common.LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
@@ -66,6 +71,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Set m_styles = CreateObject("Scripting.Dictionary")
     Set m_values = CreateObject("Scripting.Dictionary")
     Set m_borders = CreateObject("Scripting.Dictionary")
+    Set m_spans = New Collection
 
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
@@ -293,7 +299,7 @@ Private Sub AddCell(target As Range, node As Object)
     m_cells.Add block
 End Sub
 
-' m_cellsのセルを、値 → 結合 → クラスと入力規則の順に書き込む
+' m_cellsのセルを、値 → 結合 → クラスと入力規則 → <span>の順に書き込む
 ' 値は、縦に続くセルをまとめて書き込む（SetValueで覚え、ApplyValuesで書き込む）
 ' スタイルと入力規則は、同じ設定のセルをまとめて設定する（SetStyleで覚え、ApplyStylesで設定する）
 Private Sub ApplyCells()
@@ -314,6 +320,9 @@ Private Sub ApplyCells()
         ApplyRule block
     Next
     ApplyStyles
+
+    ' セルの書式を付けると、文字の一部の書式は消えるので、最後に付ける
+    ApplySpans
 
     Set m_cells = New Collection
     m_occupied.RemoveAll
@@ -453,11 +462,14 @@ Private Sub ReadCell(block As Variant)
     Dim cellText As String
     Dim cellType As String
     Dim formatText As String
+    Dim spans As Collection
 
     On Error GoTo Failed
 
     Set node = block(1)
-    cellText = ReadCellText(node)
+    Set spans = New Collection
+    cellText = ReadCellText(node, spans)
+    If spans.Count > 0 Then m_spans.Add Array(block, cellText, spans)
     cellType = node.getAttribute("type") & ""
     formatText = node.getAttribute("format") & ""
 
@@ -936,20 +948,179 @@ Failed:
     Err.Raise ERROR_INVALID_INPUT, , "<print>を設定できませんでした: " & reason
 End Sub
 
-' セルに入れる文字列を読み取る。<br>は改行にし、ほかのタグは中の文字にする
-Private Function ReadCellText(node As Object) As String
-    Dim childNode As Object
+' セルに入れる文字列を読み取る。<br>は改行にし、ほかのタグは中の文字にする（単体テストからも使う）
+' spansには、classのある<span>の位置を Array(タグ, 何文字目からか, 文字数) の形で足す。入れ子なら内側が先
+Public Function ReadCellText(node As Object, spans As Collection) As String
     Dim cellText As String
+    Dim hasSpace As Boolean
 
-    For Each childNode In node.childNodes
-        If childNode.nodeName = "br" Then
-            cellText = cellText & vbLf
-        Else
-            cellText = cellText & childNode.Text
-        End If
-    Next
+    ReadTextNodes node, cellText, hasSpace, spans
     ReadCellText = cellText
 End Function
+
+' nodeの中の文字を、cellTextの後ろに足していく
+' <span>の前後の空白や改行は、HTMLと同じようにスペース1つにする。hasSpaceは、次の文字の前にスペースを入れるか
+Private Sub ReadTextNodes(ByVal node As Object, cellText As String, hasSpace As Boolean, spans As Collection)
+    Dim childNode As Object
+    Dim first As Long
+
+    For Each childNode In node.childNodes
+        Select Case childNode.nodeName
+            Case "br"
+                cellText = cellText & vbLf
+                hasSpace = False
+            Case "span"
+                AddSpace cellText, hasSpace
+                first = Len(cellText) + 1
+                ReadTextNodes childNode, cellText, hasSpace, spans
+                If Len(cellText) >= first And childNode.getAttribute("class") & "" <> "" Then
+                    spans.Add Array(childNode, first, Len(cellText) - first + 1)
+                End If
+            Case "#text"
+                If childNode.Text = ChrW(SPACE_MARK_CODE) Then
+                    hasSpace = True
+                Else
+                    ' .Textは前後の空白を取り除くので、空白があるかはnodeValueで調べる
+                    If IsBesideSpan(childNode.previousSibling, node) And IsSpace(Left(childNode.nodeValue, 1)) Then hasSpace = True
+                    AddSpace cellText, hasSpace
+                    cellText = cellText & childNode.Text
+                    hasSpace = IsBesideSpan(childNode.nextSibling, node) And IsSpace(Right(childNode.nodeValue, 1))
+                End If
+            Case Else
+                AddSpace cellText, hasSpace
+                cellText = cellText & Replace(childNode.Text, ChrW(SPACE_MARK_CODE), " ")
+        End Select
+    Next
+End Sub
+
+' hasSpaceがTrueなら、スペースを1つ足す。セルや行の先頭には足さない
+Private Sub AddSpace(cellText As String, hasSpace As Boolean)
+    If hasSpace And cellText <> "" And Right(cellText, 1) <> vbLf Then cellText = cellText & " "
+    hasSpace = False
+End Sub
+
+' 文字の隣が<span>か。隣のタグがなければ、文字を囲んでいるタグ(parentNode)で決める
+Private Function IsBesideSpan(ByVal sibling As Object, ByVal parentNode As Object) As Boolean
+    If sibling Is Nothing Then
+        IsBesideSpan = (parentNode.nodeName = "span")
+    Else
+        IsBesideSpan = (sibling.nodeName = "span")
+    End If
+End Function
+
+' XMLの空白（スペース、タブ、改行）か
+Private Function IsSpace(character As String) As Boolean
+    IsSpace = (character = " " Or character = vbTab Or character = vbCr Or character = vbLf)
+End Function
+
+' </span> と <span> の間が空白だけのところに、目印を入れる（単体テストからも使う）
+Public Function MarkSpanSpaces(xmlText As String) As String
+    Dim pieces As Variant
+    Dim index As Long
+    Dim position As Long
+
+    pieces = Split(xmlText, "</span>")
+    For index = 1 To UBound(pieces)
+        position = 1
+        Do While IsSpace(Mid(pieces(index), position, 1))
+            position = position + 1
+        Loop
+        If position > 1 And Mid(pieces(index), position, 5) = "<span" Then pieces(index) = ChrW(SPACE_MARK_CODE) & pieces(index)
+    Next
+    MarkSpanSpaces = Join(pieces, "</span>")
+End Function
+
+' 覚えた<span>のclassを、セルの中のその文字だけに設定する
+Private Sub ApplySpans()
+    Dim entry As Variant
+    Dim spans As Collection
+    Dim cell As Range
+    Dim index As Long
+
+    For Each entry In m_spans
+        Set cell = entry(0)(0).Cells(1, 1)
+        Set spans = entry(2)
+        If Not HasPlainText(cell, CStr(entry(1))) Then
+            Common.LogProblem "文字のセルではないため、<span>の書式は付けられません。", entry(0)(1).xml
+        Else
+            ' 入れ子のときに内側を優先するため、外側から設定する
+            For index = spans.Count To 1 Step -1
+                ApplySpan cell, spans(index)(0), CLng(spans(index)(1)), CLng(spans(index)(2))
+            Next
+        End If
+    Next
+    Set m_spans = New Collection
+End Sub
+
+' セルに、文字がそのまま入っているか。数値・日付・数式のセルは、Excelが文字の一部の書式に対応していない
+Private Function HasPlainText(cell As Range, cellText As String) As Boolean
+    If cell.HasFormula Then Exit Function
+    If VarType(cell.Value2) = vbString Then HasPlainText = (cell.Value2 = cellText)
+End Function
+
+' <span>のclassを、セルのfirst文字目からlength文字に設定する。使えるのは文字のクラスだけ
+Private Sub ApplySpan(cell As Range, ByVal node As Object, first As Long, length As Long)
+    Dim className As Variant
+    Dim styleName As String
+    Dim styleValue As Variant
+
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
+        ReadFontClass CStr(className), styleName, styleValue
+        If styleName <> "" Then
+            If Not IsEmpty(styleValue) Then CallByName cell.Characters(first, length).Font, Mid(styleName, 6), VbLet, styleValue
+        ElseIf className <> "" Then
+            Common.LogProblem "<span>では使えないクラスです: " & className, node.xml
+        End If
+    Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Sub
+
+' 文字のクラスなら、設定の名前(Font.Boldなど)と値を入れる。文字のクラスでなければstyleNameは空
+' 値が不正ならエラーにする（styleNameは入れ、styleValueはEmptyのまま）
+Private Sub ReadFontClass(className As String, styleName As String, styleValue As Variant)
+    styleName = ""
+    styleValue = Empty
+
+    Select Case True
+        Case className = "font-bold"
+            styleName = "Font.Bold"
+            styleValue = True
+        Case className = "font-normal"
+            styleName = "Font.Bold"
+            styleValue = False
+        Case className = "italic"
+            styleName = "Font.Italic"
+            styleValue = True
+        Case className = "not-italic"
+            styleName = "Font.Italic"
+            styleValue = False
+        Case className = "underline"
+            styleName = "Font.Underline"
+            styleValue = xlUnderlineStyleSingle
+        Case className = "no-underline"
+            styleName = "Font.Underline"
+            styleValue = xlUnderlineStyleNone
+        Case className = "line-through"
+            styleName = "Font.Strikethrough"
+            styleValue = True
+        ' フォント名の中のスペースは _ で書く（class はスペースで区切るため）
+        Case Left(className, 6) = "font-[" And Right(className, 1) = "]" And Len(className) > 7
+            styleName = "Font.Name"
+            styleValue = Replace(Mid(className, 7, Len(className) - 7), "_", " ")
+        Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
+            styleName = "Font.Size"
+            styleValue = ConvertFontSize(Mid(className, 6))
+        Case Left(className, 6) = "text-["
+            styleName = "Font.Color"
+            styleValue = ConvertColor(Mid(className, 6))
+    End Select
+End Sub
 
 ' class属性のスタイルを、ブロックに適用する。スタイルはSetStyleで、罫線はDrawBordersで覚える
 ' 罫線は書いた順に適用する。太さ・種類・色は、直前に書いた位置(border, border-b など)に適用する
@@ -961,6 +1132,8 @@ Private Sub ApplyClass(block As Variant)
     Dim borderStyle As Long
     Dim borderWeight As Long
     Dim borderColor As Variant  ' 色を書いていないときは Empty（自動の色）
+    Dim styleName As String
+    Dim styleValue As Variant
 
     On Error GoTo Failed
 
@@ -969,21 +1142,11 @@ Private Sub ApplyClass(block As Variant)
     ' class属性がないときはNullになるので、& "" で空文字にする
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
         className = ExpandVariable(CStr(className), node)
+        ReadFontClass CStr(className), styleName, styleValue
         Select Case True
-            Case className = "font-bold"
-                SetStyle block, "Font.Bold", True
-            Case className = "font-normal"
-                SetStyle block, "Font.Bold", False
-            Case className = "italic"
-                SetStyle block, "Font.Italic", True
-            Case className = "not-italic"
-                SetStyle block, "Font.Italic", False
-            Case className = "underline"
-                SetStyle block, "Font.Underline", xlUnderlineStyleSingle
-            Case className = "no-underline"
-                SetStyle block, "Font.Underline", xlUnderlineStyleNone
-            Case className = "line-through"
-                SetStyle block, "Font.Strikethrough", True
+            ' 文字のクラス。値が不正なときは、エラーをログに残してここに来るので、設定しない
+            Case styleName <> ""
+                If Not IsEmpty(styleValue) Then SetStyle block, styleName, styleValue
             Case className = "text-left"
                 SetStyle block, "HorizontalAlignment", xlLeft
             Case className = "text-center"
@@ -1034,15 +1197,8 @@ Private Sub ApplyClass(block As Variant)
             Case Left(className, 8) = "border-["
                 If HasBorderPosition(borderSides, node) Then borderColor = ConvertColor(Mid(className, 8))
 
-            ' フォント名の中のスペースは _ で書く（class はスペースで区切るため）
-            Case Left(className, 6) = "font-[" And Right(className, 1) = "]" And Len(className) > 7
-                SetStyle block, "Font.Name", Replace(Mid(className, 7, Len(className) - 7), "_", " ")
             Case Left(className, 4) = "bg-["
                 SetStyle block, "Interior.Color", ConvertColor(Mid(className, 4))
-            Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
-                SetStyle block, "Font.Size", ConvertFontSize(Mid(className, 6))
-            Case Left(className, 6) = "text-["
-                SetStyle block, "Font.Color", ConvertColor(Mid(className, 6))
             Case className <> ""
                 Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select

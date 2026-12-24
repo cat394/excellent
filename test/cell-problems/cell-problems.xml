@@ -12,6 +12,8 @@
     <cell address="A6" class="border-2">位置のない罫線の太さ</cell>
     <cell address="A7" class="bg-[--none]">定義していない変数</cell>
     <cell address="A8" rule="none">定義していないルール</cell>
+    <cell address="A9">一部の<span class="bg-[#FFF2CC]">背景色</span></cell>
+    <cell address="A10" type="number">4<span class="font-bold">2</span></cell>
     <table address="C1" />
     <table address="C2"><tr /></table>
     <table address="C3"><thead /><tr><td>表の中に書けないタグ</td></tr></table>

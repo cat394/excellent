@@ -51,10 +51,18 @@
       <row address="45" height="18"/>
       <row address="46" height="33"/>
       <row address="47" height="48"/>
+      <row address="48" height="18"/>
+      <row address="49" height="38"/>
+      <row address="50" height="38"/>
+      <row address="51" height="38"/>
+      <row address="52" height="38"/>
+      <row address="53" height="38"/>
+      <row address="54" height="38"/>
+      <row address="55" height="38"/>
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-[12pt]">2. 文字と配置</cell>
-    <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ、文字の飾りとフォント）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
+    <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ、文字の飾りとフォント）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）、&lt;span&gt;（文字の一部の書式）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
@@ -208,5 +216,34 @@
     <cell address="B47" type="text" class="cell">2-35　折り返しと縮小を両方書く</cell>
     <cell address="C47" class="wrap shrink">折り返しと縮小を両方書いた長い文字</cell>
     <cell address="D47" type="text" class="cell">折り返しが優先され、文字は小さくならない</cell>
+    <cell address="A48" colspan="4" class="section">&lt;span&gt;（文字の一部の書式）</cell>
+    <cell address="A49" type="text" class="code">&lt;cell address="C49"&gt;締切は&lt;span class="text-[#C00000]"&gt;12月25日&lt;/span&gt;です&lt;/cell&gt;</cell>
+    <cell address="B49" type="text" class="cell">2-36　文字の一部の色</cell>
+    <cell address="C49">締切は<span class="text-[#C00000]">12月25日</span>です</cell>
+    <cell address="D49" type="text" class="cell">「12月25日」だけが赤になる</cell>
+    <cell address="A50" type="text" class="code">&lt;cell address="C50"&gt;&lt;span class="font-bold text-[14pt]"&gt;大&lt;/span&gt;小&lt;/cell&gt;</cell>
+    <cell address="B50" type="text" class="cell">2-37　文字の一部の太字と大きさ</cell>
+    <cell address="C50"><span class="font-bold text-[14pt]">大</span>小</cell>
+    <cell address="D50" type="text" class="cell">「大」だけが太字で大きくなる（14ポイント）</cell>
+    <cell address="A51" type="text" class="code">&lt;cell address="C51"&gt;&lt;span class="italic"&gt;斜体&lt;/span&gt;&lt;span class="underline"&gt;下線&lt;/span&gt;&lt;span class="line-through"&gt;取り消し&lt;/span&gt;&lt;/cell&gt;</cell>
+    <cell address="B51" type="text" class="cell">2-38　斜体、下線、取り消し線を続けて書く</cell>
+    <cell address="C51"><span class="italic">斜体</span><span class="underline">下線</span><span class="line-through">取り消し</span></cell>
+    <cell address="D51" type="text" class="cell">それぞれの文字だけに付く。間に空白は入らない</cell>
+    <cell address="A52" type="text" class="code">&lt;cell address="C52"&gt;&lt;span class="text-[#C00000]"&gt;Due&lt;/span&gt; &lt;span class="font-bold"&gt;Dec 25&lt;/span&gt;&lt;/cell&gt;</cell>
+    <cell address="B52" type="text" class="cell">2-39　&lt;span&gt; の間の空白</cell>
+    <cell address="C52"><span class="text-[#C00000]">Due</span> <span class="font-bold">Dec 25</span></cell>
+    <cell address="D52" type="text" class="cell">「Due Dec 25」と、間に空白が入る。Due が赤、Dec 25 が太字</cell>
+    <cell address="A53" type="text" class="code">&lt;cell address="C53"&gt;1行目&lt;br/&gt;&lt;span class="text-[--brand] font-bold"&gt;2行目&lt;/span&gt;&lt;/cell&gt;</cell>
+    <cell address="B53" type="text" class="cell">2-40　&lt;br/&gt; の後ろ、色に変数を使う</cell>
+    <cell address="C53">1行目<br/><span class="text-[--brand] font-bold">2行目</span></cell>
+    <cell address="D53" type="text" class="cell">2行目だけが濃い青の太字になる</cell>
+    <cell address="A54" type="text" class="code">&lt;cell address="C54" class="font-bold text-[#1F4E79]"&gt;全体と&lt;span class="font-normal text-[#C00000]"&gt;一部&lt;/span&gt;&lt;/cell&gt;</cell>
+    <cell address="B54" type="text" class="cell">2-41　セルのクラスより、&lt;span&gt; を優先する</cell>
+    <cell address="C54" class="font-bold text-[#1F4E79]">全体と<span class="font-normal text-[#C00000]">一部</span></cell>
+    <cell address="D54" type="text" class="cell">「全体と」は濃い青の太字、「一部」は赤で太字にならない</cell>
+    <cell address="A55" type="text" class="code">&lt;cell address="C55" type="text"&gt;&lt;span class="text-[#C00000]"&gt;00&lt;/span&gt;123&lt;/cell&gt;</cell>
+    <cell address="B55" type="text" class="cell">2-42　type="text" の数字</cell>
+    <cell address="C55" type="text"><span class="text-[#C00000]">00</span>123</cell>
+    <cell address="D55" type="text" class="cell">「00123」の先頭の 00 だけが赤になる</cell>
   </sheet>
 </component>
