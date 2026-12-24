@@ -22,5 +22,11 @@
     <cell address="B2">2. バナナ</cell>
     
     <cell address="C1">2 件</cell>
+    
+    
+    
+    <cell address="D3">3</cell>
+    <cell address="D4">true</cell>
+    <cell address="D5">2 件</cell>
   </sheet>
 </book>

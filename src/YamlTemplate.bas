@@ -28,6 +28,8 @@ Option Explicit
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
 '   {{#each 数 as 名前}}…{{/each}}             名前を1からその数まで変えながら繰り返す（数は式でもよい）
+'   {{const 名前 = 式}}                       式の結果に名前を付ける。書いたところから、そのブロック（{{#each}}、{{#if}}、ファイル）の終わりまで使える
+'                                            値は変えられない。使ったコンポーネントには届かない
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
 '   {{#if 式}}…{{:else if 式}}…{{:else}}…{{/if}}   上から順に調べて、最初に合ったところだけを出す
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
@@ -49,6 +51,7 @@ Private Const TOKEN_IF As Long = 3        ' {{#if …}}
 Private Const TOKEN_ELSE As Long = 4      ' {{:else}}
 Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 Private Const TOKEN_COMPONENT As Long = 6 ' <名前-名前 … />
+Private Const TOKEN_CONST As Long = 7     ' {{const 名前 = 式}}
 
 ' 埋め込み中のファイルの<import>（コンポーネントの名前 → ファイルのパス）
 Private m_imports As Object
@@ -720,7 +723,8 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
             valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
             If ResolveValue(valueName, data, scope, value) Then
-                values.Add attributeName, value
+                ' {{const}}で計算した値も、YAMLの値と同じように文字で渡す
+                If IsObject(value) Then values.Add attributeName, value Else values.Add attributeName, ToText(value)
             ElseIf Not IsPlainName(valueName) Then
                 values.Add attributeName, RenderAttribute(attributeText, data, scope)
             Else
@@ -755,7 +759,7 @@ Private Function RenderAttribute(text As String, data As Object, scope As Object
             Case TOKEN_VARIABLE
                 result = result & LookupText(texts(index), data, scope)
             Case Else
-                Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性に{{#if}}や{{#each}}は書けません: " & text
+                Err.Raise ERROR_TEMPLATE, , "コンポーネントの属性に{{#if}}、{{#each}}、{{const}}は書けません: " & text
         End Select
     Next
     RenderAttribute = result
@@ -1236,6 +1240,9 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
         kind = TOKEN_ELSE
         text = Trim(Mid(keyword, 3))
         If text = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の後ろに条件を書いてください。"
+    ElseIf IsConstTag(content) Then
+        kind = TOKEN_CONST
+        text = Trim(Mid(content, 7))
     ElseIf Left(content, 1) = "/" Then
         kind = TOKEN_END
         text = Trim(Mid(content, 2))
@@ -1246,6 +1253,16 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
         text = content
     End If
 End Sub
+
+' {{const 名前 = …}} の形か。YAMLの const という名前の値を使った式（{{ const == 1 }} など）と区別する
+Private Function IsConstTag(content As String) As Boolean
+    Dim equalPosition As Long
+
+    If Left(content, 6) <> "const " Then Exit Function
+    equalPosition = InStr(content, "=")
+    If equalPosition = 0 Or Mid(content, equalPosition + 1, 1) = "=" Then Exit Function
+    IsConstTag = IsPlainName(Trim(Mid(content, 7, equalPosition - 7)))
+End Function
 
 ' 文字を配列に足していく。& で何度もつなぐと、つなぐたびに全体を作り直して遅くなるため
 ' parts は ReDim parts(15) のように、先に大きさを決めておく
@@ -1270,7 +1287,10 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
     Dim position As Long
     Dim elsePosition As Long
     Dim endPosition As Long
+    Dim constNames As Collection
+    Dim constName As Variant
 
+    Set constNames = New Collection
     ReDim parts(15)
     position = first
     Do While position < last
@@ -1281,6 +1301,10 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
 
             Case TOKEN_VARIABLE
                 AddPart parts, partCount, EscapeXml(LookupText(texts(position), data, scope))
+                position = position + 1
+
+            Case TOKEN_CONST
+                constNames.Add AddConst(texts(position), data, scope)
                 position = position + 1
 
             Case TOKEN_EACH
@@ -1313,7 +1337,42 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
         End Select
     Loop
 
+    ' {{const}}の名前は、書いたブロックの外では使えないようにする
+    For Each constName In constNames
+        scope.Remove constName
+    Next
     RenderRange = JoinParts(parts, partCount)
+End Function
+
+' {{const 名前 = 式}} の値を計算してscopeに足し、名前を返す
+Private Function AddConst(text As String, data As Object, scope As Object) As String
+    Dim equalPosition As Long
+    Dim constName As String
+    Dim expression As String
+    Dim value As Variant
+
+    equalPosition = InStr(text, "=")
+    constName = Trim(Left(text, equalPosition - 1))
+    expression = Trim(Mid(text, equalPosition + 1))
+    If InStr(constName, ".") > 0 Or expression = "" Then
+        Err.Raise ERROR_TEMPLATE, , "{{const " & text & "}}は、{{const 名前 = 式}}の形で書いてください。"
+    End If
+    If scope.Exists(constName) Then
+        Err.Raise ERROR_TEMPLATE, , "{{const " & text & "}}の名前「" & constName & "」は、もう使っています。"
+    End If
+
+    ' 名前だけなら、リストやまとまりにも名前を付けられる
+    If Not ResolveValue(expression, data, scope, value) Then
+        If IsPlainName(expression) Then
+            Common.LogProblem "「" & expression & "」の値がないため、{{const " & text & "}}は空にしました。", ""
+            value = ""
+        Else
+            EvaluateExpression expression, data, scope, value
+            If m_calculationFailed Then value = ""
+        End If
+    End If
+    If IsObject(value) Then Set scope(constName) = value Else scope(constName) = value
+    AddConst = constName
 End Function
 
 ' {{#if}} から {{/if}} までのうち、条件が最初に合ったところだけを出す
