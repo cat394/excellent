@@ -29,6 +29,7 @@ Public Sub RunUnitTests()
     TestLogic
     TestIf
     TestEach
+    TestConst
     TestText
     TestYaml
     TestColor
@@ -144,6 +145,33 @@ Private Sub TestEach()
     CheckRenderError "「,」の後ろに名前がないとエラー", "{{#each items as item, }}x{{/each}}", items, "番号の名前"
     CheckRenderError "外側と同じ名前はエラー", "{{#each items as a}}{{#each items as a}}x{{/each}}{{/each}}", items, "重なっています"
     CheckRenderError "each の中の {{:else}} はエラー", "{{#each items as a}}x{{:else}}y{{/each}}", items, "書けません"
+End Sub
+
+Private Sub TestConst()
+    Dim items As String
+
+    m_group = "const"
+    items = "items:" & vbLf & "  - name: A" & vbLf & "    price: 100" & vbLf & "  - name: B" & vbLf & "    price: 200"
+    CheckRender "式の結果に名前を付ける", "{{const last = items.length + 3}}A{{ last }},A{{ last + 2 }}", items, "A5,A7"
+    CheckRender "const で付けた名前を、次の const で使う", "{{const a = 2}}{{const b = a * 3}}{{ b }}", "", "6"
+    CheckRender "each の中では、1回ごとに計算し直す", "{{#each items as item}}{{const tax = item.price / 10}}{{ tax }},{{/each}}", items, "10,20,"
+    CheckRender "ブロックが別なら、同じ名前を使える", "{{#if 1 == 1}}{{const a = 1}}{{ a }}{{/if}}{{const a = 2}}{{ a }}", "", "12"
+    CheckRender "比べた結果を {{#if}} で使う", "{{const big = 5 > 3}}{{const small = 3 > 5}}{{ big }}{{#if big}}a{{/if}}{{#if small}}b{{/if}}", "", "truea"
+    CheckRender "リストに名前を付ける", "{{const list = shop.items}}{{ list.length }}{{#each list as x}}{{ x }}{{/each}}", "shop:" & vbLf & "  items:" & vbLf & "    - a" & vbLf & "    - b", "2ab"
+    CheckRender "まとまりに名前を付ける", "{{#each items as item}}{{const x = item}}{{ x.name }}{{/each}}", items, "AB"
+    CheckRender "文字に名前を付ける", "{{const mark = '=A1'}}{{ mark }}", "", "=A1"
+    CheckRender "値は変わらない桁で使う", "{{const a = 1 / 3}}{{ a * 3 }}", "", "1"
+    CheckRender "each の回数に使う", "{{const rest = 4 - items.length}}{{#each rest as n}}{{ n }}{{/each}}", items, "12"
+    CheckRender "YAML の const という値は、そのまま使える", "{{ const }}{{ const + 1 }}{{ const == 5 }}{{ const >= 9 }}", "const: 5", "56truefalse"
+    CheckRenderProblem "書く前に使うと空にする", "[{{ a }}]{{const a = 1}}", "", "[]", "「a」の値がない"
+    CheckRenderProblem "ブロックの外では使えない", "{{#if 1 == 1}}{{const a = 1}}{{/if}}[{{ a }}]", "", "[]", "「a」の値がない"
+    CheckRenderProblem "値がない名前は空にする", "{{const a = b}}[{{ a }}]", "", "[]", "「b」の値がない"
+    CheckRenderProblem "計算できないときは空にする", "{{const a = b + 1}}[{{ a }}]", "b: x", "[]", "数字でない値"
+    CheckRenderError "同じ名前をもう一度書くとエラー", "{{const a = 1}}{{const a = 2}}", "", "もう使っています"
+    CheckRenderError "外側の名前と同じ名前はエラー", "{{#each items as item}}{{const item = 1}}{{/each}}", items, "もう使っています"
+    CheckRenderError "const の名前を each で使うとエラー", "{{const a = 1}}{{#each items as a}}x{{/each}}", items, "重なっています"
+    CheckRenderError "名前に . があるとエラー", "{{const a.b = 1}}", "", "const 名前 = 式"
+    CheckRenderError "値がないとエラー", "{{const a = }}", "", "const 名前 = 式"
 End Sub
 
 Private Sub TestText()
