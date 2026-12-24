@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book.xml の「下に置く」のシート -->
+<!-- 結果のセルは、置かれた番地を式で出す。先に書いたものの下に置くので、タグの順番を変えない -->
+<component>
+  <sheet name="8.下に置く">
+    <head>
+      <column address="A" width="62"/>
+      <column address="B" width="30"/>
+      <column address="C:E" width="12"/>
+      <column address="F" width="42"/>
+      <row address="5" height="18"/>
+      <row address="6" height="33"/>
+      <row address="8" height="33"/>
+      <row address="9" height="18"/>
+      <row address="10" height="75"/>
+      <row address="13" height="50"/>
+      <row address="14" height="50"/>
+      <row address="16" height="50"/>
+      <row address="17" height="18"/>
+      <row address="18" height="33"/>
+    </head>
+
+    <cell address="A1" colspan="6" class="font-bold text-[12pt]">8. 下に置く</cell>
+    <cell address="A2" colspan="6" class="wrap">address="C+1" のように書いて、先に書いた &lt;cell&gt; と &lt;table&gt; の下に置けることを確かめる</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" colspan="3" class="t-head">結果</cell>
+    <cell address="F4" class="t-head">期待する結果</cell>
+
+    <cell address="A5" colspan="6" class="section">&lt;cell&gt; を下に置く</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C+1" type="formula"&gt;="C"&amp;amp;ROW()&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">8-1　すぐ下</cell>
+    <cell address="C+1" type="formula">="C"&amp;ROW()</cell>
+    <cell address="F6" type="text" class="cell">C6</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C+2" type="formula"&gt;="C"&amp;amp;ROW()&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="cell">8-2　1行空ける</cell>
+    <cell address="C+2" type="formula">="C"&amp;ROW()</cell>
+    <cell address="F8" type="text" class="cell">C8。C7 は空く</cell>
+    <cell address="A9" colspan="6" class="section">&lt;table&gt; を下に置く</cell>
+    <cell address="A10" type="text" class="code">&lt;table address="C+1" class="border"&gt;<br/>  &lt;tr&gt;&lt;td type="formula"&gt;="C"&amp;amp;ROW()&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td rowspan="2"&gt;縦に結合&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="B10" type="text" class="cell">8-3　表も同じように置ける</cell>
+    <table address="C+1" class="border">
+      <tr><td type="formula">="C"&amp;ROW()</td><td>2</td><td>3</td></tr>
+      <tr><td rowspan="2">縦に結合</td><td>5</td></tr>
+    </table>
+    <cell address="F10" type="text" class="cell">C10。表は C10〜E12 で、C11 と C12 は結合される</cell>
+    <cell address="A13" type="text" class="code">&lt;cell address="E+1" type="formula"&gt;="E"&amp;amp;ROW()&lt;/cell&gt;</cell>
+    <cell address="B13" type="text" class="cell">8-4　表は、セルが足りないところも含めた四角全体を数える</cell>
+    <cell address="E+1" type="formula">="E"&amp;ROW()</cell>
+    <cell address="F13" type="text" class="cell">E13。E11 と E12 には値がないが、表の中なので E11 にはならない</cell>
+    <cell address="A14" type="text" class="code">&lt;cell address="C+1" colspan="3" type="formula"&gt;="C"&amp;amp;ROW()&lt;/cell&gt;</cell>
+    <cell address="B14" type="text" class="cell">8-5　結合するときは、広げる列の全部を見る</cell>
+    <cell address="C+1" colspan="3" type="formula">="C"&amp;ROW()</cell>
+    <cell address="F14" type="text" class="cell">C14（C〜E を結合）。E13 があるので C13 にはならない</cell>
+    <cell address="A16" type="text" class="code">&lt;cell address="D15"&gt;先に書いたセル&lt;/cell&gt;<br/>&lt;table address="C+1"&gt;&lt;tr&gt;&lt;td type="formula"&gt;="C"&amp;amp;ROW()&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B16" type="text" class="cell">8-6　表も、広がる列の全部を見る</cell>
+    <cell address="D15">先に書いたセル</cell>
+    <table address="C+1"><tr><td type="formula">="C"&amp;ROW()</td><td>2</td></tr></table>
+    <cell address="F16" type="text" class="cell">C16。D15 があるので C15 にはならない</cell>
+    <cell address="A17" colspan="6" class="section">上に何もない</cell>
+    <cell address="A18" type="text" class="code">&lt;cell address="H+1" type="formula"&gt;="H"&amp;amp;ROW()&lt;/cell&gt;</cell>
+    <cell address="B18" type="text" class="cell">8-7　何も書いていない列では、1行目から数える</cell>
+    <cell address="H+1" type="formula">="H"&amp;ROW()</cell>
+    <cell address="F18" type="text" class="cell">H1 に「H1」と出る</cell>
+  </sheet>
+</component>

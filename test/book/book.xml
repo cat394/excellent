@@ -9,6 +9,7 @@
     <import name="tables-and-merge-sheet" src="sheets/tables-and-merge-sheet.xml" />
     <import name="rules-sheet" src="sheets/rules-sheet.xml" />
     <import name="print-sheet" src="sheets/print-sheet.xml" />
+    <import name="below-sheet" src="sheets/below-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -37,4 +38,5 @@
   <tables-and-merge-sheet />
   <rules-sheet />
   <print-sheet />
+  <below-sheet />
 </book>
