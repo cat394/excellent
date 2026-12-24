@@ -312,6 +312,28 @@ items:
 > <td type="formula">=B{{ i + 4 }}*C{{ i + 4 }}</td>           <!-- 表がA3からで、見出しが1行のとき -->
 > ```
 
+#### 決まった回数だけ繰り返す
+
+リストの代わりに数を書くと、1からその数まで繰り返します。
+
+```xml
+{{#each 3 as n}}<tr><td>{{ n }}</td><td></td></tr>{{/each}}   <!-- n は 1、2、3 -->
+```
+
+- YAML の数（`{{#each rows as n}}`）や式も書けます。0以下のときは何も出しません。
+- `{{#each 3 as n, i}}` と書くと、`i` はリストのときと同じ0からの番号です。
+
+品物が少なくても、いつも10行の表にするときは、残りの数だけ空の行を足します。
+
+```xml
+{{#each items as item, i}}
+<tr><td>{{ i + 1 }}</td><td>{{ item.name }}</td></tr>
+{{/each}}
+{{#each 10 - items.length as n}}
+<tr><td>{{ items.length + n }}</td><td></td></tr>
+{{/each}}
+```
+
 ### 切り替える `{{#if}}`
 
 ```xml
