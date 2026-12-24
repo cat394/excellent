@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの属性に、式や、文字と混ぜた {{ }} を書けるかを確かめる。値は component-attribute.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="info-cell" src="components/info-cell.xml" />
+    <import name="count-cell" src="components/count-cell.xml" />
+
+    <param name="company" />
+    <param name="note" />
+    <param name="tags" />
+    <param name="items" type="list" />
+  </head>
+
+  <sheet name="属性">
+    <!-- 計算 -->
+    <info-cell address="A1" text="{{ items.length + 1 }}" />
+    <!-- 文字と混ぜる。{{ }} をいくつ書いてもよい -->
+    <info-cell address="A{{ items.length + 2 }}" text="{{ company }} 御中（{{ note }}）" />
+    <!-- 比べる。属性の中では > をそのまま書ける。文字は ' で囲む -->
+    <info-cell address="A5" text="{{ items.length > 1 }}" />
+    <info-cell address="A6" text="{{ note == '至急' and items.length &lt; 1 }}" />
+    <!-- 文字と混ぜたものは、カンマがあってもリストにしない -->
+    <info-cell address="A7" text="色: {{ tags }}" />
+    <!-- 繰り返しの番号 -->
+    {{#each items as item, i}}
+    <info-cell address="B{{ i + 1 }}" text="{{ i + 1 }}. {{ item.name }}" />
+    {{/each}}
+    <!-- {{ 名前 }} だけなら、今までどおりリストを渡す -->
+    <count-cell address="C1" items="{{ items }}" />
+  </sheet>
+</book>
