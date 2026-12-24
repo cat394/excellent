@@ -59,7 +59,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](#印刷の設定print)） |
-| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 1つのセル。`<br/>` で改行 |
+| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 1つのセル。`<br/>` で改行、`<span>` で[文字の一部の書式](#文字の一部の書式span) |
 | `<table>` / `<tr>` | `address` / `class` | 表。`address` は左上のセル。中に `<tr>` を直接書きます |
 | `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 表のセル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
@@ -94,6 +94,19 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 - 表では「表 → 行 → セル」の順に付け、内側が優先です。
 - 罫線は書いた順に付けます。太さ・種類・色は、直前の位置（`border`、`border-t` など）に付きます。`class="border border-outer border-2"` は、細い格子を引いて外枠だけを太くします。
+
+### 文字の一部の書式（span）
+
+セルの文字の一部だけ、色や太さを変えるときは、HTML と同じように `<span class="…">` で囲みます。
+
+```xml
+<cell address="A1">締切は<span class="text-[#C00000] font-bold">12月25日</span>です</cell>
+```
+
+- 使えるのは文字のクラス（太字、斜体、下線、取り消し線、フォント名、文字の色と大きさ）です。背景色、罫線、位置はセルに付けます。別名と変数も使えます。
+- セルのクラスより `<span>` を優先します。
+- 文字のセルだけで使えます。数値、日付、数式のセルは、Excel が文字の一部の書式に対応していません。数字だけの文字に付けるときは、セルに `type="text"` を書きます。
+- `<span>` の前後の空白や改行は、HTML と同じようにスペース1つになります。
 
 ### クラスの別名（class）と変数（var）
 
