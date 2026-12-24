@@ -16,24 +16,31 @@ Private Const STATUS_OK As String = "OK"
 Private Const STATUS_NG As String = "NG"
 Private Const STATUS_CHECK As String = "目で確認"
 Private Const TEST_FOLDER_NAME As String = "TestFolder"
+Private Const UNIT_TEST_NAME As String = "unit"
 
 Private m_sheet As Worksheet
 Private m_row As Long
 Private m_okCount As Long
 Private m_ngCount As Long
 Private m_noMessage As Boolean ' 終わりのメッセージを出さない（run-tests.ps1 から実行するとき）
+Private m_testNames As String  ' 実行するテストの名前。スペースで区切る。空なら全部
 
 ' RunTests を、終わりのメッセージを出さずに実行する。ターミナルから実行する run-tests.ps1 が使う
-Public Sub RunTestsWithoutMessage()
+' testNames に名前をスペースで区切って渡すと、そのテストだけを実行する（component* のようにも書ける。単体テストは unit）
+Public Sub RunTestsWithoutMessage(testNames As String)
     m_noMessage = True
+    m_testNames = testNames
     RunTests
     m_noMessage = False
+    m_testNames = ""
 End Sub
 
 Public Sub RunTests()
     Dim fso As Object
     Dim testFolder As String
     Dim folder As Object
+    Dim testName As Variant
+    Dim foundNames As String
     Dim summary As String
     Dim message As String
     Dim previousScreenUpdating As Boolean
@@ -58,13 +65,18 @@ Public Sub RunTests()
     Common.SetQuiet True
 
     For Each folder In fso.GetFolder(testFolder).SubFolders
-        RunTest fso, folder.Path & "\", folder.Name
+        If IsSelected(folder.Name, foundNames) Then RunTest fso, folder.Path & "\", folder.Name
     Next
-    UnitTests.RunUnitTests
+    If IsSelected(UNIT_TEST_NAME, foundNames) Then UnitTests.RunUnitTests
+    ' 名前の打ち間違いに気づけるように、合うテストがない名前は NG にする
+    For Each testName In Split(m_testNames, " ")
+        If InStr(foundNames, " " & testName & " ") = 0 Then AddResult CStr(testName), "指定した名前のテストがある", STATUS_NG, "テストフォルダーの下に、この名前のフォルダーがありません。単体テストは " & UNIT_TEST_NAME & " と書きます。"
+    Next
 
     Common.SetQuiet False
 
     summary = "OK " & m_okCount & " 件、NG " & m_ngCount & " 件"
+    If m_testNames <> "" Then summary = summary & "（" & m_testNames & " だけ）"
     m_sheet.Range("A2").Value = Format(Now, "yyyy/mm/dd hh:nn:ss") & "  " & summary & "  （" & testFolder & "）"
     ThisWorkbook.Activate
     m_sheet.Activate
@@ -96,6 +108,19 @@ Private Function GetTestFolder() As String
     If folderPath = "" Then folderPath = ThisWorkbook.Path & "\test"
     If Right(folderPath, 1) = "\" Then folderPath = Left(folderPath, Len(folderPath) - 1)
     GetTestFolder = folderPath
+End Function
+
+' 実行するテストか。合った名前は foundNames に足す
+Private Function IsSelected(folderName As String, foundNames As String) As Boolean
+    Dim testName As Variant
+
+    If m_testNames = "" Then IsSelected = True
+    For Each testName In Split(m_testNames, " ")
+        If LCase(folderName) Like LCase(testName) Then
+            IsSelected = True
+            foundNames = foundNames & " " & testName & " "
+        End If
+    Next
 End Function
 
 ' フォルダーにあるファイルで、するテストを決める

@@ -1,8 +1,12 @@
 ﻿# excellent-dev.xlsm に src の .bas を取り込み直し、RunTests を実行して、結果をターミナルに出す
 # 実行:  powershell -ExecutionPolicy Bypass -File test\run-tests.ps1
+# 名前を書くと、そのテストだけを実行する（いくつでも書ける。* も使える。単体テストは unit）
+#        powershell -ExecutionPolicy Bypass -File test\run-tests.ps1 cell-problems component* unit
 # NG が1件でもあれば、終了コードを 1 にする
 # 先に Excel の「トラスト センター」→「マクロの設定」で、
 # 「VBA プロジェクト オブジェクト モデルへのアクセスを信頼する」をオンにしておく（.bas を取り込むのに必要）
+
+param([Parameter(ValueFromRemainingArguments = $true)][string[]]$TestNames)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -31,7 +35,7 @@ try {
     }
     foreach ($file in $files) { [void]$components.Import($file.FullName) }
 
-    $excel.Run("'" + $book.Name + "'!TestRunner.RunTestsWithoutMessage")
+    $excel.Run("'" + $book.Name + "'!TestRunner.RunTestsWithoutMessage", ($TestNames -join " "))
 
     $sheet = $book.Worksheets.Item("テスト")
     $ngCount = 0
