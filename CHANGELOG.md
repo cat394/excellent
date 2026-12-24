@@ -8,11 +8,13 @@
 | 2つ目 | 今までの書き方はそのまま使えて、できることが増えたとき |
 | 3つ目 | 不具合を直しただけのとき |
 
-使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 4.0.0）`）。
+使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 4.1.0）`）。
 
 ---
 
-## [未リリース]
+## [4.1.0] - 2026-12-25
+
+今までの XML は、書き直さずに使えます。ただし、**すでに `<span>` を書いている XML は、見た目が変わることがあります。** 今まで無視していた `class` が付き、`<span>` と `<span>` の間の空白も残るようになったためです。
 
 ### 追加
 
@@ -26,6 +28,10 @@
 ### 修正
 
 - コンポーネントの属性に `>` をそのまま書くと、正しい XML なのに中止していたのを直しました。
+
+### 開発
+
+- `run-tests.ps1` の後ろに名前を書いて、そのテストだけを実行できるようにしました（`run-tests.ps1 cell-problems component* unit`）。
 
 ## [4.0.0] - 2026-12-24
 
@@ -212,6 +218,7 @@
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 
+[4.1.0]: https://github.com/cat394/excellent/releases/tag/v4.1.0
 [4.0.0]: https://github.com/cat394/excellent/releases/tag/v4.0.0
 [3.3.0]: https://github.com/cat394/excellent/releases/tag/v3.3.0
 [3.2.0]: https://github.com/cat394/excellent/releases/tag/v3.2.0
