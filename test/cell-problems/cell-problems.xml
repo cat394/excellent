@@ -4,6 +4,8 @@
   <sheet name="確認">
     <column address="A" width="10" />
     <cell>address がない</cell>
+    <cell address="A+0">+ の後ろが1以上でない</cell>
+    <cell address="A1+2">+ の前が列でない</cell>
     <cell address="A1" type="money">対応していない type</cell>
     <cell address="A2" type="number">千円</cell>
     <cell address="A3" type="date">来週</cell>

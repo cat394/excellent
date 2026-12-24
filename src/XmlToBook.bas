@@ -32,6 +32,9 @@ Private m_cells As Collection
 ' m_cellsの<cell>で埋まったセル（キーは "行,列"）
 Private m_occupied As Object
 
+' 今のシートの、列ごとの一番下の行（列番号 → 行）。<cell>と<table>を書くたびに更新し、address="A+2" で使う
+Private m_lastRows As Object
+
 ' まだExcelに設定していないスタイル: 設定の名前 → (ブロックの "行,列" → Array(値, ブロック))
 Private m_styles As Object
 
@@ -117,6 +120,8 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
             Common.Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
             Exit Sub
         End If
+
+        Set m_lastRows = CreateObject("Scripting.Dictionary")
 
         ' 値を入れる前に<head>の設定を、行の高さが決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
@@ -223,6 +228,8 @@ End Function
 
 ' タグを1つ処理する。allowedTagsにないタグと、処理中のエラーは記録して先へ進む
 Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As String, imageFolder As String)
+    Dim columnSpan As Long
+
     On Error GoTo Failed
 
     If InStr(" " & allowedTags & " ", " " & node.nodeName & " ") = 0 Then
@@ -239,9 +246,10 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
         Case "print"
             SetupPrint sheet, ReadPrint(node, sheet)
         Case "cell"
-            AddCell ReadCellAddress(sheet, node).Resize(ReadSpan(node, "rowspan"), ReadSpan(node, "colspan")), node
+            columnSpan = ReadSpan(node, "colspan")
+            AddCell ReadBlockAddress(sheet, node, columnSpan).Resize(ReadSpan(node, "rowspan"), columnSpan), node
         Case "table"
-            WriteTable ReadCellAddress(sheet, node), node
+            WriteTable sheet, node
         Case "img"
             InsertImage ReadCellAddress(sheet, node), node, imageFolder
     End Select
@@ -258,6 +266,54 @@ Private Function ReadCellAddress(sheet As Worksheet, node As Object) As Range
         Err.Raise ERROR_INVALID_INPUT, , "<" & node.nodeName & ">のaddressはセルを1つだけ書けます。"
     End If
 End Function
+
+' <cell>と<table>のaddressのセルを返す
+' A+2 は、columnCount列の中で一番下にある、先に書いた<cell>か<table>の2つ下の行にする。何もなければ2行目
+Private Function ReadBlockAddress(sheet As Worksheet, node As Object, columnCount As Long) As Range
+    Dim text As String
+    Dim plusPosition As Long
+    Dim columnText As String
+    Dim offsetText As String
+    Dim firstColumn As Long
+    Dim columnIndex As Long
+    Dim lastRow As Long
+
+    text = ReadAttribute(node, "address")
+    plusPosition = InStr(text, "+")
+    If plusPosition = 0 Then
+        Set ReadBlockAddress = ReadCellAddress(sheet, node)
+        Exit Function
+    End If
+
+    columnText = Left(text, plusPosition - 1)
+    offsetText = Mid(text, plusPosition + 1)
+    If columnText = "" Or columnText Like "*[!A-Za-z]*" Or Not offsetText Like "[1-9]*" Or offsetText Like "*[!0-9]*" Then
+        Err.Raise ERROR_INVALID_INPUT, , "addressは、A5 か A+2 の形で書いてください（+ の後ろは1以上の整数）: " & text
+    End If
+
+    firstColumn = sheet.Columns(columnText).Column
+    For columnIndex = firstColumn To firstColumn + columnCount - 1
+        If m_lastRows.Exists(columnIndex) Then
+            If m_lastRows(columnIndex) > lastRow Then lastRow = m_lastRows(columnIndex)
+        End If
+    Next
+    Set ReadBlockAddress = sheet.Cells(lastRow + CLng(offsetText), firstColumn)
+End Function
+
+' 書いた範囲を、列ごとの一番下の行に反映する
+Private Sub UpdateLastRows(ByVal target As Range)
+    Dim lastRow As Long
+    Dim columnIndex As Long
+
+    lastRow = target.Row + target.Rows.Count - 1
+    For columnIndex = target.Column To target.Column + target.Columns.Count - 1
+        If Not m_lastRows.Exists(columnIndex) Then
+            m_lastRows(columnIndex) = lastRow
+        ElseIf m_lastRows(columnIndex) < lastRow Then
+            m_lastRows(columnIndex) = lastRow
+        End If
+    Next
+End Sub
 
 ' 行の高さを、Excelの「行の高さ」と同じポイントで設定する
 Private Sub SetRowHeight(target As Range, heightValue As Double)
@@ -297,6 +353,7 @@ Private Sub AddCell(target As Range, node As Object)
         Next
     Next
     m_cells.Add block
+    UpdateLastRows target
 End Sub
 
 ' m_cellsのセルを、値 → 結合 → クラスと入力規則 → <span>の順に書き込む
@@ -330,7 +387,8 @@ End Sub
 
 ' 表の値とスタイルを書き込む
 ' colspan / rowspan で広がったセルがあると、HTMLと同じように、そこを飛ばして次のセルを置く
-Private Sub WriteTable(startCell As Range, tableNode As Object)
+Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
+    Dim startCell As Range
     Dim rowNodes As Object
     Dim rowNode As Object
     Dim cellNode As Object
@@ -402,6 +460,7 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
         Exit Sub
     End If
 
+    Set startCell = ReadBlockAddress(sheet, tableNode, columnCount)
     If startCell.Row + rowCount - 1 > startCell.Worksheet.Rows.Count _
        Or startCell.Column + columnCount - 1 > startCell.Worksheet.Columns.Count Then
         Common.LogProblem "表がシートの端を越えます。", tableNode.xml
@@ -416,6 +475,7 @@ Private Sub WriteTable(startCell As Range, tableNode As Object)
 
     ' 表全体 → 行 → セルの順に適用し、内側の指定を優先する
     Set target = startCell.Resize(rowCount, columnCount)
+    UpdateLastRows target
     ApplyClass Array(target, tableNode, startCell.Row, startCell.Column, rowCount, columnCount)
     ApplyStyles
 
