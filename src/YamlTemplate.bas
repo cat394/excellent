@@ -132,7 +132,8 @@ End Function
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
 '   list の value はカンマ区切りで書く（ReadListText）。value="" は空のリスト
-'   object は value を使わない。中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
+'   object の value は "" だけ使える。省略すると空になる（{{#if}}で「ない」とみなす）
+'   value="" がなく、中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
 ' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
 ' textAttributes は、コンポーネントの属性に文字で書いた（{{ 名前 }} でない）属性の名前。type="list" ならリストにする
 Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String, textAttributes As Object)
@@ -169,6 +170,9 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             End If
             CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
             If paramType = "path" And Not IsObject(values(paramName)) Then values(paramName) = ResolvePathValue(valuesFolder, CStr(values(paramName)))
+        ElseIf paramType = "object" And HasEmptyValue(paramNode) Then
+            names.Add paramName, True
+            values.Add paramName, ""
         ElseIf paramType = "object" And paramNode.selectNodes("param").Length > 0 Then
             ' 省略したまとまりは、中の<param>の value で作る。value のないキーはログに残る
             names.Add paramName, True
@@ -198,11 +202,21 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
     Next
 End Sub
 
+' <param>に value="" と書いてあるか（value がないときは False）
+Private Function HasEmptyValue(paramNode As Object) As Boolean
+    If Not IsNull(paramNode.getAttribute("value")) Then HasEmptyValue = (paramNode.getAttribute("value") = "")
+End Function
+
 ' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
 Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
     Dim item As Variant
     Dim itemNumber As Long
     Dim map As Object
+    Dim isEmptyText As Boolean
+
+    If TypeName(value) = "String" Then isEmptyText = (value = "")
+    ' 省略したまとまりは、空の文字のままコンポーネントに渡せるようにする
+    If paramType = "object" And isEmptyText And HasEmptyValue(paramNode) Then Exit Sub
 
     If paramType = "list" Then
         If TypeName(value) <> "Collection" Then

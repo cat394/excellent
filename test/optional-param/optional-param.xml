@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 省略できる <param>（value=""）を確かめる。値は optional-param.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="contact-cell" src="components/contact-cell.xml" />
+    <param name="note" value="" />
+    <param name="logo" type="path" value="" />
+    <param name="tags" type="list" value="" />
+    <param name="contact" type="object" value="">
+      <param name="name" />
+      <param name="tel" />
+    </param>
+    <param name="manager" type="object" value="">
+      <param name="name" />
+      <param name="tel" />
+    </param>
+  </head>
+
+  <sheet name="省略">
+    <!-- 省略したものは「ない」とみなす -->
+    <cell address="A1">{{#if note}}note あり{{:else}}note なし{{/if}}</cell>
+    <cell address="A2">{{#if logo}}logo あり{{:else}}logo なし{{/if}}</cell>
+    <cell address="A3">{{#if tags}}tags あり{{:else}}tags なし{{/if}}</cell>
+    <cell address="A4">{{#if contact}}contact あり{{:else}}contact なし{{/if}}</cell>
+    <!-- 書いたまとまりは、いつもどおり使える -->
+    <cell address="A5">{{#if manager}}{{ manager.name }}{{/if}}</cell>
+    <!-- まとまりを渡す、省略したまとまりをそのまま渡す、属性を書かない -->
+    <contact-cell address="B1" contact="{{ manager }}" />
+    <contact-cell address="B2" contact="{{ contact }}" />
+    <contact-cell address="B3" />
+  </sheet>
+</book>

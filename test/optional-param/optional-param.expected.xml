@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book>
+  <head>
+    <import name="contact-cell" src="components/contact-cell.xml" />
+    <param name="note" value="" />
+    <param name="logo" type="path" value="" />
+    <param name="tags" type="list" value="" />
+    <param name="contact" type="object" value="">
+      <param name="name" />
+      <param name="tel" />
+    </param>
+    <param name="manager" type="object" value="">
+      <param name="name" />
+      <param name="tel" />
+    </param>
+  </head>
+
+  <sheet name="省略">
+    <cell address="A1">note なし</cell>
+    <cell address="A2">logo なし</cell>
+    <cell address="A3">tags なし</cell>
+    <cell address="A4">contact なし</cell>
+    <cell address="A5">佐藤</cell>
+    <cell address="B1">佐藤（03-1234-5678）</cell>
+    <cell address="B2">担当者なし</cell>
+    <cell address="B3">担当者なし</cell>
+  </sheet>
+</book>
