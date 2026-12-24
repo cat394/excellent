@@ -503,11 +503,26 @@ items:
 |---|---|
 | `name`(必須) | YAMLのキー |
 | `type` | `string`（省略時）/ `number` / `date` / `boolean`（true・false）/ `list` / `object`（字下げした `キー: 値` のまとまり）/ `path`（ファイルの場所。[パスの基準](#パスの基準)） |
-| `value` | 省略したときの値。書くとYAMLで省略できます。`list` はカンマ区切り（`value="品名, 単価, 数量"`、`value=""` は空のリスト）。`object` には使えません |
+| `value` | 省略したときの値。書くとYAMLで省略できます。`list` はカンマ区切り（`value="品名, 単価, 数量"`、`value=""` は空のリスト）。`object` には `value=""` だけ使えます |
 
-- `object` の中の `<param>` にも `value` を書けます。まとまりごと省略すると、中の `value` でまとまりを作ります（`value` のないキーはログに残ります）。
+- `object` の中の `<param>` にも `value` を書けます。`value=""` のない `object` をまとまりごと省略すると、中の `value` でまとまりを作ります（`value` のないキーはログに残ります）。
 - 合わないものはログに残し、ブックは作ります。
 - `<param>` を1つも書かなければ、照らし合わせません。
+
+#### 省略できるようにする
+
+`value=""` と書くと、省略してもログに残りません。省略した値は空になり、`{{#if}}` では「ない」とみなします。どの `type` でも同じです。
+
+```xml
+<param name="logo" type="path" value="" />
+<param name="contact" type="object" value="">    <!-- 書くときは、name と tel が要る -->
+  <param name="name" />
+  <param name="tel" />
+</param>
+…
+{{#if logo}}<img address="A1" src="{{ logo }}" />{{/if}}                  <!-- あるときだけ画像を出す -->
+{{#if contact}}<cell address="A5">担当: {{ contact.name }}</cell>{{/if}}
+```
 
 ---
 
