@@ -103,7 +103,7 @@
     <cell address="A18" type="text" class="code">&lt;class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" /&gt;<br/>&lt;class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" /&gt;<br/>&lt;condition name="result"&gt;<br/>  &lt;highlight match="OK" class="status-ok" /&gt;<br/>  &lt;highlight match="NG*" class="status-ng" /&gt;<br/>&lt;/condition&gt;<br/>&lt;table address="C18"&gt;&lt;tr&gt;&lt;td condition="result"&gt;NG&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
     <cell address="B18" type="text" class="cell">9-11　表のセルに付ける。同じ condition のセルは、1つのルールにまとめる</cell>
     <table address="C18"><tr><td condition="result">NG</td></tr></table>
-    <cell address="D18" type="text" class="cell">赤の背景・赤の文字。「ホーム → 条件付き書式 → ルールの管理」で「このワークシート」を選ぶと、result のルールは OK と NG* の2つだけで、OK が上。適用先に C6、C7、C8、C18 が並ぶ</cell>
+    <cell address="D18" type="text" class="cell">赤の背景・赤の文字。「ホーム → 条件付き書式 → ルールの管理」で「このワークシート」を選ぶと、result のルールは OK と NG* の2つだけで、OK が上。適用先は =$C$6:$C$8,$C$18（C6 から C8 の範囲と C18）</cell>
     <cell address="A19" type="text" class="code">&lt;condition name="overlap"&gt;<br/>  &lt;highlight match="OK" class="font-bold text-[#006100]" /&gt;<br/>  &lt;highlight match="O*" class="bg-[#FFEB9C] text-[#9C0006]" /&gt;<br/>&lt;/condition&gt;<br/>&lt;cell address="C19" condition="overlap"&gt;OK&lt;/cell&gt;</cell>
     <cell address="B19" type="text" class="cell">9-12　当てはまる &lt;highlight&gt; が2つあると、書式を重ね、ぶつかる所は上を優先する</cell>
     <cell address="C19" condition="overlap">OK</cell>
