@@ -1858,7 +1858,7 @@ Private Sub AddFormatCondition(target As Range, highlight As Variant)
     Exit Sub
 
 Failed:
-    Common.LogProblem Err.Description, highlight(2)
+    Common.LogProblem Err.Description, CStr(highlight(2))
 End Sub
 
 ' class属性に書かれた別名を、元のクラスに置き換える（別名の中の別名は置き換えない）
