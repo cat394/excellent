@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <condition> と <highlight> と condition 属性のわざと間違えた書き方で、ログを確かめる。RunTests では condition-problems.expected.txt と比べる -->
+<book>
+  <head>
+    <condition>
+      <highlight match="OK" />
+    </condition>
+    <condition name="two words">
+      <highlight match="OK" />
+    </condition>
+    <condition name="twice">
+      <highlight match="OK" />
+    </condition>
+    <condition name="twice">
+      <highlight match="NG" />
+    </condition>
+    <condition name="empty" />
+    <condition name="wrong">
+      <option>OK</option>
+      <highlight match="OK" min="0" />
+      <highlight class="font-bold" />
+      <highlight match="*" />
+      <highlight match="A*B" />
+      <highlight min="x" />
+      <highlight min="10" max="1" />
+      <highlight match="OK" class="text-[12pt] font-[Meiryo] wrap bg-[red]" />
+      <highlight match="OK" class="bg-[--none]" />
+    </condition>
+  </head>
+  <sheet name="確認">
+    <cell address="A1">このシートは、ログだけを確かめる</cell>
+    <cell address="A2" condition="none">定義していない名前</cell>
+  </sheet>
+</book>

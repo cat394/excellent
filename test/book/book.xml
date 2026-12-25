@@ -10,6 +10,7 @@
     <import name="rules-sheet" src="sheets/rules-sheet.xml" />
     <import name="print-sheet" src="sheets/print-sheet.xml" />
     <import name="below-sheet" src="sheets/below-sheet.xml" />
+    <import name="condition-sheet" src="sheets/condition-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -29,6 +30,12 @@
       <option>対応中</option>
       <option>完了</option>
     </rule>
+
+    <!-- 「9.条件付き書式」のシートで使う（ほかの <condition> は、そのシートのコンポーネントに書いている） -->
+    <condition name="result">
+      <highlight match="OK" class="status-ok" />
+      <highlight match="NG*" class="status-ng" />
+    </condition>
   </head>
 
   <cell-values-sheet />
@@ -39,4 +46,5 @@
   <rules-sheet />
   <print-sheet />
   <below-sheet />
+  <condition-sheet />
 </book>

@@ -13,6 +13,7 @@ Option Private Module
 '   CheckRenderError   名前, テンプレート, YAML, エラーの説明の一部
 '   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
+'   CheckHighlightError 名前, <highlight>のXML, エラーの説明の一部
 '   CheckListTextError 名前, 属性に書いたリストの文字（空の項目のエラーになるか）
 '   CheckPrintError    名前, <print>のXML, エラーの説明の一部
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
@@ -35,6 +36,7 @@ Public Sub RunUnitTests()
     TestColor
     TestFontSize
     TestRule
+    TestHighlight
     TestListText
     TestPrint
     TestAddresses
@@ -294,6 +296,29 @@ Private Sub TestRule()
     CheckRuleError "日付でない max はエラー", "<rule name='a' type='date' max='x'/>", "maxは日付"
     CheckRuleError "対応していない alert はエラー", "<rule name='a' type='number' min='0' alert='error'/>", "対応していないalert"
     CheckRuleError "min が max より大きいとエラー", "<rule name='a' type='number' min='10' max='1'/>", "max以下"
+End Sub
+
+Private Sub TestHighlight()
+    m_group = "条件付き書式"
+    CheckEqual "match に * がなければ、等しい", JoinHighlightText("<highlight match='OK'/>"), xlCellValue & "|" & xlEqual & "|=""OK""|||"
+    CheckEqual "数の match は、数として比べる", JoinHighlightText("<highlight match='-1.5'/>"), xlCellValue & "|" & xlEqual & "|-1.5|||"
+    CheckEqual "1,000 は、文字として比べる", JoinHighlightText("<highlight match='1,000'/>"), xlCellValue & "|" & xlEqual & "|=""1,000""|||"
+    CheckEqual "match の "" は、2つにして渡す", JoinHighlightText("<highlight match='a""b'/>"), xlCellValue & "|" & xlEqual & "|=""a""""b""|||"
+    CheckEqual "*OK* は、含む", JoinHighlightText("<highlight match='*OK*'/>"), xlTextString & "||||OK|" & xlContains
+    CheckEqual "OK* は、で始まる", JoinHighlightText("<highlight match='OK*'/>"), xlTextString & "||||OK|" & xlBeginsWith
+    CheckEqual "*OK は、で終わる", JoinHighlightText("<highlight match='*OK'/>"), xlTextString & "||||OK|" & xlEndsWith
+    CheckEqual "min だけで、それ以上", JoinHighlightText("<highlight min='0.9'/>"), xlCellValue & "|" & xlGreaterEqual & "|0.9|||"
+    CheckEqual "max だけで、それ以下", JoinHighlightText("<highlight max='20'/>"), xlCellValue & "|" & xlLessEqual & "|20|||"
+    CheckEqual "min と max で、その間", JoinHighlightText("<highlight min='0' max='100'/>"), xlCellValue & "|" & xlBetween & "|0|100||"
+
+    CheckHighlightError "match と min を一緒に書くとエラー", "<highlight match='OK' min='0'/>", "どちらかだけ"
+    CheckHighlightError "条件がないとエラー", "<highlight class='font-bold'/>", "matchかminかmax"
+    CheckHighlightError "空の match はエラー", "<highlight match=''/>", "比べる文字を書いて"
+    CheckHighlightError "* だけの match はエラー", "<highlight match='*'/>", "比べる文字を書いて"
+    CheckHighlightError "** の match はエラー", "<highlight match='**'/>", "比べる文字を書いて"
+    CheckHighlightError "真ん中の * はエラー", "<highlight match='A*B'/>", "前と後ろだけ"
+    CheckHighlightError "数値でない min はエラー", "<highlight min='x'/>", "minは数値"
+    CheckHighlightError "min が max より大きいとエラー", "<highlight min='10' max='1'/>", "max以下"
 End Sub
 
 Private Sub TestListText()
@@ -625,6 +650,30 @@ Private Function ReadRuleText(xmlText As String) As Variant
     Set node = Common.ParseXml(xmlText).documentElement
     ReadRuleText = XmlToBook.ReadRule(node)
 End Function
+
+' <highlight>のXMLを読み、XmlToBook.ReadHighlight の結果を | でつないで返す
+Private Function JoinHighlightText(xmlText As String) As String
+    Dim settings As Variant
+    Dim index As Long
+    Dim result As String
+
+    settings = XmlToBook.ReadHighlight(Common.ParseXml(xmlText).documentElement)
+    For index = 0 To UBound(settings)
+        result = result & "|" & settings(index)
+    Next
+    JoinHighlightText = Mid(result, 2)
+End Function
+
+' <highlight>のXMLを読むと、エラーの説明に reasonPart が含まれるエラーになるかを確かめる
+Private Sub CheckHighlightError(testName As String, xmlText As String, reasonPart As String)
+    Dim reason As String
+
+    On Error Resume Next
+    JoinHighlightText xmlText
+    reason = Err.Description
+    On Error GoTo 0
+    CheckError testName, reason, reasonPart
+End Sub
 
 ' <print>を読んだ設定を「キー=値」にして | でつなぐ。範囲は、このブックの1枚目のシートで読む
 Private Function JoinPrintText(xmlText As String) As String

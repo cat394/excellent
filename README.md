@@ -59,9 +59,9 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](#印刷の設定print)） |
-| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 1つのセル。`<br/>` で改行、`<span>` で[文字の一部の書式](#文字の一部の書式span) |
+| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link` | 1つのセル。`<br/>` で改行、`<span>` で[文字の一部の書式](#文字の一部の書式span) |
 | `<table>` / `<tr>` | `address` / `class` | 表。`address` は左上のセル。中に `<tr>` を直接書きます |
-| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `link` | 表のセル |
+| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link` | 表のセル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
 
 **結合**は HTML と同じく `colspan` と `rowspan` で書きます。表の中では、広がった分だけ後ろのセルがずれます。結合せずに範囲へ罫線を付けるときは、空のセルの表（`<tr><td/><td/></tr>`）を使います。
@@ -186,6 +186,55 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 - コンポーネントの `<head>` にも書けます。そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます（`<class>` と同じです）。`<option>` には、属性で渡した値を埋め込めます。
 - コンポーネントの `<rule>` は、`名前@番号` の名前にして `<book>` のすぐ後ろの `<head>` に足します。「XMLを作る」で保存したXMLでは、この名前になっています。
 - 書き方に誤りがある `<rule>` は使わずに、ログに残します。定義していない名前を使ったときも、ログに残します。
+
+### 条件付き書式（condition）
+
+セルの値によって、色や太さを変えます。`<book>` の `<head>` に、Excel の「条件付き書式」を `<condition>` で定義します。中に `<highlight>`（Excel の「セルの強調表示ルール」）を並べ、セルには `condition="名前"` で付けます。
+
+```xml
+<book>
+  <head>
+    <class name="safe" value="text-[#006100] bg-[#C6EFCE]" />
+    <class name="error" value="text-[#9C0006] bg-[#FFC7CE]" />
+    <condition name="result">
+      <highlight match="OK" class="safe" />
+      <highlight match="NG*" class="error" />            <!-- NG、NG（再試験）など -->
+    </condition>
+    <condition name="rate">
+      <highlight min="0.9" class="safe" />               <!-- 90% 以上 -->
+      <highlight min="0.5" max="0.9" class="bg-[#FFEB9C]" />
+      <highlight max="0.5" class="error" />              <!-- 50% 以下 -->
+    </condition>
+  </head>
+  …
+  <td rule="status" condition="result">OK</td>
+  <td type="number" format="0%" condition="rate">0.75</td>
+```
+
+`{{#if}}` で付けた色は、ブックを作ったときに決まります。条件付き書式は、ブックで値を変えると色も変わります。
+
+`<highlight>` には、`match` か、`min` と `max` のどちらかを書きます。
+
+| 書き方 | 色が変わるとき | Excel の設定 |
+|---|---|---|
+| `match="OK"` | OK と等しい | セルの値 ＝ 次の値に等しい |
+| `match="*OK*"` | OK を含む | 特定の文字列 ＝ 次の値を含む |
+| `match="OK*"` | OK で始まる | 特定の文字列 ＝ 次の値で始まる |
+| `match="*OK"` | OK で終わる | 特定の文字列 ＝ 次の値で終わる |
+| `min="80"` | 80 以上 | セルの値 ＝ 次の値以上 |
+| `max="20"` | 20 以下 | セルの値 ＝ 次の値以下 |
+| `min="0" max="100"` | 0 から 100 の間（0 と 100 を含む） | セルの値 ＝ 次の値の間 |
+
+- `*` は、前と後ろだけに書けます（`A*B` は書けません）。
+- `match` に数だけを書くと、数として比べます（`match="100"` は、数値の 100 のセル）。`1,000` のように数以外の文字を含むときは、文字として比べます。
+- 大文字と小文字は区別しません（`match="OK"` は `ok` にも当たります。Excel の決まりです）。
+- `class` で使えるのは、Excel の条件付き書式で変えられるものだけです: `bg-[…]`、`text-[#…]`（文字の色）、`font-bold`、`italic`、`underline`、`line-through`、`font-normal`、`not-italic`、`no-underline`。`<class>` の別名と `[--名前]` の変数も使えます。
+- `<highlight>` は、書いた順に優先します（Excel の「ルールの管理」で上）。当てはまるものが2つ以上あると書式を重ね、ぶつかる所（背景色など）は上のものを使います。「条件を満たす場合は停止」はオフです。
+- 同じシートで同じ `condition` を付けたセルは、まとめて1つのルールにします。
+- `<highlight>` には、YAML の値を埋め込めます（`{{#each marks as m}}<highlight match="{{ m }}" class="safe" />{{/each}}`）。
+- `condition` は `<cell>`、`<th>`、`<td>` に書きます。`rule` と一緒に書けます。
+- コンポーネントの `<head>` にも書けます。決まりは `<rule>` と同じです（`名前@番号` の名前にして `<book>` の `<head>` に足します）。`<highlight>` の `class` には、そのコンポーネントの `<class>` と `<var>` を使えます。
+- 書き方に誤りがある `<highlight>` と、使えないクラスは使わずに、ログに残します。定義していない名前を使ったときも、ログに残します。
 
 ### 印刷の設定（print）
 
@@ -565,7 +614,7 @@ items:
   - 空の文字（`tags=""`）は空のリストです。空の項目（`a, , b` や最後のカンマ）があるときは中止します。
   - `type="list"` でない属性や、`<param>` を書いていないコンポーネントでは、カンマも文字のまま渡ります。
 - 中で使えるのは、属性で渡した値だけです。コンポーネントの中で、さらにコンポーネントも使えます。
-- コンポーネントの `<head>` の `<class>`、`<var>`、`<rule>` は、そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます。中で使ったコンポーネントには届きません。
+- コンポーネントの `<head>` の `<class>`、`<var>`、`<rule>`、`<condition>` は、そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます。中で使ったコンポーネントには届きません。
 
 ### テーマの色を変えられるようにする（var の default）
 
