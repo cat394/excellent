@@ -1836,7 +1836,6 @@ Private Sub AddFormatCondition(target As Range, highlight As Variant)
     Dim settings As Variant
     Dim added As Object
     Dim entry As Variant
-    Dim dotPosition As Long
 
     On Error GoTo Failed
     settings = highlight(0)
@@ -1850,10 +1849,22 @@ Private Sub AddFormatCondition(target As Range, highlight As Variant)
     added.SetLastPriority
     added.StopIfTrue = False
 
-    ' Font.Bold → added.Font の Bold
+    ' 条件付き書式の色は、CallByNameで設定するとOverflowになるので、プロパティに直接書く
     For Each entry In highlight(1)
-        dotPosition = InStr(entry(0), ".")
-        CallByName CallByName(added, Left(entry(0), dotPosition - 1), VbGet), Mid(entry(0), dotPosition + 1), VbLet, entry(1)
+        Select Case entry(0)
+            Case "Interior.Color"
+                added.Interior.Color = entry(1)
+            Case "Font.Color"
+                added.Font.Color = entry(1)
+            Case "Font.Bold"
+                added.Font.Bold = entry(1)
+            Case "Font.Italic"
+                added.Font.Italic = entry(1)
+            Case "Font.Underline"
+                added.Font.Underline = entry(1)
+            Case "Font.Strikethrough"
+                added.Font.Strikethrough = entry(1)
+        End Select
     Next
     Exit Sub
 
