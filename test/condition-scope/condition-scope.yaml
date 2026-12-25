@@ -1,0 +1,11 @@
+# コンポーネントの <head> の <condition> を確かめるためのデータ
+# CreateXml でこのファイルを選ぶと condition-scope.rendered.xml ができるので、condition-scope.expected.xml と比べる
+# 確かめること: コンポーネントの <condition> は「名前@番号」の名前にして、<book> のすぐ後ろの <head> に足す。
+#               <highlight> の class は、コンポーネントの <class> と <var> で置き換えてから足す。
+#               コンポーネントの中の condition 属性は、その名前に置き換える。book と同じ名前のときはコンポーネントの方を使う。
+#               使うたびに別の番号になる。<highlight> にも値を埋め込む。外のタグや、中で使ったコンポーネントには届かない
+# ログの最後は「終了 …（問題 0 件）」になる
+template: condition-scope.xml
+marks:
+  - OK
+  - 済

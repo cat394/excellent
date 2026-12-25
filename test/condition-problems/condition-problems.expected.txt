@@ -1,0 +1,17 @@
+<condition>にはnameを書いてください。
+<condition>のnameにスペースは使えません: two words
+<condition>の「twice」が2回定義されています。後の定義は使いません。
+<condition>には<highlight>を書いてください。
+<condition>の中には<highlight>だけを書けます。
+<highlight>には、matchか、minとmaxのどちらかだけを書いてください。
+<highlight>にはmatchかminかmaxを書いてください。
+matchには比べる文字を書いてください: *
+matchの * は、前と後ろだけに書けます: A*B
+minは数値で書いてください: x
+minはmax以下にしてください。
+<highlight>では使えないクラスです: text-[12pt]
+<highlight>では使えないクラスです: font-[Meiryo]
+<highlight>では使えないクラスです: wrap
+不正な値です: [red]
+変数「--none」は<var>で定義されていません: bg-[--none]
+条件付き書式「none」は<condition>で定義されていません。

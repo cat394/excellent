@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- head に condition を書いたコンポーネント。ここで決めた condition は、このファイルの中だけで使われる -->
+<component>
+  <head>
+    <import name="inner-cell" src="inner-cell.xml" />
+
+    <param name="title" />
+    <param name="marks" type="list" />
+
+    <var name="--good" value="#C6EFCE" />
+    <class name="good" value="bg-[--good]" />
+
+    <condition name="status">
+      {{#each marks as mark}}<highlight match="{{ mark }}" class="good" />{{/each}}
+    </condition>
+    <condition name="rate">
+      <highlight min="0.9" class="good font-bold" />
+    </condition>
+  </head>
+
+  <sheet name="{{ title }}">
+    <cell address="A1" condition="status">book と同じ名前（コンポーネントの status）</cell>
+    <cell address="A2" condition="rate" type="number">1</cell>
+    <cell address="A3" condition="other">定義していない名前（そのまま）</cell>
+    <inner-cell />
+  </sheet>
+</component>

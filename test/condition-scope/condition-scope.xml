@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの head の condition を確かめる。値は condition-scope.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="task-sheet" src="components/task-sheet.xml" />
+
+    <param name="marks" type="list" />
+
+    <condition name="status">
+      <highlight match="book" class="font-bold" />
+    </condition>
+  </head>
+
+  <task-sheet title="1つ目" marks="{{ marks }}" />
+  <task-sheet title="2つ目" marks="{{ marks }}" />
+
+  <sheet name="book">
+    <cell address="A1" condition="status">book の status</cell>
+  </sheet>
+</book>

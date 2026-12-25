@@ -37,11 +37,13 @@ Option Explicit
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="文字, 文字"                            コンポーネントの<param type="list">にカンマ区切りの文字で渡すと、リストにする
-'   コンポーネントの<head>の<class>と<var>と<rule>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
+'   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
+' コンポーネントの中だけで使い、「名前@番号」の名前にして<book>に足すもの
+Private Const SCOPED_NAME_PATH As String = "/component/head/rule|/component/head/condition"
 
 ' トークンの種類
 Private Const TOKEN_TEXT As Long = 0      ' ただの文字列
@@ -63,7 +65,7 @@ Private m_bookClasses As Object
 Private m_bookVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
-' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>の元の名前, トークンの種類, トークンの文字, トークンの数)）
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
 ' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
@@ -73,10 +75,10 @@ Private m_componentTags As Object
 Private m_componentOutputs As Collection
 ' 埋め込み中のファイルのフォルダー（末尾は\）。コンポーネントの属性に書いたパスの基準にする
 Private m_renderingFolder As String
-' コンポーネントの<head>の<rule>（値を埋め込み、名前を「名前@番号」にしたもの）。最後に<book>の<head>に足す
+' コンポーネントの<head>の<rule>と<condition>（値を埋め込み、名前を「名前@番号」にしたもの）。最後に<book>の<head>に足す
 Private m_componentRules() As String
 Private m_componentRuleCount As Long
-' <rule>のあるコンポーネントを使った回数。<rule>の名前を、使うたびに別の名前にするため
+' <rule>か<condition>のあるコンポーネントを使った回数。名前を、使うたびに別の名前にするため
 Private m_ruleScopeCount As Long
 
 ' 式を計算している間に使う
@@ -317,7 +319,7 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     RenderTemplateFile = AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder))
 End Function
 
-' コンポーネントの<rule>を、<book>のすぐ後ろに<head>として足す（XmlToBookは<book>の<head>の<rule>を読むため）
+' コンポーネントの<rule>と<condition>を、<book>のすぐ後ろに<head>として足す（XmlToBookは<book>の<head>のものを読むため）
 ' <book>が見つからないときは足さない（XmlToBookが、最上位のタグが<book>でないことを知らせる）
 Private Function AddComponentRules(text As String) As String
     Dim position As Long
@@ -330,7 +332,7 @@ Private Function AddComponentRules(text As String) As String
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
-' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
 ' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
 ' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
 Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
@@ -365,7 +367,7 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     text = TrimWhiteSpace(RemoveComments(text))
 
     Set ruleNames = New Collection
-    For Each node In xml.selectNodes("/component/head/rule")
+    For Each node In xml.selectNodes(SCOPED_NAME_PATH)
         ruleNames.Add node.getAttribute("name") & ""
     Next
 
@@ -388,7 +390,10 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim variables As Object
     Dim defaults As Object
     Dim rules As Object
+    Dim conditions As Object
+    Dim scopedNames As Object
     Dim ruleNodes As Object
+    Dim hoisted As String
     Dim ruleName As String
     Dim variableName As Variant
     Dim hasScope As Boolean
@@ -436,22 +441,24 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         Set classes = definitions(0)
         Set variables = definitions(1)
 
-        ' <head>の<rule>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
+        ' <head>の<rule>と<condition>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
         ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
         ' 取っておいたXMLを使い回すので、名前は元の名前から付け直す
         Set rules = NewDictionary()
-        Set ruleNodes = xml.selectNodes("/component/head/rule")
+        Set conditions = NewDictionary()
+        Set ruleNodes = xml.selectNodes(SCOPED_NAME_PATH)
         If ruleNodes.Length > 0 Then m_ruleScopeCount = m_ruleScopeCount + 1
         ruleIndex = 0
         For Each node In ruleNodes
             ruleIndex = ruleIndex + 1
             ruleName = ruleNames(ruleIndex)
+            If node.nodeName = "rule" Then Set scopedNames = rules Else Set scopedNames = conditions
             If ruleName <> "" And InStr(ruleName, " ") = 0 Then
-                If Not rules.Exists(ruleName) Then rules.Add ruleName, ruleName & "@" & m_ruleScopeCount
-                node.setAttribute "name", rules(ruleName)
+                If Not scopedNames.Exists(ruleName) Then scopedNames.Add ruleName, ruleName & "@" & m_ruleScopeCount
+                node.setAttribute "name", scopedNames(ruleName)
             End If
         Next
-        hasScope = (classes.Count + variables.Count + rules.Count > 0)
+        hasScope = (classes.Count + variables.Count + rules.Count + conditions.Count > 0)
     Else
         text = Common.ReadUtf8(path)
         Set xml = Common.ParseXml(text, True)
@@ -484,14 +491,17 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Else
         rendered = Render(text, data)
     End If
-    ' <rule>の中にも値を埋め込む（<option>を{{#each}}で作れるように）
+    ' <rule>と<condition>の中にも値を埋め込む（<option>や<highlight>を{{#each}}で作れるように）
+    ' <condition>は<book>に移すので、<highlight>のclassは、ここでこのコンポーネントの<class>と<var>に置き換えておく
     If rootName = "component" Then
         For Each node In ruleNodes
-            AddPart m_componentRules, m_componentRuleCount, Render(node.xml & "", data)
+            hoisted = Render(node.xml & "", data)
+            If node.nodeName = "condition" And hasScope Then hoisted = ApplyScope(hoisted, classes, variables, NewDictionary(), NewDictionary(), New Collection)
+            AddPart m_componentRules, m_componentRuleCount, hoisted
         Next
     End If
     m_renderingFolder = savedFolder
-    If hasScope Then rendered = ApplyScope(rendered, classes, variables, rules, m_componentOutputs)
+    If hasScope Then rendered = ApplyScope(rendered, classes, variables, rules, conditions, m_componentOutputs)
     RenderFile = rendered
     m_renderingPaths.Remove LCase(path)
 
@@ -577,9 +587,9 @@ Private Sub ReadBookClasses(classNodes As Object)
     Next
 End Sub
 
-' コンポーネントの中のclass属性を<head>の<class>と<var>で、rule属性を<head>の<rule>の名前で置き換える
+' コンポーネントの中のclass属性を<head>の<class>と<var>で、rule属性とcondition属性を<head>の<rule>と<condition>の名前で置き換える
 ' 中で使ったコンポーネントの結果（目印に置き換えてある）は、置き換えずにそのまま戻す
-Private Function ApplyScope(text As String, classes As Object, variables As Object, rules As Object, outputs As Collection) As String
+Private Function ApplyScope(text As String, classes As Object, variables As Object, rules As Object, conditions As Object, outputs As Collection) As String
     Dim fragment As Object
     Dim element As Object
     Dim node As Object
@@ -598,6 +608,10 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
     For Each element In fragment.selectNodes("//*[@rule]")
         ruleName = element.getAttribute("rule") & ""
         If rules.Exists(ruleName) Then element.setAttribute "rule", rules(ruleName)
+    Next
+    For Each element In fragment.selectNodes("//*[@condition]")
+        ruleName = element.getAttribute("condition") & ""
+        If conditions.Exists(ruleName) Then element.setAttribute "condition", conditions(ruleName)
     Next
 
     ReDim parts(15)

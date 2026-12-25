@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book.xml の「条件付き書式」のシート。result は book.xml の <head> に、ほかの <condition> はこのコンポーネントの <head> に書いている -->
+<!-- このファイルは、書き方の列と結果の列がずれないように、同じ XML から作っている。直すときは、書き方の列も同じように直す -->
+<component>
+  <head>
+    <!-- 9-4 で、コンポーネントの <class> と <var> が <highlight> の class に届くことを確かめる -->
+    <var name="--warn" value="#FFEB9C" />
+    <class name="warn-mark" value="bg-[--warn]" />
+
+    <condition name="error-word">
+      <highlight match="*エラー*" class="warn-mark" />
+    </condition>
+    <condition name="done">
+      <highlight match="*済" class="text-[#7F7F7F] line-through" />
+    </condition>
+    <condition name="full">
+      <highlight match="100" class="font-bold" />
+    </condition>
+    <condition name="rate">
+      <highlight min="0.9" class="bg-[#C6EFCE]" />
+      <highlight min="0.5" max="0.9" class="bg-[#FFEB9C]" />
+      <highlight max="0.5" class="bg-[#FFC7CE]" />
+    </condition>
+    <condition name="overlap">
+      <highlight match="OK" class="font-bold text-[#006100]" />
+      <highlight match="O*" class="bg-[#FFEB9C] text-[#9C0006]" />
+    </condition>
+  </head>
+  <sheet name="9.条件付き書式">
+    <head>
+      <column address="A" width="49"/>
+      <column address="B" width="28"/>
+      <column address="C" width="18"/>
+      <column address="D" width="39"/>
+      <row address="5" height="18"/>
+      <row address="6" height="33"/>
+      <row address="7" height="33"/>
+      <row address="8" height="33"/>
+      <row address="9" height="33"/>
+      <row address="10" height="33"/>
+      <row address="11" height="33"/>
+      <row address="12" height="18"/>
+      <row address="13" height="33"/>
+      <row address="14" height="33"/>
+      <row address="15" height="33"/>
+      <row address="16" height="33"/>
+      <row address="17" height="18"/>
+      <row address="18" height="60"/>
+      <row address="19" height="45"/>
+    </head>
+
+    <cell address="A1" colspan="4" class="font-bold text-[12pt]">9. 条件付き書式</cell>
+    <cell address="A2" colspan="4" class="wrap">&lt;condition&gt; と condition 属性（条件付き書式）を確かめる。result は book.xml の &lt;head&gt; に、ほかの &lt;condition&gt; はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルの値を変えてみる</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
+
+    <cell address="A5" colspan="4" class="section">match 属性（値で比べる）</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6" condition="result"&gt;OK&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">9-1　match="OK"（等しい）。result は book.xml の &lt;head&gt; に書いている</cell>
+    <cell address="C6" condition="result">OK</cell>
+    <cell address="D6" type="text" class="cell">緑の背景・緑の文字。NG に変えると赤の背景・赤の文字、空にすると色なし</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" condition="result"&gt;NG（再試験）&lt;/cell&gt;</cell>
+    <cell address="B7" type="text" class="cell">9-2　match="NG*"（で始まる）</cell>
+    <cell address="C7" condition="result">NG（再試験）</cell>
+    <cell address="D7" type="text" class="cell">赤の背景・赤の文字</cell>
+    <cell address="A8" type="text" class="code">&lt;cell address="C8" condition="result"&gt;ok&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="cell">9-3　大文字と小文字は区別しない</cell>
+    <cell address="C8" condition="result">ok</cell>
+    <cell address="D8" type="text" class="cell">9-1 と同じ緑</cell>
+    <cell address="A9" type="text" class="code">&lt;cell address="C9" condition="error-word"&gt;通信エラーあり&lt;/cell&gt;</cell>
+    <cell address="B9" type="text" class="cell">9-4　match="*エラー*"（含む）。class に、このコンポーネントの &lt;class&gt; と &lt;var&gt; を使う</cell>
+    <cell address="C9" condition="error-word">通信エラーあり</cell>
+    <cell address="D9" type="text" class="cell">黄色の背景。「エラー」を消すと色なし</cell>
+    <cell address="A10" type="text" class="code">&lt;cell address="C10" condition="done"&gt;確認済&lt;/cell&gt;</cell>
+    <cell address="B10" type="text" class="cell">9-5　match="*済"（で終わる）</cell>
+    <cell address="C10" condition="done">確認済</cell>
+    <cell address="D10" type="text" class="cell">灰色の文字に取り消し線。「済」を消すと元に戻る</cell>
+    <cell address="A11" type="text" class="code">&lt;cell address="C11" condition="full" type="number"&gt;100&lt;/cell&gt;</cell>
+    <cell address="B11" type="text" class="cell">9-6　数の match は、数として比べる</cell>
+    <cell address="C11" condition="full" type="number">100</cell>
+    <cell address="D11" type="text" class="cell">太字。99 に変えると太字でなくなる</cell>
+    <cell address="A12" colspan="4" class="section">min と max 属性（数の範囲で比べる）</cell>
+    <cell address="A13" type="text" class="code">&lt;cell address="C13" condition="rate" type="number" format="0%"&gt;0.95&lt;/cell&gt;</cell>
+    <cell address="B13" type="text" class="cell">9-7　min="0.9"（以上）</cell>
+    <cell address="C13" condition="rate" type="number" format="0%">0.95</cell>
+    <cell address="D13" type="text" class="cell">緑の背景</cell>
+    <cell address="A14" type="text" class="code">&lt;cell address="C14" condition="rate" type="number" format="0%"&gt;0.7&lt;/cell&gt;</cell>
+    <cell address="B14" type="text" class="cell">9-8　min="0.5" max="0.9"（その間）</cell>
+    <cell address="C14" condition="rate" type="number" format="0%">0.7</cell>
+    <cell address="D14" type="text" class="cell">黄色の背景</cell>
+    <cell address="A15" type="text" class="code">&lt;cell address="C15" condition="rate" type="number" format="0%"&gt;0.3&lt;/cell&gt;</cell>
+    <cell address="B15" type="text" class="cell">9-9　max="0.5"（以下）</cell>
+    <cell address="C15" condition="rate" type="number" format="0%">0.3</cell>
+    <cell address="D15" type="text" class="cell">赤の背景</cell>
+    <cell address="A16" type="text" class="code">&lt;cell address="C16" condition="rate" type="number" format="0%"&gt;0.9&lt;/cell&gt;</cell>
+    <cell address="B16" type="text" class="cell">9-10　境目の値は、上に書いた &lt;highlight&gt; が優先</cell>
+    <cell address="C16" condition="rate" type="number" format="0%">0.9</cell>
+    <cell address="D16" type="text" class="cell">緑の背景（9-7 と同じ）</cell>
+    <cell address="A17" colspan="4" class="section">まとめて付ける・重ねる</cell>
+    <cell address="A18" type="text" class="code">&lt;table address="C18"&gt;&lt;tr&gt;&lt;td condition="result"&gt;NG&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B18" type="text" class="cell">9-11　表のセルに付ける。同じ condition のセルは、1つのルールにまとめる</cell>
+    <table address="C18"><tr><td condition="result">NG</td></tr></table>
+    <cell address="D18" type="text" class="cell">赤の背景・赤の文字。「ホーム → 条件付き書式 → ルールの管理」で「このワークシート」を選ぶと、result のルールは OK と NG* の2つだけで、OK が上。適用先に C6、C7、C8、C18 が並ぶ</cell>
+    <cell address="A19" type="text" class="code">&lt;cell address="C19" condition="overlap"&gt;OK&lt;/cell&gt;</cell>
+    <cell address="B19" type="text" class="cell">9-12　当てはまる &lt;highlight&gt; が2つあると、書式を重ね、ぶつかる所は上を優先する</cell>
+    <cell address="C19" condition="overlap">OK</cell>
+    <cell address="D19" type="text" class="cell">太字・緑の文字（上の &lt;highlight&gt;）と、黄色の背景（下の &lt;highlight&gt;）</cell>
+  </sheet>
+</component>

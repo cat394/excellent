@@ -25,6 +25,14 @@ Private m_variables As Object
 ' <rule>で定義した入力規則の名前 → Array(種類, 比べ方, 値1, 値2, エラーのスタイル, エラーを出すか)
 Private m_rules As Object
 
+' <condition>で定義した条件付き書式の名前 → 強調表示のCollection
+' 強調表示の1つは Array(ReadHighlightの結果, スタイルのCollection（Array(設定の名前, 値)）, <highlight>のXML)
+Private m_conditions As Object
+
+' 今のシートで、condition属性を書いたブロック: <condition>の名前 → ブロックのCollection
+' Excelのルールが1つになるように、シートの最後にまとめて付ける
+Private m_conditionBlocks As Object
+
 ' これから書き込む<cell>・<th>・<td>。ApplyCellsで、値、結合、クラスの順にまとめて書き込む
 ' 1つは Array(範囲, タグ, 行, 列, 行数, 列数)（この形を「ブロック」と呼ぶ。表全体や表の1行もこの形で扱う）
 Private m_cells As Collection
@@ -83,7 +91,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Exit Sub
     End If
 
-    ' <book>の<head>にある<class>と<var>と<rule>を読む
+    ' <book>の<head>にある<class>と<var>と<rule>と<condition>を読む
     LoadHeadDefinitions rootNode
 
     Set sheetNodes = rootNode.selectNodes("sheet")
@@ -122,6 +130,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         End If
 
         Set m_lastRows = CreateObject("Scripting.Dictionary")
+        Set m_conditionBlocks = CreateObject("Scripting.Dictionary")
 
         ' 値を入れる前に<head>の設定を、行の高さが決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
@@ -131,6 +140,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
             ProcessNode sheet, node, "cell table", imageFolder
         Next
         ApplyCells
+        ApplyConditions sheet
         For Each node In sheetNode.selectNodes("img")
             ProcessNode sheet, node, "img", imageFolder
         Next
@@ -375,6 +385,7 @@ Private Sub ApplyCells()
     For Each block In m_cells
         ApplyClass block
         ApplyRule block
+        KeepCondition block
     Next
     ApplyStyles
 
@@ -1484,7 +1495,7 @@ Private Function HasBorderSide(block As Variant, side As Variant) As Boolean
     End Select
 End Function
 
-' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>と<rule name="名前" …>を読む
+' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>と<rule name="名前" …>と<condition name="名前">を読む
 ' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
 Private Sub LoadHeadDefinitions(rootNode As Object)
     Dim node As Object
@@ -1492,9 +1503,14 @@ Private Sub LoadHeadDefinitions(rootNode As Object)
     Set m_classDefinitions = CreateObject("Scripting.Dictionary")
     Set m_variables = CreateObject("Scripting.Dictionary")
     Set m_rules = CreateObject("Scripting.Dictionary")
+    Set m_conditions = CreateObject("Scripting.Dictionary")
     Common.ReadHeadDefinitions rootNode.selectNodes("head/*"), "book", m_classDefinitions, m_variables
     For Each node In rootNode.selectNodes("head/rule")
         LoadRule node
+    Next
+    ' <highlight>のclassで<class>と<var>を使うので、それらを読んだ後に読む
+    For Each node In rootNode.selectNodes("head/condition")
+        LoadCondition node
     Next
 End Sub
 
@@ -1633,6 +1649,216 @@ Private Sub AddValidation(target As Range, rule As Variant)
         target.Validation.Add Type:=rule(0), AlertStyle:=rule(4), Operator:=rule(1), Formula1:=rule(2), Formula2:=rule(3)
     End If
     target.Validation.ShowError = rule(5)
+End Sub
+
+' <condition>を1つ読んで、m_conditionsに入れる。書き方の誤りがある<highlight>はログに残し、その<highlight>は使わない
+Private Sub LoadCondition(node As Object)
+    Dim conditionName As String
+    Dim highlights As Collection
+    Dim childNode As Object
+
+    conditionName = node.getAttribute("name") & ""
+    If conditionName = "" Then
+        Common.LogProblem "<condition>にはnameを書いてください。", node.xml
+        Exit Sub
+    ElseIf InStr(conditionName, " ") > 0 Then
+        Common.LogProblem "<condition>のnameにスペースは使えません: " & conditionName, node.xml
+        Exit Sub
+    ElseIf m_conditions.Exists(conditionName) Then
+        Common.LogProblem "<condition>の「" & conditionName & "」が2回定義されています。後の定義は使いません。", node.xml
+        Exit Sub
+    End If
+
+    Set highlights = New Collection
+    For Each childNode In node.selectNodes("*")
+        If childNode.nodeName = "highlight" Then
+            AddHighlight highlights, childNode
+        Else
+            Common.LogProblem "<condition>の中には<highlight>だけを書けます。", childNode.xml
+        End If
+    Next
+    If node.selectNodes("highlight").Length = 0 Then Common.LogProblem "<condition>には<highlight>を書いてください。", node.xml
+    m_conditions.Add conditionName, highlights
+End Sub
+
+' <highlight>を1つ読んで、highlightsに足す。書き方に誤りがあればログに残し、足さない
+Private Sub AddHighlight(highlights As Collection, node As Object)
+    Dim settings As Variant
+
+    On Error GoTo Failed
+    settings = ReadHighlight(node)
+    highlights.Add Array(settings, ReadHighlightStyles(node), node.xml)
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+End Sub
+
+' <highlight>を読み、条件付き書式の条件 Array(種類, 比べ方, 値1, 値2, 文字, 文字の比べ方) を返す。使わないものは空（単体テストからも使う）
+' match="OK" は等しい、"*OK*" は含む、"OK*" で始まる、"*OK" で終わる。* は前と後ろだけに書ける
+' min と max は、<rule type="number">と同じく、以上・以下・その間
+Public Function ReadHighlight(node As Object) As Variant
+    Dim matchValue As Variant
+    Dim matchText As String
+    Dim minText As String
+    Dim maxText As String
+    Dim minValue As Double
+    Dim maxValue As Double
+    Dim startsWithStar As Boolean
+    Dim endsWithStar As Boolean
+
+    ' match="" も書いたことにするので、属性がないとき（Null）と分ける
+    matchValue = node.getAttribute("match")
+    minText = node.getAttribute("min") & ""
+    maxText = node.getAttribute("max") & ""
+
+    If Not IsNull(matchValue) And (minText <> "" Or maxText <> "") Then
+        Err.Raise ERROR_INVALID_INPUT, , "<highlight>には、matchか、minとmaxのどちらかだけを書いてください。"
+    End If
+
+    If IsNull(matchValue) Then
+        If minText = "" And maxText = "" Then Err.Raise ERROR_INVALID_INPUT, , "<highlight>にはmatchかminかmaxを書いてください。"
+        If minText <> "" Then minValue = ReadLimit("number", "min", minText)
+        If maxText <> "" Then maxValue = ReadLimit("number", "max", maxText)
+        If minText = "" Then
+            ReadHighlight = Array(xlCellValue, xlLessEqual, CStr(maxValue), "", "", "")
+        ElseIf maxText = "" Then
+            ReadHighlight = Array(xlCellValue, xlGreaterEqual, CStr(minValue), "", "", "")
+        ElseIf minValue > maxValue Then
+            Err.Raise ERROR_INVALID_INPUT, , "minはmax以下にしてください。"
+        Else
+            ReadHighlight = Array(xlCellValue, xlBetween, CStr(minValue), CStr(maxValue), "", "")
+        End If
+        Exit Function
+    End If
+
+    matchText = matchValue
+    startsWithStar = (Left(matchText, 1) = "*")
+    If startsWithStar Then matchText = Mid(matchText, 2)
+    endsWithStar = (Right(matchText, 1) = "*")
+    If endsWithStar Then matchText = Left(matchText, Len(matchText) - 1)
+    If matchText = "" Then Err.Raise ERROR_INVALID_INPUT, , "matchには比べる文字を書いてください: " & matchValue
+    If InStr(matchText, "*") > 0 Then Err.Raise ERROR_INVALID_INPUT, , "matchの * は、前と後ろだけに書けます: " & matchValue
+
+    If startsWithStar And endsWithStar Then
+        ReadHighlight = Array(xlTextString, "", "", "", matchText, xlContains)
+    ElseIf startsWithStar Then
+        ReadHighlight = Array(xlTextString, "", "", "", matchText, xlEndsWith)
+    ElseIf endsWithStar Then
+        ReadHighlight = Array(xlTextString, "", "", "", matchText, xlBeginsWith)
+    ElseIf IsPlainNumber(matchText) Then
+        ReadHighlight = Array(xlCellValue, xlEqual, matchText, "", "", "")
+    Else
+        ' 文字は ="OK" の形で渡す。中の " は "" にする
+        ReadHighlight = Array(xlCellValue, xlEqual, "=""" & Replace(matchText, """", """""") & """", "", "", "")
+    End If
+End Function
+
+' 符号と数字と小数点だけで書いた数か。1,000 や \100 のように、IsNumericが数とみなす書き方は、文字として比べる
+Private Function IsPlainNumber(text As String) As Boolean
+    If text Like "*[!0-9.-]*" Then Exit Function
+    IsPlainNumber = IsNumeric(text)
+End Function
+
+' <highlight>のclassを、条件付き書式の設定 Array(設定の名前, 値) のCollectionにする
+' 使えるのは、Excelの条件付き書式で変えられるもの（文字の色・太さ・斜体・下線・取り消し線と、背景色）だけ
+Private Function ReadHighlightStyles(node As Object) As Collection
+    Dim styles As Collection
+    Dim className As Variant
+    Dim styleName As String
+    Dim styleValue As Variant
+
+    Set styles = New Collection
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
+        ReadFontClass CStr(className), styleName, styleValue
+        If styleName = "Font.Size" Or styleName = "Font.Name" Then
+            Common.LogProblem "<highlight>では使えないクラスです: " & className, node.xml
+        ElseIf styleName <> "" Then
+            ' 値が不正なときは、エラーをログに残してここに来るので、足さない
+            If Not IsEmpty(styleValue) Then styles.Add Array(styleName, styleValue)
+        ElseIf Left(className, 4) = "bg-[" Then
+            styles.Add Array("Interior.Color", ConvertColor(Mid(className, 4)))
+        ElseIf className <> "" Then
+            Common.LogProblem "<highlight>では使えないクラスです: " & className, node.xml
+        End If
+    Next
+    Set ReadHighlightStyles = styles
+    Exit Function
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Function
+
+' condition属性に書いた<condition>を、シートの最後にまとめて付けるために覚える
+Private Sub KeepCondition(block As Variant)
+    Dim conditionName As String
+
+    conditionName = block(1).getAttribute("condition") & ""
+    If conditionName = "" Then Exit Sub
+    If Not m_conditions.Exists(conditionName) Then
+        Common.LogProblem "条件付き書式「" & conditionName & "」は<condition>で定義されていません。", block(1).xml
+        Exit Sub
+    End If
+    If Not m_conditionBlocks.Exists(conditionName) Then m_conditionBlocks.Add conditionName, New Collection
+    m_conditionBlocks(conditionName).Add block
+End Sub
+
+' 覚えた条件付き書式を、<condition>ごとに、使ったセルをまとめた1つの範囲に付ける
+' <highlight>は書いた順に優先する（Excelの「ルールの管理」で、先に書いたものが上）
+Private Sub ApplyConditions(sheet As Worksheet)
+    Dim conditionName As Variant
+    Dim target As Range
+    Dim areaText As Variant
+    Dim highlight As Variant
+
+    For Each conditionName In m_conditionBlocks.Keys
+        Set target = Nothing
+        For Each areaText In JoinAddresses(sheet, m_conditionBlocks(conditionName))
+            If target Is Nothing Then
+                Set target = sheet.Range(areaText)
+            Else
+                Set target = Union(target, sheet.Range(areaText))
+            End If
+        Next
+        For Each highlight In m_conditions(conditionName)
+            AddFormatCondition target, highlight
+        Next
+    Next
+    m_conditionBlocks.RemoveAll
+End Sub
+
+' 条件付き書式を1つ、一番下の優先にして付ける。highlightは Array(ReadHighlightの結果, スタイルのCollection, <highlight>のXML)
+' 「条件を満たす場合は停止」は、Excelの画面で足したときと同じくオフにする（当てはまるものの書式を重ねる）
+Private Sub AddFormatCondition(target As Range, highlight As Variant)
+    Dim settings As Variant
+    Dim added As Object
+    Dim entry As Variant
+    Dim dotPosition As Long
+
+    On Error GoTo Failed
+    settings = highlight(0)
+    If settings(0) = xlTextString Then
+        Set added = target.FormatConditions.Add(Type:=xlTextString, String:=settings(4), TextOperator:=settings(5))
+    ElseIf settings(3) = "" Then
+        Set added = target.FormatConditions.Add(Type:=xlCellValue, Operator:=settings(1), Formula1:=settings(2))
+    Else
+        Set added = target.FormatConditions.Add(Type:=xlCellValue, Operator:=settings(1), Formula1:=settings(2), Formula2:=settings(3))
+    End If
+    added.SetLastPriority
+    added.StopIfTrue = False
+
+    ' Font.Bold → added.Font の Bold
+    For Each entry In highlight(1)
+        dotPosition = InStr(entry(0), ".")
+        CallByName CallByName(added, Left(entry(0), dotPosition - 1), VbGet), Mid(entry(0), dotPosition + 1), VbLet, entry(1)
+    Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, highlight(2)
 End Sub
 
 ' class属性に書かれた別名を、元のクラスに置き換える（別名の中の別名は置き換えない）
