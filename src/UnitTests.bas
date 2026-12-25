@@ -503,7 +503,8 @@ Private Sub TestValues()
     CheckSameValues book.Worksheets(1), 4, "General", "Value", Array("あ", "001", "1200", "1,200", "￥1,200", "10%", "1/2", "2026-01-02", "2026年1月2日", "3月", "10:30", "1E5", "TRUE", "#N/A", "-5", "(5)", " a ", "a" & vbLf & "b", "'=A1", "'千円", "", Empty, 1200.5, DateSerial(2026, 1, 2), DateSerial(2026, 1, 2) + TimeSerial(10, 30, 0))
     CheckSameValues book.Worksheets(1), 7, "#,##0", "Formula", Array("=1+2", "=SUM($A$1:$A$3)", "=""a""&""b""")
     CheckSameValues book.Worksheets(1), 10, "General", "Value", Array("a", String(9000, "x"), "b")
-    CheckSameValues book.Worksheets(1), 13, "#,##0", "FormulaR1C1", Array("=R1C1+1", "=RC[-2]*2", "=SUM(R[-2]C:R[-1]C)")
+    ' R1C1の式は、左の列と右の列で結果が同じになるように、決まった番地か同じ列だけを指す
+    CheckSameValues book.Worksheets(1), 13, "#,##0", "FormulaR1C1", Array("=R1C1+1", "=R[-1]C*2", "=SUM(R[-2]C:R[-1]C)")
     book.Close SaveChanges:=False
 End Sub
 
