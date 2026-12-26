@@ -29,6 +29,7 @@ Option Explicit
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
 '   {{#each 数 as 名前}}…{{/each}}             名前を1からその数まで変えながら繰り返す（数は式でもよい）
+'   {{#each dates(開始日, 終了日) as 名前}}…{{/each}}   開始日から終了日まで、1日ずつ繰り返す（{{const 名前 = dates(開始日, 終了日)}} とも書ける）
 '   {{const 名前 = 式}}                       式の結果に名前を付ける。書いたところから、そのブロック（{{#each}}、{{#if}}、ファイル）の終わりまで使える
 '                                            値は変えられない。使ったコンポーネントには届かない
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
@@ -1765,6 +1766,14 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
         Exit Function
     End If
 
+    ' 名前のすぐ後ろに ( があれば関数。値の名前に ( は使えないので、同じ名前の値があってもぶつからない
+    If expression Like "dates(*)" Then
+        Set value = ListDates(expression, data, scope)
+        m_calculationFailed = False
+        EvaluateExpression = True
+        Exit Function
+    End If
+
     m_expression = expression
     m_expression = Replace(m_expression, "&lt;", "<")
     m_expression = Replace(m_expression, "&gt;", ">")
@@ -1779,6 +1788,31 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     SkipSpaces
     If m_position <= Len(m_expression) Then RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
     EvaluateExpression = True
+End Function
+
+' dates(開始日, 終了日): 開始日から終了日までの日付（2027-01-01 の形）のリストを返す。日付として読めなければ、空のリストを返す
+Private Function ListDates(expression As String, data As Object, scope As Object) As Collection
+    Dim parts As Variant
+    Dim days(1) As Variant
+    Dim index As Long
+    Dim day As Long
+
+    Set ListDates = New Collection
+    parts = Split(Mid(expression, 7, Len(expression) - 7), ",")
+    If UBound(parts) <> 1 Then Err.Raise ERROR_TEMPLATE, , expression & "は、dates(開始日, 終了日) の形で書いてください。"
+
+    For index = 0 To 1
+        EvaluateExpression Trim(parts(index)), data, scope, days(index)
+        If IsObject(days(index)) Then days(index) = ""
+        If Not IsDate(days(index)) Then
+            Common.LogProblem "日付として読めないため、" & expression & "は空にしました: " & days(index), ""
+            Exit Function
+        End If
+    Next
+
+    For day = Int(CDate(days(0))) To Int(CDate(days(1)))
+        ListDates.Add Format(CDate(day), "yyyy-mm-dd")
+    Next
 End Function
 
 Private Function IsPlainName(expression As String) As Boolean
