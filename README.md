@@ -59,9 +59,9 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](#印刷の設定print)） |
-| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link` | 1つのセル。`<br/>` で改行、`<span>` で[文字の一部の書式](#文字の一部の書式span) |
+| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link`, `name` | 1つのセル。`<br/>` で改行、`<span>` で[文字の一部の書式](#文字の一部の書式span) |
 | `<table>` / `<tr>` | `address` / `class` | 表。`address` は左上のセル。中に `<tr>` を直接書きます |
-| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link` | 表のセル |
+| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link`, `name` | 表のセル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
 
 **結合**は HTML と同じく `colspan` と `rowspan` で書きます。表の中では、広がった分だけ後ろのセルがずれます。結合せずに範囲へ罫線を付けるときは、空のセルの表（`<tr><td/><td/></tr>`）を使います。
@@ -242,6 +242,25 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 - `condition` は `<cell>`、`<th>`、`<td>` に書きます。`rule` と一緒に書けます。
 - コンポーネントの `<head>` にも書けます。決まりは `<rule>` と同じです（`名前@番号` の名前にして `<book>` の `<head>` に足します）。`<highlight>` の `class` には、そのコンポーネントの `<class>` と `<var>` を使えます。
 - 書き方に誤りがある `<highlight>` と、使えないクラスは使わずに、ログに残します。定義していない名前を使ったときも、ログに残します。
+
+### セルの名前（name）
+
+`name` は、Excel の**名前ボックス**（数式バーの左の、ふだんは `F19` と出ている欄）でセルに付ける名前と同じです。名前を付けたセルは、式から名前で指せます。表の下にあって行の番号が決まらない合計のセルも、行を数えずに指せます。
+
+```xml
+<tr><td>御請求金額</td><td type="formula">=total</td></tr>          <!-- 下にある合計を指す -->
+…
+<tr><td>合計</td><td type="formula" name="total">=SUM(R[-3]C:R[-1]C)</td></tr>
+```
+
+- 式はそのまま Excel に渡します。`=total` は Excel の名前を使ったふつうの式で、Excel で開いても `=total` と表示されます。
+- 名前は、そのシートの名前として付けます（「数式」タブの「名前の管理」の「範囲」がそのシートになります）。別のシートからは、`='作業一覧'!total_hours` のように、シート名を付けて指します。
+- 別のシートには、同じ名前を付けられます。同じシートで同じ名前を2回付けると、2回目は付けずにログに残します。同じコンポーネントを1枚のシートで2回使うときは、名前を引数で渡してください（`<items-totals total_name="option_total" />`）。
+- 結合したセルは、値のある左上のセルに名前を付けます。
+- 名前は、シートの最後に付けます。上のセルの式から、下のセルの名前を指せます。
+- 名前の決まりは Excel のものです。番地と同じ名前（`tax1`）、`R` と `C`、`-` を含む名前（`sub-total` ではなく `sub_total`）は使えず、ログに残します。
+- Excel の関数と同じ名前（`base`、`price`、`sum` など）は付けないでください。名前は付きますが、式の `=base*2` が関数の名前として読まれて `#VALUE!` になり、ログには残りません。`unit_price` のように、`_` でつないだ名前にすると、ぶつかりません。
+- `name` は `<cell>`、`<th>`、`<td>` に書きます。コンポーネントの中の名前も、そのまま使います（`<rule>` のように付け直しません）。
 
 ### 印刷の設定（print）
 

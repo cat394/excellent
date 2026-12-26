@@ -34,4 +34,10 @@
     <cell address="A3" class="text-0.5">小さすぎる文字</cell>
     <cell address="A4" class="text-[12pt]">前の書き方</cell>
   </sheet>
+  <sheet name="名前">
+    <cell address="A1" name="total">1つ目</cell>
+    <cell address="A2" name="total">同じシートで2つ目</cell>
+    <cell address="A3" name="tax1">番地と同じ名前</cell>
+    <cell address="A4" name="sub-total">ハイフンのある名前</cell>
+  </sheet>
 </book>
