@@ -1,0 +1,9 @@
+# <slot /> を確かめるためのデータ
+# CreateXml でこのファイルを選ぶと slot.rendered.xml ができるので、slot.expected.xml と比べる
+# 確かめること: コンポーネントのタグの中に書いた中身が <slot /> の所に入る。中身には、中身を書いたファイルの値とクラスを使う
+# ログの最後は「終了 …（問題 0 件）」になる
+template: slot.xml
+title: YAMLのtitle
+tasks:
+  - name: 定期点検
+  - name: 障害対応

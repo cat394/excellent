@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <slot /> のないコンポーネントに中身を書く。スペースと改行だけの中身は、書いていないのと同じ -->
+<book>
+  <head>
+    <import name="plain-cell" src="components/plain-cell.xml" />
+  </head>
+  <sheet name="確認">
+    <plain-cell>
+      <cell address="B1">使われない中身</cell>
+    </plain-cell>
+    <plain-cell>
+    </plain-cell>
+  </sheet>
+</book>

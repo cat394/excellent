@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <slot /> を確かめる。値は slot.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="report-sheet" src="components/report-sheet.xml" />
+    <import name="task-rows" src="components/task-rows.xml" />
+    <import name="red-card" src="components/red-card.xml" />
+    <import name="framed-rows" src="components/framed-rows.xml" />
+
+    <param name="title" />
+    <param name="tasks" type="list">
+      <param name="name" />
+    </param>
+
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+    <!-- report-sheet と task-rows にも note があるが、book に書いた中身には book の note を使う -->
+    <class name="note" value="text-[#0070C0]" />
+  </head>
+
+  <report-sheet title="スロット">
+    <task-rows>
+      {{#each tasks as task, i}}
+      <tr><td>each の名前と番号（{{ i }}）</td><td>{{ task.name }}</td><td>YAML の tasks の名前（定期点検、障害対応）</td></tr>
+      {{/each}}
+      <tr><td>中身のクラス</td><td class="note">青</td><td>青い文字（book の note。report-sheet と task-rows の note は付かない）</td></tr>
+      <tr><td>中身の title</td><td>{{ title }}</td><td>YAMLのtitle（report-sheet の引数の「スロット」ではない）</td></tr>
+    </task-rows>
+    <red-card />
+    <framed-rows>
+      <tr><td>2段の slot</td><td>中身</td><td>framed-rows の行の下に出る</td></tr>
+    </framed-rows>
+  </report-sheet>
+  <report-sheet title="空のスロット" />
+</book>

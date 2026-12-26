@@ -35,6 +35,7 @@ Option Explicit
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
+'   <名前-名前 属性="…">中身</名前-名前>          中身は、コンポーネントの中の<slot />に入れる。中身には、このタグを書いたファイルの値とクラスを使う
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="文字, 文字"                            コンポーネントの<param type="list">にカンマ区切りの文字で渡すと、リストにする
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
@@ -54,6 +55,10 @@ Private Const TOKEN_ELSE As Long = 4      ' {{:else}}
 Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 Private Const TOKEN_COMPONENT As Long = 6 ' <名前-名前 … />
 Private Const TOKEN_CONST As Long = 7     ' {{const 名前 = 式}}
+Private Const TOKEN_SLOT As Long = 8      ' <slot />
+
+' コンポーネントのタグのトークンで、タグと中身を分ける文字（<名前-名前 … />・この文字・中身）
+Private Const SLOT_SEPARATOR As Long = &HE002
 
 ' 埋め込み中のファイルの<import>（コンポーネントの名前 → ファイルのパス）
 Private m_imports As Object
@@ -65,7 +70,7 @@ Private m_bookClasses As Object
 Private m_bookVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
-' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数)）
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数, <slot />があるか)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
 ' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
@@ -73,6 +78,13 @@ Private m_componentTags As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
 Private m_componentOutputs As Collection
+' 埋め込み中のファイルの<class>・<var>・<rule>・<condition>（Array(クラス, 変数, 入力規則, 条件付き書式)）。ないときはEmpty
+' <slot />に入れる中身に、そのタグを書いたファイルのクラスを付けるため
+Private m_fileScope As Variant
+' 埋め込み中のコンポーネントの<slot />に入れる中身（値とクラスを置き換えたもの）
+Private m_slotText As String
+' コンポーネントを埋め込んでいるとき True（<book>に<slot />を書いたことを知らせるため）
+Private m_insideComponent As Boolean
 ' 埋め込み中のファイルのフォルダー（末尾は\）。コンポーネントの属性に書いたパスの基準にする
 Private m_renderingFolder As String
 ' コンポーネントの<head>の<rule>と<condition>（値を埋め込み、名前を「名前@番号」にしたもの）。最後に<book>の<head>に足す
@@ -313,6 +325,9 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_componentFiles = NewDictionary()
     Set m_componentTags = NewDictionary()
     Set m_componentOutputs = Nothing
+    m_fileScope = Empty
+    m_slotText = ""
+    m_insideComponent = False
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
     m_ruleScopeCount = 0
@@ -332,7 +347,7 @@ Private Function AddComponentRules(text As String) As String
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
-' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数, <slot />があるか) を返す
 ' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
 ' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
 Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
@@ -365,6 +380,10 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Next
     ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
     text = TrimWhiteSpace(RemoveComments(text))
+    ' XMLから書き出すので、<slot />は必ず <slot/> になる
+    If Len(text) - Len(Replace(text, "<slot/>", "")) > Len("<slot/>") Then
+        Err.Raise ERROR_TEMPLATE, , "<slot />は、1つのコンポーネントに1つだけ書けます。"
+    End If
 
     Set ruleNames = New Collection
     For Each node In xml.selectNodes(SCOPED_NAME_PATH)
@@ -373,7 +392,7 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
 
     tokenCount = Tokenize(text, kinds, texts)
 
-    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount)
+    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount, InStr(text, "<slot/>") > 0)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -386,6 +405,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim node As Object
     Dim savedImports As Object
     Dim savedOutputs As Collection
+    Dim savedScope As Variant
     Dim classes As Object
     Dim variables As Object
     Dim defaults As Object
@@ -482,6 +502,8 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
 
     Set savedOutputs = m_componentOutputs
     If hasScope Then Set m_componentOutputs = New Collection Else Set m_componentOutputs = Nothing
+    savedScope = m_fileScope
+    If hasScope Then m_fileScope = Array(classes, variables, rules, conditions) Else m_fileScope = Empty
 
     m_renderingPaths.Add LCase(path), True
     savedFolder = m_renderingFolder
@@ -506,6 +528,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     m_renderingPaths.Remove LCase(path)
 
     Set m_componentOutputs = savedOutputs
+    m_fileScope = savedScope
     Set m_imports = savedImports
     Exit Function
 
@@ -735,9 +758,23 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     Dim valueName As String
     Dim value As Variant
     Dim textAttributes As Object
+    Dim openTag As String
+    Dim separatorPosition As Long
+    Dim slotText As String
+    Dim savedSlot As String
+    Dim savedInside As Boolean
+    Dim componentPath As String
 
-    If Not m_componentTags.Exists(tagText) Then m_componentTags.Add tagText, ReadComponentTag(tagText)
-    componentTag = m_componentTags(tagText)
+    ' 中身を書いたタグは「タグ・区切りの文字・中身」になっている
+    separatorPosition = InStr(tagText, ChrW(SLOT_SEPARATOR))
+    If separatorPosition > 0 Then
+        openTag = Left(tagText, separatorPosition - 1)
+    Else
+        openTag = tagText
+    End If
+
+    If Not m_componentTags.Exists(openTag) Then m_componentTags.Add openTag, ReadComponentTag(openTag)
+    componentTag = m_componentTags(openTag)
     componentName = componentTag(0)
     attributeNames = componentTag(1)
     attributeValues = componentTag(2)
@@ -756,7 +793,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
             ElseIf Not IsPlainName(valueName) Then
                 values.Add attributeName, RenderAttribute(attributeText, data, scope)
             Else
-                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeName & "には空を渡しました。", tagText
+                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeName & "には空を渡しました。", openTag
                 values.Add attributeName, ""
             End If
         ElseIf InStr(attributeText, "{{") > 0 Then
@@ -767,8 +804,49 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
         End If
     Next
 
+    ' 中身は、このタグを書いたファイルの値とクラスで、先に置き換えておく
+    If separatorPosition > 0 Then
+        If TrimWhiteSpace(Mid(tagText, separatorPosition + 1)) <> "" Then slotText = RenderSlot(Mid(tagText, separatorPosition + 1), data, scope)
+    End If
+
     ' 属性に書いたパスは、このタグを書いたファイルが基準
-    RenderComponent = RenderFile(m_imports(componentName), values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
+    componentPath = m_imports(componentName)
+    savedSlot = m_slotText
+    savedInside = m_insideComponent
+    m_slotText = slotText
+    m_insideComponent = True
+    RenderComponent = RenderFile(componentPath, values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
+    m_slotText = savedSlot
+    m_insideComponent = savedInside
+
+    If slotText <> "" And Not m_componentFiles(LCase(componentPath))(6) Then
+        Common.LogProblem "<" & componentName & ">には<slot />がないため、中に書いたものは使いません。", openTag
+    End If
+End Function
+
+' コンポーネントのタグの中身に、このタグを書いたファイルの値とクラスを埋め込む
+' ファイルに<class>などがあるときは、中で使ったコンポーネントの目印も、ここで戻す（m_componentOutputsはこのファイルのもの）
+Private Function RenderSlot(text As String, data As Object, scope As Object) As String
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
+    Dim rendered As String
+    Dim classes As Object
+    Dim variables As Object
+    Dim rules As Object
+    Dim conditions As Object
+
+    tokenCount = Tokenize(text, kinds, texts)
+    rendered = RenderRange(kinds, texts, 0, tokenCount, data, scope)
+    If Not IsEmpty(m_fileScope) Then
+        ' 配列の中身はそのままでは Object の引数に渡せないので、変数に入れてから渡す
+        Set classes = m_fileScope(0)
+        Set variables = m_fileScope(1)
+        Set rules = m_fileScope(2)
+        Set conditions = m_fileScope(3)
+        rendered = ApplyScope(rendered, classes, variables, rules, conditions, m_componentOutputs)
+    End If
+    RenderSlot = rendered
 End Function
 
 ' コンポーネントの属性の {{ }} に値を埋め込む。XMLには書き出さず、値として渡すので、エスケープはしない
@@ -1114,6 +1192,9 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_componentFiles = NewDictionary()
     Set m_componentTags = NewDictionary()
     Set m_componentOutputs = Nothing
+    m_fileScope = Empty
+    m_slotText = ""
+    m_insideComponent = False
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
     m_renderingFolder = ""
@@ -1137,12 +1218,14 @@ Private Function Tokenize(template As String, kinds() As Long, texts() As String
     Dim tagStart As Long
     Dim tagEnd As Long
     Dim tokenCount As Long
+    Dim tagKind As Long
+    Dim tagText As String
 
-    ' コンポーネントのタグの属性には {{ }} が入るので、先にタグごと1つのトークンにする
+    ' コンポーネントのタグの属性には {{ }} が入るので、先にタグごと1つのトークンにする（中身を書いたタグは、中身も入れる）
     position = 1
-    Do While FindComponentTag(template, position, tagStart, tagEnd)
+    Do While FindComponentTag(template, position, tagStart, tagEnd, tagKind, tagText)
         TokenizeText Mid(template, position, tagStart - position), kinds, texts, tokenCount
-        AddToken kinds, texts, tokenCount, TOKEN_COMPONENT, Mid(template, tagStart, tagEnd - tagStart + 1)
+        AddToken kinds, texts, tokenCount, tagKind, tagText
         position = tagEnd + 1
     Loop
     TokenizeText Mid(template, position), kinds, texts, tokenCount
@@ -1176,11 +1259,14 @@ Private Sub TokenizeText(text As String, kinds() As Long, texts() As String, tok
     Next
 End Sub
 
-' startPositionから後ろで、名前にハイフンが入ったタグ(<名前-名前 … />)を探す。コメントの中は探さない
-Private Function FindComponentTag(text As String, startPosition As Long, tagStart As Long, tagEnd As Long) As Boolean
+' startPositionから後ろで、名前にハイフンが入ったタグ(<名前-名前 … />)か<slot />を探す。コメントの中は探さない
+' 見つけたものの種類を tagKind に、トークンの文字を tagText に入れる
+' 中身を書いたタグ(<名前-名前 …>中身</名前-名前>)は、tagEnd を閉じるタグの最後にし、tagText を「<名前-名前 … />・区切りの文字・中身」にする
+Private Function FindComponentTag(text As String, startPosition As Long, tagStart As Long, tagEnd As Long, tagKind As Long, tagText As String) As Boolean
     Dim position As Long
     Dim nameEnd As Long
     Dim tagName As String
+    Dim closeStart As Long
 
     position = InStr(startPosition, text, "<")
     Do While position > 0
@@ -1194,16 +1280,58 @@ Private Function FindComponentTag(text As String, startPosition As Long, tagStar
             Loop
             tagName = Mid(text, position + 1, nameEnd - position - 1)
 
-            If tagName Like "[A-Za-z]*-*" Then
+            If tagName = "slot" Then
+                tagEnd = FindTagEnd(text, nameEnd)
+                If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "<slotの「>」がありません。"
+                If Mid(text, tagEnd - 1, 1) <> "/" Then Err.Raise ERROR_TEMPLATE, , "<slot />の形で書いてください（中には何も書けません）。"
+                tagStart = position
+                tagKind = TOKEN_SLOT
+                tagText = ""
+                FindComponentTag = True
+                Exit Function
+            ElseIf tagName Like "[A-Za-z]*-*" Then
                 tagEnd = FindTagEnd(text, nameEnd)
                 If tagEnd = 0 Then Err.Raise ERROR_TEMPLATE, , "<" & tagName & "の「>」がありません。"
-                If Mid(text, tagEnd - 1, 1) <> "/" Then
-                    Err.Raise ERROR_TEMPLATE, , "コンポーネントは <" & tagName & " … /> の形で書いてください（中にタグは書けません）。"
-                End If
                 tagStart = position
+                tagKind = TOKEN_COMPONENT
+                If Mid(text, tagEnd - 1, 1) = "/" Then
+                    tagText = Mid(text, position, tagEnd - position + 1)
+                Else
+                    closeStart = FindCloseTag(text, tagName, tagEnd + 1)
+                    If closeStart = 0 Then Err.Raise ERROR_TEMPLATE, , "<" & tagName & ">を閉じる</" & tagName & ">がありません。"
+                    tagText = Mid(text, position, tagEnd - position) & "/>" & ChrW(SLOT_SEPARATOR) & Mid(text, tagEnd + 1, closeStart - tagEnd - 1)
+                    tagEnd = closeStart + Len(tagName) + 2
+                End If
                 FindComponentTag = True
                 Exit Function
             End If
+        End If
+        position = InStr(position + 1, text, "<")
+    Loop
+End Function
+
+' startPositionから後ろで、<tagName …>を閉じる</tagName>の位置を返す。中の同じ名前のタグと、コメントの中は飛ばす。なければ0
+Private Function FindCloseTag(text As String, tagName As String, startPosition As Long) As Long
+    Dim position As Long
+    Dim depth As Long
+    Dim tagEnd As Long
+
+    position = InStr(startPosition, text, "<")
+    Do While position > 0
+        If Mid(text, position, 4) = "<!--" Then
+            position = InStr(position, text, "-->")
+            If position = 0 Then Exit Function
+        ElseIf Mid(text, position, Len(tagName) + 3) = "</" & tagName & ">" Then
+            If depth = 0 Then
+                FindCloseTag = position
+                Exit Function
+            End If
+            depth = depth - 1
+        ElseIf Mid(text, position, Len(tagName) + 1) = "<" & tagName And Not Mid(text, position + Len(tagName) + 1, 1) Like "[A-Za-z0-9_-]" Then
+            tagEnd = FindTagEnd(text, position + Len(tagName) + 1)
+            If tagEnd = 0 Then Exit Function
+            If Mid(text, tagEnd - 1, 1) <> "/" Then depth = depth + 1
+            position = tagEnd
         End If
         position = InStr(position + 1, text, "<")
     Loop
@@ -1353,6 +1481,17 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
                 Else
                     ' スコープのクラスを付けないように、目印に置き換えておく（ApplyScopeで戻す）
                     m_componentOutputs.Add componentText
+                    AddPart parts, partCount, ChrW(&HE000) & m_componentOutputs.Count & ChrW(&HE001)
+                End If
+                position = position + 1
+
+            Case TOKEN_SLOT
+                If Not m_insideComponent Then Err.Raise ERROR_TEMPLATE, , "<slot />は、コンポーネントの中にだけ書けます。"
+                If m_componentOutputs Is Nothing Then
+                    AddPart parts, partCount, m_slotText
+                Else
+                    ' 中身には、このコンポーネントのクラスを付けないように、目印に置き換えておく
+                    m_componentOutputs.Add m_slotText
                     AddPart parts, partCount, ChrW(&HE000) & m_componentOutputs.Count & ChrW(&HE001)
                 End If
                 position = position + 1

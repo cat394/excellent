@@ -670,6 +670,39 @@ items:
 - 中で使えるのは、属性で渡した値だけです。コンポーネントの中で、さらにコンポーネントも使えます。
 - コンポーネントの `<head>` の `<class>`、`<var>`、`<rule>`、`<condition>` は、そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます。中で使ったコンポーネントには届きません。
 
+### 中身を渡す（slot）
+
+コンポーネントのタグの中に書いたものは、コンポーネントの `<slot />` の所に入ります。共通の形（会社のシートの上の部分や、表の枠）をコンポーネントにして、中身だけを書き分けるときに使います。
+
+```xml
+<!-- components/company-sheet.xml -->
+<component>
+  <head>
+    <param name="title" />
+  </head>
+  <sheet name="{{ title }}">
+    <cell address="A1" class="font-bold text-16">株式会社A　{{ title }}</cell>
+    <table address="F1">…承認欄…</table>
+    <slot />                                <!-- ここに中身が入る -->
+  </sheet>
+</component>
+
+<!-- 作業報告.xml -->
+<company-sheet title="作業報告">
+  <table address="A+2">
+    {{#each tasks as task}}<tr><td>{{ task.date }}</td><td>{{ task.name }}</td></tr>{{/each}}
+  </table>
+</company-sheet>
+```
+
+- 中身には、**中身を書いたファイル**の値とクラスを使います（YAML の値、`{{#each}}` で付けた名前、`<class>`・`<var>`・`<rule>`・`<condition>`）。コンポーネントの属性（上の `title`）と、コンポーネントの `<class>` は、中身には届きません。
+- 中身のセルの番地は、ふつうに書きます。コンポーネントの上の部分の下に置くなら、`address="A+2"` が便利です（上の部分が何行あるかを知らなくて済みます）。
+- `<slot />` は、コンポーネントの中のどこにでも書けます。`<table>` の中に書けば、中身の `<tr>` が入ります。
+- `<slot />` は、1つのコンポーネントに1つだけ書けます。中身を書かなければ、`<slot />` の所には何も出ません。
+- 中身を書いたのに、コンポーネントに `<slot />` がないときは、中身を使わずにログに残します。
+- コンポーネントの中で使うコンポーネントにも、中身を渡せます。受け取った中身をそのまま渡すときは、中身に `<slot />` を書きます（`<task-rows><slot /></task-rows>`）。
+- `<book>` に `<slot />` を書くと、中止します。
+
 ### テーマの色を変えられるようにする（var の default）
 
 コンポーネントの `<var>` に `value` の代わりに `default` を書くと、**使う人が `<book>` で同じ名前の `<var>` を書いたときは、その値**になります。書かなければ `default` の値です。CSS の `var(--accent, #ED7D31)` と同じ考え方です。

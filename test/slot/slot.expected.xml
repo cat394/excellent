@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book>
+  <head>
+    <import name="report-sheet" src="components/report-sheet.xml" />
+    <import name="task-rows" src="components/task-rows.xml" />
+    <import name="red-card" src="components/red-card.xml" />
+    <import name="framed-rows" src="components/framed-rows.xml" />
+
+    <param name="title" />
+    <param name="tasks" type="list">
+      <param name="name" />
+    </param>
+
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+    <class name="note" value="text-[#0070C0]" />
+  </head>
+
+  <sheet name="スロット">
+    <head>
+      <column address="A" width="30"/>
+      <column address="B" width="20"/>
+      <column address="C" width="60"/>
+    </head>
+    <cell address="A1" class="font-bold">スロット（report-sheet が書いたタイトル。太字）</cell>
+    
+    <table address="A+2" class="border">
+    <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+    
+      
+      <tr><td>each の名前と番号（0）</td><td>定期点検</td><td>YAML の tasks の名前（定期点検、障害対応）</td></tr>
+      
+      <tr><td>each の名前と番号（1）</td><td>障害対応</td><td>YAML の tasks の名前（定期点検、障害対応）</td></tr>
+      
+      <tr><td>中身のクラス</td><td class="note">青</td><td>青い文字（book の note。report-sheet と task-rows の note は付かない）</td></tr>
+      <tr><td>中身の title</td><td>YAMLのtitle</td><td>YAMLのtitle（report-sheet の引数の「スロット」ではない）</td></tr>
+    
+  </table>
+    <table address="A+2" class="border">
+    <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+    
+    <tr><td>コンポーネントの中で書いた中身</td><td class="text-[#C00000]">赤</td><td>赤い文字（中身を書いた red-card の note）</td></tr>
+  
+  </table>
+    <table address="A+2" class="border">
+    <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+    
+    <tr><td>2段の slot の枠</td><td>枠</td><td>framed-rows が書いた行</td></tr>
+    
+      <tr><td>2段の slot</td><td>中身</td><td>framed-rows の行の下に出る</td></tr>
+    
+  
+  </table>
+  
+  </sheet>
+  <sheet name="空のスロット">
+    <head>
+      <column address="A" width="30"/>
+      <column address="B" width="20"/>
+      <column address="C" width="60"/>
+    </head>
+    <cell address="A1" class="font-bold">空のスロット（report-sheet が書いたタイトル。太字）</cell>
+    
+  </sheet>
+</book>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <slot /> のないコンポーネント -->
+<component>
+  <cell address="A1">slot のない部品</cell>
+</component>
