@@ -23,6 +23,8 @@
       <highlight match="A*B" />
       <highlight min="x" />
       <highlight min="10" max="1" />
+      <highlight match="OK" formula-r1c1="=TRUE" />
+      <highlight formula-r1c1="" />
       <highlight match="OK" class="text-12 font-[Meiryo] wrap bg-[red]" />
       <highlight match="OK" class="bg-[--none]" />
     </condition>
