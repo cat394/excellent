@@ -11,75 +11,75 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">14. 画像</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">セルの中に書く &lt;img&gt; と、address="A+2" の &lt;img&gt; を確かめる。14-10 からは、結果を下の表（24行目から）で見る。画像は青い長方形で、大きさを決めているので縦横比は変わる</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">セルの中に書く &lt;img&gt; と、address="A+2" の &lt;img&gt; を確かめる。14-10 からは、結果を下の表（24行目から）で見る。画像はオレンジ色の長方形（表の部品Bは緑、部品Cは紫）で、大きさを決めているので縦横比は変わる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
     <cell address="D4" class="t-head">期待する結果</cell>
     <cell address="A5" colspan="4" class="section">セルの中の画像</cell>
-    <cell address="A6" type="text" class="code">&lt;cell address="C6"&gt;&lt;img src="../images/logo.png" width="3" height="3"/&gt;&lt;/cell&gt;</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6"&gt;&lt;img src="../images/photo.png" width="3" height="3"/&gt;&lt;/cell&gt;</cell>
     <cell address="B6" type="text" class="cell">14-1　セルの中の画像に合わせて、行の高さが広がる</cell>
-    <cell address="C6"><img src="../images/logo.png" width="3" height="3"/></cell>
+    <cell address="C6"><img src="../images/photo.png" width="3" height="3"/></cell>
     <cell address="D6" type="text" class="cell">画像が C6 の左上にあり、下にはみ出さない。「行の高さ」が 86 くらい</cell>
-    <cell address="A7" type="text" class="code">&lt;cell address="C7" class="h-100"&gt;&lt;img src="../images/logo.png" width="3" height="2"/&gt;&lt;/cell&gt;</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" class="h-100"&gt;&lt;img src="../images/photo.png" width="3" height="2"/&gt;&lt;/cell&gt;</cell>
     <cell address="B7" type="text" class="cell">14-2　h- のほうが大きければ、そちらを使う</cell>
-    <cell address="C7" class="h-100"><img src="../images/logo.png" width="3" height="2"/></cell>
-    <cell address="D7" type="text" class="cell">「行の高さ」が 100 で、画像の下が空く</cell>
-    <cell address="A8" rowspan="2" type="text" class="code h-40">&lt;cell address="C8" rowspan="2"&gt;&lt;img src="../images/logo.png" width="3" height="3"/&gt;&lt;/cell&gt;</cell>
+    <cell address="C7" class="h-100"><img src="../images/photo.png" width="3" height="2"/></cell>
+    <cell address="D7" type="text" class="cell">「行の高さ」が 100 くらい（画面の拡大率で 100.1 などになる）で、画像の下が空く</cell>
+    <cell address="A8" rowspan="2" type="text" class="code h-40">&lt;cell address="C8" rowspan="2"&gt;&lt;img src="../images/photo.png" width="3" height="3"/&gt;&lt;/cell&gt;</cell>
     <cell address="B8" rowspan="2" type="text" class="cell">14-3　rowspan のセルでは、行の高さは広がらない</cell>
-    <cell address="C8" rowspan="2"><img src="../images/logo.png" width="3" height="3"/></cell>
-    <cell address="D8" rowspan="2" type="text" class="cell">8行目と9行目の高さは 40 ずつ。画像は下に少しはみ出す</cell>
+    <cell address="C8" rowspan="2"><img src="../images/photo.png" width="3" height="3"/></cell>
+    <cell address="D8" rowspan="2" type="text" class="cell">8行目と9行目の高さは 40 くらいずつ（画面の拡大率で 40.1 などになる）。オレンジ色の画像の下の端が、10行目（紺色の見出し）に少しはみ出す</cell>
     <cell address="A10" colspan="4" class="section h-18">文字と画像を同じセルに書く</cell>
-    <cell address="A11" type="text" class="code">&lt;cell address="C11"&gt;AAA&lt;img src="../images/logo.png" width="2" height="2"/&gt;&lt;/cell&gt;</cell>
+    <cell address="A11" type="text" class="code">&lt;cell address="C11"&gt;AAA&lt;img src="../images/photo.png" width="2" height="2"/&gt;&lt;/cell&gt;</cell>
     <cell address="B11" type="text" class="cell">14-4　文字の後ろに画像</cell>
-    <cell address="C11">AAA<img src="../images/logo.png" width="2" height="2"/></cell>
+    <cell address="C11">AAA<img src="../images/photo.png" width="2" height="2"/></cell>
     <cell address="D11" type="text" class="cell">セルの値は「AAA」（数式バーで見る）。画像は左上にあり、文字に重なる</cell>
-    <cell address="A12" type="text" class="code">&lt;cell address="C12"&gt;&lt;img src="../images/logo.png" width="2" height="2"/&gt;AAA&lt;/cell&gt;</cell>
+    <cell address="A12" type="text" class="code">&lt;cell address="C12"&gt;&lt;img src="../images/photo.png" width="2" height="2"/&gt;AAA&lt;/cell&gt;</cell>
     <cell address="B12" type="text" class="cell">14-5　文字の前に画像</cell>
-    <cell address="C12"><img src="../images/logo.png" width="2" height="2"/>AAA</cell>
+    <cell address="C12"><img src="../images/photo.png" width="2" height="2"/>AAA</cell>
     <cell address="D12" type="text" class="cell">14-4 と同じ。書く順番では変わらない</cell>
-    <cell address="A13" type="text" class="code">&lt;cell address="C13"&gt;AAA&lt;img src="../images/logo.png" width="2" height="2"/&gt;BBB&lt;/cell&gt;</cell>
+    <cell address="A13" type="text" class="code">&lt;cell address="C13"&gt;AAA&lt;img src="../images/photo.png" width="2" height="2"/&gt;BBB&lt;/cell&gt;</cell>
     <cell address="B13" type="text" class="cell">14-6　文字の間に画像</cell>
-    <cell address="C13">AAA<img src="../images/logo.png" width="2" height="2"/>BBB</cell>
+    <cell address="C13">AAA<img src="../images/photo.png" width="2" height="2"/>BBB</cell>
     <cell address="D13" type="text" class="cell">セルの値は「AAABBB」。画像は左上にある</cell>
-    <cell address="A14" type="text" class="code">&lt;cell address="C14" class="align-bottom h-80"&gt;AAA&lt;img src="../images/logo.png" width="2" height="2"/&gt;&lt;/cell&gt;</cell>
+    <cell address="A14" type="text" class="code">&lt;cell address="C14" class="align-bottom h-80"&gt;AAA&lt;img src="../images/photo.png" width="2" height="2"/&gt;&lt;/cell&gt;</cell>
     <cell address="B14" type="text" class="cell">14-7　画像の下に文字を置く</cell>
-    <cell address="C14" class="align-bottom h-80">AAA<img src="../images/logo.png" width="2" height="2"/></cell>
+    <cell address="C14" class="align-bottom h-80">AAA<img src="../images/photo.png" width="2" height="2"/></cell>
     <cell address="D14" type="text" class="cell">画像の下に「AAA」が見え、重ならない</cell>
-    <cell address="A15" type="text" class="code">&lt;cell address="C15" class="text-right"&gt;AAA&lt;img src="../images/logo.png" width="2" height="2"/&gt;&lt;/cell&gt;</cell>
+    <cell address="A15" type="text" class="code">&lt;cell address="C15" class="text-right"&gt;AAA&lt;img src="../images/photo.png" width="2" height="2"/&gt;&lt;/cell&gt;</cell>
     <cell address="B15" type="text" class="cell">14-8　画像の右に文字を置く</cell>
-    <cell address="C15" class="text-right">AAA<img src="../images/logo.png" width="2" height="2"/></cell>
+    <cell address="C15" class="text-right">AAA<img src="../images/photo.png" width="2" height="2"/></cell>
     <cell address="D15" type="text" class="cell">画像の右に「AAA」が見え、重ならない</cell>
-    <cell address="A16" type="text" class="code">&lt;table address="C16"&gt;&lt;tr&gt;&lt;td class="align-bottom h-80"&gt;AAA&lt;img src="../images/logo.png" width="2" height="2"/&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="A16" type="text" class="code">&lt;table address="C16"&gt;&lt;tr&gt;&lt;td class="align-bottom h-80"&gt;AAA&lt;img src="../images/photo.png" width="2" height="2"/&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
     <cell address="B16" type="text" class="cell">14-9　&lt;td&gt; でも同じ</cell>
-    <table address="C16"><tr><td class="align-bottom h-80">AAA<img src="../images/logo.png" width="2" height="2"/></td></tr></table>
+    <table address="C16"><tr><td class="align-bottom h-80">AAA<img src="../images/photo.png" width="2" height="2"/></td></tr></table>
     <cell address="D16" type="text" class="cell">14-7 と同じ</cell>
     <cell address="A17" colspan="4" class="section h-18">表の行ごとの画像と A+2</cell>
-    <cell address="A18" type="text" class="code">&lt;tr&gt;&lt;td&gt;部品A&lt;/td&gt;&lt;td&gt;&lt;img src="../images/logo.png" width="3" height="1"/&gt;&lt;/td&gt;&lt;td&gt;&lt;img src="../images/logo.png" width="3" height="2"/&gt;&lt;/td&gt;&lt;/tr&gt;</cell>
+    <cell address="A18" type="text" class="code">&lt;tr&gt;&lt;td&gt;部品A&lt;/td&gt;&lt;td&gt;&lt;img src="../images/photo.png" width="3" height="1"/&gt;&lt;/td&gt;&lt;td&gt;&lt;img src="../images/photo.png" width="3" height="2"/&gt;&lt;/td&gt;&lt;/tr&gt;</cell>
     <cell address="B18" type="text" class="cell">14-10　表の行ごとに画像を置ける。同じ行に2つあるときは、高いほうに合わせる</cell>
     <cell address="C18" type="text" class="cell">下の表の25〜27行目</cell>
     <cell address="D18" type="text" class="cell">B列の画像は高さ 1 cm、C列は 2 cm のまま（図の書式設定のサイズで見る）。どちらも行からはみ出さない</cell>
     <cell address="A19" type="text" class="code">&lt;tr filter="true" class="t-head"&gt;&lt;th&gt;品名&lt;/th&gt;&lt;th&gt;写真1&lt;/th&gt;&lt;th&gt;写真2&lt;/th&gt;&lt;/tr&gt;</cell>
     <cell address="B19" type="text" class="cell">14-11　絞り込むと、隠れた行の画像も隠れる</cell>
     <cell address="C19" type="text" class="cell">下の表の24行目</cell>
-    <cell address="D19" type="text" class="cell">品名の▼で「部品B」だけを選ぶと、部品Aと部品Cの画像が見えなくなる。クリアすると元に戻る</cell>
-    <cell address="A20" type="text" class="code">&lt;img address="A+2" src="../images/logo.png" width="2"/&gt;</cell>
+    <cell address="D19" type="text" class="cell">品名の▼で「部品B」だけを選ぶと、表の中は緑（部品B）の画像だけになり、オレンジ（部品A）と紫（部品C）は消える。クリアすると元に戻る。表の下の画像は残る</cell>
+    <cell address="A20" type="text" class="code">&lt;img address="A+2" src="../images/photo.png" width="2"/&gt;</cell>
     <cell address="B20" type="text" class="cell">14-12　シートに直接書く画像を、表の下に置く</cell>
     <cell address="C20" type="text" class="cell">A29</cell>
     <cell address="D20" type="text" class="cell">A29 の左上に、横 2 cm の画像がある（表の下が1行空く）</cell>
-    <cell address="A21" type="text" class="code">&lt;cell address="B+2"&gt;&lt;img src="../images/logo.png" width="3" height="2"/&gt;&lt;/cell&gt;<br/>&lt;cell address="B+1"&gt;画像の下&lt;/cell&gt;</cell>
+    <cell address="A21" type="text" class="code">&lt;cell address="B+2"&gt;&lt;img src="../images/photo.png" width="3" height="2"/&gt;&lt;/cell&gt;<br/>&lt;cell address="B+1"&gt;画像の下&lt;/cell&gt;</cell>
     <cell address="B21" type="text" class="cell">14-13　セルの中の画像の下に、A+1 で続けて置ける</cell>
     <cell address="C21" type="text" class="cell">B29 と B30</cell>
     <cell address="D21" type="text" class="cell">B29 に画像、B30 に「画像の下」があり、重ならない</cell>
 
     <table address="A24" class="border">
       <tr filter="true" class="t-head"><th>品名</th><th>写真1</th><th>写真2</th></tr>
-      <tr><td>部品A</td><td><img src="../images/logo.png" width="3" height="1"/></td><td><img src="../images/logo.png" width="3" height="2"/></td></tr>
-      <tr><td>部品B</td><td><img src="../images/logo.png" width="3" height="1"/></td><td><img src="../images/logo.png" width="3" height="2"/></td></tr>
-      <tr><td>部品C</td><td><img src="../images/logo.png" width="3" height="1"/></td><td><img src="../images/logo.png" width="3" height="2"/></td></tr>
+      <tr><td>部品A</td><td><img src="../images/photo.png" width="3" height="1"/></td><td><img src="../images/photo.png" width="3" height="2"/></td></tr>
+      <tr><td>部品B</td><td><img src="../images/photo-b.png" width="3" height="1"/></td><td><img src="../images/photo-b.png" width="3" height="2"/></td></tr>
+      <tr><td>部品C</td><td><img src="../images/photo-c.png" width="3" height="1"/></td><td><img src="../images/photo-c.png" width="3" height="2"/></td></tr>
     </table>
-    <img address="A+2" src="../images/logo.png" width="2"/>
-    <cell address="B+2"><img src="../images/logo.png" width="3" height="2"/></cell>
+    <img address="A+2" src="../images/photo.png" width="2"/>
+    <cell address="B+2"><img src="../images/photo.png" width="3" height="2"/></cell>
     <cell address="B+1">画像の下</cell>
   </sheet>
 </component>

@@ -422,11 +422,13 @@ End Function
 Private Sub ApplySizes(sheet As Worksheet)
     Dim index As Variant
 
-    For Each index In m_rowHeights.Keys
-        sheet.Rows(index).RowHeight = m_rowHeights(index)
-    Next
     For Each index In m_columnWidths.Keys
         sheet.Columns(index).ColumnWidth = m_columnWidths(index)
+    Next
+    ' 折り返した文字の行の高さは、値を書き込んだときの列の幅で決まっているので、決まった幅で合わせ直す
+    If m_columnWidths.Count > 0 Then sheet.UsedRange.EntireRow.AutoFit
+    For Each index In m_rowHeights.Keys
+        sheet.Rows(index).RowHeight = m_rowHeights(index)
     Next
 End Sub
 
