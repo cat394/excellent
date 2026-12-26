@@ -20,7 +20,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">4. リンクと固定</cell>
-    <cell address="A2" colspan="4" class="wrap">link 属性（リンク）と、&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）を確かめる</cell>
+    <cell address="A2" colspan="4" class="wrap h-22">link 属性（リンク）と、&lt;head&gt; の &lt;freeze&gt;（ウィンドウ枠の固定）を確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>

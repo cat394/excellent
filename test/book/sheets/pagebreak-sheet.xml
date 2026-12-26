@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book.xml の「改ページ」のシート。同じ行を2枚のシートに置き、2枚目だけ <print fit-width="1"> にする -->
+<!-- このファイルは、書き方の列と結果の列がずれないように、同じ XML から作っている。直すときは、書き方の列も同じように直す -->
+<component>
+  <sheet name="11.改ページ">
+    <head>
+      <column address="A" width="70"/>
+      <column address="B" width="34"/>
+      <column address="C" width="14"/>
+      <column address="D" width="34"/>
+      <row address="5" height="18"/>
+      <row address="6" height="48"/>
+      <row address="7" height="48"/>
+      <row address="8" height="48"/>
+      <row address="9" height="48"/>
+      <row address="10" height="48"/>
+      <row address="11" height="48"/>
+      <row address="12" height="48"/>
+      <row address="13" height="48"/>
+
+    </head>
+
+    <cell address="A1" colspan="4" class="font-bold text-12 break-before-page">11.改ページ</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">break-before-page クラスを確かめる。「表示」→「改ページ プレビュー」で、改ページの位置（青い実線）を見る。期待する結果の改ページのほかに、Excel が自動で入れる改ページ（青い点線）があってもよい</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
+    <cell address="A5" colspan="4" class="section">break-before-page クラス（改ページ）</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="A1" colspan="4" class="font-bold text-12 break-before-page"&gt;11.改ページ&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">11-1　1行目に付けても、改ページは入らない（ログにも出ない）</cell>
+    <cell address="C6" type="text" class="cell">A1 のタイトルに付けている</cell>
+    <cell address="D6" type="text" class="cell">1行目の上に改ページがない</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" class="break-before-page"&gt;2ページ目&lt;/cell&gt;</cell>
+    <cell address="B7" type="text" class="cell">11-2　セルに付けると、そのセルの行の前で改ページする</cell>
+    <cell address="C7" class="break-before-page">2ページ目</cell>
+    <cell address="D7" type="text" class="cell">7行目の上に改ページ</cell>
+    <cell address="A8" rowspan="2" type="text" class="code">&lt;table address="C8"&gt;&lt;tr&gt;&lt;td&gt;2ページ目&lt;/td&gt;&lt;/tr&gt;&lt;tr class="break-before-page"&gt;&lt;td&gt;3ページ目&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B8" rowspan="2" type="text" class="cell">11-3　&lt;tr&gt; に付けると、その行の前で改ページする</cell>
+    <table address="C8"><tr><td>2ページ目</td></tr><tr class="break-before-page"><td>3ページ目</td></tr></table>
+    <cell address="D8" rowspan="2" type="text" class="cell">9行目の上に改ページ（8行目の上にはない）</cell>
+    <cell address="A10" rowspan="2" type="text" class="code">&lt;table address="C10" class="break-before-page"&gt;&lt;tr&gt;&lt;td&gt;4ページ目&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4ページ目&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B10" rowspan="2" type="text" class="cell">11-4　&lt;table&gt; に付けると、表の一番上の行の前だけで改ページする</cell>
+    <table address="C10" class="break-before-page"><tr><td>4ページ目</td></tr><tr><td>4ページ目</td></tr></table>
+    <cell address="D10" rowspan="2" type="text" class="cell">10行目の上に改ページ（11行目の上にはない）</cell>
+    <cell address="A12" rowspan="2" type="text" class="code">&lt;table address="C12"&gt;&lt;tr&gt;&lt;td&gt;4ページ目&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="break-before-page"&gt;5ページ目&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B12" rowspan="2" type="text" class="cell">11-5　&lt;td&gt; に付けると、そのセルの行の前で改ページする</cell>
+    <table address="C12"><tr><td>4ページ目</td></tr><tr><td class="break-before-page">5ページ目</td></tr></table>
+    <cell address="D12" rowspan="2" type="text" class="cell">13行目の上に改ページ</cell>
+  </sheet>
+  <sheet name="11.改ページ（fit-width）">
+    <head>
+      <column address="A" width="70"/>
+      <column address="B" width="34"/>
+      <column address="C" width="14"/>
+      <column address="D" width="34"/>
+      <row address="5" height="18"/>
+      <row address="6" height="48"/>
+      <row address="7" height="48"/>
+      <row address="8" height="48"/>
+      <row address="9" height="48"/>
+      <row address="10" height="48"/>
+      <row address="11" height="48"/>
+      <row address="12" height="48"/>
+      <row address="13" height="48"/>
+      <print fit-width="1" />
+    </head>
+
+    <cell address="A1" colspan="4" class="font-bold text-12 break-before-page">11.改ページ（fit-width）</cell>
+    <cell address="A2" colspan="4" class="wrap h-58">break-before-page クラスを確かめる。「表示」→「改ページ プレビュー」で、改ページの位置（青い実線）を見る。期待する結果の改ページのほかに、Excel が自動で入れる改ページ（青い点線）があってもよい。このシートは &lt;print fit-width="1" /&gt;（列を横1ページに収める）でも、改ページが効くかを確かめる</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
+    <cell address="A5" colspan="4" class="section">break-before-page クラス（改ページ）</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="A1" colspan="4" class="font-bold text-12 break-before-page"&gt;11.改ページ（fit-width）&lt;/cell&gt;</cell>
+    <cell address="B6" type="text" class="cell">11-1　1行目に付けても、改ページは入らない（ログにも出ない）</cell>
+    <cell address="C6" type="text" class="cell">A1 のタイトルに付けている</cell>
+    <cell address="D6" type="text" class="cell">1行目の上に改ページがない</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" class="break-before-page"&gt;2ページ目&lt;/cell&gt;</cell>
+    <cell address="B7" type="text" class="cell">11-2　セルに付けると、そのセルの行の前で改ページする</cell>
+    <cell address="C7" class="break-before-page">2ページ目</cell>
+    <cell address="D7" type="text" class="cell">7行目の上に改ページ</cell>
+    <cell address="A8" rowspan="2" type="text" class="code">&lt;table address="C8"&gt;&lt;tr&gt;&lt;td&gt;2ページ目&lt;/td&gt;&lt;/tr&gt;&lt;tr class="break-before-page"&gt;&lt;td&gt;3ページ目&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B8" rowspan="2" type="text" class="cell">11-3　&lt;tr&gt; に付けると、その行の前で改ページする</cell>
+    <table address="C8"><tr><td>2ページ目</td></tr><tr class="break-before-page"><td>3ページ目</td></tr></table>
+    <cell address="D8" rowspan="2" type="text" class="cell">9行目の上に改ページ（8行目の上にはない）</cell>
+    <cell address="A10" rowspan="2" type="text" class="code">&lt;table address="C10" class="break-before-page"&gt;&lt;tr&gt;&lt;td&gt;4ページ目&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4ページ目&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B10" rowspan="2" type="text" class="cell">11-4　&lt;table&gt; に付けると、表の一番上の行の前だけで改ページする</cell>
+    <table address="C10" class="break-before-page"><tr><td>4ページ目</td></tr><tr><td>4ページ目</td></tr></table>
+    <cell address="D10" rowspan="2" type="text" class="cell">10行目の上に改ページ（11行目の上にはない）</cell>
+    <cell address="A12" rowspan="2" type="text" class="code">&lt;table address="C12"&gt;&lt;tr&gt;&lt;td&gt;4ページ目&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="break-before-page"&gt;5ページ目&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="B12" rowspan="2" type="text" class="cell">11-5　&lt;td&gt; に付けると、そのセルの行の前で改ページする</cell>
+    <table address="C12"><tr><td>4ページ目</td></tr><tr><td class="break-before-page">5ページ目</td></tr></table>
+    <cell address="D12" rowspan="2" type="text" class="cell">13行目の上に改ページ</cell>
+  </sheet>
+</component>

@@ -65,7 +65,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">9. 条件付き書式</cell>
-    <cell address="A2" colspan="4" class="wrap">&lt;condition&gt; と condition 属性（条件付き書式）を確かめる。result は book.xml の &lt;head&gt; に、ほかの &lt;condition&gt; はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルの値を変えてみる</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">&lt;condition&gt; と condition 属性（条件付き書式）を確かめる。result は book.xml の &lt;head&gt; に、ほかの &lt;condition&gt; はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルの値を変えてみる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>

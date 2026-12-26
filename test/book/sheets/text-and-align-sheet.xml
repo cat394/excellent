@@ -62,7 +62,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">2. 文字と配置</cell>
-    <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ、文字の飾りとフォント）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）、&lt;span&gt;（文字の一部の書式）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">class 属性（文字と配置、色と大きさ、文字の飾りとフォント）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）、&lt;span&gt;（文字の一部の書式）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
