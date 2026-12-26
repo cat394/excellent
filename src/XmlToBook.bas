@@ -48,6 +48,9 @@ Private m_lastRows As Object
 Private m_rowHeights As Object
 Private m_columnWidths As Object
 
+' 今のシートの、まだExcelに付けていないセルの名前（名前 → Array(セル, タグ)）。シートの最後に、そのシートの名前として付ける
+Private m_names As Object
+
 ' まだExcelに設定していないスタイル: 設定の名前 → (ブロックの "行,列" → Array(値, ブロック))
 Private m_styles As Object
 
@@ -138,6 +141,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Set m_conditionBlocks = CreateObject("Scripting.Dictionary")
         Set m_rowHeights = CreateObject("Scripting.Dictionary")
         Set m_columnWidths = CreateObject("Scripting.Dictionary")
+        Set m_names = CreateObject("Scripting.Dictionary")
 
         ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
@@ -148,6 +152,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Next
         ApplyCells
         ApplyConditions sheet
+        ApplyNames sheet
         ApplySizes sheet
         For Each node In sheetNode.selectNodes("img")
             ProcessNode sheet, node, "img", imageFolder
@@ -365,6 +370,43 @@ Private Sub KeepLarger(sizes As Object, ByVal index As Long, ByVal sizeValue As 
     End If
 End Sub
 
+' セルのname属性を覚える。結合したセルは、値のある左上のセルに付ける
+' 名前はシートごとなので、同じシートで2回目の名前はログに残して付けない（同じ部品を2回置いたことに気付けるように）
+Private Sub KeepName(block As Variant)
+    Dim node As Object
+    Dim nameText As String
+
+    Set node = block(1)
+    nameText = node.getAttribute("name") & ""
+    If nameText = "" Then Exit Sub
+    If m_names.Exists(nameText) Then
+        Common.LogProblem "名前「" & nameText & "」は、このシートですでに付けています。", node.xml
+    Else
+        m_names.Add nameText, Array(block(0).Cells(1, 1), node)
+    End If
+End Sub
+
+' 覚えた名前を、そのシートの名前としてExcelに付ける。上のセルの式から、下のセルの名前を指せるように、シートの最後に付ける
+Private Sub ApplyNames(sheet As Worksheet)
+    Dim nameText As Variant
+    Dim entry As Variant
+
+    For Each nameText In m_names.Keys
+        entry = m_names(nameText)
+        If Not TryAddName(sheet, CStr(nameText), entry(0)) Then
+            Common.LogProblem "Excelの名前として使えません: " & nameText, entry(1).xml
+        End If
+    Next
+End Sub
+
+' 名前を付ける。セルの番地と同じ名前（tax1）や、- を含む名前のように、Excelが受け付けないときはFalseを返す
+Private Function TryAddName(sheet As Worksheet, nameText As String, ByVal cell As Range) As Boolean
+    On Error GoTo Failed
+    sheet.Names.Add Name:=nameText, RefersTo:="='" & Replace(sheet.Name, "'", "''") & "'!" & cell.Address
+    TryAddName = True
+Failed:
+End Function
+
 ' 覚えた行の高さと列の幅を、Excelに設定する
 Private Sub ApplySizes(sheet As Worksheet)
     Dim index As Variant
@@ -574,6 +616,7 @@ Private Sub ReadCell(block As Variant)
     On Error GoTo Failed
 
     Set node = block(1)
+    KeepName block
     Set spans = New Collection
     cellText = ReadCellText(node, spans)
     If spans.Count > 0 Then m_spans.Add Array(block, cellText, spans)
