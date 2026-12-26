@@ -14,7 +14,7 @@
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
-    <var name="--big" value="18pt" />
+    <var name="--big" value="18" />
 
     <class name="brand-head" value="font-bold bg-[--brand-light] text-[--brand]" />
     <class name="cell" value="border wrap align-top" />

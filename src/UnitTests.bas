@@ -35,6 +35,7 @@ Public Sub RunUnitTests()
     TestYaml
     TestColor
     TestFontSize
+    TestSizeText
     TestRule
     TestHighlight
     TestListText
@@ -244,19 +245,28 @@ Private Sub TestFontSize()
     Dim reason As String
 
     m_group = "文字の大きさ"
-    CheckEqual "12pt は 12 ポイント", XmlToBook.ConvertFontSize("[12pt]"), 12
+    CheckEqual "12 は 12 ポイント", XmlToBook.ConvertFontSize("12"), 12
+    CheckEqual "10.5 は 10.5 ポイント", XmlToBook.ConvertFontSize("10.5"), 10.5
 
     On Error Resume Next
-    XmlToBook.ConvertFontSize "[0.5pt]"
+    XmlToBook.ConvertFontSize "0.5"
     reason = Err.Description
     On Error GoTo 0
-    CheckError "0.5pt は小さすぎてエラー", reason, "不正な値です"
+    CheckError "0.5 は小さすぎてエラー", reason, "文字の大きさは1から409までにしてください"
+End Sub
 
-    On Error Resume Next
-    XmlToBook.ConvertFontSize "[bigpt]"
-    reason = Err.Description
-    On Error GoTo 0
-    CheckError "数値でないとエラー", reason, "不正な値です"
+Private Sub TestSizeText()
+    m_group = "大きさのクラス"
+    CheckEqual "text-12 は 12", XmlToBook.ReadSizeText("text-12", "text-"), "12"
+    CheckEqual "h-22.5 は 22.5", XmlToBook.ReadSizeText("h-22.5", "h-"), "22.5"
+    CheckEqual "w-0 は 0", XmlToBook.ReadSizeText("w-0", "w-"), "0"
+    CheckEqual "変数を置き換えた後の h-[45] は 45", XmlToBook.ReadSizeText("h-[45]", "h-"), "45"
+    CheckEqual "単位を書いた text-12pt は数ではない", XmlToBook.ReadSizeText("text-12pt", "text-"), ""
+    CheckEqual "前の書き方の text-[12pt] は数ではない", XmlToBook.ReadSizeText("text-[12pt]", "text-"), ""
+    CheckEqual "色の text-[#C00000] は数ではない", XmlToBook.ReadSizeText("text-[#C00000]", "text-"), ""
+    CheckEqual "マイナスの h--5 は数ではない", XmlToBook.ReadSizeText("h--5", "h-"), ""
+    CheckEqual "数のない h- は数ではない", XmlToBook.ReadSizeText("h-", "h-"), ""
+    CheckEqual "1.2.3 は数ではない", XmlToBook.ReadSizeText("w-1.2.3", "w-"), ""
 End Sub
 
 Private Sub TestRule()

@@ -21,7 +21,7 @@
     <tr class="font-bold bg-[#DDEBF7]"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
     <tr><td>1. default の変数。book に同じ名前がある（--accent）</td><td class="bg-[--accent] text-[#FFFFFF]">背景</td><td>濃い青の背景（book の --accent。default のオレンジは使わない）</td></tr>
     <tr><td>2. default の変数。book に同じ名前がない（--sub）</td><td class="bg-[#FCE4D6]">背景</td><td>薄いオレンジの背景（default の値）</td></tr>
-    <tr><td>3. value の変数。book に同じ名前がある（--line）</td><td class="border-b border-4 border-[#808080]">下線</td><td>灰色の太い下線（コンポーネントの value。book の赤は使わない）</td></tr>
+    <tr><td>3. value の変数。book に同じ名前がある（--line）</td><td class="border-b border-thick border-[#808080]">下線</td><td>灰色の太い下線（コンポーネントの value。book の赤は使わない）</td></tr>
     <tr><td>4. book のクラスの中の、default の変数（accent-text）</td><td class="text-[--accent]">文字</td><td>濃い青の文字（book の --accent）</td></tr>
     <tr><td>5. 中で使ったコンポーネントの default の変数（--accent）</td><td class="bg-[--accent] text-[#FFFFFF]">背景</td><td>濃い青の背景（book の --accent。default の緑は使わない）</td></tr>
   </table>

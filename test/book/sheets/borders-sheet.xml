@@ -79,7 +79,7 @@
       <row address="68" height="29"/>
     </head>
 
-    <cell address="A1" colspan="8" class="font-bold text-[12pt]">3. 罫線</cell>
+    <cell address="A1" colspan="8" class="font-bold text-12">3. 罫線</cell>
     <cell address="A2" colspan="8" class="wrap">class 属性の罫線のクラスを確かめる。D〜F の3×3の範囲に引いた線を、期待する結果と見比べる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
@@ -132,7 +132,7 @@
     <cell address="F19" class="border-r"></cell>
     <cell address="H16" rowspan="5" type="text" class="cell">D17の上、E18の下、D19の左、F19の右にだけ線</cell>
     <cell address="A21" colspan="8" class="section">線の太さ・種類・色</cell>
-    <cell address="A22" rowspan="5" type="text" class="code">&lt;table address="D23" class="border-outer border-2"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="A22" rowspan="5" type="text" class="code">&lt;table address="D23" class="border-outer border-medium"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
     <cell address="B22" rowspan="5" type="text" class="cell">3-4　中くらいの太さ（直前の位置に付く）</cell>
     <table address="C22" class="border-outer">
       <tr><td/><td/><td/><td/><td/></tr>
@@ -141,13 +141,13 @@
       <tr><td/><td/><td/><td/><td/></tr>
       <tr><td/><td/><td/><td/><td/></tr>
     </table>
-    <table address="D23" class="border-outer border-2">
+    <table address="D23" class="border-outer border-medium">
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
     </table>
     <cell address="H22" rowspan="5" type="text" class="cell">中くらいの太さの外枠</cell>
-    <cell address="A27" rowspan="5" type="text" class="code">&lt;table address="D28" class="border-outer border-4"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="A27" rowspan="5" type="text" class="code">&lt;table address="D28" class="border-outer border-thick"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
     <cell address="B27" rowspan="5" type="text" class="cell">3-5　太線</cell>
     <table address="C27" class="border-outer">
       <tr><td/><td/><td/><td/><td/></tr>
@@ -156,7 +156,7 @@
       <tr><td/><td/><td/><td/><td/></tr>
       <tr><td/><td/><td/><td/><td/></tr>
     </table>
-    <table address="D28" class="border-outer border-4">
+    <table address="D28" class="border-outer border-thick">
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
@@ -189,7 +189,7 @@
     </table>
     <cell address="H35" rowspan="5" type="text" class="cell">赤い格子</cell>
     <cell address="A40" colspan="8" class="section">組み合わせ（書いた順に付く）</cell>
-    <cell address="A41" rowspan="5" type="text" class="code">&lt;table address="D42" class="border border-outer border-4"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="A41" rowspan="5" type="text" class="code">&lt;table address="D42" class="border border-outer border-thick"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
     <cell address="B41" rowspan="5" type="text" class="cell">3-8　細い格子を引いてから、外枠を太くする</cell>
     <table address="C41" class="border-outer">
       <tr><td/><td/><td/><td/><td/></tr>
@@ -198,13 +198,13 @@
       <tr><td/><td/><td/><td/><td/></tr>
       <tr><td/><td/><td/><td/><td/></tr>
     </table>
-    <table address="D42" class="border border-outer border-4">
+    <table address="D42" class="border border-outer border-thick">
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
     </table>
     <cell address="H41" rowspan="5" type="text" class="cell">細い格子と、太線の外枠</cell>
-    <cell address="A46" rowspan="5" type="text" class="code">&lt;table address="D47" class="border-outer border-2 border-dashed border-[#2F5597]"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="A46" rowspan="5" type="text" class="code">&lt;table address="D47" class="border-outer border-medium border-dashed border-[#2F5597]"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
     <cell address="B46" rowspan="5" type="text" class="cell">3-9　太さ・種類・色を、同じ位置にまとめて付ける</cell>
     <table address="C46" class="border-outer">
       <tr><td/><td/><td/><td/><td/></tr>
@@ -213,14 +213,14 @@
       <tr><td/><td/><td/><td/><td/></tr>
       <tr><td/><td/><td/><td/><td/></tr>
     </table>
-    <table address="D47" class="border-outer border-2 border-dashed border-[#2F5597]">
+    <table address="D47" class="border-outer border-medium border-dashed border-[#2F5597]">
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
     </table>
     <cell address="H46" rowspan="5" type="text" class="cell">中くらいの太さの、青い破線の外枠</cell>
-    <cell address="A51" colspan="8" class="section">線を消す（border-0）</cell>
-    <cell address="A52" rowspan="5" type="text" class="code">&lt;table address="D53" class="border"&gt;<br/>  &lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td class="border-0"&gt;5&lt;/td&gt;&lt;td&gt;6&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;7&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;9&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="A51" colspan="8" class="section">線を消す（border-none）</cell>
+    <cell address="A52" rowspan="5" type="text" class="code">&lt;table address="D53" class="border"&gt;<br/>  &lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td class="border-none"&gt;5&lt;/td&gt;&lt;td&gt;6&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;7&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;9&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
     <cell address="B52" rowspan="5" type="text" class="cell">3-10　表の格子のうち、1つのセルの線を消す</cell>
     <table address="C52" class="border-outer">
       <tr><td/><td/><td/><td/><td/></tr>
@@ -231,11 +231,11 @@
     </table>
     <table address="D53" class="border">
       <tr><td>1</td><td>2</td><td>3</td></tr>
-      <tr><td>4</td><td class="border-0">5</td><td>6</td></tr>
+      <tr><td>4</td><td class="border-none">5</td><td>6</td></tr>
       <tr><td>7</td><td>8</td><td>9</td></tr>
     </table>
     <cell address="H52" rowspan="5" type="text" class="cell">「5」のセルの4辺だけ線が消える（隣のセルとの境目の線も消える）</cell>
-    <cell address="A57" rowspan="5" type="text" class="code">&lt;table address="D58" class="border border-0 border-b"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="A57" rowspan="5" type="text" class="code">&lt;table address="D58" class="border border-none border-b"&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td/&gt;&lt;td/&gt;&lt;td/&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
     <cell address="B57" rowspan="5" type="text" class="cell">3-11　引いた線を消してから、下にだけ引く</cell>
     <table address="C57" class="border-outer">
       <tr><td/><td/><td/><td/><td/></tr>
@@ -244,14 +244,14 @@
       <tr><td/><td/><td/><td/><td/></tr>
       <tr><td/><td/><td/><td/><td/></tr>
     </table>
-    <table address="D58" class="border border-0 border-b">
+    <table address="D58" class="border border-none border-b">
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
       <tr><td/><td/><td/></tr>
     </table>
     <cell address="H57" rowspan="5" type="text" class="cell">範囲の一番下（60行目の下）にだけ線</cell>
     <cell address="A62" colspan="8" class="section">表 → 行 の順に付く</cell>
-    <cell address="A63" rowspan="6" type="text" class="code">&lt;table address="D64" class="border border-outer border-2"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7] border-b border-2"&gt;&lt;td&gt;品&lt;/td&gt;&lt;td&gt;数&lt;/td&gt;&lt;td&gt;計&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number"&gt;1&lt;/td&gt;&lt;td type="number"&gt;10&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;B&lt;/td&gt;&lt;td type="number"&gt;2&lt;/td&gt;&lt;td type="number"&gt;20&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="font-bold border-t border-double"&gt;&lt;td&gt;計&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td type="formula"&gt;=SUM(F65:F66)&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="A63" rowspan="6" type="text" class="code">&lt;table address="D64" class="border border-outer border-medium"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7] border-b border-medium"&gt;&lt;td&gt;品&lt;/td&gt;&lt;td&gt;数&lt;/td&gt;&lt;td&gt;計&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number"&gt;1&lt;/td&gt;&lt;td type="number"&gt;10&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;B&lt;/td&gt;&lt;td type="number"&gt;2&lt;/td&gt;&lt;td type="number"&gt;20&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="font-bold border-t border-double"&gt;&lt;td&gt;計&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td type="formula"&gt;=SUM(F65:F66)&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
     <cell address="B63" rowspan="6" type="text" class="cell">3-12　見出しの下と、合計の上の線を、行に付ける</cell>
     <table address="C63" class="border-outer">
       <tr><td/><td/><td/><td/><td/></tr>
@@ -261,8 +261,8 @@
       <tr><td/><td/><td/><td/><td/></tr>
       <tr><td/><td/><td/><td/><td/></tr>
     </table>
-    <table address="D64" class="border border-outer border-2">
-      <tr class="font-bold bg-[#DDEBF7] border-b border-2"><td>品</td><td>数</td><td>計</td></tr>
+    <table address="D64" class="border border-outer border-medium">
+      <tr class="font-bold bg-[#DDEBF7] border-b border-medium"><td>品</td><td>数</td><td>計</td></tr>
       <tr><td>A</td><td type="number">1</td><td type="number">10</td></tr>
       <tr><td>B</td><td type="number">2</td><td type="number">20</td></tr>
       <tr class="font-bold border-t border-double"><td>計</td><td></td><td type="formula">=SUM(F65:F66)</td></tr>

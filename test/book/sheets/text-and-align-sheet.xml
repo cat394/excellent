@@ -61,7 +61,7 @@
       <row address="55" height="38"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-[12pt]">2. 文字と配置</cell>
+    <cell address="A1" colspan="4" class="font-bold text-12">2. 文字と配置</cell>
     <cell address="A2" colspan="4" class="wrap">class 属性（文字と配置、色と大きさ、文字の飾りとフォント）、format 属性、&lt;class&gt;（クラスの別名）、&lt;var&gt;（変数）、&lt;span&gt;（文字の一部の書式）を確かめる。&lt;class&gt; と &lt;var&gt; は book.xml の &lt;head&gt; に書いている</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
@@ -110,9 +110,9 @@
     <cell address="B16" type="text" class="cell">2-10　文字の色</cell>
     <cell address="C16" class="text-[#C00000]">文字色</cell>
     <cell address="D16" type="text" class="cell">文字が赤になる</cell>
-    <cell address="A17" type="text" class="code">&lt;cell address="C17" class="text-[18pt]"&gt;大&lt;/cell&gt;</cell>
+    <cell address="A17" type="text" class="code">&lt;cell address="C17" class="text-18"&gt;大&lt;/cell&gt;</cell>
     <cell address="B17" type="text" class="cell">2-11　文字の大きさ（ポイント）</cell>
-    <cell address="C17" class="text-[18pt]">大</cell>
+    <cell address="C17" class="text-18">大</cell>
     <cell address="D17" type="text" class="cell">文字が大きくなる（18ポイント）</cell>
     <cell address="A18" type="text" class="code">&lt;cell address="C18" class="bg-[#FFF2CC] bg-[#DDEBF7]"&gt;背景&lt;/cell&gt;</cell>
     <cell address="B18" type="text" class="cell">2-12　同じ種類のクラスは、後に書いたほうが優先</cell>
@@ -152,7 +152,7 @@
     <cell address="B28" type="text" class="cell">2-20　別名と、元からあるクラスを並べる（status-ng は bg-[#FFC7CE] text-[#9C0006]）</cell>
     <cell address="C28" class="status-ng font-bold">NG</cell>
     <cell address="D28" type="text" class="cell">背景が薄い赤、文字が濃い赤の太字になる</cell>
-    <cell address="A29" colspan="4" class="section">&lt;var&gt;（変数）：--brand は #1F4E79、--brand-light は #DDEBF7、--big は 18pt</cell>
+    <cell address="A29" colspan="4" class="section">&lt;var&gt;（変数）：--brand は #1F4E79、--brand-light は #DDEBF7、--big は 18</cell>
     <cell address="A30" type="text" class="code">&lt;cell address="C30" class="bg-[--brand-light]"&gt;背景&lt;/cell&gt;</cell>
     <cell address="B30" type="text" class="cell">2-21　背景色に変数を使う</cell>
     <cell address="C30" class="bg-[--brand-light]">背景</cell>
@@ -165,9 +165,9 @@
     <cell address="B32" type="text" class="cell">2-23　文字の大きさに変数を使う</cell>
     <cell address="C32" class="text-[--big]">大</cell>
     <cell address="D32" type="text" class="cell">文字が大きくなる（18ポイント）</cell>
-    <cell address="A33" type="text" class="code">&lt;cell address="C33" class="border-b border-4 border-[--brand]"&gt;下線&lt;/cell&gt;</cell>
+    <cell address="A33" type="text" class="code">&lt;cell address="C33" class="border-b border-thick border-[--brand]"&gt;下線&lt;/cell&gt;</cell>
     <cell address="B33" type="text" class="cell">2-24　罫線の色に変数を使う</cell>
-    <cell address="C33" class="border-b border-4 border-[--brand]">下線</cell>
+    <cell address="C33" class="border-b border-thick border-[--brand]">下線</cell>
     <cell address="D33" type="text" class="cell">下に濃い青の太線</cell>
     <cell address="A34" type="text" class="code">&lt;cell address="C34" class="brand-head"&gt;見出し&lt;/cell&gt;</cell>
     <cell address="B34" type="text" class="cell">2-25　別名の中で変数を使う（brand-head は font-bold bg-[--brand-light] text-[--brand]）</cell>
@@ -221,9 +221,9 @@
     <cell address="B49" type="text" class="cell">2-36　文字の一部の色</cell>
     <cell address="C49">締切は<span class="text-[#C00000]">12月25日</span>です</cell>
     <cell address="D49" type="text" class="cell">「12月25日」だけが赤になる</cell>
-    <cell address="A50" type="text" class="code">&lt;cell address="C50"&gt;&lt;span class="font-bold text-[14pt]"&gt;大&lt;/span&gt;小&lt;/cell&gt;</cell>
+    <cell address="A50" type="text" class="code">&lt;cell address="C50"&gt;&lt;span class="font-bold text-14"&gt;大&lt;/span&gt;小&lt;/cell&gt;</cell>
     <cell address="B50" type="text" class="cell">2-37　文字の一部の太字と大きさ</cell>
-    <cell address="C50"><span class="font-bold text-[14pt]">大</span>小</cell>
+    <cell address="C50"><span class="font-bold text-14">大</span>小</cell>
     <cell address="D50" type="text" class="cell">「大」だけが太字で大きくなる（14ポイント）</cell>
     <cell address="A51" type="text" class="code">&lt;cell address="C51"&gt;&lt;span class="italic"&gt;斜体&lt;/span&gt;&lt;span class="underline"&gt;下線&lt;/span&gt;&lt;span class="line-through"&gt;取り消し&lt;/span&gt;&lt;/cell&gt;</cell>
     <cell address="B51" type="text" class="cell">2-38　斜体、下線、取り消し線を続けて書く</cell>
