@@ -605,6 +605,15 @@ Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
         m_cells.Add Array(target, placement(0), startCell.Row + placement(1), startCell.Column + placement(2), placement(3), placement(4))
     Next
     ApplyCells
+
+    ' filter="true" の行から表の一番下の行までに、フィルターを付ける（1つのシートに1つだけなので、最初のものを使う）
+    rowIndex = 0
+    For Each rowNode In rowNodes
+        If rowNode.getAttribute("filter") & "" = "true" And Not sheet.AutoFilterMode Then
+            startCell.Offset(rowIndex, 0).Resize(rowCount - rowIndex, columnCount).AutoFilter
+        End If
+        rowIndex = rowIndex + 1
+    Next
     Exit Sub
 
 Failed:
