@@ -496,6 +496,9 @@ Private Sub TestSpans()
     CheckSpans "classがなければ、文字だけを読む", "a <span>b</span>", "a b"
     CheckSpans "空の<span>", "a<span class=""italic""></span>b", "ab"
     CheckSpans "<span>がないときは、前後の空白を取り除く", " a <br/> b ", "a/b"
+    CheckSpans "文字の後ろの<img>は、文字に入れない", "AAA<img src=""a.png""/>", "AAA"
+    CheckSpans "文字の前の<img>は、文字に入れない", "<img src=""a.png""/>AAA", "AAA"
+    CheckSpans "文字の間の<img>は、文字に入れない", "AAA<img src=""a.png""/>BBB", "AAABBB"
 End Sub
 
 Private Sub CheckSpans(testName As String, content As String, expected As String)
