@@ -1,55 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- book.xml の「日付のリスト」のシート。二重の波かっこはテンプレートとして読まれて文字のまま出せないので、「書き方」の列はない -->
+<!-- book.xml の「日付のリスト」のシート -->
+<!-- 書き方の列の二重の波かっこは、テンプレートとして読まれないように、2つ目の波かっこを span で分けている -->
 <component>
   <head>
     <condition name="period">
-      <highlight formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
       <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
+      <highlight formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
     </condition>
   </head>
-  {{const days = dates('2027/1/29', '2027-02-04')}}
+  {{const days = dates('2027/1/28', '2027-02-09')}}
   <sheet name="15.日付のリスト">
     <head>
-      <column address="A" width="50"/>
-      <column address="B" width="22"/>
-      <column address="C" width="60"/>
+      <column address="A" width="60"/>
+      <column address="B" width="34"/>
+      <column address="C" width="20"/>
+      <column address="D" width="50"/>
     </head>
 
-    <cell address="A1" colspan="3" class="font-bold text-12">15. 日付のリスト</cell>
-    <cell address="A2" colspan="3" class="wrap h-40">dates(開始日, 終了日) で作った日付のリストを確かめる。15-3 からは「15.ガントチャート」のシートで見る</cell>
-    <cell address="A4" class="t-head">確かめること</cell>
-    <cell address="B4" class="t-head">結果</cell>
-    <cell address="C4" class="t-head">期待する結果</cell>
-    <cell address="A5" colspan="3" class="section h-18">dates（日付のリスト）</cell>
-    <cell address="A6" rowspan="4" type="text" class="cell">15-1　dates('2027-01-30', '2027-02-02') を縦に並べる</cell>
-    <table address="B6">
-      {{#each dates('2027-01-30', '2027-02-02') as day}}<tr><td type="date" format="yyyy/m/d">{{ day }}</td></tr>{{/each}}
-    </table>
-    <cell address="C6" rowspan="4" type="text" class="cell">2027/1/30、1/31、2/1、2/2 の4行。両方の日を含み、文字ではなく日付（右寄せ）になる</cell>
-    <cell address="A10" type="text" class="cell">15-2　const で付けた名前から、日数を出す（1/29〜2/4）</cell>
-    <cell address="B10" type="number">{{ days.length }}</cell>
-    <cell address="C10" type="text" class="cell">7</cell>
-    <cell address="A11" type="text" class="cell">15-3　日付を横に並べ、作業の期間に色を付ける</cell>
-    <cell address="B11" type="text" class="cell">15.ガントチャート</cell>
-    <cell address="C11" type="text" class="cell">日付は 29、30、31、1、2、3、4。設計は 30〜1 日、実装は 2〜3 日が青。30 と 31（土日）は、見出しと実装の行が灰色</cell>
-    <cell address="A12" type="text" class="cell">15-4　ブックで日付を直すと、色も変わる</cell>
-    <cell address="B12" type="text" class="cell">15.ガントチャート</cell>
-    <cell address="C12" type="text" class="cell">実装の終了を 2027/2/4 に直すと、4 日も青になる</cell>
+    <cell address="A1" colspan="4" class="font-bold text-12">15. 日付のリスト</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">dates(開始日, 終了日) で作った日付のリストを確かめる。15-3 からは「15.ガントチャート」のシートで見る</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
+    <cell address="A5" colspan="4" class="section h-18">dates（日付のリスト）</cell>
+    <cell address="A6" rowspan="4" type="text" class="code">&lt;table address="C6"&gt;{<span>{</span>#each dates('2027-01-30', '2027-02-02') as day}}&lt;tr&gt;&lt;td type="date" format="yyyy/m/d"&gt;{<span>{</span> day }}&lt;/td&gt;&lt;/tr&gt;{<span>{</span>/each}}&lt;/table&gt;</cell>
+    <cell address="B6" rowspan="4" type="text" class="cell">15-1　開始日から終了日まで、1日ずつ縦に並べる</cell>
+    <table address="C6">{{#each dates('2027-01-30', '2027-02-02') as day}}<tr><td type="date" format="yyyy/m/d">{{ day }}</td></tr>{{/each}}</table>
+    <cell address="D6" rowspan="4" type="text" class="cell">2027/1/30、1/31、2/1、2/2 の4行。両方の日を含み、文字ではなく日付（右寄せ）になる</cell>
+    <cell address="A10" type="text" class="code">{<span>{</span>const days = dates('2027/1/28', '2027-02-09')}}<br/>&lt;cell address="C10" type="number"&gt;{<span>{</span> days.length }}&lt;/cell&gt;</cell>
+    <cell address="B10" type="text" class="cell">15-2　const で名前を付けて、日数を出す</cell>
+    <cell address="C10" type="number">{{ days.length }}</cell>
+    <cell address="D10" type="text" class="cell">13</cell>
+    <cell address="A11" type="text" class="code">{<span>{</span>#each days as day}}&lt;th type="date" format="d" condition="period"&gt;{<span>{</span> day }}&lt;/th&gt;{<span>{</span>/each}}</cell>
+    <cell address="B11" type="text" class="cell">15-3　日付を横に並べる</cell>
+    <cell address="C11" type="text" class="cell">15.ガントチャート</cell>
+    <cell address="D11" type="text" class="cell">28、29、30、31、1 … 9 と、13日分が並ぶ</cell>
+    <cell address="A12" type="text" class="code">{<span>{</span>#each days as day}}&lt;td condition="period"/&gt;{<span>{</span>/each}}<br/>&lt;highlight formula-r1c1="=WEEKDAY(R4C,2)&gt;5" class="bg-[#D9D9D9]" /&gt;<br/>&lt;highlight formula-r1c1="=AND(R4C&gt;=RC2,RC3&gt;=R4C)" class="bg-[#9BC2E6]" /&gt;</cell>
+    <cell address="B12" type="text" class="cell">15-4　作業の期間を青にする。土日は、期間の中でも灰色にする</cell>
+    <cell address="C12" type="text" class="cell">15.ガントチャート</cell>
+    <cell address="D12" type="text" class="cell">設計は 28・29・1・2・3 日、実装は 4・5・8 日が青。30・31・6・7 日（土日）は、見出しも含めて灰色</cell>
+    <cell address="A13" type="text" class="code">&lt;td type="date" format="yyyy/m/d"&gt;2027-02-08&lt;/td&gt;</cell>
+    <cell address="B13" type="text" class="cell">15-5　ブックで日付を直すと、色も変わる</cell>
+    <cell address="C13" type="text" class="cell">15.ガントチャート</cell>
+    <cell address="D13" type="text" class="cell">実装の終了（C6）を 2027/2/9 に直すと、9 日も青になる</cell>
   </sheet>
   <sheet name="15.ガントチャート">
     <cell address="A1" class="font-bold text-12">15. ガントチャート</cell>
-    <cell address="A2">期待する結果は「15.日付のリスト」の 15-3 と 15-4</cell>
+    <cell address="A2">期待する結果は「15.日付のリスト」の 15-3 から 15-5</cell>
     <table address="A4" class="border">
       <tr class="font-bold">
         <th class="w-14">作業</th><th class="w-12">開始</th><th class="w-12">終了</th>
         {{#each days as day}}<th type="date" format="d" class="w-4 text-center" condition="period">{{ day }}</th>{{/each}}
       </tr>
       <tr>
-        <td>設計</td><td type="date" format="yyyy/m/d">2027-01-30</td><td type="date" format="yyyy/m/d">2027-02-01</td>
+        <td>設計</td><td type="date" format="yyyy/m/d">2027-01-28</td><td type="date" format="yyyy/m/d">2027-02-03</td>
         {{#each days as day}}<td condition="period"/>{{/each}}
       </tr>
       <tr>
-        <td>実装</td><td type="date" format="yyyy/m/d">2027-02-02</td><td type="date" format="yyyy/m/d">2027-02-03</td>
+        <td>実装</td><td type="date" format="yyyy/m/d">2027-02-04</td><td type="date" format="yyyy/m/d">2027-02-08</td>
         {{#each days as day}}<td condition="period"/>{{/each}}
       </tr>
     </table>
