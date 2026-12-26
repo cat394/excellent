@@ -15,6 +15,7 @@
     <import name="pagebreak-sheet" src="sheets/pagebreak-sheet.xml" />
     <import name="tab-sheet" src="sheets/tab-sheet.xml" />
     <import name="filter-sheet" src="sheets/filter-sheet.xml" />
+    <import name="image-sheet" src="sheets/image-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -58,4 +59,5 @@
   <pagebreak-sheet />
   <tab-sheet />
   <filter-sheet />
+  <image-sheet />
 </book>
