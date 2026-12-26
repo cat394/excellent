@@ -78,7 +78,7 @@ Private Sub TestCompare()
     CheckRender "!=", "{{#if type != ""total""}}y{{:else}}n{{/if}}", "type: total", "n"
     CheckRender "両方が数字なら、数字として比べる", "{{#if a > 9}}y{{:else}}n{{/if}}", "a: 10", "y"
     CheckRender "大文字と小文字を区別する", "{{#if type == ""total""}}y{{:else}}n{{/if}}", "type: Total", "n"
-    CheckRenderError "= が1つだとエラー", "{{#if n = 1}}y{{/if}}", "n: 1", "「==」と書いて"
+    CheckRenderError "= が1つだとエラー", "{{#if n = 1}}y{{/if}}", "n: 1", "「= 1」の書き方が分かりません"
 End Sub
 
 Private Sub TestLogic()

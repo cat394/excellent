@@ -1907,8 +1907,6 @@ Private Function ParseComparison(data As Object, scope As Object) As Variant
             Select Case sign
                 Case "<", ">"
                     m_position = m_position + 1
-                Case "="
-                    RaiseExpressionError "等しいかどうかは「==」と書いてください。"
                 Case Else
                     ParseComparison = leftValue
                     Exit Function
