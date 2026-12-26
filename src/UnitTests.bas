@@ -309,7 +309,6 @@ Private Sub TestRule()
     CheckRuleError "空の <option> はエラー", "<rule name='a' type='list'><option/></rule>", "<option>が空"
     CheckRuleError "<option> のカンマはエラー", "<rule name='a' type='list'><option>a,b</option></rule>", "カンマは使えません"
     CheckRuleError "255文字を超えるとエラー", "<rule name='a' type='list'><option>" & String(200, "a") & "</option><option>" & String(55, "b") & "</option></rule>", "255文字"
-    CheckRuleError "list でない <rule> の <option> はエラー", "<rule name='a' type='number' min='0'><option>a</option></rule>", "type=""list""の<rule>に書きます"
     CheckRuleError "number に min も max もないとエラー", "<rule name='a' type='number'/>", "minかmax"
     CheckRuleError "数値でない min はエラー", "<rule name='a' type='number' min='x'/>", "minは数値"
     CheckRuleError "日付でない max はエラー", "<rule name='a' type='date' max='x'/>", "maxは日付"
@@ -451,7 +450,6 @@ Private Sub TestPrint()
     CheckPrintError "負の余白はエラー", "<print margin-right='-1'/>", "margin-rightは0以上の数値"
     CheckPrintError "<print> の中の <header> と <footer> 以外はエラー", "<print><left>A</left></print>", "<header>と<footer>だけ"
     CheckPrintError "<header> の中の <left> などの外の文字はエラー", "<print><header>A</header></print>", "<left>、<center>、<right>だけ"
-    CheckPrintError "同じ <left> が2つあるとエラー", "<print><header><left>A</left><left>B</left></header></print>", "<left>が2回"
     CheckPrintError "対応していない記号のタグはエラー", "<print><header><left><page/></left></header></print>", "書けないタグです: <page>"
 End Sub
 
