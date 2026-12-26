@@ -8,11 +8,11 @@
 | 2つ目 | 今までの書き方はそのまま使えて、できることが増えたとき |
 | 3つ目 | 不具合を直しただけのとき |
 
-使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 5.0.0）`）。
+使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 5.1.0）`）。
 
 ---
 
-## [未リリース]
+## [5.1.0] - 2026-12-27
 
 今までの XML は、書き直さずに使えます。
 
@@ -259,6 +259,7 @@
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 
+[5.1.0]: https://github.com/cat394/excellent/releases/tag/v5.1.0
 [5.0.0]: https://github.com/cat394/excellent/releases/tag/v5.0.0
 [4.1.0]: https://github.com/cat394/excellent/releases/tag/v4.1.0
 [4.0.0]: https://github.com/cat394/excellent/releases/tag/v4.0.0
