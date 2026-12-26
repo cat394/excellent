@@ -51,7 +51,7 @@
     <cell address="B5" colspan="6" class="font-bold text-center align-middle text-21 text-[#FFFFFF] bg-[--brand]">御 見 積 書</cell>
 
     <!-- 宛先と、こちらの会社 -->
-    <cell address="B7" colspan="3" class="font-bold text-14 border-b border-2 border-[--brand]">{{ customer }} 御中</cell>
+    <cell address="B7" colspan="3" class="font-bold text-14 border-b border-medium border-[--brand]">{{ customer }} 御中</cell>
     <cell address="B8" colspan="3" class="small">件名：{{ subject }}</cell>
     <cell address="F7" colspan="2" class="font-bold text-right">サンプル商事株式会社</cell>
     <cell address="F8" colspan="2" class="small text-right">東京都千代田区○○1-2-3</cell>

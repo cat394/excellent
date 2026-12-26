@@ -165,9 +165,9 @@
     <cell address="B32" type="text" class="cell">2-23　文字の大きさに変数を使う</cell>
     <cell address="C32" class="text-[--big]">大</cell>
     <cell address="D32" type="text" class="cell">文字が大きくなる（18ポイント）</cell>
-    <cell address="A33" type="text" class="code">&lt;cell address="C33" class="border-b border-4 border-[--brand]"&gt;下線&lt;/cell&gt;</cell>
+    <cell address="A33" type="text" class="code">&lt;cell address="C33" class="border-b border-thick border-[--brand]"&gt;下線&lt;/cell&gt;</cell>
     <cell address="B33" type="text" class="cell">2-24　罫線の色に変数を使う</cell>
-    <cell address="C33" class="border-b border-4 border-[--brand]">下線</cell>
+    <cell address="C33" class="border-b border-thick border-[--brand]">下線</cell>
     <cell address="D33" type="text" class="cell">下に濃い青の太線</cell>
     <cell address="A34" type="text" class="code">&lt;cell address="C34" class="brand-head"&gt;見出し&lt;/cell&gt;</cell>
     <cell address="B34" type="text" class="cell">2-25　別名の中で変数を使う（brand-head は font-bold bg-[--brand-light] text-[--brand]）</cell>

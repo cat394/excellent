@@ -11,7 +11,7 @@
     <cell address="A3" type="date">来週</cell>
     <cell address="A4" colspan="0">1以上でない colspan</cell>
     <cell address="A5" rowspan="2.5">整数でない rowspan</cell>
-    <cell address="A6" class="border-2">位置のない罫線の太さ</cell>
+    <cell address="A6" class="border-medium">位置のない罫線の太さ</cell>
     <cell address="A7" class="bg-[--none]">定義していない変数</cell>
     <cell address="A8" rule="none">定義していないルール</cell>
     <cell address="A9">一部の<span class="bg-[#FFF2CC]">背景色</span></cell>

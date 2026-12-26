@@ -1293,15 +1293,15 @@ Private Sub ApplyClass(block As Variant)
                 StartBorders block, Array(xlEdgeLeft), borderSides, borderStyle, borderWeight, borderColor
             Case className = "border-r"
                 StartBorders block, Array(xlEdgeRight), borderSides, borderStyle, borderWeight, borderColor
-            Case className = "border-0"
+            Case className = "border-none"
                 DrawBorders block, borderSides, borderStyle, borderWeight, borderColor
                 borderSides = Empty
                 ClearBorders block
 
             ' 罫線の太さ・種類・色: 直前に書いた位置の設定を変える
-            Case className = "border-2"
+            Case className = "border-medium"
                 If HasBorderPosition(borderSides, node) Then borderWeight = xlMedium
-            Case className = "border-4"
+            Case className = "border-thick"
                 If HasBorderPosition(borderSides, node) Then borderWeight = xlThick
             Case className = "border-dashed"
                 If HasBorderPosition(borderSides, node) Then borderStyle = xlDash

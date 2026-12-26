@@ -104,12 +104,12 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `h-45` / `w-20` | 行の高さ（ポイント）/ 列の幅（文字数）。`<row height>`・`<column width>` と同じ数です |
 | `border` / `border-outer` | 格子 / 外枠だけ |
 | `border-t` / `-b` / `-l` / `-r` | 上・下・左・右だけ |
-| `border-2` / `border-4` | 中くらい / 太い線 |
+| `border-medium` / `border-thick` | 中くらい / 太い線 |
 | `border-dashed` / `-dotted` / `-double` | 破線・点線・二重線 |
-| `border-[#C00000]` / `border-0` | 線の色 / 線を消す |
+| `border-[#C00000]` / `border-none` | 線の色 / 線を消す |
 
 - 表では「表 → 行 → セル」の順に付け、内側が優先です。
-- 罫線は書いた順に付けます。太さ・種類・色は、直前の位置（`border`、`border-t` など）に付きます。`class="border border-outer border-2"` は、細い格子を引いて外枠だけを太くします。
+- 罫線は書いた順に付けます。太さ・種類・色は、直前の位置（`border`、`border-t` など）に付きます。`class="border border-outer border-medium"` は、細い格子を引いて外枠だけを太くします。
 - 数のクラス（`text-`、`h-`、`w-`）には、単位を書きません。
 - `h-` と `w-` は、セルではなく、そのセルがある行と列に付きます。
   - 結合したセルでは、広がるそれぞれの行・列に付きます。`<table>` に書くと、表の全部の行・列に付きます。
