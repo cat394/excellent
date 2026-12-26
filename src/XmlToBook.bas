@@ -51,6 +51,9 @@ Private m_columnWidths As Object
 ' 今のシートの、まだExcelに付けていないセルの名前（名前 → Array(セル, タグ)）。シートの最後に、そのシートの名前として付ける
 Private m_names As Object
 
+' 今のシートの、改ページを入れる行（行の番号 → True）。シートの最後に入れる
+Private m_pageBreaks As Object
+
 ' まだExcelに設定していないスタイル: 設定の名前 → (ブロックの "行,列" → Array(値, ブロック))
 Private m_styles As Object
 
@@ -142,6 +145,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Set m_rowHeights = CreateObject("Scripting.Dictionary")
         Set m_columnWidths = CreateObject("Scripting.Dictionary")
         Set m_names = CreateObject("Scripting.Dictionary")
+        Set m_pageBreaks = CreateObject("Scripting.Dictionary")
 
         ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
@@ -154,6 +158,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         ApplyConditions sheet
         ApplyNames sheet
         ApplySizes sheet
+        ApplyPageBreaks sheet
         For Each node In sheetNode.selectNodes("img")
             ProcessNode sheet, node, "img", imageFolder
         Next
@@ -416,6 +421,15 @@ Private Sub ApplySizes(sheet As Worksheet)
     Next
     For Each index In m_columnWidths.Keys
         sheet.Columns(index).ColumnWidth = m_columnWidths(index)
+    Next
+End Sub
+
+' 覚えた行の前に、改ページを入れる
+Private Sub ApplyPageBreaks(sheet As Worksheet)
+    Dim index As Variant
+
+    For Each index In m_pageBreaks.Keys
+        sheet.HPageBreaks.Add Before:=sheet.Rows(index)
     Next
 End Sub
 
@@ -1362,6 +1376,9 @@ Private Sub ApplyClass(block As Variant)
                 KeepRowHeight block(0), CDbl(ReadSizeText(CStr(className), "h-"))
             Case ReadSizeText(CStr(className), "w-") <> ""
                 KeepColumnWidth block(0), CDbl(ReadSizeText(CStr(className), "w-"))
+            ' 改ページは、セルや表の一番上の行の前に入れる。1行目の前には入らないので、何もしない
+            Case className = "break-before-page"
+                If block(0).Row > 1 Then m_pageBreaks(block(0).Row) = True
             Case className <> ""
                 Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select

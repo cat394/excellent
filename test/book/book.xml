@@ -12,6 +12,7 @@
     <import name="below-sheet" src="sheets/below-sheet.xml" />
     <import name="condition-sheet" src="sheets/condition-sheet.xml" />
     <import name="names-sheet" src="sheets/names-sheet.xml" />
+    <import name="pagebreak-sheet" src="sheets/pagebreak-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -49,4 +50,5 @@
   <below-sheet />
   <condition-sheet />
   <names-sheet />
+  <pagebreak-sheet />
 </book>
