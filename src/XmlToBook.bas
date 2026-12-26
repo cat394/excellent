@@ -1789,8 +1789,11 @@ End Sub
 ' <highlight>を読み、条件付き書式の条件 Array(種類, 比べ方, 値1, 値2, 文字, 文字の比べ方) を返す。使わないものは空（単体テストからも使う）
 ' match="OK" は等しい、"*OK*" は含む、"OK*" で始まる、"*OK" で終わる。* は前と後ろだけに書ける
 ' min と max は、<rule type="number">と同じく、以上・以下・その間
+' formula-r1c1 は、R1C1形式の式（「数式を使用して、書式設定するセルを決定」）。式は Excel にそのまま渡す
 Public Function ReadHighlight(node As Object) As Variant
     Dim matchValue As Variant
+    Dim formulaValue As Variant
+    Dim kinds As Long
     Dim matchText As String
     Dim minText As String
     Dim maxText As String
@@ -1801,15 +1804,26 @@ Public Function ReadHighlight(node As Object) As Variant
 
     ' match="" も書いたことにするので、属性がないとき（Null）と分ける
     matchValue = node.getAttribute("match")
+    formulaValue = node.getAttribute("formula-r1c1")
     minText = node.getAttribute("min") & ""
     maxText = node.getAttribute("max") & ""
 
-    If Not IsNull(matchValue) And (minText <> "" Or maxText <> "") Then
-        Err.Raise ERROR_INVALID_INPUT, , "<highlight>には、matchか、minとmaxのどちらかだけを書いてください。"
+    kinds = 0
+    If Not IsNull(matchValue) Then kinds = kinds + 1
+    If minText <> "" Or maxText <> "" Then kinds = kinds + 1
+    If Not IsNull(formulaValue) Then kinds = kinds + 1
+    If kinds > 1 Then
+        Err.Raise ERROR_INVALID_INPUT, , "<highlight>には、match、minとmax、formula-r1c1のうち、1つだけを書いてください。"
+    End If
+
+    If Not IsNull(formulaValue) Then
+        If formulaValue = "" Then Err.Raise ERROR_INVALID_INPUT, , "formula-r1c1には式を書いてください。"
+        ReadHighlight = Array(xlExpression, "", CStr(formulaValue), "", "", "")
+        Exit Function
     End If
 
     If IsNull(matchValue) Then
-        If minText = "" And maxText = "" Then Err.Raise ERROR_INVALID_INPUT, , "<highlight>にはmatchかminかmaxを書いてください。"
+        If minText = "" And maxText = "" Then Err.Raise ERROR_INVALID_INPUT, , "<highlight>にはmatchかminかmaxかformula-r1c1を書いてください。"
         If minText <> "" Then minValue = ReadLimit("number", "min", minText)
         If maxText <> "" Then maxValue = ReadLimit("number", "max", maxText)
         If minText = "" Then
@@ -1924,14 +1938,22 @@ End Sub
 
 ' 条件付き書式を1つ、一番下の優先にして付ける。highlightは Array(ReadHighlightの結果, スタイルのCollection, <highlight>のXML)
 ' 「条件を満たす場合は停止」は、Excelの画面で足したときと同じくオフにする（当てはまるものの書式を重ねる）
+' 式の条件は、ExcelをR1C1形式に切り替えてから足す。A1形式で足すと、相対の番地が、選んでいるセルから見た番地として読まれるため
+' Excelが式を受け付けないときは、Excelのエラーの文ではなく、その式をログに残す
 Private Sub AddFormatCondition(target As Range, highlight As Variant)
     Dim settings As Variant
     Dim added As Object
     Dim entry As Variant
+    Dim previousStyle As Long
 
+    previousStyle = Application.ReferenceStyle
     On Error GoTo Failed
     settings = highlight(0)
-    If settings(0) = xlTextString Then
+    If settings(0) = xlExpression Then
+        Application.ReferenceStyle = xlR1C1
+        Set added = target.FormatConditions.Add(Type:=xlExpression, Formula1:=settings(2))
+        Application.ReferenceStyle = previousStyle
+    ElseIf settings(0) = xlTextString Then
         Set added = target.FormatConditions.Add(Type:=xlTextString, String:=settings(4), TextOperator:=settings(5))
     ElseIf settings(3) = "" Then
         Set added = target.FormatConditions.Add(Type:=xlCellValue, Operator:=settings(1), Formula1:=settings(2))
@@ -1961,6 +1983,13 @@ Private Sub AddFormatCondition(target As Range, highlight As Variant)
     Exit Sub
 
 Failed:
+    Application.ReferenceStyle = previousStyle
+    If IsArray(settings) Then
+        If settings(0) = xlExpression And added Is Nothing Then
+            Common.LogProblem "Excelが受け付けない式です: " & settings(2), CStr(highlight(2))
+            Exit Sub
+        End If
+    End If
     Common.LogProblem Err.Description, CStr(highlight(2))
 End Sub
 

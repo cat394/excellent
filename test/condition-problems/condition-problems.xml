@@ -15,6 +15,9 @@
       <highlight match="NG" />
     </condition>
     <condition name="empty" />
+    <condition name="bad-formula">
+      <highlight formula-r1c1="=SUM(" class="font-bold" />
+    </condition>
     <condition name="wrong">
       <option>OK</option>
       <highlight match="OK" min="0" />
@@ -23,6 +26,8 @@
       <highlight match="A*B" />
       <highlight min="x" />
       <highlight min="10" max="1" />
+      <highlight match="OK" formula-r1c1="=TRUE" />
+      <highlight formula-r1c1="" />
       <highlight match="OK" class="text-12 font-[Meiryo] wrap bg-[red]" />
       <highlight match="OK" class="bg-[--none]" />
     </condition>
@@ -30,5 +35,6 @@
   <sheet name="確認">
     <cell address="A1">このシートは、ログだけを確かめる</cell>
     <cell address="A2" condition="none">定義していない名前</cell>
+    <cell address="A3" condition="bad-formula">Excelが受け付けない式</cell>
   </sheet>
 </book>

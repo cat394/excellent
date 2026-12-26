@@ -320,8 +320,12 @@ Private Sub TestHighlight()
     CheckEqual "min だけで、それ以上", JoinHighlightText("<highlight min='0.9'/>"), xlCellValue & "|" & xlGreaterEqual & "|0.9|||"
     CheckEqual "max だけで、それ以下", JoinHighlightText("<highlight max='20'/>"), xlCellValue & "|" & xlLessEqual & "|20|||"
     CheckEqual "min と max で、その間", JoinHighlightText("<highlight min='0' max='100'/>"), xlCellValue & "|" & xlBetween & "|0|100||"
+    CheckEqual "formula-r1c1 は、式をそのまま渡す", JoinHighlightText("<highlight formula-r1c1='=TODAY()&gt;RC'/>"), xlExpression & "||=TODAY()>RC|||"
 
-    CheckHighlightError "match と min を一緒に書くとエラー", "<highlight match='OK' min='0'/>", "どちらかだけ"
+    CheckHighlightError "match と min を一緒に書くとエラー", "<highlight match='OK' min='0'/>", "1つだけ"
+    CheckHighlightError "match と formula-r1c1 を一緒に書くとエラー", "<highlight match='OK' formula-r1c1='=TRUE'/>", "1つだけ"
+    CheckHighlightError "max と formula-r1c1 を一緒に書くとエラー", "<highlight max='1' formula-r1c1='=TRUE'/>", "1つだけ"
+    CheckHighlightError "空の formula-r1c1 はエラー", "<highlight formula-r1c1=''/>", "式を書いて"
     CheckHighlightError "条件がないとエラー", "<highlight class='font-bold'/>", "matchかminかmax"
     CheckHighlightError "空の match はエラー", "<highlight match=''/>", "比べる文字を書いて"
     CheckHighlightError "* だけの match はエラー", "<highlight match='*'/>", "比べる文字を書いて"

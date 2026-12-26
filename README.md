@@ -220,7 +220,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 `{{#if}}` で付けた色は、ブックを作ったときに決まります。条件付き書式は、ブックで値を変えると色も変わります。
 
-`<highlight>` には、`match` か、`min` と `max` のどちらかを書きます。
+`<highlight>` には、`match`、`min` と `max`、`formula-r1c1` のうち、1つを書きます。
 
 | 書き方 | 色が変わるとき | Excel の設定 |
 |---|---|---|
@@ -231,8 +231,25 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `min="80"` | 80 以上 | セルの値 ＝ 次の値以上 |
 | `max="20"` | 20 以下 | セルの値 ＝ 次の値以下 |
 | `min="0" max="100"` | 0 から 100 の間（0 と 100 を含む） | セルの値 ＝ 次の値の間 |
+| `formula-r1c1="=TODAY()>RC"` | 式が TRUE になる | 数式を使用して、書式設定するセルを決定 |
 
 - `*` は、前と後ろだけに書けます（`A*B` は書けません）。
+- `formula-r1c1` の式は、セルの `type="formula-r1c1"` と同じ R1C1 形式で書き、そのまま Excel に渡します。`RC` は色を付けるセル自身、`RC4` は同じ行の4列目（D列）、`R4C` は4行目の同じ列です。同じ `condition` を付けたセルは、それぞれ自分のセルから見て式を計算します。
+
+  ```xml
+  <!-- 期限（D列）を過ぎて、状態（E列）が完了でない行を、行ごと赤くする。行の全部のセルに condition="overdue" を付ける -->
+  <condition name="overdue">
+    <highlight formula-r1c1='=AND(TODAY()>RC4,NOT(RC5="完了"))' class="error" />
+  </condition>
+  <!-- ガントチャート: 4行目の日付が、開始日（B列）から終了日（C列）の間なら塗る -->
+  <condition name="period">
+    <highlight formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
+  </condition>
+  ```
+
+- XML の属性には `<` を書けません。比べる向きを変えて `>` で書いてください（`RC4<TODAY()` は `TODAY()>RC4`、`RC5<>"完了"` は `NOT(RC5="完了")`）。式に `"` を書くときは、属性を `'` で囲むか、`&quot;` と書きます。
+- A1 形式（`=$D5<TODAY()`）は書けません。A1 形式の番地は、条件を付けた範囲の左上から見た番地になり、excellent がまとめた範囲の左上はテンプレートからは分からないためです。
+- Excel が受け付けない式（`=SUM(` など）は、条件を付けずに「Excelが受け付けない式です」とログに残します。
 - `match` に数だけを書くと、数として比べます（`match="100"` は、数値の 100 のセル）。`1,000` のように数以外の文字を含むときは、文字として比べます。
 - 大文字と小文字は区別しません（`match="OK"` は `ok` にも当たります。Excel の決まりです）。
 - `class` で使えるのは、Excel の条件付き書式で変えられるものだけです: `bg-[…]`、`text-[#…]`（文字の色）、`font-bold`、`italic`、`underline`、`line-through`、`font-normal`、`not-italic`、`no-underline`。`<class>` の別名と `[--名前]` の変数も使えます。
