@@ -538,10 +538,7 @@ Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
 
     Set rowNodes = tableNode.selectNodes("tr")
     rowCount = rowNodes.Length
-    If rowCount = 0 Then
-        Common.LogProblem "<tr>がない表です。", tableNode.xml
-        Exit Sub
-    End If
+    If rowCount = 0 Then Exit Sub
 
     ' 各セルを置く場所を決める。上の行から rowspan で伸びてきたセルは飛ばす
     Set occupied = CreateObject("Scripting.Dictionary")
@@ -579,17 +576,9 @@ Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
         rowIndex = rowIndex + 1
     Next
 
-    If columnCount = 0 Then
-        Common.LogProblem "<th>か<td>がない表です。", tableNode.xml
-        Exit Sub
-    End If
+    If columnCount = 0 Then Exit Sub
 
     Set startCell = ReadBlockAddress(sheet, tableNode, columnCount)
-    If startCell.Row + rowCount - 1 > startCell.Worksheet.Rows.Count _
-       Or startCell.Column + columnCount - 1 > startCell.Worksheet.Columns.Count Then
-        Common.LogProblem "表がシートの端を越えます。", tableNode.xml
-        Exit Sub
-    End If
 
     ' ここから先のエラーは、記録して次のセルへ進む
     On Error GoTo Failed
@@ -1053,10 +1042,7 @@ Public Function ReadPrint(node As Object, sheet As Worksheet) As Object
                         Err.Raise ERROR_INVALID_INPUT, , "<" & sectionNode.nodeName & ">の中には<left>、<center>、<right>だけを書けます。"
                     End If
                     key = StrConv(partNode.nodeName, vbProperCase) & StrConv(sectionNode.nodeName, vbProperCase)
-                    If settings.Exists(key) Then
-                        Err.Raise ERROR_INVALID_INPUT, , "<" & sectionNode.nodeName & ">の<" & partNode.nodeName & ">が2回あります。"
-                    End If
-                    settings.Add key, ReadHeaderText(partNode)
+                    If Not settings.Exists(key) Then settings.Add key, ReadHeaderText(partNode)
                 End If
             Next
         End If
@@ -1233,9 +1219,8 @@ Private Sub ApplySpans()
     For Each entry In m_spans
         Set cell = entry(0)(0).Cells(1, 1)
         Set spans = entry(2)
-        If Not HasPlainText(cell, CStr(entry(1))) Then
-            Common.LogProblem "文字のセルではないため、<span>の書式は付けられません。", entry(0)(1).xml
-        Else
+        ' 数字や日付のセルには付けない
+        If HasPlainText(cell, CStr(entry(1))) Then
             ' 入れ子のときに内側を優先するため、外側から設定する
             For index = spans.Count To 1 Step -1
                 ApplySpan cell, spans(index)(0), CLng(spans(index)(1)), CLng(spans(index)(2))
@@ -1652,8 +1637,6 @@ Private Sub LoadRule(node As Object)
     ruleName = node.getAttribute("name") & ""
     If ruleName = "" Then
         Common.LogProblem "<rule>にはnameを書いてください。", node.xml
-    ElseIf InStr(ruleName, " ") > 0 Then
-        Common.LogProblem "<rule>のnameにスペースは使えません: " & ruleName, node.xml
     ElseIf m_rules.Exists(ruleName) Then
         Common.LogProblem "<rule>の「" & ruleName & "」が2回定義されています。後の定義は使いません。", node.xml
     Else
@@ -1702,16 +1685,8 @@ Public Function ReadRule(node As Object) As Variant
     minText = node.getAttribute("min") & ""
     maxText = node.getAttribute("max") & ""
 
-    If node.selectNodes("*[not(self::option)]").Length > 0 Then
-        Err.Raise ERROR_INVALID_INPUT, , "<rule>の中には<option>だけを書けます。"
-    End If
-    If ruleType <> "list" And node.selectNodes("option").Length > 0 Then
-        Err.Raise ERROR_INVALID_INPUT, , "<option>はtype=""list""の<rule>に書きます。"
-    End If
-
     Select Case ruleType
         Case "list"
-            If minText <> "" Or maxText <> "" Then Err.Raise ERROR_INVALID_INPUT, , "type=""list""の<rule>にはminとmaxを書けません。"
             ' Excelの「元の値」と同じく、カンマでつないで渡す
             For Each optionNode In node.selectNodes("option")
                 optionText = optionNode.Text
@@ -1791,23 +1766,15 @@ Private Sub LoadCondition(node As Object)
     If conditionName = "" Then
         Common.LogProblem "<condition>にはnameを書いてください。", node.xml
         Exit Sub
-    ElseIf InStr(conditionName, " ") > 0 Then
-        Common.LogProblem "<condition>のnameにスペースは使えません: " & conditionName, node.xml
-        Exit Sub
     ElseIf m_conditions.Exists(conditionName) Then
         Common.LogProblem "<condition>の「" & conditionName & "」が2回定義されています。後の定義は使いません。", node.xml
         Exit Sub
     End If
 
     Set highlights = New Collection
-    For Each childNode In node.selectNodes("*")
-        If childNode.nodeName = "highlight" Then
-            AddHighlight highlights, childNode
-        Else
-            Common.LogProblem "<condition>の中には<highlight>だけを書けます。", childNode.xml
-        End If
+    For Each childNode In node.selectNodes("highlight")
+        AddHighlight highlights, childNode
     Next
-    If node.selectNodes("highlight").Length = 0 Then Common.LogProblem "<condition>には<highlight>を書いてください。", node.xml
     m_conditions.Add conditionName, highlights
 End Sub
 
@@ -1831,7 +1798,6 @@ End Sub
 Public Function ReadHighlight(node As Object) As Variant
     Dim matchValue As Variant
     Dim formulaValue As Variant
-    Dim kinds As Long
     Dim matchText As String
     Dim minText As String
     Dim maxText As String
@@ -1846,14 +1812,7 @@ Public Function ReadHighlight(node As Object) As Variant
     minText = node.getAttribute("min") & ""
     maxText = node.getAttribute("max") & ""
 
-    kinds = 0
-    If Not IsNull(matchValue) Then kinds = kinds + 1
-    If minText <> "" Or maxText <> "" Then kinds = kinds + 1
-    If Not IsNull(formulaValue) Then kinds = kinds + 1
-    If kinds > 1 Then
-        Err.Raise ERROR_INVALID_INPUT, , "<highlight>には、match、minとmax、formula-r1c1のうち、1つだけを書いてください。"
-    End If
-
+    ' 2つ以上書いたときは、formula-r1c1、match、minとmax の順に、先にあるものを使う
     If Not IsNull(formulaValue) Then
         If formulaValue = "" Then Err.Raise ERROR_INVALID_INPUT, , "formula-r1c1には式を書いてください。"
         ReadHighlight = Array(xlExpression, "", CStr(formulaValue), "", "", "")

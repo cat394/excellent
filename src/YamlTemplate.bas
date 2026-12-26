@@ -59,7 +59,11 @@ Private Const TOKEN_CONST As Long = 7     ' {{const 名前 = 式}}
 Private Const TOKEN_SLOT As Long = 8      ' <slot />
 
 ' コンポーネントのタグのトークンで、タグと中身を分ける文字（<名前-名前 … />・この文字・中身）
-Private Const SLOT_SEPARATOR As Long = &HE002
+' XmlToBookのスペースの目印（&HE002）と同じ文字にしない
+Private Const SLOT_SEPARATOR As Long = &HE003
+' 取っておいた出力の目印（OUTPUT_START・番号・OUTPUT_END）
+Private Const OUTPUT_START As Long = &HE000
+Private Const OUTPUT_END As Long = &HE001
 
 ' 埋め込み中のファイルの<import>（コンポーネントの名前 → ファイルのパス）
 Private m_imports As Object
@@ -316,6 +320,12 @@ End Function
 ' 一番上のテンプレート(<book>)に値を埋め込む
 ' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
 Private Function RenderTemplateFile(path As String, data As Object, valuesFolder As String) As String
+    ResetState
+    RenderTemplateFile = AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder))
+End Function
+
+' 埋め込みを始める前に、前の埋め込みで覚えたものを消す
+Private Sub ResetState()
     Set m_renderingPaths = NewDictionary()
     Set m_imports = NewDictionary()
     Set m_bookClasses = NewDictionary()
@@ -329,8 +339,8 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
     m_ruleScopeCount = 0
-    RenderTemplateFile = AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder))
-End Function
+    m_renderingFolder = ""
+End Sub
 
 ' コンポーネントの<rule>と<condition>を、<book>のすぐ後ろに<head>として足す（XmlToBookは<book>の<head>のものを読むため）
 ' <book>が見つからないときは足さない（XmlToBookが、最上位のタグが<book>でないことを知らせる）
@@ -638,7 +648,7 @@ Private Function ApplyScope(text As String, classes As Object, variables As Obje
     ApplyScope = RestoreOutputs(JoinParts(parts, partCount), outputs)
 End Function
 
-' 目印（ChrW(&HE000) & 番号 & ChrW(&HE001)）を、取っておいた出力に戻す
+' 目印（OUTPUT_START・番号・OUTPUT_END）を、取っておいた出力に戻す
 ' 目印ごとにReplaceすると出力全体を何度も探すので、目印の始まりで1回だけ区切り、かけらを順につなぎ直す
 Private Function RestoreOutputs(text As String, outputs As Collection) As String
     Dim outputTexts() As String
@@ -662,12 +672,12 @@ Private Function RestoreOutputs(text As String, outputs As Collection) As String
         index = index + 1
     Next
 
-    ' 区切った2つ目からのかけらは、必ず「番号」「ChrW(&HE001)」「次の目印までの文字」になる
-    pieces = Split(text, ChrW(&HE000))
+    ' 区切った2つ目からのかけらは、必ず「番号」「OUTPUT_END」「次の目印までの文字」になる
+    pieces = Split(text, ChrW(OUTPUT_START))
     ReDim parts(UBound(pieces) * 2)
     AddPart parts, partCount, CStr(pieces(0))
     For index = 1 To UBound(pieces)
-        closePosition = InStr(pieces(index), ChrW(&HE001))
+        closePosition = InStr(pieces(index), ChrW(OUTPUT_END))
         AddPart parts, partCount, outputTexts(CLng(Left(pieces(index), closePosition - 1)))
         AddPart parts, partCount, Mid(pieces(index), closePosition + 1)
     Next
@@ -1170,19 +1180,7 @@ End Function
 ' ファイルは使わないので、<head>の<param>、<import>、<class>、<var>は読まない。コメントは取り除く
 ' 書き方の誤りはエラーにし、値がないなどの問題はログに残す（ファイルから埋め込むときと同じ）
 Public Function RenderText(template As String, yamlText As String) As String
-    Set m_renderingPaths = NewDictionary()
-    Set m_imports = NewDictionary()
-    Set m_bookClasses = NewDictionary()
-    Set m_bookVariables = NewDictionary()
-    Set m_scopedDefinitions = NewDictionary()
-    Set m_componentFiles = NewDictionary()
-    Set m_componentTags = NewDictionary()
-    Set m_componentOutputs = Nothing
-    m_fileScope = Empty
-    m_slotText = ""
-    ReDim m_componentRules(15)
-    m_componentRuleCount = 0
-    m_renderingFolder = ""
+    ResetState
     RenderText = Render(RemoveComments(template), ParseYaml(yamlText))
 End Function
 
@@ -1407,6 +1405,17 @@ End Function
 
 ' 文字を配列に足していく。& で何度もつなぐと、つなぐたびに全体を作り直して遅くなるため
 ' parts は ReDim parts(15) のように、先に大きさを決めておく
+' 中で使ったコンポーネントの結果と<slot />の中身を足す
+' 今のファイルにスコープのクラスがあるときは、それを付けないように目印に置き換えておく（ApplyScopeで戻す）
+Private Sub AddOutput(parts() As String, partCount As Long, text As String)
+    If m_componentOutputs Is Nothing Then
+        AddPart parts, partCount, text
+    Else
+        m_componentOutputs.Add text
+        AddPart parts, partCount, ChrW(OUTPUT_START) & m_componentOutputs.Count & ChrW(OUTPUT_END)
+    End If
+End Sub
+
 Private Sub AddPart(parts() As String, partCount As Long, ByVal text As String)
     If partCount > UBound(parts) Then ReDim Preserve parts(partCount * 2)
     parts(partCount) = text
@@ -1424,7 +1433,6 @@ End Function
 Private Function RenderRange(kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
     Dim parts() As String
     Dim partCount As Long
-    Dim componentText As String
     Dim position As Long
     Dim elsePosition As Long
     Dim endPosition As Long
@@ -1460,24 +1468,11 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
                 position = endPosition + 1
 
             Case TOKEN_COMPONENT
-                componentText = RenderComponent(texts(position), data, scope)
-                If m_componentOutputs Is Nothing Then
-                    AddPart parts, partCount, componentText
-                Else
-                    ' スコープのクラスを付けないように、目印に置き換えておく（ApplyScopeで戻す）
-                    m_componentOutputs.Add componentText
-                    AddPart parts, partCount, ChrW(&HE000) & m_componentOutputs.Count & ChrW(&HE001)
-                End If
+                AddOutput parts, partCount, RenderComponent(texts(position), data, scope)
                 position = position + 1
 
             Case TOKEN_SLOT
-                If m_componentOutputs Is Nothing Then
-                    AddPart parts, partCount, m_slotText
-                Else
-                    ' 中身には、このコンポーネントのクラスを付けないように、目印に置き換えておく
-                    m_componentOutputs.Add m_slotText
-                    AddPart parts, partCount, ChrW(&HE000) & m_componentOutputs.Count & ChrW(&HE001)
-                End If
+                AddOutput parts, partCount, m_slotText
                 position = position + 1
 
             Case TOKEN_ELSE
@@ -1871,27 +1866,17 @@ Private Function ParseAnd(data As Object, scope As Object) As Variant
     ParseAnd = result
 End Function
 
-' 今の位置に and / or があれば読み進めて True を返す。JS や Excel の書き方は、正しい書き方を案内する
+' 今の位置に and / or があれば読み進めて True を返す
 Private Function ReadLogicalWord(word As String) As Boolean
     Dim nextCharacter As String
 
     SkipSpaces
-    Select Case Mid(m_expression, m_position, 2)
-        Case "&&"
-            RaiseExpressionError "「かつ」は「and」と書いてください。"
-        Case "||"
-            RaiseExpressionError "「または」は「or」と書いてください。"
-    End Select
-
     nextCharacter = Mid(m_expression, m_position + Len(word), 1)
     If nextCharacter <> "" And IsNameCharacter(nextCharacter) Then Exit Function
-    Select Case Mid(m_expression, m_position, Len(word))
-        Case word
-            m_position = m_position + Len(word)
-            ReadLogicalWord = True
-        Case UCase(word), StrConv(word, vbProperCase)
-            RaiseExpressionError "「" & Mid(m_expression, m_position, Len(word)) & "」は小文字の「" & word & "」と書いてください。"
-    End Select
+    If Mid(m_expression, m_position, Len(word)) = word Then
+        m_position = m_position + Len(word)
+        ReadLogicalWord = True
+    End If
 End Function
 
 ' and / or で使う、成り立つかどうか。{{#if 名前}} と同じく、空・false は成り立たない
@@ -1922,8 +1907,6 @@ Private Function ParseComparison(data As Object, scope As Object) As Variant
             Select Case sign
                 Case "<", ">"
                     m_position = m_position + 1
-                Case "="
-                    RaiseExpressionError "等しいかどうかは「==」と書いてください。"
                 Case Else
                     ParseComparison = leftValue
                     Exit Function

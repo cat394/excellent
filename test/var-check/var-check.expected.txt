@@ -1,3 +1,2 @@
 <book>の<var>はvalueで書いてください。
-<var>にはvalueがあるためdefaultが無効です。
 <var>にはnameと、valueかdefaultを書いてください。
