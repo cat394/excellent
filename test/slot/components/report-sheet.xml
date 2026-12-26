@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 会社で共通のシートの形。本文は <slot /> に入る。note は、中身には付かない -->
+<component>
+  <head>
+    <param name="title" />
+    <class name="note" value="font-bold" />
+  </head>
+  <sheet name="{{ title }}">
+    <head>
+      <column address="A" width="30"/>
+      <column address="B" width="20"/>
+      <column address="C" width="60"/>
+    </head>
+    <cell address="A1" class="note">{{ title }}（report-sheet が書いたタイトル。太字）</cell>
+    <slot />
+  </sheet>
+</component>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 受け取った中身を、そのまま task-rows の中身に渡す -->
+<component>
+  <head>
+    <import name="task-rows" src="task-rows.xml" />
+  </head>
+  <task-rows>
+    <tr><td>2段の slot の枠</td><td>枠</td><td>framed-rows が書いた行</td></tr>
+    <slot />
+  </task-rows>
+</component>

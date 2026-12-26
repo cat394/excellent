@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 表の枠。中身の <tr> は <slot /> に入る。note は、中身には付かない -->
+<component>
+  <head>
+    <class name="note" value="bg-[#FFEB9C]" />
+  </head>
+  <table address="A+2" class="border">
+    <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+    <slot />
+  </table>
+</component>

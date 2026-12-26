@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの中で、別のコンポーネントに中身を渡す。中身には、この red-card の note を使う -->
+<component>
+  <head>
+    <import name="task-rows" src="task-rows.xml" />
+    <class name="note" value="text-[#C00000]" />
+  </head>
+  <task-rows>
+    <tr><td>コンポーネントの中で書いた中身</td><td class="note">赤</td><td>赤い文字（中身を書いた red-card の note）</td></tr>
+  </task-rows>
+</component>
