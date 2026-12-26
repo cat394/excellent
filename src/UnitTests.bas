@@ -189,7 +189,7 @@ Private Sub TestText()
     CheckRenderError "対応していない : はエラー", "{{:elseif v}}", "v: 1", "対応していない書き方"
     CheckRenderError "コンポーネントのタグを閉じないとエラー", "<my-tag>中身", "", "を閉じる</my-tag>がありません"
     CheckRenderError "中の同じタグを飛ばして、閉じるタグを探す", "<my-tag><my-tag>x</my-tag>", "", "を閉じる</my-tag>がありません"
-    CheckRenderError "<book> の <slot /> はエラー", "<a><slot /></a>", "", "コンポーネントの中にだけ"
+    CheckRender "<book> の <slot /> には何も出さない", "<a><slot /></a>", "", "<a></a>"
     CheckRenderError "<slot> の中に書くとエラー", "<slot>x</slot>", "", "<slot />の形で書いてください"
     CheckEqual "<br/> は XML として読める", CanParse("<a>x<br/>y</a>"), True
     CheckEqual "<br></br> も XML として読める", CanParse("<a>x<br></br>y</a>"), True

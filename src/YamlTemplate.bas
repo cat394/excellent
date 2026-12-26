@@ -83,8 +83,6 @@ Private m_componentOutputs As Collection
 Private m_fileScope As Variant
 ' 埋め込み中のコンポーネントの<slot />に入れる中身（値とクラスを置き換えたもの）
 Private m_slotText As String
-' コンポーネントを埋め込んでいるとき True（<book>に<slot />を書いたことを知らせるため）
-Private m_insideComponent As Boolean
 ' 埋め込み中のファイルのフォルダー（末尾は\）。コンポーネントの属性に書いたパスの基準にする
 Private m_renderingFolder As String
 ' コンポーネントの<head>の<rule>と<condition>（値を埋め込み、名前を「名前@番号」にしたもの）。最後に<book>の<head>に足す
@@ -327,7 +325,6 @@ Private Function RenderTemplateFile(path As String, data As Object, valuesFolder
     Set m_componentOutputs = Nothing
     m_fileScope = Empty
     m_slotText = ""
-    m_insideComponent = False
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
     m_ruleScopeCount = 0
@@ -380,10 +377,6 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Next
     ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
     text = TrimWhiteSpace(RemoveComments(text))
-    ' XMLから書き出すので、<slot />は必ず <slot/> になる
-    If Len(text) - Len(Replace(text, "<slot/>", "")) > Len("<slot/>") Then
-        Err.Raise ERROR_TEMPLATE, , "<slot />は、1つのコンポーネントに1つだけ書けます。"
-    End If
 
     Set ruleNames = New Collection
     For Each node In xml.selectNodes(SCOPED_NAME_PATH)
@@ -762,7 +755,6 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     Dim separatorPosition As Long
     Dim slotText As String
     Dim savedSlot As String
-    Dim savedInside As Boolean
     Dim componentPath As String
 
     ' 中身を書いたタグは「タグ・区切りの文字・中身」になっている
@@ -812,12 +804,9 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     ' 属性に書いたパスは、このタグを書いたファイルが基準
     componentPath = m_imports(componentName)
     savedSlot = m_slotText
-    savedInside = m_insideComponent
     m_slotText = slotText
-    m_insideComponent = True
     RenderComponent = RenderFile(componentPath, values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
     m_slotText = savedSlot
-    m_insideComponent = savedInside
 End Function
 
 ' コンポーネントのタグの中身に、このタグを書いたファイルの値とクラスを埋め込む
@@ -1190,7 +1179,6 @@ Public Function RenderText(template As String, yamlText As String) As String
     Set m_componentOutputs = Nothing
     m_fileScope = Empty
     m_slotText = ""
-    m_insideComponent = False
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
     m_renderingFolder = ""
@@ -1482,7 +1470,6 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
                 position = position + 1
 
             Case TOKEN_SLOT
-                If Not m_insideComponent Then Err.Raise ERROR_TEMPLATE, , "<slot />は、コンポーネントの中にだけ書けます。"
                 If m_componentOutputs Is Nothing Then
                     AddPart parts, partCount, m_slotText
                 Else
