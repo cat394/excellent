@@ -121,6 +121,52 @@ items:
 {{/each}}
 ```
 
+### 日付を並べる `dates(開始日, 終了日)` {#dates}
+
+`dates` は、開始日から終了日までの日付を、1日ずつ並べたリストを作る関数です。両方の日を含みます。
+
+```yaml
+start: 2027-01-01
+end: 2027-01-31
+```
+
+```xml
+<!-- 当番表: 1日を1行にする -->
+<table address="A3">
+  <tr><th>日付</th><th>担当</th></tr>
+  {{#each dates(start, end) as day}}
+  <tr><td type="date" format="m/d">{{ day }}</td><td></td></tr>
+  {{/each}}
+</table>
+```
+
+同じ日付を何度も使うときは、[`{{const}}`](#const) で名前を付けます。ガントチャートの期間の色は、[条件付き書式](/xml/condition)の `period` で付けられます。
+
+```xml
+{{const days = dates(start, end)}}
+<table address="A4">
+  <tr>
+    <th>作業</th><th>開始</th><th>終了</th>
+    {{#each days as day}}<th type="date" format="d" class="w-4">{{ day }}</th>{{/each}}
+  </tr>
+  {{#each tasks as task}}
+  <tr>
+    <td>{{ task.name }}</td><td type="date">{{ task.start }}</td><td type="date">{{ task.end }}</td>
+    {{#each days as day}}<td condition="period"/>{{/each}}
+  </tr>
+  {{/each}}
+</table>
+```
+
+- 日付は `2027-01-01` の形になります。セルには `type="date"` を付け、見た目は `format` で決めます。日数は `{{ days.length }}` です。
+- 日付には、YAML の名前か、`'2027-01-01'` のように引用符で囲んだ日付を書きます。
+- 書けるのは `{{#each}}` と `{{const}}` です。`dates(start, end).length` のように、ほかの式とは混ぜられません。
+- 終了日が開始日より前なら、何も出しません。日付として読めないときも何も出さず、ログに残します。
+- 名前のすぐ後ろに `(` があれば関数です。YAML に `dates` という値があっても、ぶつかりません。
+
+> [!WARNING]
+> 式の中では、日付を文字として比べます。`2027/1/9` と `2027-01-10` のように書き方が違うと、正しく比べられません。日付で色を変えるときは、条件付き書式を使います。
+
 ## 切り替える `{{#if}}`
 
 ```xml
@@ -218,7 +264,7 @@ items:
 - クラスの名前は `'…'` で囲みます（属性の `"` の中なので）。何も付けないときは `''` と書きます。
 - 条件に使えるのは、YAML の値と `{{#each}}` の名前です。ブックでセルの値を直したときに色を変えたいなら、[条件付き書式](/xml/condition)を使います。
 
-## 名前を付けて使い回す `{{const}}`
+## 名前を付けて使い回す `{{const}}` {#const}
 
 同じ計算を何度も書くときは、結果に名前を付けます。JS の `const` と同じ形です。
 

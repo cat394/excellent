@@ -30,6 +30,7 @@ Public Sub RunUnitTests()
     TestLogic
     TestIf
     TestEach
+    TestDates
     TestConst
     TestText
     TestYaml
@@ -156,6 +157,20 @@ Private Sub TestEach()
     CheckRenderError "「,」の後ろに名前がないとエラー", "{{#each items as item, }}x{{/each}}", items, "番号の名前"
     CheckRenderError "外側と同じ名前はエラー", "{{#each items as a}}{{#each items as a}}x{{/each}}{{/each}}", items, "重なっています"
     CheckRenderError "each の中の {{:else}} はエラー", "{{#each items as a}}x{{:else}}y{{/each}}", items, "書けません"
+End Sub
+
+Private Sub TestDates()
+    m_group = "dates"
+    CheckRender "開始日から終了日まで、両方を含めて並べる", "{{#each dates(start, end) as d, i}}{{ i }}:{{ d }},{{/each}}", "start: 2027-01-30" & vbLf & "end: 2027/2/1", "0:2027-01-30,1:2027-01-31,2:2027-02-01,"
+    CheckRender "うるう年の2月29日", "{{#each dates('2028-02-28', '2028-03-01') as d}}{{ d }},{{/each}}", "", "2028-02-28,2028-02-29,2028-03-01,"
+    CheckRender "まとまりの中の日付", "{{#each dates(p.start, p.end) as d}}{{ d }}{{/each}}", "p:" & vbLf & "  start: 2027-01-30" & vbLf & "  end: 2027-01-30", "2027-01-30"
+    CheckRender "const で名前を付けて、件数と繰り返しに使う", "{{const days = dates('2027-01-01', '2027-01-02')}}{{ days.length }}{{#each 2 as n}}[{{#each days as d}}{{ d }},{{/each}}]{{/each}}", "", "2[2027-01-01,2027-01-02,][2027-01-01,2027-01-02,]"
+    CheckRender "YAML の dates というリストは、そのまま使える", "{{#each dates as d}}{{ d }}{{/each}}:{{#each dates('2027-01-01', '2027-01-01') as d}}{{ d }}{{/each}}", "dates:" & vbLf & "  - a" & vbLf & "  - b", "ab:2027-01-01"
+    CheckRender "終了日が前なら、何も出さない", "[{{#each dates('2027-01-02', '2027-01-01') as d}}x{{/each}}]", "", "[]"
+    CheckRenderProblem "日付として読めなければ、何も出さない", "[{{#each dates(start, '2027-01-01') as d}}x{{/each}}]", "start: 来週", "[]", "日付として読めない"
+    CheckRenderProblem "値がなければ、何も出さない", "[{{#each dates('2027-01-01', end) as d}}x{{/each}}]", "", "[]", "日付として読めない"
+    CheckRenderError "日付が1つだけだとエラー", "{{#each dates('2027-01-01') as d}}x{{/each}}", "", "dates(開始日, 終了日)"
+    CheckRenderError "ほかの式と混ぜるとエラー", "{{ dates('2027-01-01', '2027-01-02').length }}", "", "書き方が分かりません"
 End Sub
 
 Private Sub TestConst()
