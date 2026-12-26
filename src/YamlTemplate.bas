@@ -24,6 +24,7 @@ Option Explicit
 '   {{式}}  {{#if 式}}                        + - * / % と == != > >= < <= で計算する（例: {{番号 + 1}}、{{#if type == "total"}}）
 '                                            "文字"、'文字'、数字、( ) も使える。< は &lt; と書く
 '                                            and と or でつなげる（例: {{#if qty >= 10 and price >= 1000}}）
+'                                            条件 ? 値 : 値 で、条件が成り立つかで値を選ぶ（例: class="{{ done ? 'gray' : '' }}"）
 '   {{名前.キー}}                            まとまりや、{{#each}}で付けた名前の項目から、キーの値を入れる（{{名前.キー.キー}} のように . はいくつでもつなげる）
 '   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
@@ -1779,7 +1780,7 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     m_calculationFailed = False
     m_skipDepth = 0
 
-    value = ParseOr(data, scope)
+    value = ParseConditional(data, scope)
     SkipSpaces
     If m_position <= Len(m_expression) Then RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
     EvaluateExpression = True
@@ -1797,7 +1798,39 @@ Private Function IsPlainName(expression As String) As Boolean
 End Function
 
 Private Function IsNameCharacter(character As String) As Boolean
-    IsNameCharacter = Not (character Like "[-+*/%()=!<> ""'&]")
+    IsNameCharacter = Not (character Like "[-+*/%()=!<> ""'&?:]")
+End Function
+
+' 条件 ? a : b: 条件が成り立てば a、成り立たなければ b。使わない方は読むだけにする
+Private Function ParseConditional(data As Object, scope As Object) As Variant
+    Dim result As Variant
+    Dim useFirst As Boolean
+
+    result = ParseOr(data, scope)
+    SkipSpaces
+    If Mid(m_expression, m_position, 1) <> "?" Then
+        ParseConditional = result
+        Exit Function
+    End If
+    m_position = m_position + 1
+    useFirst = IsTruthyValue(result)
+
+    If Not useFirst Then m_skipDepth = m_skipDepth + 1
+    result = ParseConditional(data, scope)
+    If Not useFirst Then m_skipDepth = m_skipDepth - 1
+
+    SkipSpaces
+    If Mid(m_expression, m_position, 1) <> ":" Then RaiseExpressionError "「?」の後ろに「:」が足りません。"
+    m_position = m_position + 1
+
+    If useFirst Then
+        m_skipDepth = m_skipDepth + 1
+        ParseConditional data, scope
+        m_skipDepth = m_skipDepth - 1
+        ParseConditional = result
+    Else
+        ParseConditional = ParseConditional(data, scope)
+    End If
 End Function
 
 ' a or b: どちらかが成り立てば true
@@ -1944,7 +1977,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
 
     If character = "(" Then
         m_position = m_position + 1
-        ParseTerm = ParseOr(data, scope)
+        ParseTerm = ParseConditional(data, scope)
         SkipSpaces
         If Mid(m_expression, m_position, 1) <> ")" Then RaiseExpressionError "「)」が足りません。"
         m_position = m_position + 1
