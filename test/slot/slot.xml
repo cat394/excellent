@@ -6,6 +6,7 @@
     <import name="task-rows" src="components/task-rows.xml" />
     <import name="red-card" src="components/red-card.xml" />
     <import name="framed-rows" src="components/framed-rows.xml" />
+    <import name="no-slot" src="components/no-slot.xml" />
 
     <param name="title" />
     <param name="tasks" type="list">
@@ -29,6 +30,9 @@
     <framed-rows>
       <tr><td>2段の slot</td><td>中身</td><td>framed-rows の行の下に出る</td></tr>
     </framed-rows>
+    <no-slot>
+      <cell address="E2">使われない中身</cell>
+    </no-slot>
   </report-sheet>
   <report-sheet title="空のスロット" />
 </book>

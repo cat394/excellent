@@ -1,2 +1,0 @@
-# <slot /> のわざと間違えた書き方で、ログを確かめる。RunTests では slot-problems.expected.txt と比べる
-template: slot-problems.xml

@@ -35,7 +35,7 @@ Option Explicit
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
-'   <名前-名前 属性="…">中身</名前-名前>          中身は、コンポーネントの中の<slot />に入れる。中身には、このタグを書いたファイルの値とクラスを使う
+'   <名前-名前 属性="…">中身</名前-名前>          中身は、コンポーネントの中の<slot />に入れる（<slot />がなければ使わない）。中身には、このタグを書いたファイルの値とクラスを使う
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="文字, 文字"                            コンポーネントの<param type="list">にカンマ区切りの文字で渡すと、リストにする
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
@@ -70,7 +70,7 @@ Private m_bookClasses As Object
 Private m_bookVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
-' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数, <slot />があるか)）
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
 ' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
@@ -347,7 +347,7 @@ Private Function AddComponentRules(text As String) As String
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
-' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数, <slot />があるか) を返す
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
 ' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
 ' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
 Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
@@ -392,7 +392,7 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
 
     tokenCount = Tokenize(text, kinds, texts)
 
-    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount, InStr(text, "<slot/>") > 0)
+    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -818,10 +818,6 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     RenderComponent = RenderFile(componentPath, values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
     m_slotText = savedSlot
     m_insideComponent = savedInside
-
-    If slotText <> "" And Not m_componentFiles(LCase(componentPath))(6) Then
-        Common.LogProblem "<" & componentName & ">には<slot />がないため、中に書いたものは使いません。", openTag
-    End If
 End Function
 
 ' コンポーネントのタグの中身に、このタグを書いたファイルの値とクラスを埋め込む

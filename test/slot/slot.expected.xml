@@ -5,6 +5,7 @@
     <import name="task-rows" src="components/task-rows.xml" />
     <import name="red-card" src="components/red-card.xml" />
     <import name="framed-rows" src="components/framed-rows.xml" />
+    <import name="no-slot" src="components/no-slot.xml" />
 
     <param name="title" />
     <param name="tasks" type="list">
@@ -50,6 +51,7 @@
     
   
   </table>
+    <cell address="E1">slot のない部品（E2 の中身は出ない）</cell>
   
   </sheet>
   <sheet name="空のスロット">
