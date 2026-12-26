@@ -29,8 +29,8 @@
     <img address="E1" src="../book/images/logo.png" height="高い" />
   </sheet>
   <sheet name="大きさ">
-    <cell address="A1" class="height-500">高すぎる</cell>
-    <cell address="A2" class="width-300">広すぎる</cell>
+    <cell address="A1" class="h-500">高すぎる</cell>
+    <cell address="A2" class="w-300">広すぎる</cell>
     <cell address="A3" class="text-0.5">小さすぎる文字</cell>
     <cell address="A4" class="text-[12pt]">前の書き方</cell>
   </sheet>

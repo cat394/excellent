@@ -44,7 +44,7 @@ Private m_occupied As Object
 Private m_lastRows As Object
 
 ' 今のシートの、まだExcelに設定していない行の高さ（行番号 → 高さ）と列の幅（列番号 → 幅）
-' <head>の<row>と<column>、クラスのheight-とwidth-で覚え、同じ行や列に2つあるときは大きいほうを残す。シートの最後に設定する
+' <head>の<row>と<column>、クラスのh-とw-で覚え、同じ行や列に2つあるときは大きいほうを残す。シートの最後に設定する
 Private m_rowHeights As Object
 Private m_columnWidths As Object
 
@@ -1315,10 +1315,10 @@ Private Sub ApplyClass(block As Variant)
             Case Left(className, 4) = "bg-["
                 SetStyle block, "Interior.Color", ConvertColor(Mid(className, 4))
             ' 高さと幅は行と列のものなので、セルが広がるそれぞれの行と列に覚える
-            Case ReadSizeText(CStr(className), "height-") <> ""
-                KeepRowHeight block(0), CDbl(ReadSizeText(CStr(className), "height-"))
-            Case ReadSizeText(CStr(className), "width-") <> ""
-                KeepColumnWidth block(0), CDbl(ReadSizeText(CStr(className), "width-"))
+            Case ReadSizeText(CStr(className), "h-") <> ""
+                KeepRowHeight block(0), CDbl(ReadSizeText(CStr(className), "h-"))
+            Case ReadSizeText(CStr(className), "w-") <> ""
+                KeepColumnWidth block(0), CDbl(ReadSizeText(CStr(className), "w-"))
             Case className <> ""
                 Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select
@@ -1976,7 +1976,7 @@ Public Function ConvertFontSize(sizeText As String) As Double
     End If
 End Function
 
-' text-12、width-20、height-45 の数を返す。変数を置き換えた後の text-[12] も同じに読む（単体テストからも使う）
+' text-12、w-20、h-45 の数を返す。変数を置き換えた後の text-[12] も同じに読む（単体テストからも使う）
 ' prefixの後ろが数でなければ空を返す
 Public Function ReadSizeText(className As String, prefix As String) As String
     Dim sizeText As String
