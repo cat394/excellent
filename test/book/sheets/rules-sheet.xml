@@ -32,7 +32,7 @@
       <row address="14" height="33"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-[12pt]">6. 入力規則</cell>
+    <cell address="A1" colspan="4" class="font-bold text-12">6. 入力規則</cell>
     <cell address="A2" colspan="4" class="wrap">&lt;rule&gt; と rule 属性（入力規則）を確かめる。status は book.xml の &lt;head&gt; に、ほかの &lt;rule&gt; はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルに、期待する結果の値を入れてみる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>

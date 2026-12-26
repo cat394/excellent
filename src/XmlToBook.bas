@@ -43,6 +43,11 @@ Private m_occupied As Object
 ' 今のシートの、列ごとの一番下の行（列番号 → 行）。<cell>と<table>を書くたびに更新し、address="A+2" で使う
 Private m_lastRows As Object
 
+' 今のシートの、まだExcelに設定していない行の高さ（行番号 → 高さ）と列の幅（列番号 → 幅）
+' <head>の<row>と<column>、クラスのheight-とwidth-で覚え、同じ行や列に2つあるときは大きいほうを残す。シートの最後に設定する
+Private m_rowHeights As Object
+Private m_columnWidths As Object
+
 ' まだExcelに設定していないスタイル: 設定の名前 → (ブロックの "行,列" → Array(値, ブロック))
 Private m_styles As Object
 
@@ -131,8 +136,10 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
 
         Set m_lastRows = CreateObject("Scripting.Dictionary")
         Set m_conditionBlocks = CreateObject("Scripting.Dictionary")
+        Set m_rowHeights = CreateObject("Scripting.Dictionary")
+        Set m_columnWidths = CreateObject("Scripting.Dictionary")
 
-        ' 値を入れる前に<head>の設定を、行の高さが決まってから画像を処理する
+        ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
             ProcessNode sheet, node, "column row freeze print", imageFolder
         Next
@@ -141,6 +148,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Next
         ApplyCells
         ApplyConditions sheet
+        ApplySizes sheet
         For Each node In sheetNode.selectNodes("img")
             ProcessNode sheet, node, "img", imageFolder
         Next
@@ -248,9 +256,9 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
 
     Select Case node.nodeName
         Case "column"
-            SetColumnWidth sheet.Columns(ReadAttribute(node, "address")), ReadNumber(node, "width")
+            KeepColumnWidth sheet.Columns(ReadAttribute(node, "address")), ReadNumber(node, "width")
         Case "row"
-            SetRowHeight sheet.Rows(ReadAttribute(node, "address")), ReadNumber(node, "height")
+            KeepRowHeight sheet.Rows(ReadAttribute(node, "address")), ReadNumber(node, "height")
         Case "freeze"
             FreezeAt ReadCellAddress(sheet, node)
         Case "print"
@@ -325,20 +333,48 @@ Private Sub UpdateLastRows(ByVal target As Range)
     Next
 End Sub
 
-' 行の高さを、Excelの「行の高さ」と同じポイントで設定する
-Private Sub SetRowHeight(target As Range, heightValue As Double)
+' targetの行の高さを、Excelの「行の高さ」と同じポイントで覚える。同じ行に高さが2つあるときは、高いほうを残す
+Private Sub KeepRowHeight(ByVal target As Range, ByVal heightValue As Double)
+    Dim targetRow As Range
+
     If heightValue < 0 Or heightValue > MAX_ROW_HEIGHT Then
         Err.Raise ERROR_INVALID_INPUT, , "heightは0から" & MAX_ROW_HEIGHT & "までにしてください。"
     End If
-    target.RowHeight = heightValue
+    For Each targetRow In target.Rows
+        KeepLarger m_rowHeights, targetRow.Row, heightValue
+    Next
 End Sub
 
-' 列の幅を、Excelの「列の幅」と同じ文字数で設定する。0は列を非表示にする
-Private Sub SetColumnWidth(target As Range, widthValue As Double)
+' targetの列の幅を、Excelの「列の幅」と同じ文字数で覚える。0は列を非表示にする。同じ列に幅が2つあるときは、広いほうを残す
+Private Sub KeepColumnWidth(ByVal target As Range, ByVal widthValue As Double)
+    Dim targetColumn As Range
+
     If widthValue < 0 Or widthValue > MAX_COLUMN_WIDTH Then
         Err.Raise ERROR_INVALID_INPUT, , "widthは0から" & MAX_COLUMN_WIDTH & "までにしてください。"
     End If
-    target.ColumnWidth = widthValue
+    For Each targetColumn In target.Columns
+        KeepLarger m_columnWidths, targetColumn.Column, widthValue
+    Next
+End Sub
+
+Private Sub KeepLarger(sizes As Object, ByVal index As Long, ByVal sizeValue As Double)
+    If Not sizes.Exists(index) Then
+        sizes(index) = sizeValue
+    ElseIf sizes(index) < sizeValue Then
+        sizes(index) = sizeValue
+    End If
+End Sub
+
+' 覚えた行の高さと列の幅を、Excelに設定する
+Private Sub ApplySizes(sheet As Worksheet)
+    Dim index As Variant
+
+    For Each index In m_rowHeights.Keys
+        sheet.Rows(index).RowHeight = m_rowHeights(index)
+    Next
+    For Each index In m_columnWidths.Keys
+        sheet.Columns(index).ColumnWidth = m_columnWidths(index)
+    Next
 End Sub
 
 ' <cell>を、これから書き込むセルに足す
@@ -1192,9 +1228,9 @@ Private Sub ReadFontClass(className As String, styleName As String, styleValue A
         Case Left(className, 6) = "font-[" And Right(className, 1) = "]" And Len(className) > 7
             styleName = "Font.Name"
             styleValue = Replace(Mid(className, 7, Len(className) - 7), "_", " ")
-        Case Left(className, 6) = "text-[" And Right(className, 3) = "pt]"
+        Case ReadSizeText(className, "text-") <> ""
             styleName = "Font.Size"
-            styleValue = ConvertFontSize(Mid(className, 6))
+            styleValue = ConvertFontSize(ReadSizeText(className, "text-"))
         Case Left(className, 6) = "text-["
             styleName = "Font.Color"
             styleValue = ConvertColor(Mid(className, 6))
@@ -1278,6 +1314,11 @@ Private Sub ApplyClass(block As Variant)
 
             Case Left(className, 4) = "bg-["
                 SetStyle block, "Interior.Color", ConvertColor(Mid(className, 4))
+            ' 高さと幅は行と列のものなので、セルが広がるそれぞれの行と列に覚える
+            Case ReadSizeText(CStr(className), "height-") <> ""
+                KeepRowHeight block(0), CDbl(ReadSizeText(CStr(className), "height-"))
+            Case ReadSizeText(CStr(className), "width-") <> ""
+                KeepColumnWidth block(0), CDbl(ReadSizeText(CStr(className), "width-"))
             Case className <> ""
                 Common.LogProblem "対応していないクラスです: " & className, node.xml
         End Select
@@ -1926,19 +1967,26 @@ Public Function ConvertColor(colorCode As String) As Long
                        CLng("&H" & Mid(colorCode, 7, 2)))
 End Function
 
-' 文字の大きさ(例: [11pt])を、Excelのフォントサイズと同じポイントの数値にする（単体テストからも使う）
+' 文字の大きさ(例: text-11 の 11)を、Excelのフォントサイズと同じポイントの数値にする（単体テストからも使う）
 Public Function ConvertFontSize(sizeText As String) As Double
-    Dim pointSize As String
-
-    pointSize = Mid(sizeText, 2, Len(sizeText) - 4)
-    If Not IsNumeric(pointSize) Then
-        Err.Raise ERROR_INVALID_INPUT, , "不正な値です: " & sizeText
-    End If
-    ConvertFontSize = CDbl(pointSize)
+    ConvertFontSize = CDbl(sizeText)
     ' Excelの文字の大きさは1ポイントから409ポイントまで
     If ConvertFontSize < 1 Or ConvertFontSize > MAX_FONT_SIZE Then
-        Err.Raise ERROR_INVALID_INPUT, , "不正な値です: " & sizeText
+        Err.Raise ERROR_INVALID_INPUT, , "文字の大きさは1から" & MAX_FONT_SIZE & "までにしてください: " & sizeText
     End If
+End Function
+
+' text-12、width-20、height-45 の数を返す。変数を置き換えた後の text-[12] も同じに読む（単体テストからも使う）
+' prefixの後ろが数でなければ空を返す
+Public Function ReadSizeText(className As String, prefix As String) As String
+    Dim sizeText As String
+
+    If Left(className, Len(prefix)) <> prefix Then Exit Function
+    sizeText = Mid(className, Len(prefix) + 1)
+    If Left(sizeText, 1) = "[" And Right(sizeText, 1) = "]" Then sizeText = Mid(sizeText, 2, Len(sizeText) - 2)
+    If sizeText = "" Or sizeText Like "*[!0-9.]*" Then Exit Function
+    If Not IsNumeric(sizeText) Then Exit Function
+    ReadSizeText = sizeText
 End Function
 
 ' 画像をセルの左上に合わせて挿入する。幅と高さは、Excelの「図の書式設定」のサイズと同じcm

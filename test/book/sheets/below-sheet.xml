@@ -20,7 +20,7 @@
       <row address="18" height="33"/>
     </head>
 
-    <cell address="A1" colspan="6" class="font-bold text-[12pt]">8. 下に置く</cell>
+    <cell address="A1" colspan="6" class="font-bold text-12">8. 下に置く</cell>
     <cell address="A2" colspan="6" class="wrap">address="C+1" のように書いて、先に書いた &lt;cell&gt; と &lt;table&gt; の下に置けることを確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>

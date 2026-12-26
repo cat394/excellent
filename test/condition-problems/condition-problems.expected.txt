@@ -9,7 +9,7 @@ matchには比べる文字を書いてください: *
 matchの * は、前と後ろだけに書けます: A*B
 minは数値で書いてください: x
 minはmax以下にしてください。
-<highlight>では使えないクラスです: text-[12pt]
+<highlight>では使えないクラスです: text-12
 <highlight>では使えないクラスです: font-[Meiryo]
 <highlight>では使えないクラスです: wrap
 不正な値です: [red]

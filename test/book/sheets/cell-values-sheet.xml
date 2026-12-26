@@ -25,12 +25,14 @@
       <row address="18" height="18"/>
       <row address="19" height="33"/>
       <row address="20" height="45"/>
-      <row address="21" height="18"/>
-      <row address="22" height="33"/>
-      <row address="23" height="48"/>
+      <row address="22" height="20"/>
+      <row address="23" height="33"/>
+      <row address="24" height="18"/>
+      <row address="25" height="33"/>
+      <row address="26" height="48"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-[12pt]">1. セルと値</cell>
+    <cell address="A1" colspan="4" class="font-bold text-12">1. セルと値</cell>
     <cell address="A2" colspan="4" class="wrap">セルに書く文字、type 属性、&lt;head&gt; の &lt;column&gt; と &lt;row&gt;、&lt;img&gt; を確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
@@ -83,7 +85,7 @@
     <cell address="B17" type="text" class="cell">1-11　type="formula-r1c1"：R1C1 形式の式として書く</cell>
     <cell address="C17" type="formula-r1c1">=R[-3]C*2</cell>
     <cell address="D17" type="text" class="cell">2469（3行上の C14 の 1234.5 × 2）。セルを選ぶと =C14*2 と表示される</cell>
-    <cell address="A18" colspan="4" class="section">&lt;head&gt; の &lt;column&gt; と &lt;row&gt;</cell>
+    <cell address="A18" colspan="4" class="section">&lt;head&gt; の &lt;column&gt; と &lt;row&gt;、height- と width- のクラス</cell>
     <cell address="A19" type="text" class="code">&lt;column address="G" width="0"/&gt;</cell>
     <cell address="B19" type="text" class="cell">1-12　列幅を0にすると、列が見えなくなる</cell>
     <cell address="G19">見えない</cell>
@@ -91,14 +93,26 @@
     <cell address="A20" type="text" class="code">&lt;row address="20" height="45"/&gt;</cell>
     <cell address="B20" type="text" class="cell">1-13　行の高さをポイントで決める</cell>
     <cell address="D20" type="text" class="cell">この行（20行目）だけ高い（45ポイント）</cell>
-    <cell address="A21" colspan="4" class="section">&lt;img&gt;</cell>
-    <cell address="A22" type="text" class="code">&lt;img address="C22" src="../images/logo.png"/&gt;</cell>
-    <cell address="B22" type="text" class="cell">1-14　元の大きさで表示する</cell>
-    <img address="C22" src="../images/logo.png"/>
-    <cell address="D22" type="text" class="cell">C22に青い長方形（横長）が表示される</cell>
-    <cell address="A23" type="text" class="code">&lt;img address="C23" src="../images/logo.png" width="2" height="2"/&gt;</cell>
-    <cell address="B23" type="text" class="cell">1-15　幅と高さを決める（縦横比は変わる）</cell>
-    <img address="C23" src="../images/logo.png" width="2" height="2"/>
-    <cell address="D23" type="text" class="cell">C23に縦横2cmの正方形にゆがんだ画像が表示される（図の書式設定のサイズが 2 cm）</cell>
+    <cell address="A21" type="text" class="code">&lt;cell address="C21" class="height-45"&gt;高い行&lt;/cell&gt;</cell>
+    <cell address="B21" type="text" class="cell">1-14　クラスで行の高さを決める</cell>
+    <cell address="C21" class="height-45">高い行</cell>
+    <cell address="D21" type="text" class="cell">この行（21行目）だけ高い（45ポイント）</cell>
+    <cell address="A22" type="text" class="code">&lt;row address="22" height="20"/&gt;<br/>&lt;cell address="C22" class="height-40"&gt;40&lt;/cell&gt;</cell>
+    <cell address="B22" type="text" class="cell">1-15　同じ行に高さが2つあるときは、高いほう</cell>
+    <cell address="C22" class="height-40">40</cell>
+    <cell address="D22" type="text" class="cell">この行（22行目）は40ポイント（&lt;row&gt; の 20 ではない）</cell>
+    <cell address="A23" type="text" class="code">&lt;cell address="E23" class="width-30"&gt;E列&lt;/cell&gt;</cell>
+    <cell address="B23" type="text" class="cell">1-16　クラスで列の幅を決める</cell>
+    <cell address="E23" class="width-30">E列</cell>
+    <cell address="D23" type="text" class="cell">E列の幅が30（「列の幅」に 30 と出る）</cell>
+    <cell address="A24" colspan="4" class="section">&lt;img&gt;</cell>
+    <cell address="A25" type="text" class="code">&lt;img address="C25" src="../images/logo.png"/&gt;</cell>
+    <cell address="B25" type="text" class="cell">1-17　元の大きさで表示する</cell>
+    <img address="C25" src="../images/logo.png"/>
+    <cell address="D25" type="text" class="cell">C25に青い長方形（横長）が表示される</cell>
+    <cell address="A26" type="text" class="code">&lt;img address="C26" src="../images/logo.png" width="2" height="2"/&gt;</cell>
+    <cell address="B26" type="text" class="cell">1-18　幅と高さを決める（縦横比は変わる）</cell>
+    <img address="C26" src="../images/logo.png" width="2" height="2"/>
+    <cell address="D26" type="text" class="cell">C26に縦横2cmの正方形にゆがんだ画像が表示される（図の書式設定のサイズが 2 cm）</cell>
   </sheet>
 </component>

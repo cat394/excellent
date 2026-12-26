@@ -79,7 +79,7 @@
       <row address="68" height="29"/>
     </head>
 
-    <cell address="A1" colspan="8" class="font-bold text-[12pt]">3. 罫線</cell>
+    <cell address="A1" colspan="8" class="font-bold text-12">3. 罫線</cell>
     <cell address="A2" colspan="8" class="wrap">class 属性の罫線のクラスを確かめる。D〜F の3×3の範囲に引いた線を、期待する結果と見比べる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
