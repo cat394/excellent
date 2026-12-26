@@ -210,8 +210,6 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
             Case "class"
                 If definitionName = "" Or value = "" Then
                     LogProblem "<class>にはnameとvalueを書いてください。", node.xml
-                ElseIf InStr(definitionName, " ") > 0 Then
-                    LogProblem "<class>のnameにスペースは使えません: " & definitionName, node.xml
                 ElseIf classes.Exists(definitionName) Then
                     LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
                 Else
@@ -219,8 +217,8 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
                 End If
             Case "var"
                 defaultValue = Trim(node.getAttribute("default") & "")
-                If value <> "" And defaultValue <> "" Then
-                    LogProblem "<var>にはvalueがあるためdefaultが無効です。", node.xml
+                If value <> "" Then
+                    ' value と default の両方を書いたときは、value を使う
                     defaultValue = ""
                 ElseIf defaultValue <> "" And defaults Is Nothing Then
                     value = defaultValue

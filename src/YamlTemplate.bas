@@ -1866,27 +1866,17 @@ Private Function ParseAnd(data As Object, scope As Object) As Variant
     ParseAnd = result
 End Function
 
-' 今の位置に and / or があれば読み進めて True を返す。JS や Excel の書き方は、正しい書き方を案内する
+' 今の位置に and / or があれば読み進めて True を返す
 Private Function ReadLogicalWord(word As String) As Boolean
     Dim nextCharacter As String
 
     SkipSpaces
-    Select Case Mid(m_expression, m_position, 2)
-        Case "&&"
-            RaiseExpressionError "「かつ」は「and」と書いてください。"
-        Case "||"
-            RaiseExpressionError "「または」は「or」と書いてください。"
-    End Select
-
     nextCharacter = Mid(m_expression, m_position + Len(word), 1)
     If nextCharacter <> "" And IsNameCharacter(nextCharacter) Then Exit Function
-    Select Case Mid(m_expression, m_position, Len(word))
-        Case word
-            m_position = m_position + Len(word)
-            ReadLogicalWord = True
-        Case UCase(word), StrConv(word, vbProperCase)
-            RaiseExpressionError "「" & Mid(m_expression, m_position, Len(word)) & "」は小文字の「" & word & "」と書いてください。"
-    End Select
+    If Mid(m_expression, m_position, Len(word)) = word Then
+        m_position = m_position + Len(word)
+        ReadLogicalWord = True
+    End If
 End Function
 
 ' and / or で使う、成り立つかどうか。{{#if 名前}} と同じく、空・false は成り立たない

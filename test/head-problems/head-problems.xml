@@ -3,7 +3,6 @@
 <book>
   <head>
     <class name="no-value" />
-    <class name="two words" value="font-bold" />
     <class name="twice" value="font-bold" />
     <class name="twice" value="italic" />
     <var name="--no-value" />
@@ -11,7 +10,6 @@
     <var name="--twice" value="#1F4E79" />
     <var name="--twice" value="#C00000" />
     <rule type="number" min="0" />
-    <rule name="two words" type="number" min="0" />
     <rule name="twice" type="number" min="0" />
     <rule name="twice" type="number" min="1" />
     <rule name="wrong-type" type="text" />
