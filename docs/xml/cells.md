@@ -1,0 +1,53 @@
+# XMLの書き方
+
+```xml
+<book>
+  <sheet name="見積書">
+    <head>
+      <column address="A" width="14"/>    <!-- 列の幅(文字数)。0で非表示 -->
+      <row address="1" height="24"/>      <!-- 行の高さ(ポイント) -->
+      <freeze address="A2"/>              <!-- ウィンドウ枠の固定（1行目） -->
+    </head>
+    <cell address="A1" colspan="3" class="font-bold">御見積書</cell>
+    <table address="A3" class="border">
+      <tr><th>品名</th><th>金額</th></tr>
+      <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
+    </table>
+    <img address="E1" src="logo.png" width="3"/>
+  </sheet>
+</book>
+```
+
+| タグ | 属性 | 説明 |
+|---|---|---|
+| `<sheet>` | `name`(必須), `class` | シート。`class` に書けるのは、シート見出しの色の `tab-[#C00000]` だけです |
+| `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
+| `<head><freeze>` | `address` | そのセルより上と左を固定 |
+| `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](/xml/print)） |
+| `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link`, `name` | 1つのセル。`<br/>` で改行、`<span>` で[文字の一部の書式](/xml/class#span) |
+| `<table>` / `<tr>` | `address` / `class` | 表。`address` は左上のセル。中に `<tr>` を直接書きます |
+| `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link`, `name` | 表のセル |
+| `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
+
+**結合**は HTML と同じく `colspan` と `rowspan` で書きます。表の中では、広がった分だけ後ろのセルがずれます。結合せずに範囲へ罫線を付けるときは、空のセルの表（`<tr><td/><td/></tr>`）を使います。
+
+**type**: なし（自動。`=` で始まっても文字列）、`text`、`number`、`date`、`formula`（英語版の書き方 `=SUM(A1:A3)`）、`formula-r1c1`（R1C1 形式の式 `=RC[-3]*RC[-1]`。英語版の書き方）
+
+**format**: Excelの「ユーザー定義」の表示形式（`#,##0`、`0.0%`、`yyyy年m月d日`）。`"` を含むときは `format='#,##0"円"'` と書きます。
+
+**link**: セル全体に付くリンク。URL（`https://example.com`）、メール（`mailto:info@example.com`）、ブックの中の場所（`#'シート名'!A1`）を書きます。空ならリンクを付けません。
+
+## 表の下に置く（address="A+2"）
+
+行数が変わる表の下にセルや表を置くときは、行の番号の代わりに `+` と数を書きます。
+
+```xml
+<table address="A3">…</table>          <!-- 何行になるか分からない -->
+<cell address="A+1">合計</cell>         <!-- すぐ下 -->
+<table address="A+2">…</table>         <!-- 1行空けて、その下 -->
+```
+
+- 先に書いた `<cell>` と `<table>` の、一番下の行から数えます。後に書いたものと画像は数えません。
+- 見るのは、置くものが広がる列だけです（3列の表を `A+2` に置くなら A〜C列）。何も書いていない列では、`A+1` は A1 です。
+- 横に並べたいものは、1つの表にまとめると行がそろいます。
+- `<cell>` と `<table>` で使えます。`<row>`、`<freeze>`、`<img>` では使えません。
