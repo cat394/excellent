@@ -606,16 +606,11 @@ Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
     Next
     ApplyCells
 
-    ' filter="true" の行から表の一番下の行までに、フィルターを付ける
+    ' filter="true" の行から表の一番下の行までに、フィルターを付ける（1つのシートに1つだけなので、最初のものを使う）
     rowIndex = 0
     For Each rowNode In rowNodes
-        If rowNode.getAttribute("filter") & "" = "true" Then
-            ' 2回目のAutoFilterは、付いているフィルターを外してしまう
-            If sheet.AutoFilterMode Then
-                Common.LogProblem "フィルターは、1つのシートに1つだけ付けられます。", rowNode.xml
-            Else
-                startCell.Offset(rowIndex, 0).Resize(rowCount - rowIndex, columnCount).AutoFilter
-            End If
+        If rowNode.getAttribute("filter") & "" = "true" And Not sheet.AutoFilterMode Then
+            startCell.Offset(rowIndex, 0).Resize(rowCount - rowIndex, columnCount).AutoFilter
         End If
         rowIndex = rowIndex + 1
     Next
