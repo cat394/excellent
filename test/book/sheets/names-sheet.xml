@@ -10,8 +10,8 @@
     <cell address="A2" colspan="2" class="wrap">「10.名前」のシートから、このシートの名前を指す</cell>
     <cell address="A3" class="cell">name="other"</cell>
     <cell address="B3" type="number" name="other">500</cell>
-    <cell address="A4" class="cell">name="base"（10.名前 にも同じ名前がある）</cell>
-    <cell address="B4" type="number" name="base">7</cell>
+    <cell address="A4" class="cell">name="unit_price"（10.名前 にも同じ名前がある）</cell>
+    <cell address="B4" type="number" name="unit_price">7</cell>
   </sheet>
   <sheet name="10.名前">
     <head>
@@ -41,14 +41,14 @@
     <cell address="D4" class="t-head">期待する結果</cell>
 
     <cell address="A5" colspan="4" class="section">name 属性（同じシート）</cell>
-    <cell address="A6" type="text" class="code">&lt;cell address="C6" type="number" name="base"&gt;1200&lt;/cell&gt;</cell>
+    <cell address="A6" type="text" class="code">&lt;cell address="C6" type="number" name="unit_price"&gt;1200&lt;/cell&gt;</cell>
     <cell address="B6" type="text" class="cell">10-1　セルに名前を付ける</cell>
-    <cell address="C6" type="number" name="base">1200</cell>
-    <cell address="D6" type="text" class="cell">1200。名前ボックスの ▼ に base があり、選ぶと C6 に移る（「名前の管理」で範囲が 10.名前）</cell>
-    <cell address="A7" type="text" class="code">&lt;cell address="C7" type="formula"&gt;=base*2&lt;/cell&gt;</cell>
+    <cell address="C6" type="number" name="unit_price">1200</cell>
+    <cell address="D6" type="text" class="cell">1200。名前ボックスの ▼ に unit_price があり、選ぶと C6 に移る（「名前の管理」で範囲が 10.名前）</cell>
+    <cell address="A7" type="text" class="code">&lt;cell address="C7" type="formula"&gt;=unit_price*2&lt;/cell&gt;</cell>
     <cell address="B7" type="text" class="cell">10-2　上のセルを名前で指す</cell>
-    <cell address="C7" type="formula">=base*2</cell>
-    <cell address="D7" type="text" class="cell">2400。セルを選ぶと =base*2 と表示される</cell>
+    <cell address="C7" type="formula">=unit_price*2</cell>
+    <cell address="D7" type="text" class="cell">2400。セルを選ぶと =unit_price*2 と表示される</cell>
     <cell address="A8" rowspan="2" type="text" class="code">&lt;cell address="C8" type="formula"&gt;=later+1&lt;/cell&gt;<br/>&lt;cell address="C9" type="number" name="later"&gt;100&lt;/cell&gt;</cell>
     <cell address="B8" rowspan="2" type="text" class="cell">10-3　下にあるセルを名前で指す（名前はシートの最後に付ける）</cell>
     <cell address="C8" type="formula">=later+1</cell>
@@ -59,18 +59,18 @@
     <cell address="C10" rowspan="2" type="number" name="merged">50</cell>
     <cell address="C12" type="formula">=merged*2</cell>
     <cell address="D10" rowspan="3" type="text" class="cell">C12 は 100。「名前の管理」で merged の参照範囲が $C$10（$C$10:$C$11 ではない）</cell>
-    <cell address="A13" type="text" class="code">&lt;cell address="C13" type="formula"&gt;='10.名前'!base&lt;/cell&gt;</cell>
+    <cell address="A13" type="text" class="code">&lt;cell address="C13" type="formula"&gt;='10.名前'!unit_price&lt;/cell&gt;</cell>
     <cell address="B13" type="text" class="cell">10-5　シート名を付けて指す</cell>
-    <cell address="C13" type="formula">='10.名前'!base</cell>
+    <cell address="C13" type="formula">='10.名前'!unit_price</cell>
     <cell address="D13" type="text" class="cell">1200</cell>
-    <cell address="A14" colspan="4" class="section">別のシートの名前（10.名前の参照先 の B3 は other で 500、B4 は base で 7）</cell>
+    <cell address="A14" colspan="4" class="section">別のシートの名前（10.名前の参照先 の B3 は other で 500、B4 は unit_price で 7）</cell>
     <cell address="A15" type="text" class="code">&lt;cell address="C15" type="formula"&gt;='10.名前の参照先'!other&lt;/cell&gt;</cell>
     <cell address="B15" type="text" class="cell">10-6　前のシートの名前を指す</cell>
     <cell address="C15" type="formula">='10.名前の参照先'!other</cell>
     <cell address="D15" type="text" class="cell">500</cell>
-    <cell address="A16" type="text" class="code">&lt;cell address="C16" type="formula"&gt;='10.名前の参照先'!base&lt;/cell&gt;</cell>
+    <cell address="A16" type="text" class="code">&lt;cell address="C16" type="formula"&gt;='10.名前の参照先'!unit_price&lt;/cell&gt;</cell>
     <cell address="B16" type="text" class="cell">10-7　名前はシートごと。別のシートには、同じ名前を付けられる</cell>
-    <cell address="C16" type="formula">='10.名前の参照先'!base</cell>
-    <cell address="D16" type="text" class="cell">7（このシートの base の 1200 ではない）</cell>
+    <cell address="C16" type="formula">='10.名前の参照先'!unit_price</cell>
+    <cell address="D16" type="text" class="cell">7（このシートの unit_price の 1200 ではない）</cell>
   </sheet>
 </component>
