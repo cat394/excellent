@@ -24,11 +24,11 @@
     <cell address="A7" type="text" class="code">&lt;cell address="C7" class="h-100"&gt;&lt;img src="../images/logo.png" width="3" height="2"/&gt;&lt;/cell&gt;</cell>
     <cell address="B7" type="text" class="cell">14-2　h- のほうが大きければ、そちらを使う</cell>
     <cell address="C7" class="h-100"><img src="../images/logo.png" width="3" height="2"/></cell>
-    <cell address="D7" type="text" class="cell">「行の高さ」が 100 で、画像の下が空く</cell>
+    <cell address="D7" type="text" class="cell">「行の高さ」が 100 くらい（画面の拡大率で 100.1 などになる）で、画像の下が空く</cell>
     <cell address="A8" rowspan="2" type="text" class="code h-40">&lt;cell address="C8" rowspan="2"&gt;&lt;img src="../images/logo.png" width="3" height="3"/&gt;&lt;/cell&gt;</cell>
     <cell address="B8" rowspan="2" type="text" class="cell">14-3　rowspan のセルでは、行の高さは広がらない</cell>
     <cell address="C8" rowspan="2"><img src="../images/logo.png" width="3" height="3"/></cell>
-    <cell address="D8" rowspan="2" type="text" class="cell">8行目と9行目の高さは 40 ずつ。画像は下に少しはみ出す</cell>
+    <cell address="D8" rowspan="2" type="text" class="cell">8行目と9行目の高さは 40 くらいずつ（画面の拡大率で 40.1 などになる）。画像は下に少しはみ出す</cell>
     <cell address="A10" colspan="4" class="section h-18">文字と画像を同じセルに書く</cell>
     <cell address="A11" type="text" class="code">&lt;cell address="C11"&gt;AAA&lt;img src="../images/logo.png" width="2" height="2"/&gt;&lt;/cell&gt;</cell>
     <cell address="B11" type="text" class="cell">14-4　文字の後ろに画像</cell>

@@ -114,5 +114,10 @@
     <cell address="B26" type="text" class="cell">1-18　幅と高さを決める（縦横比は変わる）</cell>
     <img address="C26" src="../images/logo.png" width="2" height="2"/>
     <cell address="D26" type="text" class="cell">C26に縦横2cmの正方形にゆがんだ画像が表示される（図の書式設定のサイズが 2 cm）</cell>
+    <cell address="A27" colspan="4" class="section">折り返した文字の行の高さ</cell>
+    <cell address="A28" type="text" class="code">&lt;column address="C" width="18"/&gt;<br/>&lt;cell address="C28" class="wrap"&gt;高さを書かない行は、列の幅で折り返した文字に合う&lt;/cell&gt;</cell>
+    <cell address="B28" type="text" class="cell">1-19　高さを書かない行は、決めた列の幅で折り返した高さになる</cell>
+    <cell address="C28" class="wrap">高さを書かない行は、列の幅で折り返した文字に合う</cell>
+    <cell address="D28" type="text" class="cell">この行（28行目）の文字が全部見えて、下に大きな空きがない</cell>
   </sheet>
 </component>
