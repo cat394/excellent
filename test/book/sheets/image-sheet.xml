@@ -11,7 +11,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">14. 画像</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">セルの中に書く &lt;img&gt; と、address="A+2" の &lt;img&gt; を確かめる。14-10 からは、結果を下の表（24行目から）で見る。画像はオレンジ色の長方形で、大きさを決めているので縦横比は変わる</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">セルの中に書く &lt;img&gt; と、address="A+2" の &lt;img&gt; を確かめる。14-10 からは、結果を下の表（24行目から）で見る。画像はオレンジ色の長方形（表の部品Bは緑、部品Cは紫）で、大きさを決めているので縦横比は変わる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
@@ -62,7 +62,7 @@
     <cell address="A19" type="text" class="code">&lt;tr filter="true" class="t-head"&gt;&lt;th&gt;品名&lt;/th&gt;&lt;th&gt;写真1&lt;/th&gt;&lt;th&gt;写真2&lt;/th&gt;&lt;/tr&gt;</cell>
     <cell address="B19" type="text" class="cell">14-11　絞り込むと、隠れた行の画像も隠れる</cell>
     <cell address="C19" type="text" class="cell">下の表の24行目</cell>
-    <cell address="D19" type="text" class="cell">品名の▼で「部品B」だけを選ぶと、部品Aと部品Cの画像が見えなくなる。クリアすると元に戻る</cell>
+    <cell address="D19" type="text" class="cell">品名の▼で「部品B」だけを選ぶと、表の中は緑（部品B）の画像だけになり、オレンジ（部品A）と紫（部品C）は消える。クリアすると元に戻る。表の下の画像は残る</cell>
     <cell address="A20" type="text" class="code">&lt;img address="A+2" src="../images/photo.png" width="2"/&gt;</cell>
     <cell address="B20" type="text" class="cell">14-12　シートに直接書く画像を、表の下に置く</cell>
     <cell address="C20" type="text" class="cell">A29</cell>
@@ -75,8 +75,8 @@
     <table address="A24" class="border">
       <tr filter="true" class="t-head"><th>品名</th><th>写真1</th><th>写真2</th></tr>
       <tr><td>部品A</td><td><img src="../images/photo.png" width="3" height="1"/></td><td><img src="../images/photo.png" width="3" height="2"/></td></tr>
-      <tr><td>部品B</td><td><img src="../images/photo.png" width="3" height="1"/></td><td><img src="../images/photo.png" width="3" height="2"/></td></tr>
-      <tr><td>部品C</td><td><img src="../images/photo.png" width="3" height="1"/></td><td><img src="../images/photo.png" width="3" height="2"/></td></tr>
+      <tr><td>部品B</td><td><img src="../images/photo-b.png" width="3" height="1"/></td><td><img src="../images/photo-b.png" width="3" height="2"/></td></tr>
+      <tr><td>部品C</td><td><img src="../images/photo-c.png" width="3" height="1"/></td><td><img src="../images/photo-c.png" width="3" height="2"/></td></tr>
     </table>
     <img address="A+2" src="../images/photo.png" width="2"/>
     <cell address="B+2"><img src="../images/photo.png" width="3" height="2"/></cell>
