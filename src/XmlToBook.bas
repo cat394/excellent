@@ -66,6 +66,11 @@ Private m_spans As Collection
 ' まだExcelに引いていない罫線: 線の場所 → Array(ブロック, 位置, "種類|太さ|色")
 Private m_borders As Object
 
+' 今のシートの、まだ置いていない画像: Array(セル, <img>)。行の高さと列の幅が決まってから置く
+' m_cellImagesは<cell>・<th>・<td>の中に書いたもの、m_imagesはシートに直接書いたもの
+Private m_cellImages As Collection
+Private m_images As Collection
+
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
 ' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
 Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String)
@@ -147,22 +152,22 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Set m_columnWidths = CreateObject("Scripting.Dictionary")
         Set m_names = CreateObject("Scripting.Dictionary")
         Set m_pageBreaks = CreateObject("Scripting.Dictionary")
+        Set m_cellImages = New Collection
+        Set m_images = New Collection
 
         ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像を処理する
         For Each node In sheetNode.selectNodes("head/*")
-            ProcessNode sheet, node, "column row freeze print", imageFolder
+            ProcessNode sheet, node, "column row freeze print"
         Next
-        For Each node In sheetNode.selectNodes("*[not(self::head or self::img)]")
-            ProcessNode sheet, node, "cell table", imageFolder
+        For Each node In sheetNode.selectNodes("*[not(self::head)]")
+            ProcessNode sheet, node, "cell table img"
         Next
         ApplyCells
         ApplyConditions sheet
         ApplyNames sheet
         ApplySizes sheet
         ApplyPageBreaks sheet
-        For Each node In sheetNode.selectNodes("img")
-            ProcessNode sheet, node, "img", imageFolder
-        Next
+        InsertImages imageFolder
     Next
 
     On Error GoTo 0
@@ -256,7 +261,7 @@ Failed:
 End Function
 
 ' タグを1つ処理する。allowedTagsにないタグと、処理中のエラーは記録して先へ進む
-Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As String, imageFolder As String)
+Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As String)
     Dim columnSpan As Long
 
     On Error GoTo Failed
@@ -280,7 +285,7 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
         Case "table"
             WriteTable sheet, node
         Case "img"
-            InsertImage ReadCellAddress(sheet, node), node, imageFolder
+            m_images.Add Array(ReadBlockAddress(sheet, node, 1), node)
     End Select
     Exit Sub
 
@@ -296,7 +301,7 @@ Private Function ReadCellAddress(sheet As Worksheet, node As Object) As Range
     End If
 End Function
 
-' <cell>と<table>のaddressのセルを返す
+' <cell>と<table>と<img>のaddressのセルを返す
 ' A+2 は、columnCount列の中で一番下にある、先に書いた<cell>か<table>の2つ下の行にする。何もなければ2行目
 Private Function ReadBlockAddress(sheet As Worksheet, node As Object, columnCount As Long) As Range
     Dim text As String
@@ -645,11 +650,15 @@ Private Sub ReadCell(block As Variant)
     Dim cellType As String
     Dim formatText As String
     Dim spans As Collection
+    Dim imageNode As Object
 
     On Error GoTo Failed
 
     Set node = block(1)
     KeepName block
+    For Each imageNode In node.selectNodes("img")
+        m_cellImages.Add Array(block(0), imageNode)
+    Next
     Set spans = New Collection
     cellText = ReadCellText(node, spans)
     If spans.Count > 0 Then m_spans.Add Array(block, cellText, spans)
@@ -2067,12 +2076,46 @@ Public Function ReadSizeText(className As String, prefix As String) As String
     ReadSizeText = sizeText
 End Function
 
-' 画像をセルの左上に合わせて挿入する。幅と高さは、Excelの「図の書式設定」のサイズと同じcm
-Private Sub InsertImage(target As Range, node As Object, imageFolder As String)
+' 覚えておいた画像を置く。セルの中の画像は、行の高さを画像に合わせて広げる
+Private Sub InsertImages(imageFolder As String)
+    Dim entry As Variant
+    Dim cell As Range
+    Dim image As Object
+    Dim cellImages As Collection
+
+    Set cellImages = New Collection
+    For Each entry In m_cellImages
+        Set cell = entry(0)
+        Set image = InsertImage(cell, entry(1), imageFolder)
+        If Not image Is Nothing Then
+            ' 行の高さを広げている間は、同じ行に先に置いた画像が伸びないようにする
+            image.Placement = xlMove
+            cellImages.Add image
+            ' rowspanのセルは、どの行を広げるか決められないので、そのままにする
+            If cell.Rows.Count = 1 Then
+                If cell.RowHeight < image.Height Then cell.RowHeight = WorksheetFunction.Min(-Int(-image.Height), MAX_ROW_HEIGHT)
+            End If
+        End If
+    Next
+
+    ' フィルターで行を隠したときに、画像も一緒に隠れるようにする
+    For Each image In cellImages
+        image.Placement = xlMoveAndSize
+    Next
+
+    For Each entry In m_images
+        InsertImage entry(0), entry(1), imageFolder
+    Next
+End Sub
+
+' 画像をセルの左上に合わせて挿入する。幅と高さは、Excelの「図の書式設定」のサイズと同じcm。置けなければログに残して、Nothingを返す
+Private Function InsertImage(ByVal target As Range, ByVal node As Object, imageFolder As String) As Shape
     Dim imagePath As String
     Dim image As Shape
     Dim imageWidth As String
     Dim imageHeight As String
+
+    On Error GoTo Failed
 
     imagePath = Common.ResolvePath(imageFolder, ReadAttribute(node, "src"))
     If Not CreateObject("Scripting.FileSystemObject").FileExists(imagePath) Then
@@ -2091,4 +2134,9 @@ Private Sub InsertImage(target As Range, node As Object, imageFolder As String)
     If imageWidth <> "" And imageHeight <> "" Then image.LockAspectRatio = msoFalse
     If imageWidth <> "" Then image.Width = CDbl(imageWidth) * POINTS_PER_CM
     If imageHeight <> "" Then image.Height = CDbl(imageHeight) * POINTS_PER_CM
-End Sub
+    Set InsertImage = image
+    Exit Function
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+End Function

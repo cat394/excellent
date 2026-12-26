@@ -20,6 +20,7 @@
       <tr><td>1</td><td rowspan="2">2</td></tr>
       <tr><td colspan="2">上から伸びたセルと重なる</td></tr>
     </table>
+    <cell address="F1"><img src="../book/images/logo.png" width="広い" /></cell>
     <img address="E1" />
     <img address="E1" src="../book/images/logo.png" width="3cm" />
     <img address="E1" src="../book/images/logo.png" height="高い" />

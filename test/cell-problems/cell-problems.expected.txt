@@ -13,6 +13,7 @@ rowspanは1以上の整数で書いてください: 2.5
 ルール「none」は<rule>で定義されていません。
 <span>では使えないクラスです: bg-[#FFF2CC]
 colspan / rowspan で広げたセルが、ほかのセルと重なります。
+widthは数値で書いてください: 広い
 srcがありません。
 widthは数値で書いてください: 3cm
 heightは数値で書いてください: 高い
