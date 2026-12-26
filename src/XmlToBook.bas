@@ -46,7 +46,7 @@ Private m_lastRows As Object
 ' まだExcelに設定していないスタイル: 設定の名前 → (ブロックの "行,列" → Array(値, ブロック))
 Private m_styles As Object
 
-' まだExcelに書き込んでいない値: 書き込み方（text、Value、Formula） → ブロックのCollection。ブロックの後ろに、値を足している
+' まだExcelに書き込んでいない値: 書き込み方（text、Value、Formula、FormulaR1C1） → ブロックのCollection。ブロックの後ろに、値を足している
 Private m_values As Object
 
 ' まだExcelに設定していない<span>の書式: Array(ブロック, セルの文字, <span>の位置のCollection)
@@ -565,11 +565,11 @@ Private Sub ReadCell(block As Variant)
                 Common.LogProblem "日付として読めないため、文字列で書き込みました: " & cellText, node.xml
                 SetValue block, "Value", "'" & cellText
             End If
-        Case "formula"
-            ' 関数名と区切り文字は英語版の書き方(例: =SUM(A1:A3))
+        Case "formula", "formula-r1c1"
+            ' 関数名と区切り文字は英語版の書き方(例: =SUM(A1:A3))。formula-r1c1は、R1C1形式(例: =RC[-3]*RC[-1])
             ' formatがない数式には、Excelが参照先の表示形式を付けることがあるので、前のセルの後、次のセルの前に書き込む
             If formatText = "" Then ApplyValues
-            SetValue block, "Formula", cellText
+            If cellType = "formula" Then SetValue block, "Formula", cellText Else SetValue block, "FormulaR1C1", cellText
             If formatText = "" Then ApplyValues
         Case Else
             If cellType <> "" Then Common.LogProblem "対応していないtypeです: " & cellType, node.xml
@@ -592,7 +592,7 @@ Failed:
     Resume Next
 End Sub
 
-' 値を1つ覚える。kindは書き込み方で、text（文字列の書式にしてから書き込む）、Value、Formula のどれか
+' 値を1つ覚える。kindは書き込み方で、text（文字列の書式にしてから書き込む）、Value、Formula、FormulaR1C1 のどれか
 Private Sub SetValue(block As Variant, kind As String, cellValue As Variant)
     If Not m_values.Exists(kind) Then m_values.Add kind, New Collection
     m_values(kind).Add Array(block(0), block(1), block(2), block(3), block(4), block(5), cellValue)
@@ -605,8 +605,8 @@ Private Sub ApplyValues()
 
     ' 文字列の書式は、値を入れる前に設定しないと効かない
     If m_values.Exists("text") Then ApplyStyleGroup "NumberFormat", "@", m_values("text")
-    For Each kind In Array("text", "Value", "Formula")
-        If m_values.Exists(kind) Then WriteValues m_values(kind), kind = "Formula"
+    For Each kind In Array("text", "Value", "Formula", "FormulaR1C1")
+        If m_values.Exists(kind) Then WriteValues m_values(kind), CStr(kind)
     Next
 
     ' リンクを付けるとExcelのリンクの書式になるので、表示形式とクラスより先に付ける
@@ -620,8 +620,9 @@ Private Sub ApplyValues()
 End Sub
 
 ' 値を付けたブロックを書き込む。縦に続くブロックは、配列にして1回で書き込む（単体テストからも使う）
+' kindは書き込み方で、text と Value は値、Formula と FormulaR1C1 は数式として書き込む
 ' まとめて書き込めないときは1つずつ書き込み、書き込めなかったタグをログに残す
-Public Sub WriteValues(ByVal blocks As Collection, isFormula As Boolean)
+Public Sub WriteValues(ByVal blocks As Collection, kind As String)
     Dim run As Variant
     Dim block As Variant
     Dim values() As Variant
@@ -640,20 +641,27 @@ Public Sub WriteValues(ByVal blocks As Collection, isFormula As Boolean)
                     Next
                 Next
             Next
-            TryWriteValue run(4)(1)(0).Cells(1, 1).Resize(run(2), run(3)), values, isFormula, reason
+            TryWriteValue run(4)(1)(0).Cells(1, 1).Resize(run(2), run(3)), values, kind, reason
         End If
         If run(4).Count = 1 Or reason <> "" Then
             For Each block In run(4)
-                If Not TryWriteValue(block(0), block(6), isFormula, reason) Then Common.LogProblem reason, block(1).xml
+                If Not TryWriteValue(block(0), block(6), kind, reason) Then Common.LogProblem reason, block(1).xml
             Next
         End If
     Next
 End Sub
 
 ' 値か数式を、Excelに書き込む。書き込めないときはFalseを返し、理由をreasonに入れる
-Private Function TryWriteValue(ByVal target As Range, cellValue As Variant, isFormula As Boolean, reason As String) As Boolean
+Private Function TryWriteValue(ByVal target As Range, cellValue As Variant, kind As String, reason As String) As Boolean
     On Error GoTo Failed
-    If isFormula Then target.Formula = cellValue Else target.Value = cellValue
+    Select Case kind
+        Case "Formula"
+            target.Formula = cellValue
+        Case "FormulaR1C1"
+            target.FormulaR1C1 = cellValue
+        Case Else
+            target.Value = cellValue
+    End Select
     TryWriteValue = True
     Exit Function
 

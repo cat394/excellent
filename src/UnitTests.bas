@@ -499,15 +499,17 @@ Private Sub TestValues()
 
     m_group = "値をまとめて書き込む"
     Set book = Workbooks.Add
-    CheckSameValues book.Worksheets(1), 1, "@", False, Array("001", "=A1", "2026-01-02", "1/2", "10%", "TRUE", "")
-    CheckSameValues book.Worksheets(1), 4, "General", False, Array("あ", "001", "1200", "1,200", "￥1,200", "10%", "1/2", "2026-01-02", "2026年1月2日", "3月", "10:30", "1E5", "TRUE", "#N/A", "-5", "(5)", " a ", "a" & vbLf & "b", "'=A1", "'千円", "", Empty, 1200.5, DateSerial(2026, 1, 2), DateSerial(2026, 1, 2) + TimeSerial(10, 30, 0))
-    CheckSameValues book.Worksheets(1), 7, "#,##0", True, Array("=1+2", "=SUM($A$1:$A$3)", "=""a""&""b""")
-    CheckSameValues book.Worksheets(1), 10, "General", False, Array("a", String(9000, "x"), "b")
+    CheckSameValues book.Worksheets(1), 1, "@", "Value", Array("001", "=A1", "2026-01-02", "1/2", "10%", "TRUE", "")
+    CheckSameValues book.Worksheets(1), 4, "General", "Value", Array("あ", "001", "1200", "1,200", "￥1,200", "10%", "1/2", "2026-01-02", "2026年1月2日", "3月", "10:30", "1E5", "TRUE", "#N/A", "-5", "(5)", " a ", "a" & vbLf & "b", "'=A1", "'千円", "", Empty, 1200.5, DateSerial(2026, 1, 2), DateSerial(2026, 1, 2) + TimeSerial(10, 30, 0))
+    CheckSameValues book.Worksheets(1), 7, "#,##0", "Formula", Array("=1+2", "=SUM($A$1:$A$3)", "=""a""&""b""")
+    CheckSameValues book.Worksheets(1), 10, "General", "Value", Array("a", String(9000, "x"), "b")
+    ' R1C1の式は、左の列と右の列で結果が同じになるように、決まった番地か同じ列だけを指す
+    CheckSameValues book.Worksheets(1), 13, "#,##0", "FormulaR1C1", Array("=R1C1+1", "=R[-1]C*2", "=SUM(R[-2]C:R[-1]C)")
     book.Close SaveChanges:=False
 End Sub
 
 ' 左の列に1つずつ、右の列にまとめて書き込み、セルの中身と表示形式を比べる
-Private Sub CheckSameValues(sheet As Worksheet, columnIndex As Long, formatText As String, isFormula As Boolean, values As Variant)
+Private Sub CheckSameValues(sheet As Worksheet, columnIndex As Long, formatText As String, kind As String, values As Variant)
     Dim blocks As Collection
     Dim allBlocks As New Collection
     Dim index As Long
@@ -516,10 +518,10 @@ Private Sub CheckSameValues(sheet As Worksheet, columnIndex As Long, formatText 
     For index = 0 To UBound(values)
         Set blocks = New Collection
         blocks.Add Array(sheet.Cells(index + 1, columnIndex), Nothing, index + 1, columnIndex, 1, 1, values(index))
-        XmlToBook.WriteValues blocks, isFormula
+        XmlToBook.WriteValues blocks, kind
         allBlocks.Add Array(sheet.Cells(index + 1, columnIndex + 1), Nothing, index + 1, columnIndex + 1, 1, 1, values(index))
     Next
-    XmlToBook.WriteValues allBlocks, isFormula
+    XmlToBook.WriteValues allBlocks, kind
 
     For index = 0 To UBound(values)
         CheckEqual "「" & Left(values(index), 20) & "」（" & TypeName(values(index)) & "、" & formatText & "）", _
@@ -530,8 +532,8 @@ End Sub
 Private Function DescribeCell(cell As Range) As String
     Dim content As String
 
-    ' 長い文字列は、Formulaでは読めない
-    If cell.HasFormula Then content = cell.Formula Else content = CStr(cell.Value2)
+    ' 長い文字列は、Formulaでは読めない。数式は、隣の列と比べられるようにR1C1形式で読む
+    If cell.HasFormula Then content = cell.FormulaR1C1 Else content = CStr(cell.Value2)
     DescribeCell = TypeName(cell.Value) & " | " & content & " | " & cell.NumberFormat & " | " & cell.PrefixCharacter
 End Function
 
