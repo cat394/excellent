@@ -13,10 +13,12 @@
     <import name="condition-sheet" src="sheets/condition-sheet.xml" />
     <import name="names-sheet" src="sheets/names-sheet.xml" />
     <import name="pagebreak-sheet" src="sheets/pagebreak-sheet.xml" />
+    <import name="tab-sheet" src="sheets/tab-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
     <var name="--big" value="18" />
+    <var name="--muted" value="#A6A6A6" />
 
     <class name="brand-head" value="font-bold bg-[--brand-light] text-[--brand]" />
     <class name="cell" value="border wrap align-top" />
@@ -25,6 +27,8 @@
     <class name="section" value="font-bold align-middle bg-[--brand] text-[#FFFFFF]" />
     <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
     <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
+    <!-- 「12.シート見出しの色」で確かめる。「10.名前の参照先」のシートに付けている -->
+    <class name="reference-sheet" value="tab-[--muted]" />
 
     <!-- 「6.入力規則」のシートで使う（percent、positive、due は、そのシートのコンポーネントに書いている） -->
     <rule name="status" type="list">
@@ -51,4 +55,5 @@
   <condition-sheet />
   <names-sheet />
   <pagebreak-sheet />
+  <tab-sheet />
 </book>

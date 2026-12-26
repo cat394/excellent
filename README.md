@@ -55,7 +55,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 | タグ | 属性 | 説明 |
 |---|---|---|
-| `<sheet>` | `name`(必須) | シート |
+| `<sheet>` | `name`(必須), `class` | シート。`class` に書けるのは、シート見出しの色の `tab-[#C00000]` だけです |
 | `<head><column>` / `<row>` | `address`, `width` / `height` | 列の幅（文字数）・行の高さ（ポイント）。Excel の「列の幅」「行の高さ」に出る数値です |
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](#印刷の設定print)） |
@@ -108,6 +108,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | `border-dashed` / `-dotted` / `-double` | 破線・点線・二重線 |
 | `border-[#C00000]` / `border-none` | 線の色 / 線を消す |
 | `break-before-page` | その行の前で改ページ（Excel の「改ページの挿入」） |
+| `tab-[#C00000]` | シート見出しの色（`<sheet>` に書く） |
 
 - 表では「表 → 行 → セル」の順に付け、内側が優先です。
 - 罫線は書いた順に付けます。太さ・種類・色は、直前の位置（`border`、`border-t` など）に付きます。`class="border border-outer border-medium"` は、細い格子を引いて外枠だけを太くします。
@@ -119,8 +120,9 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
   - 列の幅は、同じ列にある、ほかの表にも効きます。
 - `break-before-page` は、そのセルや表の一番上の行の前で改ページします。
   - `<tr>` なら、その行の前です。`<table>` なら表の一番上の行の前だけで、表の中には入りません。
-  - 行の番号が分からないところでも使えます。2つ目からの表の前で改ページするなら、`class="{{#if i > 0}}break-before-page{{/if}}"` と書きます。
+  - 行の番号が分からないところでも使えます。`{{#each}}` の中の `<table address="A+2" class="break-before-page">` は、繰り返すそれぞれの表の前で改ページします（1つ目の表の前にも入ります）。
   - 1行目に付けても、何もしません。
+- `tab-[…]` は、`<sheet>` の `class` に書きます（`<sheet name="参照資料" class="tab-[#A6A6A6]">`）。`<class>` の別名と `[--名前]` の変数も使えます。`<sheet>` に、ほかのクラスは書けません（ログに残します）。
 
 ### 文字の一部の書式（span）
 
@@ -555,7 +557,7 @@ items:
 
 {{#each items as item}}
 {{const amount = item.price * item.qty}}
-<tr><td>{{ item.name }}</td><td type="number" class="{{#if amount >= 10000}}font-bold{{/if}}">{{ amount }}</td></tr>
+<tr><td>{{ item.name }}</td><td type="number">{{ amount }}</td><td type="number">{{ amount * 0.1 }}</td></tr>
 {{/each}}
 ```
 
