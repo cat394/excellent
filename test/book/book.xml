@@ -14,6 +14,7 @@
     <import name="names-sheet" src="sheets/names-sheet.xml" />
     <import name="pagebreak-sheet" src="sheets/pagebreak-sheet.xml" />
     <import name="tab-sheet" src="sheets/tab-sheet.xml" />
+    <import name="filter-sheet" src="sheets/filter-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -56,4 +57,5 @@
   <names-sheet />
   <pagebreak-sheet />
   <tab-sheet />
+  <filter-sheet />
 </book>

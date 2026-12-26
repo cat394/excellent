@@ -25,7 +25,7 @@
 | `<head><freeze>` | `address` | そのセルより上と左を固定 |
 | `<head><print>` | `area`, `orientation`, `paper`, `scale`, `fit-width`, `fit-height`, `title-rows`, `title-columns`, `center`, `margin-…` | 印刷の設定。中に `<header>` / `<footer>` を書けます（[印刷の設定](/xml/print)） |
 | `<cell>` | `address`, `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link`, `name` | 1つのセル。`<br/>` で改行、`<span>` で[文字の一部の書式](/xml/class#span) |
-| `<table>` / `<tr>` | `address` / `class` | 表。`address` は左上のセル。中に `<tr>` を直接書きます |
+| `<table>` / `<tr>` | `address` / `class`, `filter` | 表。`address` は左上のセル。中に `<tr>` を直接書きます。`filter` は見出しの[フィルター](#filter) |
 | `<th>` / `<td>` | `colspan`, `rowspan`, `type`, `format`, `class`, `rule`, `condition`, `link`, `name` | 表のセル |
 | `<img>` | `address`, `src`(必須), `width`, `height` | 画像。幅と高さは cm（「図の書式設定」の「サイズ」に出る数値）。片方だけ書くと縦横比を保ちます |
 
@@ -51,3 +51,22 @@
 - 見るのは、置くものが広がる列だけです（3列の表を `A+2` に置くなら A〜C列）。何も書いていない列では、`A+1` は A1 です。
 - 横に並べたいものは、1つの表にまとめると行がそろいます。
 - `<cell>` と `<table>` で使えます。`<row>`、`<freeze>`、`<img>` では使えません。
+
+## 見出しにフィルターを付ける（filter） {#filter}
+
+見出しの `<tr>` に `filter="true"` と書くと、その行から表の一番下の行までに、Excel のフィルター（▼ボタン）を付けます。
+
+```xml
+<table address="A3">
+  <tr filter="true"><th>課題</th><th>担当</th><th>状態</th></tr>
+  {{#each issues as issue}}
+  <tr><td>{{ issue.title }}</td><td>{{ issue.owner }}</td><td>{{ issue.status }}</td></tr>
+  {{/each}}
+</table>
+```
+
+- 見出しが2行あるときは、下の行に書きます。
+- フィルターは、1つのシートに1つだけです（Excel の決まり）。
+- 絞り込むと、行が丸ごと隠れます。表の横に置いたものも隠れるので、集計などは表の上に置きます。
+- 合計の行は、表の中に入れると一緒に隠れます。表の上に置くか、`address="A+2"` で1行空けて下に置きます。絞り込んだ行だけを足すときは、`=SUM(…)` ではなく `=SUBTOTAL(109,…)` を使います。
+- データの行を `rowspan` で結合すると、値があるのは一番上の行だけなので、正しく絞り込めません。

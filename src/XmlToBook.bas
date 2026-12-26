@@ -605,6 +605,20 @@ Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
         m_cells.Add Array(target, placement(0), startCell.Row + placement(1), startCell.Column + placement(2), placement(3), placement(4))
     Next
     ApplyCells
+
+    ' filter="true" の行から表の一番下の行までに、フィルターを付ける
+    rowIndex = 0
+    For Each rowNode In rowNodes
+        If rowNode.getAttribute("filter") & "" = "true" Then
+            ' 2回目のAutoFilterは、付いているフィルターを外してしまう
+            If sheet.AutoFilterMode Then
+                Common.LogProblem "フィルターは、1つのシートに1つだけ付けられます。", rowNode.xml
+            Else
+                startCell.Offset(rowIndex, 0).Resize(rowCount - rowIndex, columnCount).AutoFilter
+            End If
+        End If
+        rowIndex = rowIndex + 1
+    Next
     Exit Sub
 
 Failed:

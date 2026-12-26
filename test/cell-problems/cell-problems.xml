@@ -39,4 +39,8 @@
   <sheet name="見出しの色" class="tab-[red] text-12 tab-[--none]">
     <cell address="A1">シートの class の間違い</cell>
   </sheet>
+  <sheet name="フィルター">
+    <table address="A1"><tr filter="true"><th>1つ目</th><th>担当</th></tr><tr><td>設計</td><td>佐藤</td></tr></table>
+    <table address="A5"><tr filter="true"><th>同じシートで2つ目</th><th>担当</th></tr><tr><td>設計</td><td>佐藤</td></tr></table>
+  </sheet>
 </book>
