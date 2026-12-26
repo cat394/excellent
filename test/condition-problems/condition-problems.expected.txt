@@ -17,3 +17,4 @@ formula-r1c1には式を書いてください。
 不正な値です: [red]
 変数「--none」は<var>で定義されていません: bg-[--none]
 条件付き書式「none」は<condition>で定義されていません。
+Excelが受け付けない式です: =SUM(

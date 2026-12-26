@@ -1939,6 +1939,7 @@ End Sub
 ' 条件付き書式を1つ、一番下の優先にして付ける。highlightは Array(ReadHighlightの結果, スタイルのCollection, <highlight>のXML)
 ' 「条件を満たす場合は停止」は、Excelの画面で足したときと同じくオフにする（当てはまるものの書式を重ねる）
 ' 式の条件は、ExcelをR1C1形式に切り替えてから足す。A1形式で足すと、相対の番地が、選んでいるセルから見た番地として読まれるため
+' Excelが式を受け付けないときは、Excelのエラーの文ではなく、その式をログに残す
 Private Sub AddFormatCondition(target As Range, highlight As Variant)
     Dim settings As Variant
     Dim added As Object
@@ -1983,6 +1984,12 @@ Private Sub AddFormatCondition(target As Range, highlight As Variant)
 
 Failed:
     Application.ReferenceStyle = previousStyle
+    If IsArray(settings) Then
+        If settings(0) = xlExpression And added Is Nothing Then
+            Common.LogProblem "Excelが受け付けない式です: " & settings(2), CStr(highlight(2))
+            Exit Sub
+        End If
+    End If
     Common.LogProblem Err.Description, CStr(highlight(2))
 End Sub
 

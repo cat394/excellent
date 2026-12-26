@@ -124,13 +124,13 @@
     <cell address="D19" type="text" class="cell">太字・緑の文字（上の &lt;highlight&gt;）と、黄色の背景（下の &lt;highlight&gt;）</cell>
     <cell address="A20" colspan="4" class="section">formula-r1c1 属性（式で比べる）</cell>
     <cell address="A21" type="text" class="code">&lt;condition name="overdue"&gt;<br/>  &lt;highlight formula-r1c1="=TODAY()&gt;RC" class="bg-[#FFC7CE]" /&gt;<br/>&lt;/condition&gt;<br/>&lt;cell address="C21" condition="overdue" type="formula" format="yyyy/m/d"&gt;=TODAY()-1&lt;/cell&gt;</cell>
-    <cell address="B21" type="text" class="cell">9-13　RC は自分のセル。昨日の日付</cell>
+    <cell address="B21" type="text" class="cell">9-13　RC（色を付けるセル自身）の日付が、今日より前なら色を付ける。このセルは昨日の日付</cell>
     <cell address="C21" condition="overdue" type="formula" format="yyyy/m/d">=TODAY()-1</cell>
     <cell address="D21" type="text" class="cell">赤の背景。セルを明日の日付に変えると色なし</cell>
     <cell address="A22" type="text" class="code">&lt;condition name="overdue"&gt;<br/>  &lt;highlight formula-r1c1="=TODAY()&gt;RC" class="bg-[#FFC7CE]" /&gt;<br/>&lt;/condition&gt;<br/>&lt;cell address="C22" condition="overdue" type="formula" format="yyyy/m/d"&gt;=TODAY()+1&lt;/cell&gt;</cell>
-    <cell address="B22" type="text" class="cell">9-14　同じ condition の別の行のセルも、自分のセルを見る。明日の日付</cell>
+    <cell address="B22" type="text" class="cell">9-14　9-13 と同じ condition を、明日の日付のセルに付ける。同じ condition のセルは、それぞれ自分の日付と比べる</cell>
     <cell address="C22" condition="overdue" type="formula" format="yyyy/m/d">=TODAY()+1</cell>
-    <cell address="D22" type="text" class="cell">色なし（9-13 のセルを見ていない）</cell>
+    <cell address="D22" type="text" class="cell">色なし（9-13 の昨日の日付ではなく、このセルの明日の日付と比べている）</cell>
     <cell address="A23" type="text" class="code">&lt;condition name="title"&gt;<br/>  &lt;highlight formula-r1c1="=R1C1=&amp;quot;9. 条件付き書式&amp;quot;" class="font-bold" /&gt;<br/>&lt;/condition&gt;<br/>&lt;cell address="C23" condition="title"&gt;タイトルを見る&lt;/cell&gt;</cell>
     <cell address="B23" type="text" class="cell">9-15　R1C1 は、決まったセル（A1）。式の中の " は &amp;quot; と書く</cell>
     <cell address="C23" condition="title">タイトルを見る</cell>
