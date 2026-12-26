@@ -98,6 +98,17 @@ Private Sub TestLogic()
     CheckRenderError "&& は and と書くように案内する", "{{#if a &amp;&amp; b}}y{{/if}}", "a: 1", "「and」と書いて"
     CheckRenderError "|| は or と書くように案内する", "{{#if a || b}}y{{/if}}", "a: 1", "「or」と書いて"
     CheckRenderError "大文字の AND は小文字で書くように案内する", "{{#if a AND b}}y{{/if}}", "a: 1", "小文字の「and」"
+
+    m_group = "? :"
+    CheckRender "成り立てば ? の後ろ", "[{{ s == 'done' ? 'gray' : '' }}]", "s: done", "[gray]"
+    CheckRender "成り立たなければ : の後ろ", "[{{ s == 'done' ? 'gray' : '' }}]", "s: todo", "[]"
+    CheckRender "名前だけの条件は if と同じ（false は成り立たない）", "{{ urgent ? 'a' : 'b' }}", "urgent: false", "b"
+    CheckRender "値を選べる", "{{ qty > 0 ? qty : '-' }}", "qty: 3", "3"
+    CheckRender "and と or より後に計算する", "{{ 1 == 2 or 2 == 2 ? 'a' : 'b' }}", "", "a"
+    CheckRender ": の後ろに続けて書ける", "{{ n == 1 ? 'a' : n == 2 ? 'b' : 'c' }}", "n: 2", "b"
+    CheckRender "使わない方は計算しない（0で割らない）", "{{ b == 0 ? '-' : 10 / b }}", "b: 0", "-"
+    CheckRender "属性の中で使える", "<a class=""border {{ i % 2 == 1 ? 'stripe' : '' }}""/>", "i: 1", "<a class=""border stripe""/>"
+    CheckRenderError ": がないとエラー", "{{ a ? 'x' }}", "a: 1", "「:」が足りません"
     CheckRenderError "and の後ろに値がないとエラー", "{{#if a and}}y{{/if}}", "a: 1", "最後に値が足りません"
 End Sub
 
