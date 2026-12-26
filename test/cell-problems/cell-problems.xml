@@ -40,4 +40,7 @@
     <cell address="A3" name="tax1">番地と同じ名前</cell>
     <cell address="A4" name="sub-total">ハイフンのある名前</cell>
   </sheet>
+  <sheet name="見出しの色" class="tab-[red] text-12 tab-[--none]">
+    <cell address="A1">シートの class の間違い</cell>
+  </sheet>
 </book>

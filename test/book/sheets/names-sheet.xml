@@ -2,7 +2,7 @@
 <!-- book.xml の「名前」のシート。参照先のシートを先に置き、名前のシートから指す -->
 <!-- このファイルは、書き方の列と結果の列がずれないように、同じ XML から作っている。直すときは、書き方の列も同じように直す -->
 <component>
-  <sheet name="10.名前の参照先">
+  <sheet name="10.名前の参照先" class="reference-sheet">
     <head>
       <column address="A" width="40"/>
     </head>

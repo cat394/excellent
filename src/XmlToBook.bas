@@ -139,6 +139,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
             Common.Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
             Exit Sub
         End If
+        ApplySheetClass sheet, sheetNode
 
         Set m_lastRows = CreateObject("Scripting.Dictionary")
         Set m_conditionBlocks = CreateObject("Scripting.Dictionary")
@@ -422,6 +423,26 @@ Private Sub ApplySizes(sheet As Worksheet)
     For Each index In m_columnWidths.Keys
         sheet.Columns(index).ColumnWidth = m_columnWidths(index)
     Next
+End Sub
+
+' <sheet>のclassを設定する。使えるのは、シート見出しの色の tab-[…] だけ
+Private Sub ApplySheetClass(sheet As Worksheet, sheetNode As Object)
+    Dim className As Variant
+
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(sheetNode.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), sheetNode.cloneNode(False))
+        If Left(className, 5) = "tab-[" Then
+            sheet.Tab.Color = ConvertColor(Mid(className, 5))
+        ElseIf className <> "" Then
+            Common.LogProblem "<sheet>では使えないクラスです: " & className, "<sheet name='" & sheet.Name & "'>"
+        End If
+    Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, "<sheet name='" & sheet.Name & "'>"
+    Resume Next
 End Sub
 
 ' 覚えた行の前に、改ページを入れる
