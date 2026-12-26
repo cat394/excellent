@@ -33,7 +33,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">1. セルと値</cell>
-    <cell address="A2" colspan="4" class="wrap">セルに書く文字、type 属性、&lt;head&gt; の &lt;column&gt; と &lt;row&gt;、&lt;img&gt; を確かめる</cell>
+    <cell address="A2" colspan="4" class="wrap h-22">セルに書く文字、type 属性、&lt;head&gt; の &lt;column&gt; と &lt;row&gt;、&lt;img&gt; を確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>

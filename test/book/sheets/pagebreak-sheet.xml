@@ -21,7 +21,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12 break-before-page">11.改ページ</cell>
-    <cell address="A2" colspan="4" class="wrap">break-before-page クラスを確かめる。「表示」→「改ページ プレビュー」で、改ページの位置（青い実線）を見る。期待する結果の改ページのほかに、Excel が自動で入れる改ページ（青い点線）があってもよい</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">break-before-page クラスを確かめる。「表示」→「改ページ プレビュー」で、改ページの位置（青い実線）を見る。期待する結果の改ページのほかに、Excel が自動で入れる改ページ（青い点線）があってもよい</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
@@ -67,7 +67,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12 break-before-page">11.改ページ（fit-width）</cell>
-    <cell address="A2" colspan="4" class="wrap">break-before-page クラスを確かめる。「表示」→「改ページ プレビュー」で、改ページの位置（青い実線）を見る。期待する結果の改ページのほかに、Excel が自動で入れる改ページ（青い点線）があってもよい。このシートは &lt;print fit-width="1" /&gt;（列を横1ページに収める）でも、改ページが効くかを確かめる</cell>
+    <cell address="A2" colspan="4" class="wrap h-58">break-before-page クラスを確かめる。「表示」→「改ページ プレビュー」で、改ページの位置（青い実線）を見る。期待する結果の改ページのほかに、Excel が自動で入れる改ページ（青い点線）があってもよい。このシートは &lt;print fit-width="1" /&gt;（列を横1ページに収める）でも、改ページが効くかを確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>

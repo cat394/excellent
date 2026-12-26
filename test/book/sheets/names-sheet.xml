@@ -7,7 +7,7 @@
       <column address="A" width="40"/>
     </head>
     <cell address="A1" colspan="2" class="font-bold text-12">10. 名前の参照先</cell>
-    <cell address="A2" colspan="2" class="wrap">「10.名前」のシートから、このシートの名前を指す</cell>
+    <cell address="A2" colspan="2" class="wrap h-40">「10.名前」のシートから、このシートの名前を指す</cell>
     <cell address="A3" class="cell">name="other"</cell>
     <cell address="B3" type="number" name="other">500</cell>
     <cell address="A4" class="cell">name="unit_price"（10.名前 にも同じ名前がある）</cell>
@@ -34,7 +34,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">10. 名前</cell>
-    <cell address="A2" colspan="4" class="wrap">セルの name 属性（Excel の名前ボックスで付ける名前）と、式から名前で指すことを確かめる</cell>
+    <cell address="A2" colspan="4" class="wrap h-22">セルの name 属性（Excel の名前ボックスで付ける名前）と、式から名前で指すことを確かめる</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
