@@ -8,11 +8,11 @@
 | 2つ目 | 今までの書き方はそのまま使えて、できることが増えたとき |
 | 3つ目 | 不具合を直しただけのとき |
 
-使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 4.1.0）`）。
+使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 5.0.0）`）。
 
 ---
 
-## [未リリース]
+## [5.0.0] - 2026-12-26
 
 **今までの XML で、結果が変わることがあります。** 次に当てはまるものは、書き直してください。
 
@@ -23,11 +23,12 @@
 
 - 文字の大きさのクラスを、`text-[12pt]` から `text-12` にしました。`<row height="45">` や `<column width="20">` と同じく、単位を意識せずに数だけで書けるようにするためです。小数も書けます（`text-10.5`）。
 - 罫線の太さと、線を消すクラスを、`border-2`・`border-4`・`border-0` から `border-medium`・`border-thick`・`border-none` にしました。Excel の罫線の太さは数ではなく、細・中・太から選ぶものなので、数のクラス（Excel の画面に出る数）と見分けられるようにするためです。名前は、CSS の `border-width` と `border-style` の単語に合わせました。
+- `{{ }}` の名前に `?` と `:` を使えなくしました（`条件 ? 値 : 値` を足したため）。
+- ほとんど起こらず、ほかの形で気づける誤りは、ログに残さないようにしました。`<class>`・`<rule>`・`<condition>` の name のスペース、`<var>` の value と default の両方（value を使います）、`<highlight>` に match・min と max・formula-r1c1 を2つ以上（formula-r1c1、match、min と max の順に先にあるものを使います）、`<rule>` と `<condition>` の中の関係のないタグや属性、`<tr>` や `<td>` のない表、数字や日付のセルの `<span>`、`<print>` の `<header>` の `<left>` などの2回目（最初のものを使います）です。式の `&&`・`||`・`AND`・`=` は、案内の文ではなく「書き方が分かりません」で止まります。
 
 ### 追加
 
 - 行の高さと列の幅を、クラスで書けるようにしました（`<tr class="h-45">`、`<th class="w-20">`）。数は `<row height>`・`<column width>` と同じです。`{{#each}}` で増える行や列、`address="A+2"` で置いた表のように、行の番号や列の文字が分からないところでも使えます。同じ行や列に2つあるときは、`<head>` の `<row>`・`<column>` も含めて、大きいほうを使います。
-
 - 値によってセルの色や太さを変える、条件付き書式を書けるようにしました。`<head>` に `<condition name="result">` を書き、中に `<highlight match="OK" class="bg-[#C6EFCE]" />` のように並べて、セルに `condition="result"` で付けます。`match` は `OK`（等しい）、`*OK*`（含む）、`OK*`（で始まる）、`*OK`（で終わる）、`min` と `max` は数の範囲（以上・以下・その間）です。コンポーネントの `<head>` にも書けます。
 - 式を R1C1 形式で書ける `type="formula-r1c1"` を足しました。`<td type="formula-r1c1">=RC[-2]*RC[-1]</td>` のように、自分のセルから何行・何列離れているかで書くので、繰り返す行でも番地を数えずに同じ行のセルを指せます。
 - セルに Excel の名前を付ける `name` 属性を足しました（`<td type="formula" name="total">`）。式から `=total` のように名前で指せるので、表の下にあって行の番号が決まらないセルや、別のシートのセル（`='作業一覧'!total_hours`）も、行を数えずに指せます。名前は、そのシートの名前として付けます。
@@ -243,6 +244,7 @@
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 
+[5.0.0]: https://github.com/cat394/excellent/releases/tag/v5.0.0
 [4.1.0]: https://github.com/cat394/excellent/releases/tag/v4.1.0
 [4.0.0]: https://github.com/cat394/excellent/releases/tag/v4.0.0
 [3.3.0]: https://github.com/cat394/excellent/releases/tag/v3.3.0
