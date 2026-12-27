@@ -52,8 +52,8 @@ shop: ねこのひるねカフェ
     <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">{{ shop }}　メニュー</cell>
     <table address="A3" class="align-middle border border-[#D7BFA6]">
       <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
   </sheet>
 </book>
@@ -74,8 +74,8 @@ shop: ねこのひるねカフェ
 いちごのパンケーキとたまごマフィンを足します。`カフェ.xml` に、`<tr>` を2行足せば、できます。
 
 ```xml
-      <tr><td><img src="images/pancake.jpg" height="3.3"/></td><td>いちごのパンケーキ</td><td type="number" format='#,##0"円"'>620</td></tr>
-      <tr><td><img src="images/muffin.jpg" height="3.3"/></td><td>たまごマフィン</td><td type="number" format='#,##0"円"'>550</td></tr>
+      <tr><td><img src="images/pancake.jpg" height="3.3"/></td><td>いちごのパンケーキ</td><td format='#,##0"円"'>620</td></tr>
+      <tr><td><img src="images/muffin.jpg" height="3.3"/></td><td>たまごマフィン</td><td format='#,##0"円"'>550</td></tr>
 ```
 
 ### 困ったこと
@@ -125,7 +125,7 @@ menu:
       <tr>
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>
@@ -206,7 +206,7 @@ menu:
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{ item.name }}</td>
         <td>{{ item.note }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>
@@ -278,7 +278,7 @@ menu:
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
         <td>{{ item.note }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>
@@ -320,7 +320,7 @@ menu:
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
         <td>{{ item.note }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>
@@ -398,7 +398,7 @@ menu:
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
         <td>{{ item.note }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>

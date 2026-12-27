@@ -35,9 +35,9 @@ outline: 2
       {{#each menu as item}}
       <tr class="h-24">
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
-        <td type="number" class="text-center">{{ item.sold }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.cost }}</td>
+        <td class="text-center">{{ item.sold }}</td>
         <td></td>
         <td></td>
         <td></td>
@@ -55,7 +55,7 @@ outline: 2
 
 ### まず、知っているやり方で
 
-Excel なら、カフェラテの売上は `=B4*D4` です。`type="formula"` と書くと、式を入れられます。1つ目の `<td></td>` を、次の行に置き換えて作ってみてください。
+Excel なら、カフェラテの売上は `=B4*D4` です。2章と同じように、`type="formula"` で書きます。1つ目の `<td></td>` を、次の行に置き換えて作ってみてください。
 
 ```xml
 <td type="formula" format='#,##0"円"'>=B4*D4</td>
@@ -83,9 +83,9 @@ Excel なら、カフェラテの売上は `=B4*D4` です。`type="formula"` �
       {{#each menu as item}}
       <tr class="h-24">
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
-        <td type="number" class="text-center">{{ item.sold }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.cost }}</td>
+        <td class="text-center">{{ item.sold }}</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
@@ -153,9 +153,9 @@ YAML の `menu` に、新しい商品を足して作り直してみてくださ�
       {{#each menu as item}}
       <tr class="h-24">
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
-        <td type="number" class="text-center">{{ item.sold }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.cost }}</td>
+        <td class="text-center">{{ item.sold }}</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
@@ -197,9 +197,9 @@ YAML の `menu` に、新しい商品を足して作り直してみてくださ�
       {{#each menu as item, i}}
       <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#FBF3E4]' : '' }}">
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
-        <td type="number" class="text-center">{{ item.sold }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.cost }}</td>
+        <td class="text-center">{{ item.sold }}</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
@@ -242,7 +242,7 @@ YAML の `menu` に、新しい商品を足して作り直してみてくださ�
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
         <td>{{ item.note }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>
@@ -260,9 +260,9 @@ YAML の `menu` に、新しい商品を足して作り直してみてくださ�
       {{#each menu as item, i}}
       <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#FBF3E4]' : '' }}">
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
-        <td type="number" class="text-center">{{ item.sold }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.cost }}</td>
+        <td class="text-center">{{ item.sold }}</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>

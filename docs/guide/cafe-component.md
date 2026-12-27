@@ -156,7 +156,7 @@ outline: 2
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
         <td>{{ item.note }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>
@@ -174,9 +174,9 @@ outline: 2
       {{#each menu as item, i}}
       <tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }}">
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
-        <td type="number" class="text-center">{{ item.sold }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.cost }}</td>
+        <td class="text-center">{{ item.sold }}</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
@@ -213,9 +213,9 @@ outline: 2
       <tr class="h-24">
         <td>{{ person.name }}</td>
         {{#each days as day}}
-        <td type="number" class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
+        <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
         {{/each}}
-        <td type="number" format='#,##0"円"'>{{ person.wage }}</td>
+        <td format='#,##0"円"'>{{ person.wage }}</td>
         <td type="formula-r1c1" class="text-center">=SUM(RC[-{{ days.length + 1 }}]:RC[-2])</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
       </tr>

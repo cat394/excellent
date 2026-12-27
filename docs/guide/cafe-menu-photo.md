@@ -52,8 +52,8 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
     <cell address="A1">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
       <tr><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
   </sheet>
 </book>
@@ -88,8 +88,8 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
     <cell address="A1">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
       <tr><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
   </sheet>
 </book>
@@ -125,8 +125,8 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
     <cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
       <tr><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
   </sheet>
 </book>
@@ -183,8 +183,8 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
     <cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
       <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
   </sheet>
 </book>
@@ -211,8 +211,8 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
     <cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell>
     <table address="A3" class="border border-[#D7BFA6]">
       <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
   </sheet>
 </book>
@@ -249,8 +249,8 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
     <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ　メニュー</cell>
     <table address="A3" class="align-middle border border-[#D7BFA6]">
       <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
   </sheet>
 </book>

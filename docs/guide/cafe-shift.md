@@ -35,7 +35,7 @@ outline: 2
         <th type="date" format="m/d([$-411]aaa)" class="w-10">2027-02-07</th>
 ```
 
-`format="m/d([$-411]aaa)"` は「2/1(月)」と表示します。`aaa` が曜日で、`[$-411]` は日本語で出す印です。
+`type="date"` は「日付」という意味です。`format="m/d([$-411]aaa)"` は「2/1(月)」と表示します。`aaa` が曜日で、`[$-411]` は日本語で出す印です。
 
 ### 困ったこと
 
@@ -63,7 +63,7 @@ YAML には、`start` と `end` だけが書いてあります。`dates(start, e
       <tr class="h-24">
         <td>{{ person.name }}</td>
         {{#each days as day}}
-        <td type="number" class="text-center"/>
+        <td class="text-center"/>
         {{/each}}
       </tr>
       {{/each}}
@@ -100,10 +100,10 @@ staff:
         hours: 4
 ```
 
-これを表に入れるため、`<td type="number" class="text-center"/>` の行を、次の行に置き換えます。
+これを表に入れるため、`<td class="text-center"/>` の行を、次の行に置き換えます。
 
 ```xml
-<td type="number" class="text-center">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
+<td class="text-center">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
 ```
 
 長いですが、外側から順に読むと分かります。
@@ -138,7 +138,7 @@ staff:
 時間のセルには、`rule="hours"` を足します。
 
 ```xml
-<td type="number" class="text-center" rule="hours">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
+<td class="text-center" rule="hours">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
 ```
 
 ▼ から 4、6、8 を選べるようになりました。「4時間」や 40 は入りません。Excel の「データの入力規則」と同じものです。
@@ -176,7 +176,7 @@ staff:
 時間のセルには、`condition="working"` を足します。
 
 ```xml
-<td type="number" class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
+<td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
 ```
 
 - `<condition>` は、Excel の「条件付き書式」です。値が変わると、色も変わります。
@@ -205,9 +205,9 @@ staff:
       <tr class="h-24">
         <td>{{ person.name }}</td>
         {{#each days as day}}
-        <td type="number" class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
+        <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
         {{/each}}
-        <td type="number" format='#,##0"円"'>{{ person.wage }}</td>
+        <td format='#,##0"円"'>{{ person.wage }}</td>
         <td type="formula-r1c1" class="text-center">=SUM(RC[-{{ days.length + 1 }}]:RC[-2])</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
       </tr>
@@ -322,7 +322,7 @@ staff:
         <td><img src="{{ item.photo }}" height="3.3"/></td>
         <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
         <td>{{ item.note }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
       </tr>
       {{/each}}
     </table>
@@ -340,9 +340,9 @@ staff:
       {{#each menu as item, i}}
       <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#FBF3E4]' : '' }}">
         <td>{{ item.name }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
-        <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
-        <td type="number" class="text-center">{{ item.sold }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td format='#,##0"円"'>{{ item.cost }}</td>
+        <td class="text-center">{{ item.sold }}</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
@@ -379,9 +379,9 @@ staff:
       <tr class="h-24">
         <td>{{ person.name }}</td>
         {{#each days as day}}
-        <td type="number" class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
+        <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
         {{/each}}
-        <td type="number" format='#,##0"円"'>{{ person.wage }}</td>
+        <td format='#,##0"円"'>{{ person.wage }}</td>
         <td type="formula-r1c1" class="text-center">=SUM(RC[-{{ days.length + 1 }}]:RC[-2])</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
       </tr>
