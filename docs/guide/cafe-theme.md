@@ -1,15 +1,26 @@
-# 6. 店を着せ替える
+---
+outline: 2
+---
 
-1章では、YAML の `theme` を貼り替えるだけで、店の色が全部変わりました。その仕組みを作ります。
+# 8. 店を着せ替える
 
-今の `カフェ.xml` には、困る所が2つあります。
+初心者編 ●●● ・ 中級者編 ●●● ・ **上級者編 ●●○**
 
-- おすすめのピンク色や、1行おきのクリーム色は、XML に直接書いてあるので、YAML から変えられません。
-- 見出しの長いクラスが、3枚のシートに同じように書いてあります。文字を大きくしたいときは、3か所を直すことになります。
+シートが5枚になりました。店の色を変えたり、見た目を直したりするのが、少し大変になっています。
 
-## 色に名前を付ける（var） {#var}
+## 段階1: 変わらない色をなくす {#var}
 
-`<var>` は、色などの値に名前を付けます。`<book>` のすぐ下の `<head>` に書きます。
+### まず、知っているやり方で
+
+YAML の `theme` を、1章の[抹茶カフェの色](/guide/first-book#theme)に貼り替えて、作り直してみてください。
+
+### 困ったこと
+
+題名や見出しは緑になりました。でも、**おすすめとシフトの一部がピンクのまま、売上の1行おきの背景もクリーム色のままです。** `カフェ.xml` に、`#FAD4D8` や `#FBF3E4` と直接書いたからです。
+
+### 解決: 色に名前を付けて、名前で使う
+
+`<var>` は、色などの値に名前を付けます。いちばん上の `<head>` のすぐ下に書きます。
 
 ```xml
     <var name="--main" value="{{ theme.main }}" />
@@ -19,14 +30,30 @@
     <var name="--accent" value="{{ theme.accent }}" />
 ```
 
-使う所では、`bg-[--main]` のように書きます。これで、条件のクラスの中でも、テーマの色を使えます。
+使う所では、`bg-[--main]` のように書きます。`? :` の中でも使えます。
 
 ```xml
 <!-- 前 --> {{ item.recommend ? 'font-bold bg-[#FAD4D8]' : '' }}
 <!-- 後 --> {{ item.recommend ? 'font-bold bg-[--accent]' : '' }}
 ```
 
-## クラスの組み合わせに名前を付ける（class） {#class}
+XML の中には `--main` や `--accent` という名前だけが残り、本当の色は YAML の1か所で決まります。
+
+## 段階2: 同じクラスを何度も書かない {#class}
+
+### まず、知っているやり方で
+
+見出しの文字を、少し大きく（`text-12`）してみましょう。`カフェ.xml` の中から、次の行を探します。
+
+```xml
+<tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
+```
+
+### 困ったこと
+
+**メニュー、売上、シフト、買い出しの、4か所にあります。** 1か所でも直し忘れると、そのシートだけ見た目がずれます。
+
+### 解決: クラスの組み合わせに名前を付ける
 
 `<class>` は、よく使うクラスの組み合わせに名前を付けます。`<var>` のすぐ下に書きます。
 
@@ -39,11 +66,10 @@
 使う所は、とても短くなります。
 
 ```xml
-<!-- 前 --> <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
-<!-- 後 --> <tr class="t-head">
+<tr class="t-head">
 ```
 
-見出しの文字を大きくしたいときは、`t-head` の1行を直すだけで、3枚のシートが全部変わります。
+文字を大きくしたいときは、`t-head` の1行に `text-12` を足すだけです。4枚のシートが、全部変わります。
 
 ## 全部を置き換える {#step3}
 
@@ -88,19 +114,41 @@
       <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
     </condition>
   </head>
+  <sheet name="メニュー" class="tab-[--main]">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="42"/>
+      <column address="D" width="12"/>
+    </head>
+    <cell address="A1" colspan="4" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]">{{ shop }}　メニュー</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th>
+      </tr>
+      {{#each menu as item}}
+      <tr class="{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
+        <td><img src="{{ item.photo }}" height="3.3"/></td>
+        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+        <td>{{ item.note }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
   <sheet name="売上" class="tab-[--main]">
     <head>
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]">{{ shop }}　今週の売上</cell>
+    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]">今週の売上</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
       </tr>
       {{#each menu as item, i}}
-      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }} {{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
-        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }}">
+        <td>{{ item.name }}</td>
         <td type="number" format='#,##0"円"'>{{ item.price }}</td>
         <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
         <td type="number" class="text-center">{{ item.sold }}</td>
@@ -197,8 +245,8 @@
 </book>
 ```
 
-コーヒー色のままなら、見た目はほとんど変わりません。YAML の `theme` を[抹茶やいちごの色](/guide/first-book#theme)に貼り替えて、もう一度作ってみてください。おすすめの行も、シフトの色も、シート見出しも、全部まとめて変わります。
+作り直すと、おすすめも、シフトの色も、シート見出しも、全部テーマの色になります。
 
 **自分だけのテーマも作れます。** `main` には、白い文字が読める濃い色を選びます。`light`、`line`、`total` には、同じ色を薄くしたものを使うと、まとまって見えます。
 
-最後の章では、4枚のシートで同じ形の題名を、[1つの部品にします](/guide/cafe-component)。
+最後の章では、題名を1つの部品にして、[2号店を開きます](/guide/cafe-component)。

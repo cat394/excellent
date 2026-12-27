@@ -1,10 +1,26 @@
-# 7. 部品にする
+---
+outline: 2
+---
 
-4枚のシートの題名は、どれも同じ形です。コンポーネントという部品にして、使い回します。
+# 9. 2号店を開く
 
-## 部品を作る {#step1}
+初心者編 ●●● ・ 中級者編 ●●● ・ **上級者編 ●●●**
 
-`練習` フォルダーの中に `components` という名前のフォルダーを作り、次のコードを `cafe-title.xml` という名前で保存します。
+店の人気が出て、2号店を開くことになりました。その前に、最後の「同じことを何度も書いている所」を片付けます。
+
+## 段階1: 題名を部品にする {#step1}
+
+### まず、知っているやり方で
+
+5枚のシートの題名を、もう少し高い帯（`h-60`）にしてみましょう。8章の `<class>` を使えば、クラスは1つにまとめられます。
+
+### 困ったこと
+
+題名には、`address="A1"` や `colspan`、文字の書き方もあります。題名の下に線を引いたり、右にロゴを入れたりしたくなったら、**やっぱり5枚のシートを全部直します。** `<class>` でまとめられるのは、見た目だけだからです。
+
+### 解決: タグごと、部品にする
+
+`練習` フォルダーの中に `components` という名前のフォルダーを作り、次のコードを `cafe-title.xml` という名前で保存します。これを、コンポーネントといいます。
 
 ```xml
 <!-- components/cafe-title.xml -->
@@ -22,6 +38,7 @@
 練習
 ├─ ねこのひるねカフェ.yaml   ← 「ブックを作る」で選ぶ
 ├─ カフェ.xml
+├─ images
 └─ components
    └─ cafe-title.xml
 ```
@@ -29,34 +46,49 @@
 - `<param>` は、使う側から受け取る値です。題名の文字（`text`）と、何列分に広げるか（`columns`）を受け取ります。
 - `default` で書いた `<var>` は、使う側に同じ名前の `<var>` があれば、その色になります。なので、テーマの色がそのまま使われます。
 
-## 部品を使う {#step2}
-
 `カフェ.xml` の、最初の `<head>` のすぐ下に、部品を読み込む1行を足します。
 
 ```xml
 <import name="cafe-title" src="components/cafe-title.xml" />
 ```
 
-4枚のシートにある `<cell address="A1" …>` の行を、それぞれ次の行に置き換えます。上から、売上、シフト、利益、買い出しです。
+5枚のシートにある `<cell address="A1" …>` の行を、それぞれ次の行に置き換えます。上から、メニュー、売上、シフト、利益、買い出しです。
 
 ```xml
-<cafe-title text="{{ shop }}　今週の売上" columns="7" />
+<cafe-title text="{{ shop }}　メニュー" columns="4" />
+<cafe-title text="今週の売上" columns="7" />
 <cafe-title text="{{ shop }}　シフト表" columns="{{ days.length + 1 }}" />
 <cafe-title text="今週の利益" columns="2" />
 <cafe-title text="買い出しリスト" columns="3" />
 ```
 
-見た目は変わりません。でも、題名の文字を大きくしたいときは、`cafe-title.xml` を1か所直すだけで、4枚が全部変わります。
+`cafe-title.xml` の `h-45` を `h-60` に変えて、作り直してみてください。1か所直しただけで、5枚の題名が全部変わります。
 
-**これで、1章の完成品と同じブックのできあがりです。** 開店おめでとうございます！
+## 段階2: 2号店のブックを作る {#step2}
 
-## 次のお題 {#next}
+1. `ねこのひるねカフェ.yaml` をコピーして、`うみねこカフェ.yaml` という名前にします。
+2. メモ帳で開き、`shop` を `うみねこカフェ` に、`theme` を1章の[海辺のカフェの色](/guide/first-book#theme)に変えます。商品やバイトも、好きなように変えます。
+3. 「ブックを作る」で、`うみねこカフェ.yaml` を選びます。
 
-| お題 | ヒント |
+**2号店のブックができました。** `カフェ.xml` には、1文字も触っていません。3号店も、10号店も、YAML を1つ足すだけです。
+
+## 上級者編はここまで {#done}
+
+**1章で遊んだ完成品を、全部自分の手で作りました。開店おめでとうございます！**
+
+| 困ったこと | 解決した書き方 |
 |---|---|
-| 2号店を開く | YAML をコピーして、別の名前で保存して書き換える。`カフェ.xml` は同じものを使える |
-| 売れた数が50以上の商品を、緑の文字にする | [条件でクラスを付ける](/template/#class) |
-| 商品の写真や、店のロゴを入れる | [画像を置く](/xml/cells#img) |
+| 店が増えると、リストから抜ける | `group` |
+| 自分のセルしか色が変わらない | `formula-r1c1` の条件 |
+| テーマを変えても、残る色がある | `<var>` |
+| 同じ見た目を、シートの数だけ直す | `<class>` |
+| 同じタグを、シートの数だけ直す | コンポーネント |
+
+「何度も同じことを書いている」「直し忘れそう」と感じたら、それを楽にする書き方がないか、探してみてください。
+
+| 次に試すこと | ヒント |
+|---|---|
+| 題名の横に、店のロゴを入れる | [画像を置く](/xml/cells#img) |
 | 買う物の名前から、店のページを開けるようにする | [リンク（link）](/xml/cells) |
 | 題名の一部だけ、色を変える | [文字の一部の書式](/xml/class#span) |
 | YAML の書き間違いを、ログで見つける | [値の宣言](/template/param) |
@@ -107,19 +139,41 @@
       <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
     </condition>
   </head>
+  <sheet name="メニュー" class="tab-[--main]">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="42"/>
+      <column address="D" width="12"/>
+    </head>
+    <cafe-title text="{{ shop }}　メニュー" columns="4" />
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th>
+      </tr>
+      {{#each menu as item}}
+      <tr class="{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
+        <td><img src="{{ item.photo }}" height="3.3"/></td>
+        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+        <td>{{ item.note }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
   <sheet name="売上" class="tab-[--main]">
     <head>
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cafe-title text="{{ shop }}　今週の売上" columns="7" />
+    <cafe-title text="今週の売上" columns="7" />
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
       </tr>
       {{#each menu as item, i}}
-      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }} {{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
-        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }}">
+        <td>{{ item.name }}</td>
         <td type="number" format='#,##0"円"'>{{ item.price }}</td>
         <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
         <td type="number" class="text-center">{{ item.sold }}</td>

@@ -10,22 +10,30 @@ theme:
   total: "#EAD7BF"    # 合計の行
   accent: "#FAD4D8"   # 目立たせる所
 
-# 商品。price は値段、cost は1つ分の材料費、sold は1週間に売れた数
+# 商品。note はひとこと、price は値段、cost は1つ分の材料費、sold は1週間に売れた数
 menu:
   - name: カフェラテ
+    note: ミルクの泡に、葉っぱの模様を描いて
+    photo: images/latte.jpg
     price: 450
     cost: 120
     sold: 80
   - name: ホットココア
+    note: ふわふわのクリームをたっぷりのせて
+    photo: images/cocoa.jpg
     price: 480
     cost: 140
     sold: 45
-  - name: いちごのタルト
+  - name: いちごのパンケーキ
+    note: 焼きたてに、いちごとシロップをかけて
+    photo: images/pancake.jpg
     price: 620
     cost: 220
     sold: 50
     recommend: true
-  - name: たまごサンド
+  - name: たまごマフィン
+    note: 卵とハムをはさんだ、朝の人気もの
+    photo: images/muffin.jpg
     price: 550
     cost: 200
     sold: 40

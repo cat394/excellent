@@ -35,15 +35,27 @@ export default defineConfig({
         ]
       },
       {
-        text: 'はじめてのブック',
+        text: 'はじめてのブック　初心者編',
         items: [
           { text: '1. カフェを開く', link: '/guide/first-book' },
-          { text: '2. 売上を計算する', link: '/guide/cafe-sales' },
-          { text: '3. シフトを組む', link: '/guide/cafe-shift' },
-          { text: '4. 利益を見る', link: '/guide/cafe-profit' },
-          { text: '5. 買い出しに行く', link: '/guide/cafe-shopping' },
-          { text: '6. 店を着せ替える', link: '/guide/cafe-theme' },
-          { text: '7. 部品にする', link: '/guide/cafe-component' }
+          { text: '2. 写真入りのメニューを作る', link: '/guide/cafe-menu' },
+          { text: '3. メニューを楽に直す', link: '/guide/cafe-menu-yaml' }
+        ]
+      },
+      {
+        text: 'はじめてのブック　中級者編',
+        items: [
+          { text: '4. 売上を計算する', link: '/guide/cafe-sales' },
+          { text: '5. シフトを組む', link: '/guide/cafe-shift' },
+          { text: '6. 利益を見る', link: '/guide/cafe-profit' }
+        ]
+      },
+      {
+        text: 'はじめてのブック　上級者編',
+        items: [
+          { text: '7. 買い出しに行く', link: '/guide/cafe-shopping' },
+          { text: '8. 店を着せ替える', link: '/guide/cafe-theme' },
+          { text: '9. 2号店を開く', link: '/guide/cafe-component' }
         ]
       },
       {

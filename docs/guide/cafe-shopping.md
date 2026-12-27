@@ -1,23 +1,176 @@
-# 5. 買い出しに行く
+---
+outline: 2
+---
 
-来週の材料を買いに行きます。YAML の `supplies` には、買う物が思い付いた順に並んでいます。これを店ごとにまとめて、回りやすいリストにします。
+# 7. 買い出しに行く
 
-| 買う物 | 数 | 済み |
-|---|---|---|
-| **豆の店（1つ）** | | |
-| コーヒー豆 | 2袋 | |
-| **スーパー（2つ）** | | |
-| 牛乳 | 6本 | |
-| 卵 | 3パック | |
-| **八百屋（2つ）** | | |
-| いちご | 4パック | |
-| レタス | 3個 | |
+初心者編 ●●● ・ 中級者編 ●●● ・ **上級者編 ●○○**
 
-## 買い出しシートを作る {#step1}
+ここから上級者編です。来週の材料を買いに行くリストを作ります。YAML の `supplies` には、買う物が、思い付いた順に書いてあります。
 
-いちばん下の `</book>` のすぐ上に、次のコードを貼り付けます。
+## 段階1: 店ごとにまとめる {#step1}
+
+### まず、知っているやり方で
+
+`{{#each}}` で並べてみます。`</book>` のすぐ上に、次のコードを貼り付けます。
 
 ```xml
+  <sheet name="買い出し">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:C" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">買い出しリスト</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]"><th>買う物</th><th>数</th><th>店</th></tr>
+      {{#each supplies as item}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td class="text-center">{{ item.amount }}</td>
+        <td class="text-center">{{ item.store }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+```
+
+### 困ったこと
+
+| 買う物 | 数 | 店 |
+|---|---|---|
+| コーヒー豆 | 2袋 | 豆の店 |
+| 牛乳 | 6本 | **スーパー** |
+| いちご | 4パック | 八百屋 |
+| 卵 | 3パック | **スーパー** |
+| レタス | 3個 | 八百屋 |
+
+上から順に買うと、スーパーと八百屋に2回ずつ行くことになります。
+
+### もう少し工夫してみる
+
+3章の `{{#if}}` を使えば、店ごとに分けられそうです。`<sheet name="買い出し">` から `</sheet>` までを、次のコードに置き換えます。
+
+```xml
+  <sheet name="買い出し">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:C" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">買い出しリスト</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]"><th>買う物</th><th>数</th><th>済み</th></tr>
+      <tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">豆の店</td></tr>
+      {{#each supplies as item}}
+      {{#if item.store == '豆の店'}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td class="text-center">{{ item.amount }}</td>
+        <td></td>
+      </tr>
+      {{/if}}
+      {{/each}}
+      <tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">スーパー</td></tr>
+      {{#each supplies as item}}
+      {{#if item.store == 'スーパー'}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td class="text-center">{{ item.amount }}</td>
+        <td></td>
+      </tr>
+      {{/if}}
+      {{/each}}
+      <tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">八百屋</td></tr>
+      {{#each supplies as item}}
+      {{#if item.store == '八百屋'}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td class="text-center">{{ item.amount }}</td>
+        <td></td>
+      </tr>
+      {{/if}}
+      {{/each}}
+    </table>
+  </sheet>
+```
+
+店ごとにまとまりました。でも、同じかたまりを店の数だけ書いています。それに、もっと困ることがあります。YAML の `supplies` に、パン屋で買う物を足してみてください。
+
+```yaml
+  - name: マフィン
+    store: パン屋
+    amount: 20個
+```
+
+**マフィンが、リストのどこにも出ません。** XML に「パン屋」のかたまりがないからです。このまま出かけたら、買い忘れます。
+
+### 解決: `group` で、同じ店どうしをまとめる
+
+`group(supplies, 'store')` は、`store` の値が同じものを、1つのグループにまとめます。もう一度、シートを置き換えます。
+
+```xml {9-11,15}
+  <sheet name="買い出し">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:C" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">買い出しリスト</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]"><th>買う物</th><th>数</th><th>済み</th></tr>
+      {{#each group(supplies, 'store') as g}}
+      <tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">{{ g.key }}（{{ g.items.length }}つ）</td></tr>
+      {{#each g.items as item}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td class="text-center">{{ item.amount }}</td>
+        <td class="text-center"></td>
+      </tr>
+      {{/each}}
+      {{/each}}
+    </table>
+  </sheet>
+```
+
+- `g.key` が店の名前、`g.items` がその店で買う物のリストです。
+- 店の名前は、XML のどこにも書いていません。YAML にある店が、そのまま見出しになります。
+
+パン屋の見出しと、マフィンが出ました。YAML を並べ替えなくても、店ごとにまとまります。確かめたら、足したマフィンは消してもかまいません。
+
+## 段階2: 買った物に線を引く {#step2}
+
+### まず、知っているやり方で
+
+「済み」のセルで「済」を選んだら、灰色になるようにします。5章で覚えた `<rule>` と `<condition>` を、上の `<head>` の、`</head>` のすぐ上に足します。
+
+```xml
+    <rule name="done" type="list">
+      <option>済</option>
+    </rule>
+    <condition name="done">
+      <highlight match="済" class="line-through text-[#8C8C8C]" />
+    </condition>
+```
+
+「済み」のセルに、それを付けます。
+
+```xml
+<td class="text-center" rule="done" condition="done"/>
+```
+
+### 困ったこと
+
+「済」を選ぶと、**そのセルだけが灰色になります。** 線を引きたいのは、左の「卵」や「3パック」のほうです。`match` は、自分のセルの値しか見ません。
+
+### 解決: 同じ行の、別のセルを見る
+
+`<condition>` の中の `<highlight>` を、次の行に変えます。
+
+```xml
+<highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
+```
+
+`RC3` は、「同じ行の3列目」です。どの列から見ても、「済み」の列を調べます。この条件を、同じ行の3つのセル全部に付けます。
+
+```xml {13-15}
   <sheet name="買い出し">
     <head>
       <column address="A" width="24"/>
@@ -40,30 +193,13 @@
   </sheet>
 ```
 
-`<head>` の `</head>` のすぐ上に、「済み」の決まりも足します。
+「済」を選ぶと、1行まるごと灰色になり、取り消し線が付きます。
 
-```xml
-    <rule name="done" type="list">
-      <option>済</option>
-    </rule>
-    <condition name="done">
-      <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
-    </condition>
-```
-
-「済み」のセルで ▼ から「済」を選ぶと、その行が灰色になり、取り消し線が付きます。
-
-- `group(supplies, 'store')` は、`store` の値が同じものどうしを、1つのグループにまとめます。YAML では牛乳と卵が離れていても、同じ「スーパー」の下に集まります。
-- `g.key` が店の名前、`g.items` がその店で買う物のリストです。
-- `=RC3="済"` は、「同じ行の3列目が『済』なら」という条件です。3つのセル全部に同じ決まりを付けているので、行ごと変わります。
-
-YAML の `supplies` に `store: パン屋` の物を足すと、「パン屋」の見出しが自動で増えます。
-
-これで、シートが4枚そろいました。次は、[店の色をまとめて変えられる](/guide/cafe-theme)ようにします。
+これで、シートが5枚そろいました。次は、[店の色をまとめて変えられる](/guide/cafe-theme)ようにします。
 
 ## ここまでのコード {#full}
 
-::: details カフェ.xml の全体（5章まで）
+::: details カフェ.xml の全体（7章まで）
 ```xml
 <!-- カフェ.xml -->
 <book>
@@ -95,19 +231,41 @@ YAML の `supplies` に `store: パン屋` の物を足すと、「パン屋」�
       <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
     </condition>
   </head>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="42"/>
+      <column address="D" width="12"/>
+    </head>
+    <cell address="A1" colspan="4" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">{{ shop }}　メニュー</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
+        <th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th>
+      </tr>
+      {{#each menu as item}}
+      <tr class="{{ item.recommend ? 'font-bold bg-[#FAD4D8]' : '' }}">
+        <td><img src="{{ item.photo }}" height="3.3"/></td>
+        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+        <td>{{ item.note }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
   <sheet name="売上">
     <head>
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">{{ shop }}　今週の売上</cell>
+    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">今週の売上</cell>
     <table address="A3" class="align-middle border border-[{{ theme.line }}]">
       <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
       </tr>
       {{#each menu as item, i}}
-      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#FBF3E4]' : '' }} {{ item.recommend ? 'font-bold bg-[#FAD4D8]' : '' }}">
-        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#FBF3E4]' : '' }}">
+        <td>{{ item.name }}</td>
         <td type="number" format='#,##0"円"'>{{ item.price }}</td>
         <td type="number" format='#,##0"円"'>{{ item.cost }}</td>
         <td type="number" class="text-center">{{ item.sold }}</td>
