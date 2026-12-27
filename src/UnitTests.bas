@@ -33,6 +33,7 @@ Public Sub RunUnitTests()
     TestDates
     TestGroup
     TestConst
+    TestLiteral
     TestText
     TestYaml
     TestColor
@@ -225,6 +226,29 @@ Private Sub TestConst()
     CheckRenderError "const の名前を each で使うとエラー", "{{const a = 1}}{{#each items as a}}x{{/each}}", items, "重なっています"
     CheckRenderError "名前に . があるとエラー", "{{const a.b = 1}}", "", "const 名前 = 式"
     CheckRenderError "値がないとエラー", "{{const a = }}", "", "const 名前 = 式"
+End Sub
+
+Private Sub TestLiteral()
+    m_group = "const のリスト"
+    CheckRender "リストを書く", "{{const a = ['水', '土']}}{{ a.length }}{{#each a as x, i}}{{ i }}{{ x }}{{/each}}", "", "20水1土"
+    CheckRender "まとまりのリストを、改行して書く", "{{const a = [" & vbCrLf & "  {name: 'A', price: 400}," & vbCrLf & vbTab & "{name: 'B', price: 450}," & vbCrLf & "]}}{{#each a as x}}{{ x.name }}{{ x.price + 10 }},{{/each}}", "", "A410,B460,"
+    CheckRender "まとまりを書く", "{{const a = {main: '#C62828', size: 12}}}{{ a.main }}{{ a.size }}", "", "#C6282812"
+    CheckRender "リストとまとまりを、互いの中に入れる", "{{const a = {b: {c: 1}, d: ['x', ['y', 'z']]}}}{{ a.b.c }}{{#each a.d as e, i}}{{#if i == 1}}{{ e.length }}{{:else}}{{ e }}{{/if}}{{/each}}", "", "1x2"
+    CheckRender "まとまりで終わるまとまり", "{{const a = {b: {c: 1}}}}{{ a.b.c }}", "", "1"
+    CheckRender "空のリストとまとまり", "{{const a = []}}{{const b = {}}}{{ a.length }}{{#if a}}x{{/if}}", "", "0"
+    CheckRender "true と false は、{{#if}} で切り替えられる", "{{const a = [true, false]}}{{#each a as x}}{{ x ? 'o' : 'x' }}{{/each}}", "", "ox"
+    CheckRender "数値は、書いたとおりの文字にする", "{{const a = [-1.50, 007]}}{{#each a as x}}{{ x }},{{/each}}", "", "-1.50,007,"
+    CheckRender "引用符の中の記号は、文字になる", "{{const a = ['a, b', ""it's"", ']', 'R&amp;D', '']}}{{#each a as x}}{{ x }}/{{/each}}", "", "a, b/it&apos;s/]/R&amp;D//"
+    CheckRender "group でまとめる", "{{const a = [{n: 'A', s: 1}, {n: 'B', s: 2}, {n: 'C', s: 1}]}}{{#each group(a, 's') as g}}{{ g.key }}{{ g.items.length }},{{/each}}", "", "12,21,"
+    CheckRender "const でなければ、閉じる印は最初の「}}」", "{{ a }}}", "a: 1", "1}"
+    CheckRenderError "引用符のない文字はエラー", "{{const a = [水]}}", "", "引用符で囲んでください"
+    CheckRenderError "「,」がないとエラー", "{{const a = [1 2]}}", "", "「,」が足りません"
+    CheckRenderError "値がないとエラー", "{{const a = [1,,2]}}", "", "値が足りません"
+    CheckRenderError "「]」がないとエラー", "{{const a = [1, 2}}", "", "「]」が足りません"
+    CheckRenderError "「:」がないとエラー", "{{const a = {b}}}", "", "キー: 値"
+    CheckRenderError "同じキーが2回あるとエラー", "{{const a = {b: 1, b: 2}}}", "", "2回あります"
+    CheckRenderError "引用符を閉じないとエラー", "{{const a = ['x]}}", "", "文字を閉じる"
+    CheckRenderError "後ろに余分な文字があるとエラー", "{{const a = [1] + 1}}", "", "余分な文字"
 End Sub
 
 Private Sub TestText()

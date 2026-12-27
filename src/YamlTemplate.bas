@@ -33,6 +33,8 @@ Option Explicit
 '   {{#each group(リスト, 'キー') as 名前}}…{{/each}}   キーの値が同じ項目をまとめて、グループごとに繰り返す。{{名前.key}} がその値、{{名前.items}} が項目のリスト
 '   {{const 名前 = 式}}                       式の結果に名前を付ける。書いたところから、そのブロック（{{#each}}、{{#if}}、ファイル）の終わりまで使える
 '                                            値は変えられない。使ったコンポーネントには届かない
+'   {{const 名前 = ['文字', 10, true]}}        リストを書く。文字は引用符で囲む。途中で改行してもよい
+'   {{const 名前 = {キー: 値, キー: 値}}}      まとまりを書く。リストとまとまりは、互いの中に入れられる
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
 '   {{#if 式}}…{{:else if 式}}…{{:else}}…{{/if}}   上から順に調べて、最初に合ったところだけを出す
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
@@ -46,6 +48,7 @@ Option Explicit
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
+Private Const WHITE_SPACE As String = " " & vbTab & vbCr & vbLf
 ' コンポーネントの中だけで使い、「名前@番号」の名前にして<book>に足すもの
 Private Const SCOPED_NAME_PATH As String = "/component/head/rule|/component/head/condition"
 
@@ -897,7 +900,6 @@ End Function
 
 ' 前後の空白・タブ・改行を取り除く
 Private Function TrimWhiteSpace(text As String) As String
-    Const WHITE_SPACE As String = " " & vbTab & vbCr & vbLf
     Dim first As Long
     Dim last As Long
 
@@ -1235,6 +1237,12 @@ Private Sub TokenizeText(text As String, kinds() As Long, texts() As String, tok
     For index = 1 To UBound(pieces)
         closePosition = InStr(pieces(index), "}}")
         If closePosition = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません: {{" & Left(pieces(index), 30)
+        ' {{const a = {b: 1}}} のように「}」が続くときは、最後の2つを閉じる印にする
+        If IsConstTag(Trim(Left(pieces(index), closePosition - 1))) Then
+            Do While Mid(pieces(index), closePosition + 2, 1) = "}"
+                closePosition = closePosition + 1
+            Loop
+        End If
 
         ClassifyTag Trim(Left(pieces(index), closePosition - 1)), kind, tagText
         AddToken kinds, texts, tokenCount, kind, tagText
@@ -1501,7 +1509,7 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
 
     equalPosition = InStr(text, "=")
     constName = Trim(Left(text, equalPosition - 1))
-    expression = Trim(Mid(text, equalPosition + 1))
+    expression = TrimWhiteSpace(Mid(text, equalPosition + 1))
     If InStr(constName, ".") > 0 Or expression = "" Then
         Err.Raise ERROR_TEMPLATE, , "{{const " & text & "}}は、{{const 名前 = 式}}の形で書いてください。"
     End If
@@ -1509,8 +1517,10 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
         Err.Raise ERROR_TEMPLATE, , "{{const " & text & "}}の名前「" & constName & "」は、もう使っています。"
     End If
 
+    If Left(expression, 1) = "[" Or Left(expression, 1) = "{" Then
+        Set value = ReadLiteral(expression)
     ' 名前だけなら、リストやまとまりにも名前を付けられる
-    If Not ResolveValue(expression, data, scope, value) Then
+    ElseIf Not ResolveValue(expression, data, scope, value) Then
         If IsPlainName(expression) Then
             Common.LogProblem "「" & expression & "」の値がないため、{{const " & text & "}}は空にしました。", ""
             value = ""
@@ -1522,6 +1532,104 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     If IsObject(value) Then Set scope(constName) = value Else scope(constName) = value
     AddConst = constName
 End Function
+
+' [値, 値] をリスト（Collection）に、{キー: 値, キー: 値} をまとまり（Dictionary）にする
+' 数値と true・false も、YAMLの値と同じように文字で持つ
+Private Function ReadLiteral(expression As String) As Object
+    m_expression = UnescapeXml(expression)
+    m_position = 1
+    Set ReadLiteral = ParseLiteral()
+    SkipWhiteSpace
+    If m_position <= Len(m_expression) Then RaiseLiteralError "閉じるカッコの後ろに、余分な文字があります。"
+End Function
+
+' m_position から、値を1つ読む
+Private Function ParseLiteral() As Variant
+    Dim character As String
+    Dim closePosition As Long
+    Dim list As Collection
+    Dim map As Object
+    Dim key As String
+    Dim word As String
+
+    SkipWhiteSpace
+    character = Mid(m_expression, m_position, 1)
+    If character = "[" Then
+        Set list = New Collection
+        m_position = m_position + 1
+        Do Until IsLiteralEnd("]")
+            list.Add ParseLiteral()
+            ReadLiteralComma "]"
+        Loop
+        Set ParseLiteral = list
+    ElseIf character = "{" Then
+        Set map = NewDictionary()
+        m_position = m_position + 1
+        Do Until IsLiteralEnd("}")
+            closePosition = InStr(m_position, m_expression, ":")
+            If closePosition = 0 Then RaiseLiteralError "「キー: 値」の形で書いてください。"
+            key = TrimWhiteSpace(Mid(m_expression, m_position, closePosition - m_position))
+            If Not IsPlainName(key) Or key Like "*[.,{}]*" Then RaiseLiteralError "「キー: 値」の形で書いてください。"
+            If map.Exists(key) Then RaiseLiteralError "キー「" & key & "」が2回あります。"
+            m_position = closePosition + 1
+            map.Add key, ParseLiteral()
+            ReadLiteralComma "}"
+        Loop
+        Set ParseLiteral = map
+    ElseIf character = "'" Or character = """" Then
+        closePosition = InStr(m_position + 1, m_expression, character)
+        If closePosition = 0 Then RaiseLiteralError "文字を閉じる " & character & " がありません。"
+        ParseLiteral = Mid(m_expression, m_position + 1, closePosition - m_position - 1)
+        m_position = closePosition + 1
+    Else
+        closePosition = m_position
+        Do While InStr(",]}" & WHITE_SPACE, Mid(m_expression, closePosition, 1)) = 0
+            closePosition = closePosition + 1
+        Loop
+        word = Mid(m_expression, m_position, closePosition - m_position)
+        If word = "" Then RaiseLiteralError "値が足りません。"
+        If word <> "true" And word <> "false" And Not (word Like "[-0-9]*" And IsNumeric(word)) Then
+            RaiseLiteralError "文字は '" & word & "' のように引用符で囲んでください。"
+        End If
+        ParseLiteral = word
+        m_position = closePosition
+    End If
+End Function
+
+' リストかまとまりの終わりか。終わりなら、閉じるカッコの後ろへ進む
+Private Function IsLiteralEnd(closing As String) As Boolean
+    SkipWhiteSpace
+    If m_position > Len(m_expression) Then RaiseLiteralError "「" & closing & "」が足りません。"
+    IsLiteralEnd = (Mid(m_expression, m_position, 1) = closing)
+    If IsLiteralEnd Then m_position = m_position + 1
+End Function
+
+' 値の後ろの「,」を読む。最後の値の後ろの「,」は、あってもなくてもよい
+Private Sub ReadLiteralComma(closing As String)
+    SkipWhiteSpace
+    Select Case Mid(m_expression, m_position, 1)
+        Case ","
+            m_position = m_position + 1
+        Case closing, ""
+        Case Else
+            RaiseLiteralError "値と値の間に「,」が足りません。"
+    End Select
+End Sub
+
+Private Sub SkipWhiteSpace()
+    Do While Mid(m_expression, m_position, 1) Like "[" & WHITE_SPACE & "]"
+        m_position = m_position + 1
+    Loop
+End Sub
+
+' 長いリストでもどこが悪いか分かるように、読んでいた所の文字を入れる
+Private Sub RaiseLiteralError(message As String)
+    Dim near As String
+
+    near = Mid(m_expression, m_position, 20)
+    If near = "" Then near = Right(m_expression, 20)
+    Err.Raise ERROR_TEMPLATE, , "{{const}}の「" & near & "」の所: " & message
+End Sub
 
 ' {{#if}} から {{/if}} までのうち、条件が最初に合ったところだけを出す
 ' {{:else if …}} は何個でも書ける。{{:else}} は条件なしで合う
@@ -1776,12 +1884,7 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
         Exit Function
     End If
 
-    m_expression = expression
-    m_expression = Replace(m_expression, "&lt;", "<")
-    m_expression = Replace(m_expression, "&gt;", ">")
-    m_expression = Replace(m_expression, "&quot;", """")
-    m_expression = Replace(m_expression, "&apos;", "'")
-    m_expression = Replace(m_expression, "&amp;", "&")
+    m_expression = UnescapeXml(expression)
     m_position = 1
     m_calculationFailed = False
     m_skipDepth = 0
@@ -2180,6 +2283,12 @@ Private Sub AssignValue(target As Variant, source As Variant)
         target = source
     End If
 End Sub
+
+' エスケープした文字を元に戻す
+Private Function UnescapeXml(text As String) As String
+    UnescapeXml = Replace(Replace(Replace(Replace(Replace(text, _
+        "&lt;", "<"), "&gt;", ">"), "&quot;", """"), "&apos;", "'"), "&amp;", "&")
+End Function
 
 ' XMLで特別な意味を持つ文字をエスケープする
 Private Function EscapeXml(text As String) As String
