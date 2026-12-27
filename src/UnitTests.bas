@@ -31,6 +31,7 @@ Public Sub RunUnitTests()
     TestIf
     TestEach
     TestDates
+    TestGroup
     TestConst
     TestText
     TestYaml
@@ -171,6 +172,24 @@ Private Sub TestDates()
     CheckRenderProblem "値がなければ、何も出さない", "[{{#each dates('2027-01-01', end) as d}}x{{/each}}]", "", "[]", "日付として読めない"
     CheckRenderError "日付が1つだけだとエラー", "{{#each dates('2027-01-01') as d}}x{{/each}}", "", "dates(開始日, 終了日)"
     CheckRenderError "ほかの式と混ぜるとエラー", "{{ dates('2027-01-01', '2027-01-02').length }}", "", "書き方が分かりません"
+End Sub
+
+Private Sub TestGroup()
+    Dim tasks As String
+
+    m_group = "group"
+    tasks = "tasks:" & vbLf & "  - name: A" & vbLf & "    owner: 佐藤" & vbLf & "    phase: 1" & vbLf & "  - name: B" & vbLf & "    owner: 鈴木" & vbLf & "    phase: 1" & vbLf & "  - name: C" & vbLf & "    owner: 佐藤" & vbLf & "    phase: 2"
+    CheckRender "同じ値の項目を、出てきた順にまとめる", "{{#each group(tasks, 'owner') as g, i}}{{ i }}{{ g.key }}{{ g.items.length }}:{{#each g.items as t}}{{ t.name }}{{/each}},{{/each}}", tasks, "0佐藤2:AC,1鈴木1:B,"
+    CheckRender "同じリストを、別のキーでもまとめる", "{{#each group(tasks, 'phase') as g}}{{ g.key }}:{{#each g.items as t}}{{ t.name }}{{/each}},{{/each}}", tasks, "1:AB,2:C,"
+    CheckRender "グループの中を、さらにまとめる", "{{#each group(tasks, 'owner') as g}}{{ g.key }}[{{#each group(g.items, 'phase') as p}}{{ p.key }}:{{ p.items.length }},{{/each}}]{{/each}}", tasks, "佐藤[1:1,2:1,]鈴木[1:1,]"
+    CheckRender "const で名前を付けて使う", "{{const g = group(tasks, ""owner"")}}{{ g.length }}{{#each g as x}}{{ x.key }}{{/each}}", tasks, "2佐藤鈴木"
+    CheckRender "まとまりの中のキー", "{{#each group(tasks, 'owner.name') as g}}{{ g.key }}{{ g.items.length }}{{/each}}", "tasks:" & vbLf & "  - id: 1" & vbLf & "    owner:" & vbLf & "      name: 佐藤" & vbLf & "  - id: 2" & vbLf & "    owner:" & vbLf & "      name: 佐藤", "佐藤2"
+    CheckRender "キーのない項目は、key が空のグループになる", "{{#each group(tasks, 'owner') as g}}[{{ g.key }}]{{ g.items.length }}{{/each}}", "tasks:" & vbLf & "  - name: A" & vbLf & "    owner: 佐藤" & vbLf & "  - name: B", "[佐藤]1[]1"
+    CheckRender "YAML の group という値は、そのまま使える", "{{ group }}{{#each group(tasks, 'owner') as g}}{{ g.key }}{{/each}}", "group: x" & vbLf & tasks, "x佐藤鈴木"
+    CheckRender "空のリストは、何も出さない", "[{{#each group(tasks, 'owner') as g}}x{{/each}}]", "tasks:", "[]"
+    CheckRenderProblem "リストでなければ、何も出さない", "[{{#each group(tasks, 'owner') as g}}x{{/each}}]", "tasks: a", "[]", "リストではないため"
+    CheckRenderError "キーを引用符で囲まないとエラー", "{{#each group(tasks, owner) as g}}x{{/each}}", tasks, "group(リスト, 'キー')"
+    CheckRenderError "キーがないとエラー", "{{#each group(tasks) as g}}x{{/each}}", tasks, "group(リスト, 'キー')"
 End Sub
 
 Private Sub TestConst()

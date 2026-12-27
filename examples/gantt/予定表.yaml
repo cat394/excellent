@@ -1,0 +1,35 @@
+# 選ぶファイル。owner（担当）や phase（工程）、日付を書き換えて作り直すと、2枚のシートの並びと色が変わる
+template: 予定表.xml
+start: 2027-02-01
+end: 2027-02-12
+tasks:
+  - name: 画面の設計
+    owner: 佐藤
+    phase: 設計
+    start: 2027-02-01
+    end: 2027-02-03
+  - name: DB の設計
+    owner: 鈴木
+    phase: 設計
+    start: 2027-02-01
+    end: 2027-02-04
+  - name: 画面の実装
+    owner: 佐藤
+    phase: 実装
+    start: 2027-02-04
+    end: 2027-02-09
+  - name: API の実装
+    owner: 鈴木
+    phase: 実装
+    start: 2027-02-05
+    end: 2027-02-10
+  - name: テスト項目の作成
+    owner: 佐藤
+    phase: 試験
+    start: 2027-02-08
+    end: 2027-02-09
+  - name: 結合テスト
+    owner: 田中
+    phase: 試験
+    start: 2027-02-10
+    end: 2027-02-12

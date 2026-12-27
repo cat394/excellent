@@ -30,6 +30,7 @@ Option Explicit
 '   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
 '   {{#each 数 as 名前}}…{{/each}}             名前を1からその数まで変えながら繰り返す（数は式でもよい）
 '   {{#each dates(開始日, 終了日) as 名前}}…{{/each}}   開始日から終了日まで、1日ずつ繰り返す（{{const 名前 = dates(開始日, 終了日)}} とも書ける）
+'   {{#each group(リスト, 'キー') as 名前}}…{{/each}}   キーの値が同じ項目をまとめて、グループごとに繰り返す。{{名前.key}} がその値、{{名前.items}} が項目のリスト
 '   {{const 名前 = 式}}                       式の結果に名前を付ける。書いたところから、そのブロック（{{#each}}、{{#if}}、ファイル）の終わりまで使える
 '                                            値は変えられない。使ったコンポーネントには届かない
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
@@ -1767,8 +1768,8 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     End If
 
     ' 名前のすぐ後ろに ( があれば関数。値の名前に ( は使えないので、同じ名前の値があってもぶつからない
-    If expression Like "dates(*)" Then
-        Set value = ListDates(expression, data, scope)
+    If expression Like "dates(*)" Or expression Like "group(*)" Then
+        If expression Like "dates(*)" Then Set value = ListDates(expression, data, scope) Else Set value = GroupItems(expression, data, scope)
         m_calculationFailed = False
         EvaluateExpression = True
         Exit Function
@@ -1812,6 +1813,45 @@ Private Function ListDates(expression As String, data As Object, scope As Object
 
     For day = Int(CDate(days(0))) To Int(CDate(days(1)))
         ListDates.Add Format(CDate(day), "yyyy-mm-dd")
+    Next
+End Function
+
+' group(リスト, 'キー'): キーの値が同じ項目をまとめ、key（その値）と items（項目のリスト）を持つグループのリストを返す
+' グループも項目も、リストに出てきた順。キーのない項目は、key が空のグループにまとめる
+Private Function GroupItems(expression As String, data As Object, scope As Object) As Collection
+    Dim parts As Variant
+    Dim key As String
+    Dim list As Variant
+    Dim item As Variant
+    Dim value As Variant
+    Dim groups As Object
+    Dim group As Object
+
+    Set GroupItems = New Collection
+    parts = Split(Mid(expression, 7, Len(expression) - 7), ",")
+    If UBound(parts) = 1 Then key = Trim(parts(1))
+    If Not key Like "['""]?*['""]" Then Err.Raise ERROR_TEMPLATE, , expression & "は、group(リスト, 'キー') の形で書いてください。"
+    key = Mid(key, 2, Len(key) - 2)
+
+    EvaluateExpression Trim(parts(0)), data, scope, list
+    If TypeName(list) <> "Collection" Then
+        Common.LogProblem "リストではないため、" & expression & "は空にしました。", ""
+        Exit Function
+    End If
+
+    Set groups = NewDictionary()
+    For Each item In list
+        value = ""
+        FollowKeys item, Split(key, "."), 0, value
+        If IsObject(value) Then value = ""
+        If Not groups.Exists(value) Then
+            Set group = NewDictionary()
+            group.Add "key", value
+            group.Add "items", New Collection
+            groups.Add value, group
+            GroupItems.Add group
+        End If
+        groups(value)("items").Add item
     Next
 End Function
 
