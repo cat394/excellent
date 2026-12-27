@@ -19,6 +19,7 @@
 ### 追加
 
 - リストの項目を、同じ値ごとにまとめる関数 `group` を足しました（`{{#each group(tasks, 'owner') as g}}`）。1つの作業のリストから、担当者別と工程別の表を作る、グループごとに件数を出す、のように使えます。例は `examples/gantt` にあります。
+- `dates` と `group` の件数を、`{{const}}` で名前を付けなくても、式の中で使えるようにしました（`colspan="{{ dates(start, end).length + 3 }}"`、`{{ group(tasks, 'owner').length }}`）。
 
 ## [5.1.0] - 2026-12-27
 
