@@ -1,15 +1,37 @@
 # ねこのひるねカフェ.yaml
 template: カフェ.xml
 shop: ねこのひるねカフェ
-message: 本日のおすすめは、いちごのタルトです
 color: "#6F4E37"
+
+# 商品。price は値段、cost は1つ分の材料費、sold は1週間に売れた数
 menu:
   - name: カフェラテ
     price: 450
+    cost: 120
+    sold: 80
   - name: ホットココア
     price: 480
+    cost: 140
+    sold: 45
   - name: いちごのタルト
     price: 620
+    cost: 220
+    sold: 50
     recommend: true
   - name: たまごサンド
     price: 550
+    cost: 200
+    sold: 40
+
+# シフトを組む期間
+start: 2027-02-01
+end: 2027-02-07
+
+# バイト。wage は時給
+staff:
+  - name: ひなた
+    wage: 1100
+  - name: みなと
+    wage: 1150
+  - name: あおい
+    wage: 1200
