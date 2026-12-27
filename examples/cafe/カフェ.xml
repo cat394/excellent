@@ -1,5 +1,6 @@
 <!-- カフェ.xml -->
 <book>
+  {{const days = dates(start, end)}}
   <head>
     <import name="cafe-title" src="components/cafe-title.xml" />
     <var name="--main" value="{{ theme.main }}" />
@@ -7,6 +8,7 @@
     <var name="--line" value="{{ theme.line }}" />
     <var name="--total" value="{{ theme.total }}" />
     <var name="--accent" value="{{ theme.accent }}" />
+    <class name="t-title" value="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]" />
     <class name="t-table" value="align-middle border border-[--line]" />
     <class name="t-head" value="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]" />
     <class name="t-total" value="font-bold h-28 bg-[--total]" />
@@ -46,9 +48,7 @@
     </head>
     <cafe-title text="{{ shop }}　メニュー" columns="4" />
     <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th>
-      </tr>
+      <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
       {{#each menu as item}}
       <tr class="{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
         <td><img src="{{ item.photo }}" height="3.3"/></td>
@@ -82,30 +82,33 @@
       {{/each}}
       <tr class="t-total">
         <td colspan="4" class="text-right">合計</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_sales">=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_materials">=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"' name="total_sales">=SUM(R4C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"' name="total_materials">=SUM(R4C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
   </sheet>
-  {{const days = dates(start, end)}}
   <sheet name="シフト" class="tab-[--main]">
     <head>
       <column address="A" width="14"/>
+      <column address="B:H" width="10"/>
+      <column address="I" width="11"/>
+      <column address="J" width="10"/>
+      <column address="K" width="12"/>
       <print area="A1:H{{ staff.length + 3 }}" orientation="landscape" paper="a4" fit-width="1" center="horizontal">
         <footer>
           <center>変更したいときは、オーナーに声をかけてください</center>
         </footer>
       </print>
     </head>
-    <cafe-title text="{{ shop }}　シフト表" columns="{{ days.length + 1 }}" />
+    <cafe-title text="{{ shop }}　シフト表" columns="8" />
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>名前</th>
         {{#each days as day}}
-        <th type="date" format="m/d([$-411]aaa)" class="w-10" condition="closed">{{ day }}</th>
+        <th type="date" format="m/d([$-411]aaa)" condition="closed">{{ day }}</th>
         {{/each}}
-        <th class="w-11">時給</th><th class="w-10">時間</th><th class="w-12">給料</th>
+        <th>時給</th><th>時間</th><th>給料</th>
       </tr>
       {{#each staff as person}}
       <tr class="h-24">
@@ -114,18 +117,18 @@
         <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
         {{/each}}
         <td format='#,##0"円"'>{{ person.wage }}</td>
-        <td type="formula-r1c1" class="text-center">=SUM(RC[-{{ days.length + 1 }}]:RC[-2])</td>
+        <td type="formula-r1c1" class="text-center">=SUM(RC2:RC[-2])</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
       </tr>
       {{/each}}
       <tr class="t-total">
         <td>人数</td>
         {{#each days as day}}
-        <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R[-{{ staff.length }}]C:R[-1]C)</td>
+        <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td>
         {{/each}}
         <td class="text-right">合計</td>
-        <td type="formula-r1c1" class="text-center">=SUM(R[-{{ staff.length }}]C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_wages">=SUM(R[-{{ staff.length }}]C:R[-1]C)</td>
+        <td type="formula-r1c1" class="text-center">=SUM(R4C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"' name="total_wages">=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
   </sheet>
@@ -159,7 +162,7 @@
       <tr class="h-24">
         <td condition="done">{{ item.name }}</td>
         <td class="text-center" condition="done">{{ item.amount }}</td>
-        <td class="text-center" rule="done" condition="done"/>
+        <td class="text-center" rule="done" condition="done"></td>
       </tr>
       {{/each}}
       {{/each}}

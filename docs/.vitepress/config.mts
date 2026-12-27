@@ -40,23 +40,27 @@ export default defineConfig({
           { text: '1. カフェを開く', link: '/guide/01-first-book' },
           { text: '2. メニューを書く', link: '/guide/02-cafe-menu' },
           { text: '3. 写真と色を付ける', link: '/guide/03-cafe-menu-photo' },
-          { text: '4. メニューを楽に直す', link: '/guide/04-cafe-menu-yaml' }
+          { text: '4. 売上を計算する', link: '/guide/04-cafe-sales' },
+          { text: '5. シフトを組む', link: '/guide/05-cafe-shift' },
+          { text: '6. 利益を見る', link: '/guide/06-cafe-profit' },
+          { text: '7. 見た目をまとめる', link: '/guide/07-cafe-style' }
         ]
       },
       {
         text: 'はじめてのブック　中級者編',
         items: [
-          { text: '5. 売上を計算する', link: '/guide/05-cafe-sales' },
-          { text: '6. シフトを組む', link: '/guide/06-cafe-shift' },
-          { text: '7. 利益を見る', link: '/guide/07-cafe-profit' }
+          { text: '8. 名前を付けて使い回す', link: '/guide/08-cafe-const' },
+          { text: '9. くり返す', link: '/guide/09-cafe-each' },
+          { text: '10. 条件で変える', link: '/guide/10-cafe-if' },
+          { text: '11. 値を YAML に分ける', link: '/guide/11-cafe-yaml' }
         ]
       },
       {
         text: 'はじめてのブック　上級者編',
         items: [
-          { text: '8. 買い出しに行く', link: '/guide/08-cafe-shopping' },
-          { text: '9. 店を着せ替える', link: '/guide/09-cafe-theme' },
-          { text: '10. 2号店を開く', link: '/guide/10-cafe-component' }
+          { text: '12. 日付を並べる', link: '/guide/12-cafe-dates' },
+          { text: '13. 買い出しに行く', link: '/guide/13-cafe-shopping' },
+          { text: '14. 2号店を開く', link: '/guide/14-cafe-component' }
         ]
       },
       {

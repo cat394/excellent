@@ -2,9 +2,9 @@
 outline: 2
 ---
 
-# 10. 2号店を開く
+# 14. 2号店を開く
 
-初心者編 ●●●● ・ 中級者編 ●●● ・ **上級者編 ●●●**
+初心者編 ●●●●●●● ・ 中級者編 ●●●● ・ **上級者編 ●●●**
 
 店の人気が出て、2号店を開くことになりました。その前に、最後の「同じことを何度も書いている所」を片付けます。
 
@@ -12,15 +12,21 @@ outline: 2
 
 ### まず、知っているやり方で
 
-5枚のシートの題名を、もう少し高い帯（`h-60`）にしてみましょう。9章の `<class>` を使えば、クラスは1つにまとめられます。
+題名の下に、ピンク色の細い帯を付けてみます。「メニュー」シートの題名のすぐ下に、1行足します。
+
+```xml
+<cell address="A2" colspan="4" class="bg-[--accent]"></cell>
+```
 
 ### 困ったこと
 
-題名には、`address="A1"` や `colspan`、文字の書き方もあります。題名の下に線を引いたり、右にロゴを入れたりしたくなったら、**やっぱり5枚のシートを全部直します。** `<class>` でまとめられるのは、見た目だけだからです。
+きれいになりました。**でも、あと4枚のシートにも、同じ行を足すことになります。** 帯の色や高さを変えるときも、5か所を直します。
+
+7章の `<class>` でまとめられるのは、見た目だけです。`<cell>` を1つ増やすことはできません。
 
 ### 解決: タグごと、部品にする
 
-`練習` フォルダーの中に `components` という名前のフォルダーを作り、次のコードを `cafe-title.xml` という名前で保存します。これを、コンポーネントといいます。
+`練習` フォルダーの中に `components` という名前のフォルダーを作り、次のコードを `cafe-title.xml` という名前で保存します。これを、**コンポーネント**といいます。
 
 ```xml
 <!-- components/cafe-title.xml -->
@@ -28,9 +34,8 @@ outline: 2
   <head>
     <param name="text" />
     <param name="columns" type="number" />
-    <var name="--main" default="#6F4E37" />
   </head>
-  <cell address="A1" colspan="{{ columns }}" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]">{{ text }}</cell>
+  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
 </component>
 ```
 
@@ -43,8 +48,12 @@ outline: 2
    └─ cafe-title.xml
 ```
 
-- `<param>` は、使う側から受け取る値です。題名の文字（`text`）と、何列分に広げるか（`columns`）を受け取ります。
-- `default` で書いた `<var>` は、使う側に同じ名前の `<var>` があれば、その色になります。なので、テーマの色がそのまま使われます。
+題名の `<cell>` を、そのまま部品に入れました。シートごとに違うのは、題名の文字と、何列分に広げるかだけです。それを `<param>` で受け取ります。
+
+| `<param>` | 受け取るもの | 使う所 |
+|---|---|---|
+| `text` | 題名の文字 | `{{ text }}` |
+| `columns` | 何列分に広げるか | `{{ columns }}` |
 
 `カフェ.xml` の、最初の `<head>` のすぐ下に、部品を読み込む1行を足します。
 
@@ -52,22 +61,33 @@ outline: 2
 <import name="cafe-title" src="components/cafe-title.xml" />
 ```
 
-5枚のシートにある `<cell address="A1" …>` の行を、それぞれ次の行に置き換えます。上から、メニュー、売上、シフト、利益、買い出しです。
+これで、`<cafe-title>` というタグを使えるようになりました。「メニュー」シートの題名と、さっき足した帯の2行を、次の1行に置き換えます。
 
 ```xml
 <cafe-title text="{{ shop }}　メニュー" columns="4" />
+```
+
+帯のない、前と同じ題名に戻ります。残りの4枚の題名も、それぞれ次の行に置き換えます。上から、売上、シフト、利益、買い出しです。
+
+```xml
 <cafe-title text="今週の売上" columns="7" />
-<cafe-title text="{{ shop }}　シフト表" columns="{{ days.length + 1 }}" />
+<cafe-title text="{{ shop }}　シフト表" columns="8" />
 <cafe-title text="今週の利益" columns="2" />
 <cafe-title text="買い出しリスト" columns="3" />
 ```
 
-`cafe-title.xml` の `h-45` を `h-60` に変えて、作り直してみてください。1か所直しただけで、5枚の題名が全部変わります。
+ピンク色の帯は、`cafe-title.xml` の `<cell>` のすぐ下に、1行だけ足します。
+
+```xml
+<cell address="A2" colspan="{{ columns }}" class="bg-[--accent]"></cell>
+```
+
+**1か所に足しただけで、5枚の題名に、全部帯が付きました。** 帯は、付けたままでも、消してもかまいません。
 
 ## 段階2: 2号店のブックを作る {#step2}
 
 1. `ねこのひるねカフェ.yaml` をコピーして、`うみねこカフェ.yaml` という名前にします。
-2. メモ帳で開き、`shop` を `うみねこカフェ` に、`theme` を1章の[海辺のカフェの色](/guide/01-first-book#theme)に変えます。商品やバイトも、好きなように変えます。
+2. メモ帳で開き、`shop` を `うみねこカフェ` に、`theme` を11章の[海辺のカフェの色](/guide/11-cafe-yaml#theme)に変えます。商品やバイトも、好きなように変えます。
 3. 「ブックを作る」で、`うみねこカフェ.yaml` を選びます。
 
 **2号店のブックができました。** `カフェ.xml` には、1文字も触っていません。3号店も、10号店も、YAML を1つ足すだけです。
@@ -78,10 +98,9 @@ outline: 2
 
 | 困ったこと | 解決した書き方 |
 |---|---|
-| 店が増えると、リストから抜ける | `group` |
-| 自分のセルしか色が変わらない | `formula-r1c1` の条件 |
-| テーマを変えても、残る色がある | `<var>` |
-| 同じ見た目を、シートの数だけ直す | `<class>` |
+| 日付を全部書き直す | `dates` |
+| 同じ店の物が、ばらばらに並ぶ | `group` |
+| 自分のセルしか色が変わらない | 条件の式で `RC3` を見る |
 | 同じタグを、シートの数だけ直す | コンポーネント |
 
 「何度も同じことを書いている」「直し忘れそう」と感じたら、それを楽にする書き方がないか、探してみてください。
@@ -98,10 +117,13 @@ outline: 2
 
 ## 完成したコード {#full}
 
+`components/cafe-title.xml` は、[段階1](#step1)にあります。
+
 ::: details カフェ.xml の全体（完成）
 ```xml
 <!-- カフェ.xml -->
 <book>
+  {{const days = dates(start, end)}}
   <head>
     <import name="cafe-title" src="components/cafe-title.xml" />
     <var name="--main" value="{{ theme.main }}" />
@@ -109,6 +131,7 @@ outline: 2
     <var name="--line" value="{{ theme.line }}" />
     <var name="--total" value="{{ theme.total }}" />
     <var name="--accent" value="{{ theme.accent }}" />
+    <class name="t-title" value="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]" />
     <class name="t-table" value="align-middle border border-[--line]" />
     <class name="t-head" value="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]" />
     <class name="t-total" value="font-bold h-28 bg-[--total]" />
@@ -148,9 +171,7 @@ outline: 2
     </head>
     <cafe-title text="{{ shop }}　メニュー" columns="4" />
     <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th>
-      </tr>
+      <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
       {{#each menu as item}}
       <tr class="{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
         <td><img src="{{ item.photo }}" height="3.3"/></td>
@@ -184,30 +205,33 @@ outline: 2
       {{/each}}
       <tr class="t-total">
         <td colspan="4" class="text-right">合計</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_sales">=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_materials">=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"' name="total_sales">=SUM(R4C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"' name="total_materials">=SUM(R4C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
   </sheet>
-  {{const days = dates(start, end)}}
   <sheet name="シフト" class="tab-[--main]">
     <head>
       <column address="A" width="14"/>
+      <column address="B:H" width="10"/>
+      <column address="I" width="11"/>
+      <column address="J" width="10"/>
+      <column address="K" width="12"/>
       <print area="A1:H{{ staff.length + 3 }}" orientation="landscape" paper="a4" fit-width="1" center="horizontal">
         <footer>
           <center>変更したいときは、オーナーに声をかけてください</center>
         </footer>
       </print>
     </head>
-    <cafe-title text="{{ shop }}　シフト表" columns="{{ days.length + 1 }}" />
+    <cafe-title text="{{ shop }}　シフト表" columns="8" />
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>名前</th>
         {{#each days as day}}
-        <th type="date" format="m/d([$-411]aaa)" class="w-10" condition="closed">{{ day }}</th>
+        <th type="date" format="m/d([$-411]aaa)" condition="closed">{{ day }}</th>
         {{/each}}
-        <th class="w-11">時給</th><th class="w-10">時間</th><th class="w-12">給料</th>
+        <th>時給</th><th>時間</th><th>給料</th>
       </tr>
       {{#each staff as person}}
       <tr class="h-24">
@@ -216,18 +240,18 @@ outline: 2
         <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
         {{/each}}
         <td format='#,##0"円"'>{{ person.wage }}</td>
-        <td type="formula-r1c1" class="text-center">=SUM(RC[-{{ days.length + 1 }}]:RC[-2])</td>
+        <td type="formula-r1c1" class="text-center">=SUM(RC2:RC[-2])</td>
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
       </tr>
       {{/each}}
       <tr class="t-total">
         <td>人数</td>
         {{#each days as day}}
-        <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R[-{{ staff.length }}]C:R[-1]C)</td>
+        <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td>
         {{/each}}
         <td class="text-right">合計</td>
-        <td type="formula-r1c1" class="text-center">=SUM(R[-{{ staff.length }}]C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_wages">=SUM(R[-{{ staff.length }}]C:R[-1]C)</td>
+        <td type="formula-r1c1" class="text-center">=SUM(R4C:R[-1]C)</td>
+        <td type="formula-r1c1" format='#,##0"円"' name="total_wages">=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
   </sheet>
@@ -261,12 +285,91 @@ outline: 2
       <tr class="h-24">
         <td condition="done">{{ item.name }}</td>
         <td class="text-center" condition="done">{{ item.amount }}</td>
-        <td class="text-center" rule="done" condition="done"/>
+        <td class="text-center" rule="done" condition="done"></td>
       </tr>
       {{/each}}
       {{/each}}
     </table>
   </sheet>
 </book>
+```
+:::
+
+::: details ねこのひるねカフェ.yaml の全体（完成）
+```yaml
+# ねこのひるねカフェ.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+theme:
+  main: "#6F4E37"
+  light: "#FBF3E4"
+  line: "#D7BFA6"
+  total: "#EAD7BF"
+  accent: "#FAD4D8"
+menu:
+  - name: カフェラテ
+    note: ミルクの泡に、葉っぱの模様を描いて
+    photo: images/latte.jpg
+    price: 450
+    cost: 120
+    sold: 80
+  - name: ホットココア
+    note: ふわふわのクリームをたっぷりのせて
+    photo: images/cocoa.jpg
+    price: 480
+    cost: 140
+    sold: 45
+  - name: いちごのパンケーキ
+    note: 焼きたてに、いちごとシロップをかけて
+    photo: images/pancake.jpg
+    price: 620
+    cost: 220
+    sold: 50
+    recommend: true
+  - name: たまごマフィン
+    note: 卵とハムをはさんだ、朝の人気もの
+    photo: images/muffin.jpg
+    price: 550
+    cost: 200
+    sold: 40
+closed: 4
+start: 2027-02-01
+end: 2027-02-07
+staff:
+  - name: ひなた
+    wage: 1100
+    shifts:
+      - date: 2027-02-01
+        hours: 4
+      - date: 2027-02-05
+        hours: 4
+  - name: みなと
+    wage: 1150
+    shifts:
+      - date: 2027-02-02
+        hours: 6
+      - date: 2027-02-06
+        hours: 8
+  - name: あおい
+    wage: 1200
+    shifts:
+      - date: 2027-02-07
+        hours: 8
+supplies:
+  - name: コーヒー豆
+    store: 豆の店
+    amount: 2袋
+  - name: 牛乳
+    store: スーパー
+    amount: 6本
+  - name: いちご
+    store: 八百屋
+    amount: 4パック
+  - name: 卵
+    store: スーパー
+    amount: 3パック
+  - name: レタス
+    store: 八百屋
+    amount: 3個
 ```
 :::

@@ -3,7 +3,6 @@
   <head>
     <param name="text" />
     <param name="columns" type="number" />
-    <var name="--main" default="#6F4E37" />
   </head>
-  <cell address="A1" colspan="{{ columns }}" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]">{{ text }}</cell>
+  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
 </component>
