@@ -1,7 +1,14 @@
 # ねこのひるねカフェ.yaml
 template: カフェ.xml
 shop: ねこのひるねカフェ
-color: "#6F4E37"
+
+# 店の色
+theme:
+  main: "#6F4E37"     # 題名と見出し
+  light: "#FBF3E4"    # 1行おきの背景
+  line: "#D7BFA6"     # 表の線
+  total: "#EAD7BF"    # 合計の行
+  accent: "#FAD4D8"   # 目立たせる所
 
 # 商品。price は値段、cost は1つ分の材料費、sold は1週間に売れた数
 menu:
@@ -23,15 +30,47 @@ menu:
     cost: 200
     sold: 40
 
-# シフトを組む期間
+# シフトを組む期間と、定休日の曜日（日曜が1、月曜が2、…、水曜が4、土曜が7）
 start: 2027-02-01
 end: 2027-02-07
+closed: 4
 
-# バイト。wage は時給
+# バイト。wage は時給、shifts は働く日と時間
 staff:
   - name: ひなた
     wage: 1100
+    shifts:
+      - date: 2027-02-01
+        hours: 4
+      - date: 2027-02-05
+        hours: 4
   - name: みなと
     wage: 1150
+    shifts:
+      - date: 2027-02-02
+        hours: 6
+      - date: 2027-02-06
+        hours: 8
   - name: あおい
     wage: 1200
+    shifts:
+      - date: 2027-02-07
+        hours: 8
+
+# 買い出しに行く物と、買う店
+supplies:
+  - name: コーヒー豆
+    store: 豆の店
+    amount: 2袋
+  - name: 牛乳
+    store: スーパー
+    amount: 6本
+  - name: いちご
+    store: 八百屋
+    amount: 4パック
+  - name: 卵
+    store: スーパー
+    amount: 3パック
+  - name: レタス
+    store: 八百屋
+    amount: 3個

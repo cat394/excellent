@@ -1,15 +1,13 @@
 # 4. 利益を見る
 
-最後に、売上からバイト代などを引いて、今週の利益を出します。
+売上からバイト代などを引いて、今週の利益を出します。
 
 | | |
 |---|---|
 | 売上 | 110,600円 |
 | 材料費 | 34,900円 |
-| バイト代 | 57,700円 |
-| **利益** | **18,000円** |
-
-[3章の表](/guide/cafe-shift)のとおりにシフトを入れると、この金額になります。
+| バイト代 | 34,500円 |
+| **利益** | **41,200円** |
 
 ## 段階1: 合計のセルに名前を付ける {#step1}
 
@@ -40,13 +38,13 @@
       <column address="A" width="20"/>
       <column address="B" width="18"/>
     </head>
-    <cell address="A1" colspan="2" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">今週の利益</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
+    <cell address="A1" colspan="2" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">今週の利益</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
       <tr class="h-24"><td>売上</td><td type="formula" format='#,##0"円"'>='売上'!total_sales</td></tr>
       <tr class="h-24"><td>材料費</td><td type="formula" format='#,##0"円"'>='売上'!total_materials</td></tr>
       <tr class="h-24"><td>バイト代</td><td type="formula" format='#,##0"円"'>='シフト'!total_wages</td></tr>
       <tr class="font-bold text-16 h-36">
-        <td class="bg-[#EAD7BF]">利益</td>
+        <td class="bg-[{{ theme.total }}]">利益</td>
         <td type="formula-r1c1" format='#,##0"円"' condition="profit">=R[-3]C-R[-2]C-R[-1]C</td>
       </tr>
     </table>
@@ -64,26 +62,21 @@
 
 `='売上'!total_sales` は、「売上」シートの `total_sales` という名前のセルを使う式です。0円以上なら緑、赤字なら赤になります。
 
-**これで、1章の完成品と同じブックのできあがりです。** 開店おめでとうございます！
+「シフト」シートで時間を変えて、利益が動くのを確かめてみてください。
 
 ## 経営してみる {#play}
-
-作ったブックで、次のお題に挑戦してみてください。
 
 | お題 | ヒント |
 |---|---|
 | 人がいない日をなくして、利益を3万円以上残す | 「シフト」シートで時間を選ぶ |
 | タルトを50円値上げすると、利益はいくら増える？ | 「売上」シートの値段を書き換える |
-| バイトを1人増やす | YAML の `staff` に2行足して、作り直す |
-| 売れた数が50以上の商品を、緑の文字にする | [条件でクラスを付ける](/template/#class) |
-| 商品の写真を入れる | [画像を置く](/xml/cells#img) |
-| 2号店を開く | YAML をコピーして、別の名前で保存して書き換える。`カフェ.xml` は同じものを使える |
+| 定休日をなくして、毎日開ける | YAML の `closed` を 0 にする。利益はいくら減る？ |
 
-仕事で使う帳票も、作り方は同じです。見積書やガントチャートの完成品が、[すぐに試せる例](/guide/getting-started#examples)にあります。詳しい書き方は、[テンプレートとYAML](/template/)と[セルと表](/xml/cells)にあります。
+次は、来週の材料を[買い出しに行きます](/guide/cafe-shopping)。
 
-## 完成したコード {#full}
+## ここまでのコード {#full}
 
-::: details カフェ.xml の全体（完成）
+::: details カフェ.xml の全体（4章まで）
 ```xml
 <!-- カフェ.xml -->
 <book>
@@ -93,10 +86,15 @@
       <option>6</option>
       <option>8</option>
     </rule>
+    <condition name="closed">
+      <highlight formula-r1c1="=WEEKDAY(R3C)={{ closed }}" class="text-[#595959] bg-[#D9D9D9]" />
+    </condition>
     <condition name="working">
-      <highlight min="1" class="bg-[#F6D7A7]" />
+      <highlight formula-r1c1="=WEEKDAY(R3C)={{ closed }}" class="text-[#595959] bg-[#D9D9D9]" />
+      <highlight min="1" class="bg-[{{ theme.accent }}]" />
     </condition>
     <condition name="nobody">
+      <highlight formula-r1c1="=WEEKDAY(R3C)={{ closed }}" class="text-[#595959] bg-[#D9D9D9]" />
       <highlight match="0" class="text-[#9C0006] bg-[#FFC7CE]" />
     </condition>
     <condition name="profit">
@@ -109,9 +107,9 @@
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}　今週の売上</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
-      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]">
+    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">{{ shop }}　今週の売上</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
       </tr>
       {{#each menu as item, i}}
@@ -125,7 +123,7 @@
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
       </tr>
       {{/each}}
-      <tr class="font-bold h-28 bg-[#EAD7BF]">
+      <tr class="font-bold h-28 bg-[{{ theme.total }}]">
         <td colspan="4" class="text-right">合計</td>
         <td type="formula-r1c1" format='#,##0"円"' name="total_sales">=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
         <td type="formula-r1c1" format='#,##0"円"' name="total_materials">=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
@@ -137,27 +135,38 @@
   <sheet name="シフト">
     <head>
       <column address="A" width="14"/>
-      <column address="B" width="10"/>
+      <print area="A1:H{{ staff.length + 3 }}" orientation="landscape" paper="a4" fit-width="1" center="horizontal">
+        <footer>
+          <center>変更したいときは、オーナーに声をかけてください</center>
+        </footer>
+      </print>
     </head>
-    <cell address="A1" colspan="{{ days.length + 4 }}" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}　シフト表</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
-      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]">
-        <th>名前</th><th>時給</th>
-        {{#each days as day}}<th type="date" format="m/d" class="w-7">{{ day }}</th>{{/each}}
-        <th class="w-10">時間</th><th class="w-12">給料</th>
+    <cell address="A1" colspan="{{ days.length + 1 }}" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">{{ shop }}　シフト表</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
+        <th>名前</th>
+        {{#each days as day}}
+        <th type="date" format="m/d([$-411]aaa)" class="w-10" condition="closed">{{ day }}</th>
+        {{/each}}
+        <th class="w-11">時給</th><th class="w-10">時間</th><th class="w-12">給料</th>
       </tr>
       {{#each staff as person}}
       <tr class="h-24">
         <td>{{ person.name }}</td>
+        {{#each days as day}}
+        <td type="number" class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
+        {{/each}}
         <td type="number" format='#,##0"円"'>{{ person.wage }}</td>
-        {{#each days as day}}<td type="number" class="text-center" rule="hours" condition="working"/>{{/each}}
-        <td type="formula-r1c1" class="text-center">=SUM(RC[-{{ days.length }}]:RC[-1])</td>
-        <td type="formula-r1c1" format='#,##0"円"'>=RC2*RC[-1]</td>
+        <td type="formula-r1c1" class="text-center">=SUM(RC[-{{ days.length + 1 }}]:RC[-2])</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
       </tr>
       {{/each}}
-      <tr class="font-bold h-28 bg-[#EAD7BF]">
-        <td colspan="2" class="text-right">人数・合計</td>
-        {{#each days as day}}<td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R[-{{ staff.length }}]C:R[-1]C)</td>{{/each}}
+      <tr class="font-bold h-28 bg-[{{ theme.total }}]">
+        <td>人数</td>
+        {{#each days as day}}
+        <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R[-{{ staff.length }}]C:R[-1]C)</td>
+        {{/each}}
+        <td class="text-right">合計</td>
         <td type="formula-r1c1" class="text-center">=SUM(R[-{{ staff.length }}]C:R[-1]C)</td>
         <td type="formula-r1c1" format='#,##0"円"' name="total_wages">=SUM(R[-{{ staff.length }}]C:R[-1]C)</td>
       </tr>
@@ -168,13 +177,13 @@
       <column address="A" width="20"/>
       <column address="B" width="18"/>
     </head>
-    <cell address="A1" colspan="2" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">今週の利益</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
+    <cell address="A1" colspan="2" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">今週の利益</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
       <tr class="h-24"><td>売上</td><td type="formula" format='#,##0"円"'>='売上'!total_sales</td></tr>
       <tr class="h-24"><td>材料費</td><td type="formula" format='#,##0"円"'>='売上'!total_materials</td></tr>
       <tr class="h-24"><td>バイト代</td><td type="formula" format='#,##0"円"'>='シフト'!total_wages</td></tr>
       <tr class="font-bold text-16 h-36">
-        <td class="bg-[#EAD7BF]">利益</td>
+        <td class="bg-[{{ theme.total }}]">利益</td>
         <td type="formula-r1c1" format='#,##0"円"' condition="profit">=R[-3]C-R[-2]C-R[-1]C</td>
       </tr>
     </table>

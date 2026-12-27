@@ -122,7 +122,7 @@ A3 から、見出しと商品の表が出ます。
 
 1章の `ねこのひるねカフェ.yaml` を、`練習` フォルダーにコピーします。自分の店に書き換えたものでかまいません（[元の内容](/guide/first-book#edit)）。`カフェ.xml` は、次のように変えます。
 
-```xml {8,10-16}
+```xml {8-16}
 <!-- カフェ.xml -->
 <book>
   <sheet name="売上">
@@ -130,9 +130,9 @@ A3 から、見出しと商品の表が出ます。
       <column address="A" width="24"/>
       <column address="B" width="12"/>
     </head>
-    <cell address="A1" colspan="2" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}　今週の売上</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
-      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]"><th>商品</th><th>値段</th></tr>
+    <cell address="A1" colspan="2" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">{{ shop }}　今週の売上</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]"><th>商品</th><th>値段</th></tr>
       {{#each menu as item}}
       <tr class="h-24">
         <td>{{ item.name }}</td>
@@ -146,7 +146,7 @@ A3 から、見出しと商品の表が出ます。
 
 ここからは、`カフェ.xml` ではなく、**YAML のほう**（`ねこのひるねカフェ.yaml`）を選んで作ります。YAML に書いた商品が、全部並びます。
 
-- `{{ shop }}` の所に、YAML の `shop` の値が入ります。`{{ color }}` のように、`class` の中でも使えます。
+- `{{ shop }}` の所に、YAML の `shop` の値が入ります。`{{ theme.main }}` は、`theme` の中の `main` の値です。このように、`class` の中でも使えます。
 - `{{#each menu as item}}` から `{{/each}}` までを、`menu` に書いた商品の数だけくり返します。1つ分の商品を `item` と呼んで、`{{ item.name }}` で名前を入れます。
 - どの XML を使うかは、YAML の `template: カフェ.xml` で決まります。
 
@@ -162,9 +162,9 @@ A3 から、見出しと商品の表が出ます。
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}　今週の売上</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
-      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]">
+    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">{{ shop }}　今週の売上</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
       </tr>
       {{#each menu as item}}
@@ -178,7 +178,7 @@ A3 から、見出しと商品の表が出ます。
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
       </tr>
       {{/each}}
-      <tr class="font-bold h-28 bg-[#EAD7BF]">
+      <tr class="font-bold h-28 bg-[{{ theme.total }}]">
         <td colspan="4" class="text-right">合計</td>
         <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
         <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
@@ -214,9 +214,9 @@ A3 から、見出しと商品の表が出ます。
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}　今週の売上</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
-      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]">
+    <cell address="A1" colspan="7" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">{{ shop }}　今週の売上</cell>
+    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
       </tr>
       {{#each menu as item, i}}
@@ -230,7 +230,7 @@ A3 から、見出しと商品の表が出ます。
         <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
       </tr>
       {{/each}}
-      <tr class="font-bold h-28 bg-[#EAD7BF]">
+      <tr class="font-bold h-28 bg-[{{ theme.total }}]">
         <td colspan="4" class="text-right">合計</td>
         <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
         <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
@@ -246,5 +246,7 @@ A3 から、見出しと商品の表が出ます。
 - `{{#if item.recommend}}★ {{/if}}` は、YAML に `recommend: true` がある商品だけに ★ を付けます。
 - `{{ item.recommend ? '…' : '' }}` は、おすすめなら `?` の後ろのクラスを付け、そうでなければ何も付けません。
 - `, i` は 0 から始まる番号です。`i % 2 == 1` は「2で割った余りが1」で、1行おきに成り立ちます。
+
+薄いクリーム色とピンク色は、まだ XML に直接書いています。[6章](/guide/cafe-theme)で、YAML の `theme` から変えられるようにします。
 
 **売上シートのできあがりです。** これだけでも、売上表として使えます。次は、店で働くバイトの[シフトを組みます](/guide/cafe-shift)。

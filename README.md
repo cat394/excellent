@@ -17,7 +17,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
    3. VBE を閉じて、`excellent.xlsm` を上書き保存します。
 5. ボタンを押して、XML か YAML のファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
 
-**初めて使うときは、[はじめてのブック](https://cat394.github.io/excellent/guide/first-book)へ進んでください。** カフェのオーナーになって、売上、シフト、利益のブックを作りながら、書き方を覚えられます。
+**初めて使うときは、[はじめてのブック](https://cat394.github.io/excellent/guide/first-book)へ進んでください。** カフェのオーナーになって、売上やシフト、利益のブックを作りながら、書き方をひととおり体験できます。
 
 | ボタン（マクロ） | すること |
 |---|---|

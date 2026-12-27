@@ -40,7 +40,10 @@ export default defineConfig({
           { text: '1. カフェを開く', link: '/guide/first-book' },
           { text: '2. 売上を計算する', link: '/guide/cafe-sales' },
           { text: '3. シフトを組む', link: '/guide/cafe-shift' },
-          { text: '4. 利益を見る', link: '/guide/cafe-profit' }
+          { text: '4. 利益を見る', link: '/guide/cafe-profit' },
+          { text: '5. 買い出しに行く', link: '/guide/cafe-shopping' },
+          { text: '6. 店を着せ替える', link: '/guide/cafe-theme' },
+          { text: '7. 部品にする', link: '/guide/cafe-component' }
         ]
       },
       {
