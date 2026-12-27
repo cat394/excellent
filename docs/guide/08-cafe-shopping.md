@@ -46,66 +46,26 @@ outline: 2
 
 上から順に買うと、スーパーと八百屋に2回ずつ行くことになります。
 
-### もう少し工夫してみる
-
-4章の `{{#if}}` を使えば、店ごとに分けられそうです。`<sheet name="買い出し">` から `</sheet>` までを、次のコードに置き換えます。
+4章の `{{#if}}` で店ごとに分ける方法もあります。たとえば、スーパーの分はこう書けます。
 
 ```xml
-  <sheet name="買い出し">
-    <head>
-      <column address="A" width="24"/>
-      <column address="B:C" width="12"/>
-    </head>
-    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ theme.main }}]">買い出しリスト</cell>
-    <table address="A3" class="align-middle border border-[{{ theme.line }}]">
-      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ theme.main }}]"><th>買う物</th><th>数</th><th>済み</th></tr>
-      <tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">豆の店</td></tr>
-      {{#each supplies as item}}
-      {{#if item.store == '豆の店'}}
-      <tr class="h-24">
-        <td>{{ item.name }}</td>
-        <td class="text-center">{{ item.amount }}</td>
-        <td></td>
-      </tr>
-      {{/if}}
-      {{/each}}
-      <tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">スーパー</td></tr>
-      {{#each supplies as item}}
-      {{#if item.store == 'スーパー'}}
-      <tr class="h-24">
-        <td>{{ item.name }}</td>
-        <td class="text-center">{{ item.amount }}</td>
-        <td></td>
-      </tr>
-      {{/if}}
-      {{/each}}
-      <tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">八百屋</td></tr>
-      {{#each supplies as item}}
-      {{#if item.store == '八百屋'}}
-      <tr class="h-24">
-        <td>{{ item.name }}</td>
-        <td class="text-center">{{ item.amount }}</td>
-        <td></td>
-      </tr>
-      {{/if}}
-      {{/each}}
-    </table>
-  </sheet>
+<tr class="font-bold h-24 bg-[{{ theme.total }}]"><td colspan="3">スーパー</td></tr>
+{{#each supplies as item}}
+{{#if item.store == 'スーパー'}}
+<tr class="h-24">
+  <td>{{ item.name }}</td>
+  <td class="text-center">{{ item.amount }}</td>
+  <td></td>
+</tr>
+{{/if}}
+{{/each}}
 ```
 
-店ごとにまとまりました。でも、同じかたまりを店の数だけ書いています。それに、もっと困ることがあります。YAML の `supplies` に、パン屋で買う物を足してみてください。
-
-```yaml
-  - name: マフィン
-    store: パン屋
-    amount: 20個
-```
-
-**マフィンが、リストのどこにも出ません。** XML に「パン屋」のかたまりがないからです。このまま出かけたら、買い忘れます。
+でも、これを店の数だけ書くことになります。それに、YAML にパン屋で買う物を足しても、XML にパン屋の分を書き忘れると、**その買い物はリストに出ません。** このまま出かけたら、買い忘れます。
 
 ### 解決: `group` で、同じ店どうしをまとめる
 
-`group(supplies, 'store')` は、`store` の値が同じものを、1つのグループにまとめます。もう一度、シートを置き換えます。
+`group(supplies, 'store')` は、`store` の値が同じものを、1つのグループにまとめます。`<sheet name="買い出し">` から `</sheet>` までを、次のコードに置き換えます。「店」の列は見出しになったので、代わりに「済み」の列にしています。
 
 ```xml {9-11,15}
   <sheet name="買い出し">
@@ -131,9 +91,19 @@ outline: 2
 ```
 
 - `g.key` が店の名前、`g.items` がその店で買う物のリストです。
-- 店の名前は、XML のどこにも書いていません。YAML にある店が、そのまま見出しになります。
+- `g.items.length` は、その店で買う物の数です。
 
-パン屋の見出しと、マフィンが出ました。YAML を並べ替えなくても、店ごとにまとまります。確かめたら、足したマフィンは消してもかまいません。
+YAML を並べ替えなくても、店ごとにまとまりました。
+
+店の名前は、XML のどこにも書いていません。YAML の `supplies` に、パン屋で買う物を足してみてください。
+
+```yaml
+  - name: マフィン
+    store: パン屋
+    amount: 20個
+```
+
+XML を直さなくても、パン屋の見出しとマフィンが出ます。確かめたら、足したマフィンは消してもかまいません。
 
 ## 段階2: 買った物に線を引く {#step2}
 
@@ -142,12 +112,12 @@ outline: 2
 「済み」のセルで「済」を選んだら、灰色になるようにします。6章で覚えた `<rule>` と `<condition>` を、上の `<head>` の、`</head>` のすぐ上に足します。
 
 ```xml
-    <rule name="done" type="list">
-      <option>済</option>
-    </rule>
-    <condition name="done">
-      <highlight match="済" class="line-through text-[#8C8C8C]" />
-    </condition>
+<rule name="done" type="list">
+  <option>済</option>
+</rule>
+<condition name="done">
+  <highlight match="済" class="line-through text-[#8C8C8C]" />
+</condition>
 ```
 
 「済み」のセルに、それを付けます。

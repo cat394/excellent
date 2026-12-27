@@ -23,11 +23,11 @@ YAML の `theme` を、1章の[抹茶カフェの色](/guide/01-first-book#theme
 `<var>` は、色などの値に名前を付けます。いちばん上の `<head>` のすぐ下に書きます。
 
 ```xml
-    <var name="--main" value="{{ theme.main }}" />
-    <var name="--light" value="{{ theme.light }}" />
-    <var name="--line" value="{{ theme.line }}" />
-    <var name="--total" value="{{ theme.total }}" />
-    <var name="--accent" value="{{ theme.accent }}" />
+<var name="--main" value="{{ theme.main }}" />
+<var name="--light" value="{{ theme.light }}" />
+<var name="--line" value="{{ theme.line }}" />
+<var name="--total" value="{{ theme.total }}" />
+<var name="--accent" value="{{ theme.accent }}" />
 ```
 
 使う所では、`bg-[--main]` のように書きます。`? :` の中でも使えます。
@@ -58,9 +58,9 @@ XML の中には `--main` や `--accent` という名前だけが残り、本当
 `<class>` は、よく使うクラスの組み合わせに名前を付けます。`<var>` のすぐ下に書きます。
 
 ```xml
-    <class name="t-table" value="align-middle border border-[--line]" />
-    <class name="t-head" value="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]" />
-    <class name="t-total" value="font-bold h-28 bg-[--total]" />
+<class name="t-table" value="align-middle border border-[--line]" />
+<class name="t-head" value="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]" />
+<class name="t-total" value="font-bold h-28 bg-[--total]" />
 ```
 
 使う所は、とても短くなります。

@@ -55,7 +55,7 @@ outline: 2
     sold: 20
 ```
 
-「利益」シートの売上が、**10,000円になりました。** 商品が1行増えて、合計は E9 に下がっています。E8 にあるのは、レモンスカッシュの売上です。
+「利益」シートの売上が、**10,000円になりました。** 商品が1行増えて、合計が E9 に下がったからです。E8 にあるのは、レモンスカッシュの売上です。
 
 ### 解決: セルに名前を付ける
 
@@ -100,10 +100,10 @@ outline: 2
 利益がマイナスになったら、ひと目で分かるようにします。6章で覚えた条件が使えます。上の `<head>` の、`</head>` のすぐ上に足します。
 
 ```xml
-    <condition name="profit">
-      <highlight formula-r1c1="=RC>=0" class="text-[#006100] bg-[#C6EFCE]" />
-      <highlight formula-r1c1="=0>RC" class="text-[#9C0006] bg-[#FFC7CE]" />
-    </condition>
+<condition name="profit">
+  <highlight formula-r1c1="=RC>=0" class="text-[#006100] bg-[#C6EFCE]" />
+  <highlight formula-r1c1="=0>RC" class="text-[#9C0006] bg-[#FFC7CE]" />
+</condition>
 ```
 
 利益のセルに、`condition="profit"` を付けます。
@@ -112,7 +112,7 @@ outline: 2
 <td type="formula-r1c1" format='#,##0"円"' condition="profit">=R[-3]C-R[-2]C-R[-1]C</td>
 ```
 
-0円以上なら緑、赤字なら赤になります。
+`RC` は、自分のセルです。`=RC>=0` は「自分が 0 以上なら」、`=0>RC` は「自分が 0 より小さいなら」という意味です。0円以上なら緑、赤字なら赤になります。
 
 ## 経営してみる {#play}
 
