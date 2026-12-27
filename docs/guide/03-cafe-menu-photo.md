@@ -29,13 +29,7 @@ outline: 2
 
 ## 段階1: 写真を入れる {#step1}
 
-### まず、知っているやり方で
-
-2章で作った `カフェ.xlsx` を開いて、Excel の「挿入 → 画像」で、`latte.jpg` を入れてみてください。大きな写真が出るので、縮めて、好きな所に置きます。
-
-### 困ったこと
-
-Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後なら、出てきた画面で `カフェ.xml` を選びます）。**新しくなった `カフェ.xlsx` には、さっき置いた写真がありません。** ブックは毎回、XML から新しく作られるからです。Excel で手を加えた所は、残りません。
+今のメニューは、文字だけで味気ないです。写真を入れて、見た目をよくしましょう。
 
 ### 解決: 写真も XML に書いておく
 
@@ -59,7 +53,7 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
 </book>
 ```
 
-写真が、セルの中に入りました。`images/latte.jpg` は、「`カフェ.xml` と同じ所にある `images` フォルダーの中の、`latte.jpg`」という意味です。
+写真を追加できました。`images/latte.jpg` は、「`カフェ.xml` と同じ所にある `images` フォルダーの中の、`latte.jpg`」という意味です。
 
 左に1列増えたので、商品は B 列に移りました。文字が切れないように、B 列の幅も足しています。
 
@@ -109,10 +103,18 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
 ここからは、見た目です。色や文字の大きさは、`class` に書きます。まずは、店名を太字にしてみましょう。
 
 ```xml
-    <cell address="A1" class="font-bold">ねこのひるねカフェ　メニュー</cell>
+<cell address="A1" class="font-bold">ねこのひるねカフェ　メニュー</cell>
 ```
 
-太くなりました。もう1つ足してみます。スペースで区切ると、いくつでも並べられます。
+太くなりました。文字の大きさも変えてみましょう。スペース区切りで、複数の `class` を書けます。
+
+```xml
+<cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell>
+```
+
+文字が大きくなりました。`text-16` は、文字の大きさを 16 ポイントにするという意味です。
+
+ここまでの最終的なコードは、次のようになります。
 
 ```xml {8}
 <!-- カフェ.xml -->
@@ -132,11 +134,9 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
 </book>
 ```
 
-`text-16` は、文字の大きさを 16 ポイントにします。
-
 ### 遊んでみる
 
-- `text-16` の数を変える。
+- `text-16` の数の部分の値を変える。
 - `font-bold` を `italic`（ななめの文字）に変える。
 
 ## 段階4: 見出しに色を付ける {#step4}
@@ -155,11 +155,11 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
 見出しのセルに、1つずつ付けてみます。
 
 ```xml
-      <tr>
-        <th class="font-bold text-[#FFFFFF] bg-[#6F4E37]">写真</th>
-        <th class="font-bold text-[#FFFFFF] bg-[#6F4E37]">商品</th>
-        <th class="font-bold text-[#FFFFFF] bg-[#6F4E37]">値段</th>
-      </tr>
+<tr>
+  <th class="font-bold text-[#FFFFFF] bg-[#6F4E37]">写真</th>
+  <th class="font-bold text-[#FFFFFF] bg-[#6F4E37]">商品</th>
+  <th class="font-bold text-[#FFFFFF] bg-[#6F4E37]">値段</th>
+</tr>
 ```
 
 コーヒー色の見出しになりました。
@@ -221,11 +221,38 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
 - `border` で、格子の線が付きます。
 - `border-[#D7BFA6]` で、線の色が薄い茶色になります。
 
+`border`は黒い線で罫線を引きます。今回は薄い茶色にしたかったので、`border-[#D7BFA6]`を付けて色を上書きしました。
+
 ### 遊んでみる
 
-`border-[#D7BFA6]` だけを消してみてください。線が黒くなり、少し固い感じになります。
+`border-[#D7BFA6]` だけを消してみてください。線が黒くなります。
 
 ## 段階6: 仕上げる {#step6}
+
+まず、店名を表と同じ幅の帯にしましょう。
+
+列の結合には、`colspan` を使います。`colspan="3"` と書くと、A1 が A 列から C 列までの3列分に広がります。
+
+C列の幅も足して、いい感じの幅にします。
+
+```xml {9}
+<!-- カフェ.xml -->
+<book>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="font-bold text-16 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ　メニュー</cell>
+    <table address="A3" class="border border-[#D7BFA6]">
+      <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
+    </table>
+  </sheet>
+</book>
+```
 
 最後に、位置と高さを整えます。どれも、これまでと同じ `class` の仲間です。
 
@@ -235,9 +262,7 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
 | `align-middle` | 縦の中央にそろえる |
 | `h-45` | 行の高さを 45 ポイントにする |
 
-そして、店名を、表と同じ幅の帯にします。それには、A1 を右に広げて、3列分を1つのセルにします。`colspan="3"` は、「3列分に広げる」という意味です。Excel の「セルの結合」と同じです。
-
-```xml {7,9-11}
+```xml {9-11}
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
