@@ -72,8 +72,9 @@ Private m_cellImages As Collection
 Private m_images As Collection
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
-' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
-Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String)
+' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）、overwriteは確認せずに上書きするか
+' 保存できたブックを開いたまま返す。できなければNothingを返す
+Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String, Optional overwrite As Boolean = False) As Workbook
     Dim xml As Object
     Dim rootNode As Object
     Dim sheetNodes As Object
@@ -90,7 +91,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         ' YAMLのときの行番号は、値を埋め込んだ後のもの。srcTextで場所を探してもらう
         Common.LogProblem xml.parseError.Line & "行目: " & Replace(xml.parseError.reason, vbCrLf, ""), xml.parseError.srcText
         Common.Abort "構文ミスのため、ブックを作成していません。"
-        Exit Sub
+        Exit Function
     End If
 
     Set m_cells = New Collection
@@ -104,7 +105,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Set rootNode = xml.documentElement
     If rootNode.nodeName <> "book" Then
         Common.Abort "最上位のタグが<book>ではありません。"
-        Exit Sub
+        Exit Function
     End If
 
     ' <book>の<head>にある<class>と<var>と<rule>と<condition>を読む
@@ -113,12 +114,12 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
     Set sheetNodes = rootNode.selectNodes("sheet")
     If sheetNodes.Length = 0 Then
         Common.Abort "<sheet>が1つもありません。"
-        Exit Sub
+        Exit Function
     End If
 
-    If Not CanSave(savePath, reason) Then
+    If Not CanSave(savePath, overwrite, reason) Then
         Common.Abort reason
-        Exit Sub
+        Exit Function
     End If
 
     Set book = Workbooks.Add(xlWBATWorksheet)
@@ -142,7 +143,7 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
             EndFastMode
             book.Close SaveChanges:=False
             Common.Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
-            Exit Sub
+            Exit Function
         End If
         ApplySheetClass sheet, sheetNode
 
@@ -192,21 +193,22 @@ Public Sub BuildBook(ByVal xmlText As String, savePath As String, imageFolder As
         Common.LogProblem "保存できませんでした: " & saveError, savePath
         Common.Abort "ブックは作成しましたが、保存できませんでした。" & vbLf & _
               "作成したブックは開いたままなので、手動で保存してください。"
-        Exit Sub
+        Exit Function
     End If
 
     Common.Finish "ブック", savePath
-    Exit Sub
+    Set BuildBook = book
+    Exit Function
 
 Fatal:
     EndFastMode
     Common.LogProblem "想定外のエラー: " & Err.Description, savePath
     Common.Abort "想定外のエラーのため、途中で中止しました。" & vbLf & _
           "作成途中のブックは保存せずに開いたままにしています。"
-End Sub
+End Function
 
 ' 保存できるかを確かめる。進められないときはFalseを返し、理由をreasonに入れる
-Private Function CanSave(savePath As String, reason As String) As Boolean
+Private Function CanSave(savePath As String, overwrite As Boolean, reason As String) As Boolean
     Dim fso As Object
     Dim openBook As Workbook
 
@@ -220,7 +222,7 @@ Private Function CanSave(savePath As String, reason As String) As Boolean
         End If
     Next
 
-    If fso.FileExists(savePath) Then
+    If fso.FileExists(savePath) And Not overwrite Then
         If MsgBox(savePath & vbLf & "は既にあります。上書きしますか？", vbYesNo + vbQuestion) = vbNo Then
             reason = "上書きしないことを選んだため、中止しました。"
             Exit Function
