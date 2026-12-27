@@ -98,7 +98,7 @@ End Sub
 ' テストフォルダーのパスを返す（最後の \ は付けない）
 ' 「テストフォルダー」のセルが空なら、このブックと同じフォルダーの test を返す
 ' エクスプローラーの「パスのコピー」で付く前後の " は外す
-Private Function GetTestFolder() As String
+Public Function GetTestFolder() As String
     Dim folderPath As String
 
     On Error Resume Next
@@ -207,7 +207,7 @@ Private Sub TestBook(testFolder As String, testName As String)
     xmlPath = testFolder & testName & ".xml"
     savePath = testFolder & testName & ".xlsx"
 
-    ' 前に作ったブックが開いていたり、残っていたりすると、確認が出て止まるので、先に閉じて消す
+    ' 前に作ったブックは、番号を付けて残さないように、先に閉じて消す
     ' 別の場所の同じ名前のブックは、作業中かもしれないので閉じない
     For Each book In Workbooks
         If LCase(book.Name) = LCase(testName & ".xlsx") Then

@@ -46,6 +46,7 @@ Public Sub RunUnitTests()
     TestSpans
     TestValues
     TestBorders
+    TestSave
     Exit Sub
 
 Failed:
@@ -620,6 +621,52 @@ Private Sub TestBorders()
     CheckSharedBorder sheet, "上下のセルで共有する線は、後に引いたほうだけになる", 1, 0, xlEdgeBottom, xlEdgeTop
     CheckSharedBorder sheet, "左右のセルで共有する線は、後に引いたほうだけになる", 0, 1, xlEdgeRight, xlEdgeLeft
     book.Close SaveChanges:=False
+End Sub
+
+' 前のブックを残すか入れ替えるかを、テストフォルダーに一時的なフォルダーを作り、実際に保存して確かめる
+Private Sub TestSave()
+    Const XML_TEXT As String = "<book><sheet name=""a""><cell address=""A1"">1</cell></sheet></book>"
+    Dim fso As Object
+    Dim folder As String
+    Dim savePath As String
+    Dim renamedPath As String
+    Dim book As Workbook
+    Dim i As Long
+
+    m_group = "保存"
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    folder = TestRunner.GetTestFolder() & "\" & fso.GetTempName & "\"
+    fso.CreateFolder folder
+    savePath = folder & "excellent保存テスト.xlsx"
+
+    XmlToBook.BuildBook XML_TEXT, savePath, folder, False, renamedPath
+    CheckEqual "前のブックがなければ、名前を変えない", renamedPath, ""
+
+    XmlToBook.BuildBook XML_TEXT, savePath, folder, False, renamedPath
+    CheckEqual "開いている前のブックに、番号を付けて残す", Mid(renamedPath, Len(folder) + 1), "excellent保存テスト (1).xlsx"
+    CheckEqual "番号を付けたブックがある", fso.FileExists(folder & "excellent保存テスト (1).xlsx"), True
+
+    Set book = Workbooks("excellent保存テスト.xlsx")
+    book.Worksheets(1).Range("A1").Value = 2
+    XmlToBook.BuildBook XML_TEXT, savePath, folder, False, renamedPath
+    CheckEqual "保存していない変更も、番号を付けたほうに残る", Workbooks("excellent保存テスト (2).xlsx").Worksheets(1).Range("A1").Value, 2
+
+    Set book = Workbooks("excellent保存テスト.xlsx")
+    book.Worksheets(1).Range("A1").Value = 2
+    book.Windows(1).ScrollRow = 5
+    Set book = XmlToBook.BuildBook(XML_TEXT, savePath, folder, True, renamedPath)
+    CheckEqual "入れ替えるときは、手で変えていても残さない", renamedPath, ""
+    CheckEqual "入れ替えると、新しい中身になる", book.Worksheets(1).Range("A1").Value, 1
+    CheckEqual "入れ替えても、表示している位置は変わらない", book.Windows(1).ScrollRow, 5
+
+    book.Close SaveChanges:=False
+    XmlToBook.BuildBook XML_TEXT, savePath, folder, False, renamedPath
+    CheckEqual "閉じている前のブックにも、番号を付けて残す", Mid(renamedPath, Len(folder) + 1), "excellent保存テスト (3).xlsx"
+
+    For i = Workbooks.Count To 1 Step -1
+        If Workbooks(i).Name Like "excellent保存テスト*" Then Workbooks(i).Close SaveChanges:=False
+    Next
+    fso.DeleteFolder Left(folder, Len(folder) - 1)
 End Sub
 
 ' B列からの表に1つずつ、L列からの表にまとめて同じ罫線を引き、比べる。5行目は空けて、離れた範囲も作る

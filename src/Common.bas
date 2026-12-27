@@ -99,16 +99,23 @@ Public Sub Abort(reason As String)
 End Sub
 
 ' 完了したことを記録して、ユーザーに知らせる。whatは作成したもの（ブック、XML）
-Public Sub Finish(what As String, savePath As String)
+' renamedPathは、名前を変えて残した前のファイル。hideSuccessがTrueなら、問題がないときは知らせない
+Public Sub Finish(what As String, savePath As String, Optional renamedPath As String = "", Optional hideSuccess As Boolean = False)
+    Dim renamedText As String
+
+    If renamedPath <> "" Then
+        WriteLog "前の" & what & "の名前を変更", renamedPath
+        renamedText = vbLf & vbLf & "前の" & what & "は、「" & Mid(renamedPath, InStrRev(renamedPath, "\") + 1) & "」に名前を変えました。"
+    End If
     WriteLog "終了", savePath & "（問題 " & m_problemCount & " 件）"
     SaveLog
     If m_quiet Then Exit Sub
 
     If m_problemCount = 0 Then
-        MsgBox what & "を作成しました。" & vbLf & savePath, vbInformation
+        If Not hideSuccess Then MsgBox what & "を作成しました。" & vbLf & savePath & renamedText, vbInformation
     Else
         MsgBox what & "を作成しましたが、問題が " & m_problemCount & " 件ありました。" & vbLf & _
-               "「" & LOG_SHEET_NAME & "」シートを確認してください。" & vbLf & savePath, vbExclamation
+               "「" & LOG_SHEET_NAME & "」シートを確認してください。" & vbLf & savePath & renamedText, vbExclamation
     End If
 End Sub
 
