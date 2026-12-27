@@ -270,4 +270,4 @@ Ctrl+Shift+R で、作り直してみてください（Excel を閉じた後な�
 | 同じ見た目を何度も書く | `<tr>` や `<table>` に付ける `class` |
 | 店名を、表の幅に広げたい | `colspan` |
 
-次は、商品を4つに増やします。そのとき困ることを、[YAML で解決します](/guide/cafe-menu-yaml)。
+次は、商品を4つに増やします。そのとき困ることを、[YAML で解決します](/guide/04-cafe-menu-yaml)。

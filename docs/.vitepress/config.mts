@@ -37,26 +37,26 @@ export default defineConfig({
       {
         text: 'はじめてのブック　初心者編',
         items: [
-          { text: '1. カフェを開く', link: '/guide/first-book' },
-          { text: '2. メニューを書く', link: '/guide/cafe-menu' },
-          { text: '3. 写真と色を付ける', link: '/guide/cafe-menu-photo' },
-          { text: '4. メニューを楽に直す', link: '/guide/cafe-menu-yaml' }
+          { text: '1. カフェを開く', link: '/guide/01-first-book' },
+          { text: '2. メニューを書く', link: '/guide/02-cafe-menu' },
+          { text: '3. 写真と色を付ける', link: '/guide/03-cafe-menu-photo' },
+          { text: '4. メニューを楽に直す', link: '/guide/04-cafe-menu-yaml' }
         ]
       },
       {
         text: 'はじめてのブック　中級者編',
         items: [
-          { text: '5. 売上を計算する', link: '/guide/cafe-sales' },
-          { text: '6. シフトを組む', link: '/guide/cafe-shift' },
-          { text: '7. 利益を見る', link: '/guide/cafe-profit' }
+          { text: '5. 売上を計算する', link: '/guide/05-cafe-sales' },
+          { text: '6. シフトを組む', link: '/guide/06-cafe-shift' },
+          { text: '7. 利益を見る', link: '/guide/07-cafe-profit' }
         ]
       },
       {
         text: 'はじめてのブック　上級者編',
         items: [
-          { text: '8. 買い出しに行く', link: '/guide/cafe-shopping' },
-          { text: '9. 店を着せ替える', link: '/guide/cafe-theme' },
-          { text: '10. 2号店を開く', link: '/guide/cafe-component' }
+          { text: '8. 買い出しに行く', link: '/guide/08-cafe-shopping' },
+          { text: '9. 店を着せ替える', link: '/guide/09-cafe-theme' },
+          { text: '10. 2号店を開く', link: '/guide/10-cafe-component' }
         ]
       },
       {

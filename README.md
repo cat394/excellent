@@ -17,7 +17,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
    3. VBE を閉じて、`excellent.xlsm` を上書き保存します。
 5. ボタンを押して、XML か YAML のファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
 
-**初めて使うときは、[はじめてのブック](https://cat394.github.io/excellent/guide/first-book)へ進んでください。** カフェのオーナーになって、写真入りのメニューから、売上やシフトのブックまでを作ります。初心者編・中級者編・上級者編に分かれています。
+**初めて使うときは、[はじめてのブック](https://cat394.github.io/excellent/guide/01-first-book)へ進んでください。** カフェのオーナーになって、写真入りのメニューから、売上やシフトのブックまでを作ります。初心者編・中級者編・上級者編に分かれています。
 
 | ボタン（マクロ） | すること |
 |---|---|
@@ -73,7 +73,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 | ページ | 内容 |
 |---|---|
-| [はじめてのブック](https://cat394.github.io/excellent/guide/first-book) ・ [困ったとき](https://cat394.github.io/excellent/guide/troubleshooting) | カフェのオーナーになって作る入門、ログの見方と直し方 |
+| [はじめてのブック](https://cat394.github.io/excellent/guide/01-first-book) ・ [困ったとき](https://cat394.github.io/excellent/guide/troubleshooting) | カフェのオーナーになって作る入門、ログの見方と直し方 |
 | [セルと表](https://cat394.github.io/excellent/xml/cells) | シート、セル、表、画像 |
 | [クラス](https://cat394.github.io/excellent/xml/class) | 文字、背景、罫線、高さと幅、クラスの別名と変数 |
 | [入力規則](https://cat394.github.io/excellent/xml/rule) ・ [条件付き書式](https://cat394.github.io/excellent/xml/condition) ・ [セルの名前](https://cat394.github.io/excellent/xml/name) ・ [印刷の設定](https://cat394.github.io/excellent/xml/print) | |

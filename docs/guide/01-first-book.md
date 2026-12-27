@@ -23,9 +23,9 @@ outline: 2
 
 | | 章 | できるようになること |
 |---|---|---|
-| **初心者編** | 1. カフェを開く（このページ）<br>[2. メニューを書く](/guide/cafe-menu)<br>[3. 写真と色を付ける](/guide/cafe-menu-photo)<br>[4. メニューを楽に直す](/guide/cafe-menu-yaml) | 写真と色の付いた表を作り、値だけを差し替える |
-| **中級者編** | [5. 売上を計算する](/guide/cafe-sales)<br>[6. シフトを組む](/guide/cafe-shift)<br>[7. 利益を見る](/guide/cafe-profit) | 計算し、色で知らせ、印刷できるブックを作る |
-| **上級者編** | [8. 買い出しに行く](/guide/cafe-shopping)<br>[9. 店を着せ替える](/guide/cafe-theme)<br>[10. 2号店を開く](/guide/cafe-component) | 自分の仕事に合わせて組み立て、長く楽に直せるブックを作る |
+| **初心者編** | 1. カフェを開く（このページ）<br>[2. メニューを書く](/guide/02-cafe-menu)<br>[3. 写真と色を付ける](/guide/03-cafe-menu-photo)<br>[4. メニューを楽に直す](/guide/04-cafe-menu-yaml) | 写真と色の付いた表を作り、値だけを差し替える |
+| **中級者編** | [5. 売上を計算する](/guide/05-cafe-sales)<br>[6. シフトを組む](/guide/06-cafe-shift)<br>[7. 利益を見る](/guide/07-cafe-profit) | 計算し、色で知らせ、印刷できるブックを作る |
+| **上級者編** | [8. 買い出しに行く](/guide/08-cafe-shopping)<br>[9. 店を着せ替える](/guide/09-cafe-theme)<br>[10. 2号店を開く](/guide/10-cafe-component) | 自分の仕事に合わせて組み立て、長く楽に直せるブックを作る |
 
 2章からは、まず知っているやり方で作ってみて、困った所を新しい書き方で解決していきます。初心者編は、1つずつゆっくり進みます。編が終わるたびに、そのまま使えるブックができあがるので、好きな所で止めても大丈夫です。
 
@@ -210,6 +210,6 @@ supplies:
 ```
 :::
 
-遊び終わったら、このブックを自分で作ってみましょう。最初は、[セルに店名を入れる所](/guide/cafe-menu)から始めます。
+遊び終わったら、このブックを自分で作ってみましょう。最初は、[セルに店名を入れる所](/guide/02-cafe-menu)から始めます。
 
 写真は、[StockSnap](https://stocksnap.io) の CC0（自由に使える）のものです。撮影: phatonlaphat thongsriphong、Travel Photographer、Herson Rodriguez、Kristin Hardwick

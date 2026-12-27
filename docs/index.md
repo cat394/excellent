@@ -11,7 +11,7 @@ hero:
       link: /guide/getting-started
     - theme: alt
       text: はじめてのブック
-      link: /guide/first-book
+      link: /guide/01-first-book
     - theme: alt
       text: ダウンロード
       link: https://github.com/cat394/excellent/releases/latest
