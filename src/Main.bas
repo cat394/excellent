@@ -3,42 +3,58 @@ Option Explicit
 
 ' ボタンから呼ぶマクロ。YamlTemplate で値を埋め込み、XmlToBook でブックを作る
 
+' 前に選んだファイル。「もう一度作る」で使う。Excelを閉じると忘れる
+Private m_lastPaths As Variant
+
 ' 選んだファイルからブックを作成し、同じフォルダーに同じ名前の.xlsxで保存する。いくつも選んだときは、まとめて作る
+' 同じ名前のブックがあれば、前のブックを「名前 (1).xlsx」のように変えて残す
 Public Sub CreateBook()
     Dim sourcePaths As Variant
 
     sourcePaths = Application.GetOpenFilename("XML・YAMLファイル,*.xml;*.yaml;*.yml,YAMLファイルだけ,*.yaml;*.yml", MultiSelect:=True)
     If Not IsArray(sourcePaths) Then Exit Sub ' キャンセルしたとき
 
-    If UBound(sourcePaths) = 1 Then
-        BuildFromFile CStr(sourcePaths(1)), False
+    m_lastPaths = sourcePaths
+    BuildFiles sourcePaths, False
+End Sub
+
+' 前に選んだファイルから、もう一度ブックを作る。前に作ったブックは、手で変えていなければ入れ替える
+' Ctrl+Shift+Rで実行できる（このファイルのAttributeの行で決めている。VBEでは見えない）
+Public Sub RebuildBook()
+Attribute RebuildBook.VB_ProcData.VB_Invoke_Func = "R\n14"
+    If IsArray(m_lastPaths) Then
+        BuildFiles m_lastPaths, True
     Else
-        CreateBooks sourcePaths
+        CreateBook
+    End If
+End Sub
+
+Private Sub BuildFiles(sourcePaths As Variant, replaceMade As Boolean)
+    If UBound(sourcePaths) = 1 Then
+        BuildFromFile CStr(sourcePaths(1)), replaceMade
+    Else
+        CreateBooks sourcePaths, replaceMade
     End If
 End Sub
 
 ' 選んだファイルのブックをまとめて作る。作れないものがあっても残りを続け、できたブックは閉じて、最後に1回だけ知らせる
-Private Sub CreateBooks(sourcePaths As Variant)
+Private Sub CreateBooks(sourcePaths As Variant, replaceMade As Boolean)
     Dim sourcePath As Variant
     Dim fso As Object
     Dim book As Workbook
-    Dim existingCount As Long
+    Dim renamedPath As String
+    Dim renamedCount As Long
     Dim createdCount As Long
     Dim failedNames As String
     Dim problemNames As String
     Dim message As String
 
     Set fso = CreateObject("Scripting.FileSystemObject")
-    For Each sourcePath In sourcePaths
-        If fso.FileExists(GetBookPath(CStr(sourcePath))) Then existingCount = existingCount + 1
-    Next
-    If existingCount > 0 Then
-        If MsgBox(existingCount & " 件のブックは既にあります。上書きしますか？", vbYesNo + vbQuestion) = vbNo Then Exit Sub
-    End If
-
     Common.SetQuiet True
     For Each sourcePath In sourcePaths
-        Set book = BuildFromFile(CStr(sourcePath), True)
+        renamedPath = ""
+        Set book = BuildFromFile(CStr(sourcePath), replaceMade, renamedPath)
+        If renamedPath <> "" Then renamedCount = renamedCount + 1
         If book Is Nothing Then
             failedNames = failedNames & vbLf & "・" & fso.GetFileName(sourcePath)
         Else
@@ -50,6 +66,7 @@ Private Sub CreateBooks(sourcePaths As Variant)
     Common.SetQuiet False
 
     message = UBound(sourcePaths) & " 件のうち、" & createdCount & " 件のブックを作成しました。"
+    If renamedCount > 0 Then message = message & vbLf & "前のブック " & renamedCount & " 件は、名前に番号を付けて残しました。"
     If failedNames = "" And problemNames = "" Then
         MsgBox message, vbInformation
         Exit Sub
@@ -61,10 +78,10 @@ Private Sub CreateBooks(sourcePaths As Variant)
 End Sub
 
 ' 1つのファイルからブックを作る。保存できたブックを開いたまま返し、できなければNothingを返す
-' overwriteは、同じ名前のファイルがあるときに、確認せずに上書きするか
+' replaceMadeとrenamedPathは、XmlToBook.BuildBookと同じ
 ' YamlTemplateモジュールで値を埋め込み、コンポーネントを展開してから、XmlToBook.BuildBookに渡す
 ' XMLを選んだときも、コンポーネントを展開するために通す（YAMLの値はないものとして埋め込む）
-Private Function BuildFromFile(sourcePath As String, overwrite As Boolean) As Workbook
+Private Function BuildFromFile(sourcePath As String, replaceMade As Boolean, Optional renamedPath As String) As Workbook
     Dim folderPath As String
     Dim xmlText As String
     Dim imageFolder As String
@@ -85,7 +102,7 @@ Private Function BuildFromFile(sourcePath As String, overwrite As Boolean) As Wo
         Exit Function
     End If
 
-    Set BuildFromFile = XmlToBook.BuildBook(xmlText, GetBookPath(sourcePath), imageFolder, overwrite)
+    Set BuildFromFile = XmlToBook.BuildBook(xmlText, GetBookPath(sourcePath), imageFolder, replaceMade, renamedPath)
 End Function
 
 ' 選んだファイルから作るブックの場所（同じフォルダーの、同じ名前の.xlsx）

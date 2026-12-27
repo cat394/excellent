@@ -4,7 +4,7 @@
 
 | モジュール | すること | 使うモジュール |
 |---|---|---|
-| `Main` | ボタンのマクロ（`CreateBook`、`CreateXml`） | `YamlTemplate`、`XmlToBook`、`Common` |
+| `Main` | ボタンのマクロ（`CreateBook`、`RebuildBook`、`CreateXml`） | `YamlTemplate`、`XmlToBook`、`Common` |
 | `YamlTemplate` | YAML の値をテンプレートに埋め込み、コンポーネントを展開する | `Common` |
 | `XmlToBook` | XML の文字列からブックを作る（`BuildBook`） | `Common` |
 | `Common` | ログ、ファイルの読み書き、XML の読み込み、パス、`<head>` の `<class>` と `<var>` の読み込み、バージョン | なし |

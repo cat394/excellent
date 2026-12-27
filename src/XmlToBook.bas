@@ -71,10 +71,15 @@ Private m_borders As Object
 Private m_cellImages As Collection
 Private m_images As Collection
 
+' このマクロで作ったブック: 保存先（小文字） → Array(ブック, 保存したときの更新日時)。Excelを閉じると忘れる
+Private m_madeBooks As Object
+
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
-' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）、overwriteは確認せずに上書きするか
+' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
+' 保存先に前のブックがあれば名前を変えて残し、変えた後の場所をrenamedPathに入れる
+' replaceMadeをTrueにすると、前に作ったブックのままなら入れ替える
 ' 保存できたブックを開いたまま返す。できなければNothingを返す
-Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String, Optional overwrite As Boolean = False) As Workbook
+Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String, Optional replaceMade As Boolean = False, Optional renamedPath As String) As Workbook
     Dim xml As Object
     Dim rootNode As Object
     Dim sheetNodes As Object
@@ -85,6 +90,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     Dim sheet As Worksheet
     Dim previousAlerts As Boolean
     Dim saveError As String
+    Dim canReplace As Boolean
 
     Set xml = Common.ParseXml(MarkSpanSpaces(xmlText))
     If xml.parseError.errorCode <> 0 Then
@@ -100,6 +106,8 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     Set m_values = CreateObject("Scripting.Dictionary")
     Set m_borders = CreateObject("Scripting.Dictionary")
     Set m_spans = New Collection
+    If m_madeBooks Is Nothing Then Set m_madeBooks = CreateObject("Scripting.Dictionary")
+    renamedPath = ""
 
     ' ブックを作り始める前に、最後まで進められるかを確かめる
     Set rootNode = xml.documentElement
@@ -117,10 +125,13 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         Exit Function
     End If
 
-    If Not CanSave(savePath, overwrite, reason) Then
+    If Not CanSave(savePath, reason) Then
         Common.Abort reason
         Exit Function
     End If
+
+    ' 自動計算を止めたり戻したりすると、開いているブックが「変更あり」になることがあるので、その前に確かめる
+    If replaceMade Then canReplace = IsUntouched(savePath)
 
     Set book = Workbooks.Add(xlWBATWorksheet)
 
@@ -180,12 +191,17 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     book.Activate
     book.Worksheets(1).Activate
 
-    ' 上書きの確認はCanSaveで済んでいるので、Excelの確認は出さない
+    ' 前のブックは名前を変えて残すか、入れ替えるので、Excelの上書きの確認は出さない
     previousAlerts = Application.DisplayAlerts
     Application.DisplayAlerts = False
     On Error Resume Next
-    book.SaveAs savePath, xlOpenXMLWorkbook
-    If Err.Number <> 0 Then saveError = Err.Description
+    ClearSavePath savePath, canReplace, renamedPath
+    If Err.Number <> 0 Then
+        saveError = "前のブックの名前を変えられません。" & Err.Description
+    Else
+        book.SaveAs savePath, xlOpenXMLWorkbook
+        If Err.Number <> 0 Then saveError = Err.Description
+    End If
     On Error GoTo 0
     Application.DisplayAlerts = previousAlerts
 
@@ -196,7 +212,8 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         Exit Function
     End If
 
-    Common.Finish "ブック", savePath
+    m_madeBooks(LCase(savePath)) = Array(book, CreateObject("Scripting.FileSystemObject").GetFile(savePath).DateLastModified)
+    Common.Finish "ブック", savePath, renamedPath, hideSuccess:=(replaceMade And renamedPath = "")
     Set BuildBook = book
     Exit Function
 
@@ -207,29 +224,98 @@ Fatal:
           "作成途中のブックは保存せずに開いたままにしています。"
 End Function
 
-' 保存できるかを確かめる。進められないときはFalseを返し、理由をreasonに入れる
-Private Function CanSave(savePath As String, overwrite As Boolean, reason As String) As Boolean
+' savePathに保存できそうかを、ブックを作り始める前に確かめる。できなければreasonに理由を入れる
+Private Function CanSave(savePath As String, reason As String) As Boolean
+    Dim openBook As Workbook
+
+    ' Excelは、フォルダーが違っても同じ名前のブックを同時に開けない。別の場所のブックは、名前を変えずに止める
+    Set openBook = FindOpenBook(savePath)
+    If Not openBook Is Nothing Then
+        If Not IsOpenedFrom(openBook, savePath) Then
+            reason = "同じ名前のブック「" & openBook.Name & "」が開いています。閉じてから実行してください。"
+            Exit Function
+        End If
+    End If
+    CanSave = True
+End Function
+
+' savePathと同じファイル名の、開いているブックを返す。なければNothing
+Private Function FindOpenBook(savePath As String) As Workbook
+    Dim openBook As Workbook
+
+    For Each openBook In Application.Workbooks
+        If StrComp(openBook.Name, Mid(savePath, InStrRev(savePath, "\") + 1), vbTextCompare) = 0 Then
+            Set FindOpenBook = openBook
+            Exit Function
+        End If
+    Next
+End Function
+
+' 開いているブックがsavePathのものか
+Private Function IsOpenedFrom(openBook As Workbook, savePath As String) As Boolean
+    If StrComp(openBook.FullName, savePath, vbTextCompare) = 0 Then
+        IsOpenedFrom = True
+    ElseIf openBook.FullName Like "http*" And m_madeBooks.Exists(LCase(savePath)) Then
+        ' OneDriveのフォルダーでは、FullNameがURLになることがあるので、作ったブックかどうかで見分ける
+        IsOpenedFrom = (m_madeBooks(LCase(savePath))(0) Is openBook)
+    End If
+End Function
+
+' 保存先を空ける。前のブックは、「名前 (1).xlsx」のように名前を変えて残し、変えた後の場所をrenamedPathに入れる
+' canReplaceがTrueなら、残さない（後の保存で入れ替わる）
+Private Sub ClearSavePath(savePath As String, canReplace As Boolean, renamedPath As String)
+    Dim fso As Object
+    Dim openBook As Workbook
+    Dim newPath As String
+
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    Set openBook = FindOpenBook(savePath)
+
+    If canReplace Then
+        If Not openBook Is Nothing Then openBook.Close SaveChanges:=False
+        Exit Sub
+    End If
+
+    newPath = GetNumberedPath(savePath)
+    If Not openBook Is Nothing Then
+        ' 開いているファイルの名前は変えられないので、新しい名前で保存し直す。保存していない変更も残る
+        openBook.SaveAs newPath
+    ElseIf fso.FileExists(savePath) Then
+        fso.MoveFile savePath, newPath
+    Else
+        Exit Sub
+    End If
+    renamedPath = newPath
+End Sub
+
+' savePathのブックが、このマクロで作ってから変わっていないか
+Private Function IsUntouched(savePath As String) As Boolean
     Dim fso As Object
     Dim openBook As Workbook
 
     Set fso = CreateObject("Scripting.FileSystemObject")
-
-    ' Excelは、フォルダーが違っても同じ名前のブックを同時に開けない
-    For Each openBook In Application.Workbooks
-        If StrComp(openBook.Name, fso.GetFileName(savePath), vbTextCompare) = 0 Then
-            reason = "同じ名前のブック「" & openBook.Name & "」が開いています。閉じてから実行してください。"
-            Exit Function
-        End If
-    Next
-
-    If fso.FileExists(savePath) And Not overwrite Then
-        If MsgBox(savePath & vbLf & "は既にあります。上書きしますか？", vbYesNo + vbQuestion) = vbNo Then
-            reason = "上書きしないことを選んだため、中止しました。"
-            Exit Function
-        End If
+    If Not m_madeBooks.Exists(LCase(savePath)) Or Not fso.FileExists(savePath) Then Exit Function
+    If fso.GetFile(savePath).DateLastModified <> m_madeBooks(LCase(savePath))(1) Then Exit Function
+    Set openBook = FindOpenBook(savePath)
+    If openBook Is Nothing Then
+        IsUntouched = True
+    Else
+        IsUntouched = openBook.Saved
     End If
+End Function
 
-    CanSave = True
+' 「名前 (1).xlsx」のような、まだ使っていない名前を返す
+Private Function GetNumberedPath(savePath As String) As String
+    Dim fso As Object
+    Dim dotPosition As Long
+    Dim number As Long
+
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    dotPosition = InStrRev(savePath, ".")
+    Do
+        number = number + 1
+        GetNumberedPath = Left(savePath, dotPosition - 1) & " (" & number & ")" & Mid(savePath, dotPosition)
+    Loop While fso.FileExists(GetNumberedPath) Or Not FindOpenBook(GetNumberedPath) Is Nothing
 End Function
 
 ' 必須の属性を読み取る。なければエラーにする
