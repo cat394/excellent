@@ -167,6 +167,52 @@ end: 2027-01-31
 > [!WARNING]
 > 式の中では、日付を文字として比べます。`2027/1/9` と `2027-01-10` のように書き方が違うと、正しく比べられません。日付で色を変えるときは、条件付き書式を使います。
 
+### 同じ値ごとにまとめる `group(リスト, 'キー')` {#group}
+
+`group` は、リストの項目を、キーの値が同じものどうしにまとめる関数です。担当者ごとに見出しを付ける、部署ごとに件数を出す、のように使います。
+
+```yaml
+tasks:
+  - name: 設計
+    owner: 佐藤
+  - name: 実装
+    owner: 鈴木
+  - name: 試験
+    owner: 佐藤
+```
+
+```xml
+<table address="A3">
+  {{#each group(tasks, 'owner') as g}}
+  <tr class="font-bold"><td>{{ g.key }}（{{ g.items.length }}件）</td></tr>   <!-- 佐藤（2件）、鈴木（1件） -->
+  {{#each g.items as task}}
+  <tr><td>{{ task.name }}</td></tr>
+  {{/each}}
+  {{/each}}
+</table>
+```
+
+グループには、次の2つが入っています。
+
+| 名前 | 中身 |
+|---|---|
+| `g.key` | まとめた値（`佐藤`） |
+| `g.items` | その値の項目のリスト。`{{#each}}` で繰り返し、`g.items.length` で件数が分かる |
+
+- キーは `'owner'` のように引用符で囲みます。まとまりの中のキーは `'owner.name'` と書けます。
+- グループも項目も、リストに出てきた順に並びます。
+- キーのない項目は、`g.key` が空のグループにまとまります。
+- 値は文字として比べます。`佐藤` と `佐藤さん` は別のグループです。
+- 2つのキーで分けるときは、入れ子にします（`{{#each group(g.items, 'phase') as p}}`）。
+- 書けるのは、[`dates`](#dates) と同じく `{{#each}}` と `{{const}}` です。コンポーネントには、`{{const}}` で名前を付けてから渡します。
+
+  ```xml
+  {{const by_owner = group(tasks, 'owner')}}
+  <gantt-sheet groups="{{ by_owner }}" />
+  ```
+
+`dates` と組み合わせて、同じリストから担当者別と工程別のガントチャートを作る例が、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
+
 ## 切り替える `{{#if}}`
 
 ```xml

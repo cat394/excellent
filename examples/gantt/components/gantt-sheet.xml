@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ガントチャートのシート。groups には group(作業のリスト, 'キー') の結果を渡す -->
+<!-- A列が作業、B列が開始、C列が終了、D列からが日付。日付の見出しは4行目 -->
+<component>
+  <head>
+    <param name="sheet" />
+    <param name="title" />
+    <param name="groups" type="list" />
+    <param name="start" type="date" />
+    <param name="end" type="date" />
+
+    <!-- 上に書いたものが優先されるので、土日は期間の中でも灰色になる -->
+    <condition name="weekend">
+      <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
+    </condition>
+    <condition name="period">
+      <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
+      <highlight formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
+    </condition>
+    <!-- 同じ日に作業が2つ以上重なったら赤 -->
+    <condition name="load">
+      <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
+      <highlight min="2" class="bg-[#FFC7CE]" />
+    </condition>
+  </head>
+
+  {{const days = dates(start, end)}}
+  <sheet name="{{ sheet }}">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="8"/>
+      <column address="C" width="8"/>
+      <freeze address="D5"/>
+      <print orientation="landscape" paper="a4" fit-width="1" title-rows="4:4" />
+    </head>
+
+    <cell address="A1" class="font-bold text-14">{{ title }}</cell>
+
+    <table address="A4" class="border">
+      <tr class="font-bold text-center bg-[#DDEBF7]">
+        <th>作業</th><th>開始</th><th>終了</th>
+        {{#each days as day}}<th type="date" format="d" class="w-4" condition="weekend">{{ day }}</th>{{/each}}
+      </tr>
+      {{#each groups as g}}
+      <!-- グループの行。日付の列は、下の g.items.length 行のうち、その日が期間に入る作業の数（土日は0。0は表示しない） -->
+      <tr class="font-bold bg-[#F2F2F2]">
+        <td colspan="3">{{ g.key }}（{{ g.items.length }}件）</td>
+        {{#each days as day}}<td type="formula-r1c1" format="0;;" class="text-center" condition="load">=IF(WEEKDAY(R4C,2)&gt;5,0,COUNTIFS(R[1]C2:R[{{ g.items.length }}]C2,"&lt;="&amp;R4C,R[1]C3:R[{{ g.items.length }}]C3,"&gt;="&amp;R4C))</td>{{/each}}
+      </tr>
+      {{#each g.items as task}}
+      <tr>
+        <td>{{ task.name }}</td><td type="date" format="m/d">{{ task.start }}</td><td type="date" format="m/d">{{ task.end }}</td>
+        {{#each days as day}}<td condition="period"/>{{/each}}
+      </tr>
+      {{/each}}
+      {{/each}}
+    </table>
+  </sheet>
+</component>
