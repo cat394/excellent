@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <param> のないコンポーネント。渡された値は、そのまま {{ }} に入る -->
+<component>
+  <cell address="{{ address }}">{{ text }}（{{ person.name }}、{{ person.shifts.length }}日）</cell>
+</component>

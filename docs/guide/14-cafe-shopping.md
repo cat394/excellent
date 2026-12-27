@@ -2,164 +2,131 @@
 outline: 2
 ---
 
-# 12. 日付を並べる
+# 14. 買い出しに行く
 
-初心者編 ●●●●●●● ・ 中級者編 ●●●● ・ **上級者編 ●○○**
+来週の材料を買いに行くリストを作ります。店ごとにまとまっていて、買った物に線を引けるようにします。
 
-ここから上級者編です。毎週のシフト表を、もっと短い YAML で作れるようにします。
+## 買う物を書く {#step1}
 
-## 1週間の日付を自動で並べる {#step1}
-
-YAML には、7日分の日付を書いています。始まりの日と終わりの日だけを書けば、間の日付が並ぶようにしましょう。
-
-YAML の `days:` から始まる8行を消して、代わりに `start` と `end` を書きます。
+YAML のいちばん下に、買う物を足します。順番は、思い付いたままでかまいません。
 
 ```yaml
-    sold: 40
-closed: 4
-days: # [!code --]
-  - 2027-02-01 # [!code --]
-  - 2027-02-02 # [!code --]
-  - 2027-02-03 # [!code --]
-  - 2027-02-04 # [!code --]
-  - 2027-02-05 # [!code --]
-  - 2027-02-06 # [!code --]
-  - 2027-02-07 # [!code --]
-start: 2027-02-01 # [!code ++]
-end: 2027-02-07 # [!code ++]
-staff:
+    shifts:
+      - date: 2027-02-07
+        hours: 8
+supplies: # [!code ++]
+  - name: コーヒー豆 # [!code ++]
+    store: 豆の店 # [!code ++]
+    amount: 2袋 # [!code ++]
+  - name: 牛乳 # [!code ++]
+    store: スーパー # [!code ++]
+    amount: 6本 # [!code ++]
+  - name: いちご # [!code ++]
+    store: 八百屋 # [!code ++]
+    amount: 4パック # [!code ++]
+  - name: 卵 # [!code ++]
+    store: スーパー # [!code ++]
+    amount: 3パック # [!code ++]
+  - name: レタス # [!code ++]
+    store: 八百屋 # [!code ++]
+    amount: 3個 # [!code ++]
 ```
 
-`カフェ.xml` では、`<book>` のすぐ下に1行を足します。
+## 店ごとに並べる {#step2}
+
+`group` は、同じ値のものどうしをまとめる関数です。`group(supplies, 'store')` と書くと、`supplies` を `store` の値ごとにまとめて、グループを並べた配列を返します。
+
+`カフェ.xml` の `</book>` のすぐ上に、「買い出し」シートを足してください。
 
 ```xml
-<!-- カフェ.xml -->
-<book>
-  {{const days = dates(start, end)}} // [!code ++]
-  <head>
+    </table>
+  </sheet>
+  <sheet name="買い出し" class="tab-[--main]"> // [!code ++]
+    <head> // [!code ++]
+      <column address="A" width="24"/> // [!code ++]
+      <column address="B:C" width="12"/> // [!code ++]
+    </head> // [!code ++]
+    <cell address="A1" colspan="3" class="t-title">買い出しリスト</cell> // [!code ++]
+    <table address="A3" class="t-table"> // [!code ++]
+      <tr class="t-head"><th>買う物</th><th>数</th><th>済み</th></tr> // [!code ++]
+      {{#each group(supplies, 'store') as g}} // [!code ++]
+      <tr class="font-bold h-24 bg-[--total]"><td colspan="3">{{ g.key }}（{{ g.items.length }}つ）</td></tr> // [!code ++]
+      {{#each g.items as item}} // [!code ++]
+      <tr class="h-24"> // [!code ++]
+        <td>{{ item.name }}</td> // [!code ++]
+        <td class="text-center">{{ item.amount }}</td> // [!code ++]
+        <td class="text-center"></td> // [!code ++]
+      </tr> // [!code ++]
+      {{/each}} // [!code ++]
+      {{/each}} // [!code ++]
+    </table> // [!code ++]
+  </sheet> // [!code ++]
+</book>
 ```
 
-`dates(start, end)` のように、式の中で、名前の後ろに `( )` が付いているものを**関数**といいます。
+くり返しが、二重になっています。
 
-- `( )` の中には、関数に使ってほしい値を書きます。これを、「値を渡す」といいます。2つ以上渡すときは、`,` で区切ります。
-- 関数は、渡された値を使って、決まった仕事をします。
-- 仕事が終わると、結果を返します。式の中の `dates(start, end)` が、その結果に置き換わると考えてください。
+- 外側の `{{#each}}` は、店を1つずつくり返します。`g.key` が、店の名前です。
+- 内側の `{{#each}}` は、その店で買う物を1つずつくり返します。`g.items` が、その店で買う物の配列です。
 
-どんな仕事をするかは、関数の名前ごとに決まっています。`dates` に渡すのは、始まりの日と終わりの日です。返ってくるのは、その間の日付を1日ずつ並べた配列です。
+「豆の店」「スーパー」「八百屋」の見出しの下に、買う物がまとまりました。
 
-| | |
-|---|---|
-| 渡した値 | `start`（2027-02-01）と `end`（2027-02-07） |
-| 返ってきた結果 | `['2027-02-01', '2027-02-02', …, '2027-02-07']` |
-
-つまり、`{{const days = dates(start, end)}}` は、9章で7つの日付を手で並べたときと、同じ配列になります。
-
-名前も、これまでと同じ `days` にしたので、シートはそのままで動きます。
-
-`start` を `2027-02-08` に、`end` を `2027-02-14` に変えると、来週のシフト表になります。確かめたら、元に戻しておきます。
-
-## シフトを日付で書く {#step2}
-
-バイトの `hours` は、7日分を順番に並べているので、何日の時間なのかが読み取りにくくなっています。働く日だけを、日付と一緒に書くようにしましょう。
-
-YAML の `staff` で、それぞれの人の `hours` を消して、代わりに `shifts` を書きます。
+YAML のいちばん下に、パン屋で買う物も足してみてください。XML を直さなくても、パン屋の見出しが増えます。
 
 ```yaml
-staff:
-  - name: ひなた
-    wage: 1100
-    hours: # [!code --]
-      - 4 # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - 4 # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-    shifts: # [!code ++]
-      - date: 2027-02-01 # [!code ++]
-        hours: 4 # [!code ++]
-      - date: 2027-02-05 # [!code ++]
-        hours: 4 # [!code ++]
-  - name: みなと
-    wage: 1150
-    hours: # [!code --]
-      - "" # [!code --]
-      - 6 # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - 8 # [!code --]
-      - "" # [!code --]
-    shifts: # [!code ++]
-      - date: 2027-02-02 # [!code ++]
-        hours: 6 # [!code ++]
-      - date: 2027-02-06 # [!code ++]
-        hours: 8 # [!code ++]
-  - name: あおい
-    wage: 1200
-    hours: # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - "" # [!code --]
-      - 8 # [!code --]
-    shifts: # [!code ++]
-      - date: 2027-02-07 # [!code ++]
-        hours: 8 # [!code ++]
+supplies:
+  # …
+  - name: レタス
+    store: 八百屋
+    amount: 3個
+  - name: マフィン # [!code ++]
+    store: パン屋 # [!code ++]
+    amount: 20個 # [!code ++]
 ```
 
-`shifts` は、働く日（`date`）と時間（`hours`）を並べた配列です。休みの日は、書かなくてかまいません。
+## 買った物に線を引く {#step3}
 
-「シフト」シートでは、時間のセルのくり返しを変えます。
+右端の「済み」の列で「済」を選んだら、その行が灰色になって、線が付くようにします。5章で使った `<rule>` と `<condition>` を、ブックの `<head>` に足します。
 
 ```xml
-<sheet name="シフト" class="tab-[--main]">
+<head>
+  <!-- … -->
+    <highlight formula-r1c1="=0>RC" class="text-[#9C0006] bg-[#FFC7CE]" />
+  </condition>
+  <rule name="done" type="list"> // [!code ++]
+    <option>済</option> // [!code ++]
+  </rule> // [!code ++]
+  <condition name="done"> // [!code ++]
+    <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" /> // [!code ++]
+  </condition> // [!code ++]
+</head>
+```
+
+`RC3` は「同じ行の、3列目」、つまり「済み」の列です。買う物の行の3つのセル全部にこの条件を付けると、どのセルも「済み」の列を見て、一緒に色が変わります。
+
+右端のセルには、選べるように `rule="done"` も付けます。
+
+```xml
+<sheet name="買い出し" class="tab-[--main]">
   <!-- … -->
   <table address="A3" class="t-table">
     <!-- … -->
+    {{#each g.items as item}}
     <tr class="h-24">
-      <td>{{ person.name }}</td>
-      {{#each person.hours as hour}} // [!code --]
-      <td class="text-center" rule="hours" condition="working">{{ hour }}</td> // [!code --]
-      {{#each days as day}} // [!code ++]
-      <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td> // [!code ++]
-      {{/each}}
+      <td>{{ item.name }}</td> // [!code --]
+      <td class="text-center">{{ item.amount }}</td> // [!code --]
+      <td class="text-center"></td> // [!code --]
+      <td condition="done">{{ item.name }}</td> // [!code ++]
+      <td class="text-center" condition="done">{{ item.amount }}</td> // [!code ++]
+      <td class="text-center" rule="done" condition="done"></td> // [!code ++]
+    </tr>
 ```
 
-長いですが、使っているのは `{{#each}}` と `{{#if}}` だけです。外側から順に読んでみます。
-
-1. `{{#each days as day}}`：日付を1日ずつ順番に
-2. `{{#if person.shifts}}`：シフトが書いてある人なら
-3. `{{#each person.shifts as shift}}`：その人のシフトを1つずつ見て
-4. `{{#if shift.date == day}}`：日付がこの列と同じなら
-5. `{{ shift.hours }}`：時間を入れる
-
-`==` は、「同じなら」という意味です。日付は `2027-02-01` のように、月と日を2けたで書いてください。`2027/2/1` と書くと、同じ日付とみなされません。
-
-作ってみると、前と同じシフト表になります。ひなたに、2/4 のシフトを足してみてください。
-
-```yaml
-staff:
-  - name: ひなた
-    wage: 1100
-    shifts:
-      - date: 2027-02-01
-        hours: 4
-      - date: 2027-02-04 # [!code ++]
-        hours: 4 # [!code ++]
-      - date: 2027-02-05
-```
-
-2/4(木) の赤が消えます。確かめたら、足したシフトは消しておきます。
-
-次は、もう1つの関数で、[買い出しのリスト](/guide/13-cafe-shopping)を作ります。
+これで、シートが5枚そろいました。`カフェ.xml` は、170行ほどになりました。次は、何度も出てくる形を[部品にまとめます](/guide/15-cafe-title)。
 
 ## ここまでのコード {#full}
 
-::: details カフェ.xml の全体（12章まで）
+::: details カフェ.xml の全体（14章まで）
 ```xml
 <!-- カフェ.xml -->
 <book>
@@ -193,6 +160,12 @@ staff:
     <condition name="profit">
       <highlight formula-r1c1="=RC>=0" class="text-[#006100] bg-[#C6EFCE]" />
       <highlight formula-r1c1="=0>RC" class="text-[#9C0006] bg-[#FFC7CE]" />
+    </condition>
+    <rule name="done" type="list">
+      <option>済</option>
+    </rule>
+    <condition name="done">
+      <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
     </condition>
   </head>
   <sheet name="メニュー" class="tab-[--main]">
@@ -304,11 +277,31 @@ staff:
       </tr>
     </table>
   </sheet>
+  <sheet name="買い出し" class="tab-[--main]">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:C" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="t-title">買い出しリスト</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head"><th>買う物</th><th>数</th><th>済み</th></tr>
+      {{#each group(supplies, 'store') as g}}
+      <tr class="font-bold h-24 bg-[--total]"><td colspan="3">{{ g.key }}（{{ g.items.length }}つ）</td></tr>
+      {{#each g.items as item}}
+      <tr class="h-24">
+        <td condition="done">{{ item.name }}</td>
+        <td class="text-center" condition="done">{{ item.amount }}</td>
+        <td class="text-center" rule="done" condition="done"></td>
+      </tr>
+      {{/each}}
+      {{/each}}
+    </table>
+  </sheet>
 </book>
 ```
 :::
 
-::: details ねこのひるねカフェ.yaml の全体（12章まで）
+::: details ねこのひるねカフェ.yaml の全体（14章まで）
 ```yaml
 # ねこのひるねカフェ.yaml
 template: カフェ.xml
@@ -368,5 +361,21 @@ staff:
     shifts:
       - date: 2027-02-07
         hours: 8
+supplies:
+  - name: コーヒー豆
+    store: 豆の店
+    amount: 2袋
+  - name: 牛乳
+    store: スーパー
+    amount: 6本
+  - name: いちご
+    store: 八百屋
+    amount: 4パック
+  - name: 卵
+    store: スーパー
+    amount: 3パック
+  - name: レタス
+    store: 八百屋
+    amount: 3個
 ```
 :::

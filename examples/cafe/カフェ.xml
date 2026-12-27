@@ -2,7 +2,41 @@
 <book>
   {{const days = dates(start, end)}}
   <head>
-    <import name="cafe-title" src="components/cafe-title.xml" />
+    <import name="cafe-sheet" src="components/cafe-sheet.xml" />
+    <import name="staff-sheet" src="components/staff-sheet.xml" />
+    <param name="shop" />
+    <param name="theme" type="object">
+      <param name="main" value="#6F4E37" />
+      <param name="light" value="#FBF3E4" />
+      <param name="line" value="#D7BFA6" />
+      <param name="total" value="#EAD7BF" />
+      <param name="accent" value="#FAD4D8" />
+    </param>
+    <param name="menu" type="list">
+      <param name="name" />
+      <param name="note" />
+      <param name="photo" />
+      <param name="price" type="number" />
+      <param name="cost" type="number" />
+      <param name="sold" type="number" />
+      <param name="recommend" type="boolean" value="" />
+    </param>
+    <param name="start" type="date" />
+    <param name="end" type="date" />
+    <param name="closed" type="number" />
+    <param name="staff" type="list">
+      <param name="name" />
+      <param name="wage" type="number" />
+      <param name="shifts" type="list" value="">
+        <param name="date" type="date" />
+        <param name="hours" type="number" />
+      </param>
+    </param>
+    <param name="supplies" type="list">
+      <param name="name" />
+      <param name="store" />
+      <param name="amount" />
+    </param>
     <var name="--main" value="{{ theme.main }}" />
     <var name="--light" value="{{ theme.light }}" />
     <var name="--line" value="{{ theme.line }}" />
@@ -39,14 +73,13 @@
       <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
     </condition>
   </head>
-  <sheet name="メニュー" class="tab-[--main]">
+  <cafe-sheet name="メニュー" title="{{ shop }}　メニュー" columns="4">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
       <column address="C" width="42"/>
       <column address="D" width="12"/>
     </head>
-    <cafe-title text="{{ shop }}　メニュー" columns="4" />
     <table address="A3" class="t-table">
       <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
       {{#each menu as item}}
@@ -58,13 +91,12 @@
       </tr>
       {{/each}}
     </table>
-  </sheet>
-  <sheet name="売上" class="tab-[--main]">
+  </cafe-sheet>
+  <cafe-sheet name="売上" title="今週の売上" columns="7">
     <head>
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cafe-title text="今週の売上" columns="7" />
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
@@ -87,8 +119,8 @@
         <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-  </sheet>
-  <sheet name="シフト" class="tab-[--main]">
+  </cafe-sheet>
+  <cafe-sheet name="シフト" title="{{ shop }}　シフト表" columns="8">
     <head>
       <column address="A" width="14"/>
       <column address="B:H" width="10"/>
@@ -101,7 +133,6 @@
         </footer>
       </print>
     </head>
-    <cafe-title text="{{ shop }}　シフト表" columns="8" />
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>名前</th>
@@ -131,13 +162,12 @@
         <td type="formula-r1c1" format='#,##0"円"' name="total_wages">=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-  </sheet>
-  <sheet name="利益" class="tab-[--main]">
+  </cafe-sheet>
+  <cafe-sheet name="利益" title="今週の利益" columns="2">
     <head>
       <column address="A" width="20"/>
       <column address="B" width="18"/>
     </head>
-    <cafe-title text="今週の利益" columns="2" />
     <table address="A3" class="t-table">
       <tr class="h-24"><td>売上</td><td type="formula" format='#,##0"円"'>='売上'!total_sales</td></tr>
       <tr class="h-24"><td>材料費</td><td type="formula" format='#,##0"円"'>='売上'!total_materials</td></tr>
@@ -147,13 +177,12 @@
         <td type="formula-r1c1" format='#,##0"円"' condition="profit">=R[-3]C-R[-2]C-R[-1]C</td>
       </tr>
     </table>
-  </sheet>
-  <sheet name="買い出し" class="tab-[--main]">
+  </cafe-sheet>
+  <cafe-sheet name="買い出し" title="買い出しリスト" columns="3">
     <head>
       <column address="A" width="24"/>
       <column address="B:C" width="12"/>
     </head>
-    <cafe-title text="買い出しリスト" columns="3" />
     <table address="A3" class="t-table">
       <tr class="t-head"><th>買う物</th><th>数</th><th>済み</th></tr>
       {{#each group(supplies, 'store') as g}}
@@ -167,5 +196,10 @@
       {{/each}}
       {{/each}}
     </table>
-  </sheet>
+  </cafe-sheet>
+  {{#each staff as person}}
+  {{#if person.shifts}}
+  <staff-sheet person="{{ person }}" shop="{{ shop }}" />
+  {{/if}}
+  {{/each}}
 </book>

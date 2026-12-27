@@ -51,7 +51,7 @@ export default defineConfig({
         ]
       },
       {
-        text: 'はじめてのブック　初心者編',
+        text: 'はじめてのブック',
         items: [
           { text: '1. カフェを開く', link: '/guide/01-first-book' },
           { text: '2. メニューを書く', link: '/guide/02-cafe-menu' },
@@ -59,24 +59,18 @@ export default defineConfig({
           { text: '4. 売上を計算する', link: '/guide/04-cafe-sales' },
           { text: '5. シフトを組む', link: '/guide/05-cafe-shift' },
           { text: '6. 利益を見る', link: '/guide/06-cafe-profit' },
-          { text: '7. 見た目をまとめる', link: '/guide/07-cafe-style' }
-        ]
-      },
-      {
-        text: 'はじめてのブック　中級者編',
-        items: [
+          { text: '7. 見た目をまとめる', link: '/guide/07-cafe-style' },
           { text: '8. 名前を付けて使い回す', link: '/guide/08-cafe-const' },
           { text: '9. くり返す', link: '/guide/09-cafe-each' },
           { text: '10. 条件で変える', link: '/guide/10-cafe-if' },
-          { text: '11. 値を YAML に分ける', link: '/guide/11-cafe-yaml' }
-        ]
-      },
-      {
-        text: 'はじめてのブック　上級者編',
-        items: [
-          { text: '12. 日付を並べる', link: '/guide/12-cafe-dates' },
-          { text: '13. 買い出しに行く', link: '/guide/13-cafe-shopping' },
-          { text: '14. 2号店を開く', link: '/guide/14-cafe-component' }
+          { text: '11. 値を YAML に分ける', link: '/guide/11-cafe-yaml' },
+          { text: '12. 2号店を開く', link: '/guide/12-cafe-second' },
+          { text: '13. 日付を並べる', link: '/guide/13-cafe-dates' },
+          { text: '14. 買い出しに行く', link: '/guide/14-cafe-shopping' },
+          { text: '15. 題名を部品にする', link: '/guide/15-cafe-title' },
+          { text: '16. シートの形をそろえる', link: '/guide/16-cafe-sheet' },
+          { text: '17. 1人ずつのシフト表', link: '/guide/17-cafe-staff' },
+          { text: '18. 渡す値を決めておく', link: '/guide/18-cafe-param' }
         ]
       },
       {

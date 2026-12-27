@@ -2,144 +2,167 @@
 outline: 2
 ---
 
-# 14. 2号店を開く
+# 13. 日付を並べる
 
-初心者編 ●●●●●●● ・ 中級者編 ●●●● ・ **上級者編 ●●●**
+1号店のブックに戻って、毎週のシフト表を、もっと短い YAML で作れるようにします。スタッフが毎週書く値が少ないほど、楽になり、間違いも減ります。
 
-店の人気が出て、2号店を開くことになりました。5枚のシートで同じ形をしている題名を部品にまとめてから、2号店のブックを作ります。
+## 1週間の日付を自動で並べる {#step1}
 
-## 題名を部品にする {#step1}
+`ねこのひるねカフェ.yaml` には、7日分の日付を書いています。始まりの日と終わりの日だけを書けば、間の日付が並ぶようにしましょう。
 
-`練習` フォルダーの中に `components` という名前のフォルダーを作り、次のコードを `cafe-title.xml` という名前で保存します。
+YAML の `days:` から始まる8行を消して、代わりに `start` と `end` を書きます。
+
+```yaml
+    sold: 40
+closed: 4
+days: # [!code --]
+  - 2027-02-01 # [!code --]
+  - 2027-02-02 # [!code --]
+  - 2027-02-03 # [!code --]
+  - 2027-02-04 # [!code --]
+  - 2027-02-05 # [!code --]
+  - 2027-02-06 # [!code --]
+  - 2027-02-07 # [!code --]
+start: 2027-02-01 # [!code ++]
+end: 2027-02-07 # [!code ++]
+staff:
+```
+
+`カフェ.xml` では、`<book>` のすぐ下に1行を足します。
 
 ```xml
-<!-- components/cafe-title.xml -->
-<component>
+<!-- カフェ.xml -->
+<book>
+  {{const days = dates(start, end)}} // [!code ++]
   <head>
-    <param name="text" />
-    <param name="columns" type="number" />
-  </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
-</component>
 ```
 
-```text
-練習
-├─ ねこのひるねカフェ.yaml   ← 「ブックを作る」で選ぶ
-├─ カフェ.xml
-├─ images
-└─ components
-   └─ cafe-title.xml
+`dates(start, end)` のように、式の中で、名前の後ろに `( )` が付いているものを**関数**といいます。
+
+- `( )` の中には、関数に使ってほしい値を書きます。これを、「値を渡す」といいます。2つ以上渡すときは、`,` で区切ります。
+- 関数は、渡された値を使って、決まった仕事をします。
+- 仕事が終わると、結果を返します。式の中の `dates(start, end)` が、その結果に置き換わると考えてください。
+
+どんな仕事をするかは、関数の名前ごとに決まっています。`dates` に渡すのは、始まりの日と終わりの日です。返ってくるのは、その間の日付を1日ずつ並べた配列です。
+
+| | |
+|---|---|
+| 渡した値 | `start`（2027-02-01）と `end`（2027-02-07） |
+| 返ってきた結果 | `['2027-02-01', '2027-02-02', …, '2027-02-07']` |
+
+つまり、`{{const days = dates(start, end)}}` は、9章で7つの日付を手で並べたときと、同じ配列になります。
+
+名前も、これまでと同じ `days` にしたので、シートはそのままで動きます。
+
+`start` を `2027-02-08` に、`end` を `2027-02-14` に変えると、来週のシフト表になります。確かめたら、元に戻しておきます。
+
+## シフトを日付で書く {#step2}
+
+バイトの `hours` は、7日分を順番に並べているので、何日の時間なのかが読み取りにくくなっています。働く日だけを、日付と一緒に書くようにしましょう。
+
+YAML の `staff` で、それぞれの人の `hours` を消して、代わりに `shifts` を書きます。
+
+```yaml
+staff:
+  - name: ひなた
+    wage: 1100
+    hours: # [!code --]
+      - 4 # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - 4 # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+    shifts: # [!code ++]
+      - date: 2027-02-01 # [!code ++]
+        hours: 4 # [!code ++]
+      - date: 2027-02-05 # [!code ++]
+        hours: 4 # [!code ++]
+  - name: みなと
+    wage: 1150
+    hours: # [!code --]
+      - "" # [!code --]
+      - 6 # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - 8 # [!code --]
+      - "" # [!code --]
+    shifts: # [!code ++]
+      - date: 2027-02-02 # [!code ++]
+        hours: 6 # [!code ++]
+      - date: 2027-02-06 # [!code ++]
+        hours: 8 # [!code ++]
+  - name: あおい
+    wage: 1200
+    hours: # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - 8 # [!code --]
+    shifts: # [!code ++]
+      - date: 2027-02-07 # [!code ++]
+        hours: 8 # [!code ++]
 ```
 
-このような部品を、**コンポーネント**といいます。中身は、これまで使ってきた題名の `<cell>` です。シートごとに違う所だけを、`<param>` で受け取ります。
+`shifts` は、働く日（`date`）と時間（`hours`）を並べた配列です。休みの日は、書かなくてかまいません。
 
-| `<param>` | 受け取るもの | 使う所 |
-|---|---|---|
-| `text` | 題名の文字 | `{{ text }}` |
-| `columns` | 何列分に広げるか | `{{ columns }}` |
-
-`カフェ.xml` では、最初の `<head>` のすぐ下で、部品を読み込みます。
+「シフト」シートでは、時間のセルのくり返しを変えます。
 
 ```xml
-{{const days = dates(start, end)}}
-<head>
-  <import name="cafe-title" src="components/cafe-title.xml" /> // [!code ++]
-  <var name="--main" value="{{ theme.main }}" />
-```
-
-これで、`<cafe-title>` というタグを使えるようになりました。5枚のシートの題名の `<cell>` を消して、`<cafe-title>` に変えます。
-
-```xml
-<sheet name="メニュー" class="tab-[--main]">
-  <!-- … -->
-  </head>
-  <cell address="A1" colspan="4" class="t-title">{{ shop }}　メニュー</cell> // [!code --]
-  <cafe-title text="{{ shop }}　メニュー" columns="4" /> // [!code ++]
-  <table address="A3" class="t-table">
-<!-- … -->
-<sheet name="売上" class="tab-[--main]">
-  <!-- … -->
-  </head>
-  <cell address="A1" colspan="7" class="t-title">今週の売上</cell> // [!code --]
-  <cafe-title text="今週の売上" columns="7" /> // [!code ++]
-  <table address="A3" class="t-table">
-<!-- … -->
 <sheet name="シフト" class="tab-[--main]">
   <!-- … -->
-  </head>
-  <cell address="A1" colspan="8" class="t-title">{{ shop }}　シフト表</cell> // [!code --]
-  <cafe-title text="{{ shop }}　シフト表" columns="8" /> // [!code ++]
   <table address="A3" class="t-table">
-<!-- … -->
-<sheet name="利益" class="tab-[--main]">
-  <!-- … -->
-  </head>
-  <cell address="A1" colspan="2" class="t-title">今週の利益</cell> // [!code --]
-  <cafe-title text="今週の利益" columns="2" /> // [!code ++]
-  <table address="A3" class="t-table">
-<!-- … -->
-<sheet name="買い出し" class="tab-[--main]">
-  <!-- … -->
-  </head>
-  <cell address="A1" colspan="3" class="t-title">買い出しリスト</cell> // [!code --]
-  <cafe-title text="買い出しリスト" columns="3" /> // [!code ++]
-  <table address="A3" class="t-table">
+    <!-- … -->
+    <tr class="h-24">
+      <td>{{ person.name }}</td>
+      {{#each person.hours as hour}} // [!code --]
+      <td class="text-center" rule="hours" condition="working">{{ hour }}</td> // [!code --]
+      {{#each days as day}} // [!code ++]
+      <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td> // [!code ++]
+      {{/each}}
 ```
 
-作ってみると、前と同じ題名が出ます。
+長いですが、使っているのは `{{#each}}` と `{{#if}}` だけです。外側から順に読んでみます。
 
-部品に足したものは、使っている所の全部に出ます。`cafe-title.xml` の `<cell>` のすぐ下に、題名の下に付ける帯を足してみてください。
+1. `{{#each days as day}}`：日付を1日ずつ順番に
+2. `{{#if person.shifts}}`：シフトが書いてある人なら
+3. `{{#each person.shifts as shift}}`：その人のシフトを1つずつ見て
+4. `{{#if shift.date == day}}`：日付がこの列と同じなら
+5. `{{ shift.hours }}`：時間を入れる
 
-```xml
-<!-- components/cafe-title.xml -->
-<component>
-  <head>
-    <param name="text" />
-    <param name="columns" type="number" />
-  </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
-  <cell address="A2" colspan="{{ columns }}" class="bg-[--accent]"></cell> // [!code ++]
-</component>
+`==` は、「同じなら」という意味です。日付は `2027-02-01` のように、月と日を2けたで書いてください。`2027/2/1` と書くと、同じ日付とみなされません。
+
+作ってみると、前と同じシフト表になります。ひなたに、2/4 のシフトを足してみてください。
+
+```yaml
+staff:
+  - name: ひなた
+    wage: 1100
+    shifts:
+      - date: 2027-02-01
+        hours: 4
+      - date: 2027-02-04 # [!code ++]
+        hours: 4 # [!code ++]
+      - date: 2027-02-05
 ```
 
-5枚の題名に、全部帯が付きました。帯は、付けたままでも、消してもかまいません。
+2/4(木) の赤が消えます。確かめたら、足したシフトは消しておきます。
 
-## 2号店のブックを作る {#step2}
+次は、もう1つの関数で、[買い出しのリスト](/guide/14-cafe-shopping)を作ります。
 
-1. `ねこのひるねカフェ.yaml` をコピーして、`うみねこカフェ.yaml` という名前にします。
-2. メモ帳で開き、`shop` を `うみねこカフェ` に、`theme` を11章の[海辺のカフェの色](/guide/11-cafe-yaml#theme)に変えます。商品やバイトも、好きなように変えます。
-3. 「ブックを作る」で、`うみねこカフェ.yaml` を選びます。
+## ここまでのコード {#full}
 
-**2号店のブックができました。** `カフェ.xml` は、同じものを使っています。3号店も、10号店も、YAML を1つ足すだけです。
-
-## 上級者編はここまで {#done}
-
-**1章で遊んだ完成品を、全部自分の手で作りました。開店おめでとうございます！**
-
-「何度も同じことを書いている」「直し忘れそう」と感じたら、それを楽にする書き方がないか、探してみてください。
-
-| 次に試すこと | ヒント |
-|---|---|
-| 題名の横に、店のロゴを入れる | [画像を置く](/xml/cells#img) |
-| 買う物の名前から、店のページを開けるようにする | [リンク（link）](/xml/cells) |
-| 題名の一部だけ、色を変える | [文字の一部の書式](/xml/class#span) |
-| YAML の書き間違いを、ログで見つける | [値の宣言](/template/param) |
-| 見出しに ▼ を付けて、絞り込めるようにする | [フィルター](/xml/cells#filter) |
-
-仕事で使う帳票も、作り方は同じです。見積書やガントチャートの完成品が、[すぐに試せる例](/guide/getting-started#examples)にあります。
-
-## 完成したコード {#full}
-
-`components/cafe-title.xml` は、[この章の最初](#step1)にあります。
-
-::: details カフェ.xml の全体（完成）
+::: details カフェ.xml の全体（13章まで）
 ```xml
 <!-- カフェ.xml -->
 <book>
   {{const days = dates(start, end)}}
   <head>
-    <import name="cafe-title" src="components/cafe-title.xml" />
     <var name="--main" value="{{ theme.main }}" />
     <var name="--light" value="{{ theme.light }}" />
     <var name="--line" value="{{ theme.line }}" />
@@ -169,12 +192,6 @@ outline: 2
       <highlight formula-r1c1="=RC>=0" class="text-[#006100] bg-[#C6EFCE]" />
       <highlight formula-r1c1="=0>RC" class="text-[#9C0006] bg-[#FFC7CE]" />
     </condition>
-    <rule name="done" type="list">
-      <option>済</option>
-    </rule>
-    <condition name="done">
-      <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
-    </condition>
   </head>
   <sheet name="メニュー" class="tab-[--main]">
     <head>
@@ -183,7 +200,7 @@ outline: 2
       <column address="C" width="42"/>
       <column address="D" width="12"/>
     </head>
-    <cafe-title text="{{ shop }}　メニュー" columns="4" />
+    <cell address="A1" colspan="4" class="t-title">{{ shop }}　メニュー</cell>
     <table address="A3" class="t-table">
       <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
       {{#each menu as item}}
@@ -201,7 +218,7 @@ outline: 2
       <column address="A" width="24"/>
       <column address="B:G" width="12"/>
     </head>
-    <cafe-title text="今週の売上" columns="7" />
+    <cell address="A1" colspan="7" class="t-title">今週の売上</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
@@ -238,7 +255,7 @@ outline: 2
         </footer>
       </print>
     </head>
-    <cafe-title text="{{ shop }}　シフト表" columns="8" />
+    <cell address="A1" colspan="8" class="t-title">{{ shop }}　シフト表</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>名前</th>
@@ -274,7 +291,7 @@ outline: 2
       <column address="A" width="20"/>
       <column address="B" width="18"/>
     </head>
-    <cafe-title text="今週の利益" columns="2" />
+    <cell address="A1" colspan="2" class="t-title">今週の利益</cell>
     <table address="A3" class="t-table">
       <tr class="h-24"><td>売上</td><td type="formula" format='#,##0"円"'>='売上'!total_sales</td></tr>
       <tr class="h-24"><td>材料費</td><td type="formula" format='#,##0"円"'>='売上'!total_materials</td></tr>
@@ -285,31 +302,11 @@ outline: 2
       </tr>
     </table>
   </sheet>
-  <sheet name="買い出し" class="tab-[--main]">
-    <head>
-      <column address="A" width="24"/>
-      <column address="B:C" width="12"/>
-    </head>
-    <cafe-title text="買い出しリスト" columns="3" />
-    <table address="A3" class="t-table">
-      <tr class="t-head"><th>買う物</th><th>数</th><th>済み</th></tr>
-      {{#each group(supplies, 'store') as g}}
-      <tr class="font-bold h-24 bg-[--total]"><td colspan="3">{{ g.key }}（{{ g.items.length }}つ）</td></tr>
-      {{#each g.items as item}}
-      <tr class="h-24">
-        <td condition="done">{{ item.name }}</td>
-        <td class="text-center" condition="done">{{ item.amount }}</td>
-        <td class="text-center" rule="done" condition="done"></td>
-      </tr>
-      {{/each}}
-      {{/each}}
-    </table>
-  </sheet>
 </book>
 ```
 :::
 
-::: details ねこのひるねカフェ.yaml の全体（完成）
+::: details ねこのひるねカフェ.yaml の全体（13章まで）
 ```yaml
 # ねこのひるねカフェ.yaml
 template: カフェ.xml
@@ -369,21 +366,5 @@ staff:
     shifts:
       - date: 2027-02-07
         hours: 8
-supplies:
-  - name: コーヒー豆
-    store: 豆の店
-    amount: 2袋
-  - name: 牛乳
-    store: スーパー
-    amount: 6本
-  - name: いちご
-    store: 八百屋
-    amount: 4パック
-  - name: 卵
-    store: スーパー
-    amount: 3パック
-  - name: レタス
-    store: 八百屋
-    amount: 3個
 ```
 :::
