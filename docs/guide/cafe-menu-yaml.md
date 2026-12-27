@@ -2,9 +2,9 @@
 outline: 2
 ---
 
-# 3. メニューを楽に直す
+# 4. メニューを楽に直す
 
-**初心者編 ●●●** ・ 中級者編 ○○○ ・ 上級者編 ○○○
+**初心者編 ●●●●** ・ 中級者編 ○○○ ・ 上級者編 ○○○
 
 メニューは、商品が増えたり、値段が変わったり、おすすめが入れ替わったりします。何度直しても困らない形にして、1章で見たメニューを完成させます。
 
@@ -15,11 +15,63 @@ outline: 2
 | <img src="../../examples/cafe/images/pancake.jpg" width="180" alt="いちごのパンケーキの写真"> | **★ いちごのパンケーキ** | **焼きたてに、いちごとシロップをかけて** | **620円** |
 | <img src="../../examples/cafe/images/muffin.jpg" width="180" alt="たまごマフィンの写真"> | たまごマフィン | 卵とハムをはさんだ、朝の人気もの | 550円 |
 
-## 段階1: 商品を4つに増やす {#step1}
+## 段階1: 店名を、別のファイルに書く {#step1}
+
+### 困ったこと
+
+友だちが、「うちの店でも、このメニューを使いたい」と言ってきました。ところが、`カフェ.xml` を渡すと、友だちはタグだらけのファイルの中から、店名を探して直すことになります。タグを1文字消してしまうと、ブックが作れません。
+
+### 解決: 変わる値だけを、YAML に書く
+
+**変わる値**（店名や商品）と、**変わらない形**（表や色）を、2つのファイルに分けます。
+
+メモ帳で新しいファイルを作り、次の3行を貼り付けて、`練習` フォルダーに `練習.yaml` という名前で保存します。ファイルの種類と文字コードは、`カフェ.xml` のときと同じです。
+
+```yaml
+# 練習.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+```
+
+これが YAML です。`名前: 値` を1行に1つ書くだけです。`:` の後ろには、半角スペースを1つ入れます。
+
+- `template` は、どの XML を使うかです。
+- `shop` は、自分で付けた名前です。
+
+次に、`カフェ.xml` の店名を、`{{ shop }}` に変えます。変えるのは、この1か所だけです。
+
+```xml {9}
+<!-- カフェ.xml -->
+<book>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">{{ shop }}　メニュー</cell>
+    <table address="A3" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+    </table>
+  </sheet>
+</book>
+```
+
+`{{ shop }}` は、「ここに、YAML の `shop` の値を入れる」という意味です。
+
+「ブックを作る」を押します。**ここからは、`カフェ.xml` ではなく、`練習.yaml` のほうを選びます。** `練習.xlsx` ができて、さっきと同じメニューが出ます。
+
+### 遊んでみる
+
+`練習.yaml` の `shop` を、好きな店名に変えて作ってみてください。`カフェ.xml` には触らずに、店名が変わりました。友だちには、「`shop` の所だけ直してね」と言えます。
+
+## 段階2: 商品を4つに増やす {#step2}
 
 ### まず、知っているやり方で
 
-2章の `カフェ.xml` で、ホットココアの `<tr>` をコピーして、2行足します。
+いちごのパンケーキとたまごマフィンを足します。`カフェ.xml` に、`<tr>` を2行足せば、できます。
 
 ```xml
       <tr><td><img src="images/pancake.jpg" height="3.3"/></td><td>いちごのパンケーキ</td><td type="number" format='#,##0"円"'>620</td></tr>
@@ -28,26 +80,113 @@ outline: 2
 
 ### 困ったこと
 
-- 写真を少し小さくしたいだけなのに、`height="3.3"` を4か所直します。
-- 値段を変えるだけなのに、長いタグの中から `450` を探します。タグを1文字消してしまうと、ブックが作れません。
+写真を、少し小さくしたくなりました。`height="3.3"` は、4か所にあります。商品が20個なら、20か所です。よく見ると、4つの行で違うのは**写真と名前と値段だけ**で、あとは全部同じです。
 
-**「変わる値」と「変わらない形」が、混ざっているからです。**
+### 解決: 1行分だけ書いて、くり返す
 
-### 解決: 値は YAML に、形は XML に分ける
+まず、商品を YAML に移します。
 
-1章で使った `ねこのひるねカフェ.yaml` を、`練習` フォルダーにコピーします（自分の店に書き換えたものでかまいません）。商品は、このように書いてあります。
+```yaml {4-16}
+# 練習.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+menu:
+  - name: カフェラテ
+    photo: images/latte.jpg
+    price: 450
+  - name: ホットココア
+    photo: images/cocoa.jpg
+    price: 480
+  - name: いちごのパンケーキ
+    photo: images/pancake.jpg
+    price: 620
+  - name: たまごマフィン
+    photo: images/muffin.jpg
+    price: 550
+```
 
-```yaml
+`menu` の下に、商品が並びました。`-` が、1つの商品の始まりです。`name`、`photo`、`price` の書き始めは、縦にそろえます。
+
+次に、`カフェ.xml` の商品の `<tr>` を全部消して、次の形に変えます。
+
+```xml {12-18}
+<!-- カフェ.xml -->
+<book>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">{{ shop }}　メニュー</cell>
+    <table address="A3" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
+      {{#each menu as item}}
+      <tr>
+        <td><img src="{{ item.photo }}" height="3.3"/></td>
+        <td>{{ item.name }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
+```
+
+`{{#each menu as item}}` から `{{/each}}` までが、商品の数だけくり返されます。
+
+| | `item` | `{{ item.name }}` | `{{ item.price }}` |
+|---|---|---|---|
+| 1回目 | 1つ目の商品 | カフェラテ | 450 |
+| 2回目 | 2つ目の商品 | ホットココア | 480 |
+| 3回目 | 3つ目の商品 | いちごのパンケーキ | 620 |
+| 4回目 | 4つ目の商品 | たまごマフィン | 550 |
+
+`item` は「今、順番が来ている商品」です。`item.name` は、「その商品の `name`」と読みます。
+
+作ってみると、4つの商品が並びます。`height` は、1か所だけになりました。
+
+### 遊んでみる
+
+- `練習.yaml` に、5つ目の商品を足す。`カフェ.xml` には触りません。
+- 商品の順番を入れ替える。
+
+## 段階3: 「ひとこと」の列を足す {#step3}
+
+新しく覚えることは、ありません。今までの書き方で、「焼きたてに、いちごとシロップをかけて」のようなひとことを足してみましょう。
+
+自分でやってみたいときは、ここで止まって考えてみてください。ヒントは3つです。
+
+1. YAML の商品に、`note` を足します。
+2. XML の見出しに `<th>` を、商品の行に `<td>` を、1つずつ足します。
+3. 列が4つになるので、店名の `colspan` と、列の幅も直します。
+
+答えは、次のとおりです。
+
+```yaml {6,10,14,18}
+# 練習.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
 menu:
   - name: カフェラテ
     note: ミルクの泡に、葉っぱの模様を描いて
     photo: images/latte.jpg
     price: 450
+  - name: ホットココア
+    note: ふわふわのクリームをたっぷりのせて
+    photo: images/cocoa.jpg
+    price: 480
+  - name: いちごのパンケーキ
+    note: 焼きたてに、いちごとシロップをかけて
+    photo: images/pancake.jpg
+    price: 620
+  - name: たまごマフィン
+    note: 卵とハムをはさんだ、朝の人気もの
+    photo: images/muffin.jpg
+    price: 550
 ```
 
-`カフェ.xml` は、次のように変えます。「ひとこと」の列も足しました。
-
-```xml {7-8,10,12-22}
+```xml {7-8,10,12-13,19}
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -75,19 +214,11 @@ menu:
 </book>
 ```
 
-ここからは、`カフェ.xml` ではなく、**YAML のほう**を選んで作ります。4つの商品が、写真も一緒に並びます。
-
-- `{{ item.name }}` のような `{{ }}` の所に、YAML の値が入ります。
-- `{{#each menu as item}}` から `{{/each}}` までを、`menu` に書いた商品の数だけくり返します。1つ分の商品を、`item` と呼んでいます。
-- 使う XML は、YAML の `template: カフェ.xml` で決まります。
-
-`height` を直すのは1か所だけになり、値段は YAML で変えられます。
-
-## 段階2: おすすめを目立たせる {#step2}
+## 段階4: おすすめに ★ を付ける {#step4}
 
 ### まず、知っているやり方で
 
-YAML で、パンケーキの名前に ★ を付けてみます。
+`練習.yaml` で、パンケーキの名前に ★ を付けてみます。
 
 ```yaml
   - name: ★ いちごのパンケーキ
@@ -95,13 +226,81 @@ YAML で、パンケーキの名前に ★ を付けてみます。
 
 ### 困ったこと
 
-★ は出ましたが、行の色は変えられません。しかも、★ は商品の名前の一部になりました。後で作る売上表にも、★ 付きで出てしまいます。
+★ は出ました。でも、★ が商品の名前の一部になってしまいました。5章で、この YAML を使って売上表も作ります。そこにも、★ 付きの名前で出てしまいます。
 
-### 解決: おすすめかどうかを YAML に書き、見せ方は XML で決める
+### 解決: おすすめかどうかを書き、見せ方は XML で決める
 
-YAML の名前は、★ のない元の形に戻します。パンケーキには、もともと `recommend: true` と書いてあります。これを使って、`カフェ.xml` の2行を変えます。
+パンケーキの名前を元に戻して、代わりに `recommend: true` と書きます。`true` は、「はい」という意味です。
 
-```xml {16,18}
+```yaml {17}
+# 練習.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+menu:
+  - name: カフェラテ
+    note: ミルクの泡に、葉っぱの模様を描いて
+    photo: images/latte.jpg
+    price: 450
+  - name: ホットココア
+    note: ふわふわのクリームをたっぷりのせて
+    photo: images/cocoa.jpg
+    price: 480
+  - name: いちごのパンケーキ
+    note: 焼きたてに、いちごとシロップをかけて
+    photo: images/pancake.jpg
+    price: 620
+    recommend: true
+  - name: たまごマフィン
+    note: 卵とハムをはさんだ、朝の人気もの
+    photo: images/muffin.jpg
+    price: 550
+```
+
+`カフェ.xml` で変えるのは、商品名の1行だけです。
+
+```xml {18}
+<!-- カフェ.xml -->
+<book>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="42"/>
+      <column address="D" width="12"/>
+    </head>
+    <cell address="A1" colspan="4" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">{{ shop }}　メニュー</cell>
+    <table address="A3" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]">
+        <th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th>
+      </tr>
+      {{#each menu as item}}
+      <tr>
+        <td><img src="{{ item.photo }}" height="3.3"/></td>
+        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+        <td>{{ item.note }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
+```
+
+`{{#if item.recommend}}` から `{{/if}}` までは、`recommend` が `true` の商品にだけ出ます。書いていない商品には、何も出ません。
+
+### 遊んでみる
+
+`recommend: true` の行を、別の商品の下に移してみてください。★ も移ります。
+
+## 段階5: おすすめの行に色を付ける {#step5}
+
+### 困ったこと
+
+★ だけだと、少し地味です。行をピンク色にしたいのですが、`<tr>` に `class="bg-[#FAD4D8]"` と書くと、くり返しているので、**4つともピンク色になってしまいます。**
+
+### 解決: おすすめのときだけ、クラスを付ける
+
+```xml {16}
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -129,24 +328,55 @@ YAML の名前は、★ のない元の形に戻します。パンケーキに�
 </book>
 ```
 
-- `{{#if item.recommend}}★ {{/if}}` は、`recommend: true` の商品だけに ★ を付けます。
-- `{{ item.recommend ? '…' : '' }}` は、おすすめなら `?` の後ろのクラスを付け、そうでなければ何も付けません。
+`class` の中を、日本語にするとこうなります。
 
-おすすめを替えたいときは、`recommend: true` の行を、別の商品の下に移すだけです。
+```text
+{{ item.recommend ? 'font-bold bg-[#FAD4D8]' : '' }}
+     おすすめ？    はい → 太字とピンク色    いいえ → 何も付けない
+```
 
-## 段階3: 店の色を変えられるようにする {#step3}
+`?` の後ろが「はい」のとき、`:` の後ろが「いいえ」のときです。`''` は、何も書かないことを表します。
+
+## 段階6: 店の色を、YAML で変える {#step6}
 
 ### まず、知っているやり方で
 
-抹茶色の店にしたくなったら、`カフェ.xml` の `#6F4E37` を探して、`#4B7F52` に書き換えます。
+抹茶色の店にしたくなったら、`カフェ.xml` の `#6F4E37` を、`#4B7F52` に書き換えます。
 
 ### 困ったこと
 
-題名と見出しの2か所にあります。これから売上やシフトのシートを足すと、もっと増えます。1か所でも忘れると、そこだけコーヒー色のままです。
+`#6F4E37` は、店名の帯と、見出しの2か所にあります。この先、売上やシフトのシートを足すと、もっと増えます。1か所でも忘れると、そこだけコーヒー色のままです。
 
-### 解決: 色も YAML から入れる
+### 解決: 色も YAML に書く
 
-YAML の `theme` に、色が書いてあります。`{{ theme.main }}` は、`theme` の中の `main` の値です。クラスの中でも使えます。
+店名と同じように、変わる値は YAML に移します。`{{ }}` は、`class` の中でも使えます。
+
+```yaml {4-6}
+# 練習.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+theme:
+  main: "#6F4E37"
+  line: "#D7BFA6"
+menu:
+  - name: カフェラテ
+    note: ミルクの泡に、葉っぱの模様を描いて
+    photo: images/latte.jpg
+    price: 450
+  - name: ホットココア
+    note: ふわふわのクリームをたっぷりのせて
+    photo: images/cocoa.jpg
+    price: 480
+  - name: いちごのパンケーキ
+    note: 焼きたてに、いちごとシロップをかけて
+    photo: images/pancake.jpg
+    price: 620
+    recommend: true
+  - name: たまごマフィン
+    note: 卵とハムをはさんだ、朝の人気もの
+    photo: images/muffin.jpg
+    price: 550
+```
 
 ```xml {10-12}
 <!-- カフェ.xml -->
@@ -176,18 +406,33 @@ YAML の `theme` に、色が書いてあります。`{{ theme.main }}` は、`t
 </book>
 ```
 
-YAML の `theme` を、1章の[抹茶やいちごの色](/guide/first-book#theme)に貼り替えて、作り直してみてください。
+`theme.main` は、「`theme` の中の `main`」です。`item.name` と、同じ読み方です。
+
+YAML の色は、`"` で囲みます。`#` から後ろは、メモとみなされるからです。
+
+### 遊んでみる
+
+`main` を `"#4B7F52"` に、`line` を `"#B9D1B4"` に変えてみてください。抹茶カフェになります。
 
 ## 初心者編はここまで {#done}
 
-**1章で見たメニューが、自分の手で作れました。** できるようになったことを、振り返ってみます。
+**1章で見たメニューが、全部自分の手で作れました！** できるようになったことを、振り返ってみます。
 
-| 困ったこと | 解決した書き方 |
+| 章 | できるようになったこと |
 |---|---|
-| 行を足すと、番地を全部書き直す | `<table>` |
-| 作り直すと、写真が消える | `<img>` |
-| 同じ見た目を何度も書く | `<tr>` や `<table>` に付ける `class` |
-| 値を直すのに、長いタグを触る | YAML と `{{ }}`、`{{#each}}` |
-| 一部の商品だけ見た目を変えたい | `{{#if}}`、`? :` |
+| 2. メニューを書く | セルと表を書く。数の見せ方と、値の種類を決める |
+| 3. 写真と色を付ける | 写真を入れる。文字、色、線を整える |
+| 4. メニューを楽に直す | 値を YAML に分ける。くり返す。条件で変える |
 
-表を作るだけなら、もうこれで十分です。中級者編では、計算したり、色で知らせたりする「動くブック」を作ります。まずは、[売上の計算](/guide/cafe-sales)からです。
+表を作るだけなら、もうこれで十分です。
+
+## 中級者編の準備 {#next}
+
+中級者編では、計算したり、色で知らせたりする「動くブック」を作ります。売れた数やバイトの時給も使うので、値がそろった YAML に替えておきます。
+
+1. 1章で使った `ねこのひるねカフェ.yaml` を、`練習` フォルダーにコピーします（自分の店に書き換えたものでかまいません）。
+2. 「ブックを作る」で、`ねこのひるねカフェ.yaml` を選びます。
+
+同じメニューが出れば、準備は完了です。`shop` や `menu` の名前が `練習.yaml` と同じなので、`カフェ.xml` は直さなくても使えます。
+
+それでは、[売上の計算](/guide/cafe-sales)へ進みましょう。
