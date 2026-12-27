@@ -3,6 +3,7 @@
 `<book>` の `<head>` に、Excel の「データの入力規則」を `<rule>` で定義します。セルには `rule="名前"` で付けます。
 
 ```xml
+<!-- 進み具合.xml -->
 <book>
   <head>
     <rule name="status" type="list">
@@ -13,10 +14,21 @@
     <rule name="percent" type="number" min="0" max="100" />
     <rule name="due" type="date" min="2026-01-01" />
   </head>
-  …
-  <td rule="status">未着手</td>
-  <td rule="percent" type="number">50</td>
+  <sheet name="進み具合">
+    <table address="A1" class="border">
+      <tr class="font-bold bg-[#DDEBF7]"><th>作業</th><th>状態</th><th>進み（%）</th><th class="w-12">期限</th></tr>
+      <tr>
+        <td>設計</td>
+        <td rule="status">未着手</td>
+        <td rule="percent" type="number">50</td>
+        <td rule="due" type="date">2027-01-31</td>
+      </tr>
+    </table>
+  </sheet>
+</book>
 ```
+
+できたブックで B2 を選ぶと ▼ が出て、3つの状態から選べます。C2 に 200 と入れると、エラーが出て入りません。
 
 | type | 書き方 | 入れられる値 |
 |---|---|---|

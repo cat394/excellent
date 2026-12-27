@@ -10,6 +10,9 @@ hero:
       text: 使い方
       link: /guide/getting-started
     - theme: alt
+      text: はじめてのブック
+      link: /guide/first-book
+    - theme: alt
       text: ダウンロード
       link: https://github.com/cat394/excellent/releases/latest
 

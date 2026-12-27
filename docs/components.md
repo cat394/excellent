@@ -2,8 +2,33 @@
 
 シートや行を別のファイルに分け、タグとして使えます。
 
+## まず動かす {#start}
+
+「売上」と「経費」の、同じ形の2つのシートを作る例です。新しいフォルダーに、次のように3つのファイルを置きます。
+
+```text
+練習
+├─ 報告.yaml          ← 「ブックを作る」で選ぶ
+├─ 報告.xml
+└─ components
+   └─ price-sheet.xml
+```
+
+```yaml
+# 報告.yaml
+template: 報告.xml
+sales_items:
+  - name: 部品A
+    price: 3600
+  - name: 部品B
+    price: 4000
+cost_items:
+  - name: 交通費
+    price: 1200
+```
+
 ```xml
-<!-- report.xml -->
+<!-- 報告.xml -->
 <book>
   <head>
     <import name="price-sheet" src="components/price-sheet.xml" />
@@ -17,16 +42,27 @@
 <!-- components/price-sheet.xml -->
 <component>
   <head>
-    <param name="title" />
-    <param name="note" value="" />
+    <param name="title" />                    <!-- 使う側から受け取る値 -->
+    <param name="note" value="" />            <!-- 渡さなければ空 -->
     <param name="items" type="list" />
     <class name="t-head" value="font-bold bg-[#FCE4D6]" />   <!-- このコンポーネントの中だけ -->
   </head>
   <sheet name="{{ title }}">
-    …
+    <cell address="A1" class="font-bold text-14">{{ title }}</cell>
+    <table address="A3" class="border">
+      <tr class="t-head"><th class="w-16">名前</th><th>金額</th></tr>
+      {{#each items as item}}
+      <tr><td>{{ item.name }}</td><td type="number" format="#,##0">{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+    {{#if note}}<cell address="A+2">※ {{ note }}</cell>{{/if}}
   </sheet>
 </component>
 ```
+
+`報告.xlsx` に、2行の表の「売上」シートと、1行の表の下に「※ 税込」と出る「経費」シートができます。表の形や色を変えるときは、`price-sheet.xml` を1か所直すだけで、両方のシートが変わります。
+
+## 決まり
 
 - `name` にはハイフンを入れます。属性には、ふつうのタグと同じように `{{ }}` を書けます。式や、文字と混ぜた書き方も使えます（`address="A{{ items.length + 5 }}"`、`text="{{ company }} 御中"`）。
   - リストやまとまりを渡すときは、`items="{{ items }}"` のように `{{ 名前 }}` だけを書きます。
@@ -43,6 +79,32 @@
 
 コンポーネントのタグの中に書いたものは、コンポーネントの `<slot />` の所に入ります。共通の形（会社のシートの上の部分や、表の枠）をコンポーネントにして、中身だけを書き分けるときに使います。
 
+```yaml
+# 作業報告.yaml
+template: 作業報告.xml
+tasks:
+  - date: 2027-01-12
+    name: 設計
+  - date: 2027-01-13
+    name: 実装
+```
+
+```xml
+<!-- 作業報告.xml -->
+<book>
+  <head>
+    <import name="company-sheet" src="components/company-sheet.xml" />
+  </head>
+  <company-sheet title="作業報告">
+    <table address="A+2" class="border">
+      {{#each tasks as task}}
+      <tr><td type="date" class="w-12">{{ task.date }}</td><td class="w-20">{{ task.name }}</td></tr>
+      {{/each}}
+    </table>
+  </company-sheet>
+</book>
+```
+
 ```xml
 <!-- components/company-sheet.xml -->
 <component>
@@ -51,18 +113,16 @@
   </head>
   <sheet name="{{ title }}">
     <cell address="A1" class="font-bold text-16">株式会社A　{{ title }}</cell>
-    <table address="F1">…承認欄…</table>
-    <slot />                                <!-- ここに中身が入る -->
+    <table address="E1" class="border text-center">     <!-- 承認欄 -->
+      <tr><td>承認</td><td>担当</td></tr>
+      <tr class="h-40"><td/><td/></tr>
+    </table>
+    <slot />                                            <!-- ここに中身が入る -->
   </sheet>
 </component>
-
-<!-- 作業報告.xml -->
-<company-sheet title="作業報告">
-  <table address="A+2">
-    {{#each tasks as task}}<tr><td>{{ task.date }}</td><td>{{ task.name }}</td></tr>{{/each}}
-  </table>
-</company-sheet>
 ```
+
+`作業報告.yaml` を選ぶと、会社の名前と承認欄のあるシートの A3 から、作業の表が入ります。
 
 - 中身には、**中身を書いたファイル**の値とクラスを使います（YAML の値、`{{#each}}` で付けた名前、`<class>`・`<var>`・`<rule>`・`<condition>`）。コンポーネントの属性（上の `title`）と、コンポーネントの `<class>` は、中身には届きません。
 - 中身のセルの番地は、ふつうに書きます。コンポーネントの上の部分の下に置くなら、`address="A+2"` が便利です（上の部分が何行あるかを知らなくて済みます）。

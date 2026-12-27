@@ -3,13 +3,25 @@
 シートの `<head>` に書くと、Excel の「ページ設定」を設定します。書いていない属性は、Excel の初期設定のままです。
 
 ```xml
-<sheet name="明細">
-  <head>
-    <print area="A1:F40" orientation="landscape" paper="a4" fit-width="1" title-rows="1:3" center="horizontal" />
-  </head>
-  …
-</sheet>
+<!-- 明細.xml -->
+<book>
+  <sheet name="明細">
+    <head>
+      <print orientation="landscape" paper="a4" fit-width="1" title-rows="1:1" center="horizontal">
+        <footer>
+          <center><pagenumber/> / <pagecount/> ページ</center>
+        </footer>
+      </print>
+    </head>
+    <table address="A1" class="border">
+      <tr class="font-bold bg-[#DDEBF7]"><th>No</th><th class="w-20">品名</th></tr>
+      {{#each 100 as n}}<tr><td type="number">{{ n }}</td><td>部品{{ n }}</td></tr>{{/each}}   <!-- 100行くり返す -->
+    </table>
+  </sheet>
+</book>
 ```
+
+できたブックで Ctrl+P を押すと、A4 横の印刷プレビューが出ます。どのページにも、1行目の見出しと、下の中央のページ番号が付きます。
 
 | 属性 | 値 | Excel の「ページ設定」 |
 |---|---|---|
@@ -47,7 +59,6 @@
 
 - 文字の `&` は `&amp;` と書きます（XML の決まり）。Excel の記号にはならず、そのまま `&` が出ます。
 - タグとタグの間のスペースは、`&#160;` で書きます（`<printdate/>&#160;<printtime/>`）。スペースだけの文字は、XML を読むときに字下げとみなされて消えるためです。`<pagenumber/> / <pagecount/>` のように、ほかの文字と一緒なら、スペースもそのまま残ります。
-
 - `scale` と `fit-width` / `fit-height` は、どちらか一方だけ書けます。
 - よく使う形: 一覧表は `fit-width="1"`（列を横1ページに収め、行は次のページへ続く）、見積書は `fit-width="1" fit-height="1"`（1ページに収める）。
 - 値に誤りがあるときや、プリンターが対応していない用紙のときは、ログに残し、その `<print>` の設定はしません。

@@ -1,6 +1,24 @@
 # クラス
 
-## class
+`class` に、見た目を表す言葉をスペースで区切って並べます。次のコードは、そのまま保存して試せます。
+
+```xml
+<!-- 見た目.xml -->
+<book>
+  <sheet name="見た目" class="tab-[#1F4E79]">
+    <cell address="A1" class="font-bold text-16 text-[#1F4E79]">売上のまとめ</cell>
+    <table address="A3" class="border border-outer border-medium">   <!-- 細い格子と、太い外枠 -->
+      <tr class="font-bold text-center bg-[#DDEBF7] h-24"><th class="w-20">品名</th><th class="w-12">金額</th></tr>
+      <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
+      <tr class="text-[#C00000]"><td>部品B</td><td type="number" format="#,##0">-800</td></tr>
+    </table>
+  </sheet>
+</book>
+```
+
+見出しの行は青い背景の太字、部品Bの行は赤い文字になります。
+
+## クラスの一覧
 
 | クラス | 効果 |
 |---|---|
@@ -55,18 +73,26 @@
 `<book>` の `<head>` に書くと、全体で使えます。
 
 ```xml
+<!-- 別名.xml -->
 <book>
   <head>
     <var name="--brand" value="#1F4E79" />
     <class name="t-head" value="font-bold bg-[#DDEBF7] border border-[--brand]" />
     <class name="color-red" value="text-[#C00000]" />
   </head>
-  …
-  <th class="t-head">品名</th>
-  <td class="color-{{ item.color }}">…</td>   <!-- 値から別名を作る -->
+  <sheet name="別名">
+    <table address="A1">
+      <tr><th class="t-head">品名</th><th class="t-head">状態</th></tr>
+      <tr><td>部品A</td><td class="color-red">在庫なし</td></tr>
+    </table>
+  </sheet>
+</book>
 ```
+
+色を変えるときは、`--brand` の1行を直すだけで、使っている所が全部変わります。
 
 - `<class>` はクラスの組み合わせに名前を付けます。`class="t-head border"` のように並べると、後ろが優先です。
 - `<var>` の名前は `--` で始めます。`bg-[--名前]`、`text-[--名前]`、`border-[--名前]`、`h-[--名前]`、`w-[--名前]` と書いて使います。文字の大きさ・高さ・幅の変数は、単位を書かずに数だけにします（`<var name="--big" value="18" />`）。
+- YAML の値から、別名の名前を作れます（`class="color-{{ item.color }}"` は、`color: red` のとき `color-red`）。
 - 定義していない名前を使ったときは、ログに残します。
 - コンポーネントで、使う人が値を変えられる変数にするときは `default` を書きます（[テーマの色を変えられるようにする](/components#var-default)）。

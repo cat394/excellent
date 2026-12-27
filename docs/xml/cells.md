@@ -1,6 +1,9 @@
-# XMLの書き方
+# セルと表
+
+次のコードを `見積書.xml` という名前で、新しいフォルダーに保存し、「ブックを作る」で選ぶと、「見積書」シートのあるブックができます（保存のしかたは[はじめてのブック](/guide/first-book)）。
 
 ```xml
+<!-- 見積書.xml -->
 <book>
   <sheet name="見積書">
     <head>
@@ -8,12 +11,11 @@
       <row address="1" height="24"/>      <!-- 行の高さ(ポイント) -->
       <freeze address="A2"/>              <!-- ウィンドウ枠の固定（1行目） -->
     </head>
-    <cell address="A1" colspan="3" class="font-bold">御見積書</cell>
+    <cell address="A1" colspan="2" class="font-bold">御見積書</cell>
     <table address="A3" class="border">
       <tr><th>品名</th><th>金額</th></tr>
       <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
     </table>
-    <img address="E1" src="logo.png" width="3"/>
   </sheet>
 </book>
 ```
@@ -31,9 +33,29 @@
 
 **結合**は HTML と同じく `colspan` と `rowspan` で書きます。表の中では、広がった分だけ後ろのセルがずれます。結合せずに範囲へ罫線を付けるときは、空のセルの表（`<tr><td/><td/></tr>`）を使います。
 
-**type**: なし（自動。`=` で始まっても文字列）、`text`、`number`、`date`、`formula`（英語版の書き方 `=SUM(A1:A3)`）、`formula-r1c1`（R1C1 形式の式 `=RC[-3]*RC[-1]`。英語版の書き方）
+### 値の種類（type） {#type}
 
-**format**: Excelの「ユーザー定義」の表示形式（`#,##0`、`0.0%`、`yyyy年m月d日`）。`"` を含むときは `format='#,##0"円"'` と書きます。
+| `type` | セルに入るもの | 例 |
+|---|---|---|
+| 書かない | Excel に手で入力したときと同じです。ふつうの言葉は文字、数字だけなら数値になります。ただし `=` で始まるものは、式ではなく文字になります | `<td>部品A</td>` |
+| `text` | 文字。`0012` の先頭の0や、`1-2` のような番号を、そのまま残したいときに書きます | `<td type="text">0012</td>` |
+| `number` | 数値。数字でないときは、ログで知らせます | `<td type="number">1200</td>` |
+| `date` | 日付。日付でないときは、ログで知らせます | `<td type="date">2027-01-31</td>` |
+| `formula` | Excel の式。関数は英語の名前で書きます | `<td type="formula">=SUM(B4:B5)</td>` |
+| `formula-r1c1` | Excel の式。番地を「何行・何列離れているか」で書きます（[書き方](/template/#r1c1)） | `<td type="formula-r1c1">=RC[-2]*RC[-1]</td>` |
+
+### 値の見せ方（format） {#format}
+
+Excel の「セルの書式設定 → 表示形式 → ユーザー定義」と同じ書き方です。
+
+| `format` | 値 | 表示 |
+|---|---|---|
+| `format="#,##0"` | `1200` | 1,200 |
+| `format="0.0%"` | `0.125` | 12.5% |
+| `format="yyyy年m月d日"` | `2027-01-31` | 2027年1月31日 |
+| `format='#,##0"円"'` | `1200` | 1,200円 |
+
+最後の例のように `"` を含むときは、全体を `'` で囲みます。
 
 **link**: セル全体に付くリンク。URL（`https://example.com`）、メール（`mailto:info@example.com`）、ブックの中の場所（`#'シート名'!A1`）を書きます。空ならリンクを付けません。
 
@@ -42,10 +64,22 @@
 行数が変わる表の下にセルや表を置くときは、行の番号の代わりに `+` と数を書きます。
 
 ```xml
-<table address="A3">…</table>          <!-- 何行になるか分からない -->
-<cell address="A+1">合計</cell>         <!-- すぐ下 -->
-<table address="A+2">…</table>         <!-- 1行空けて、その下 -->
+<!-- 表の下.xml -->
+<book>
+  <sheet name="表の下">
+    <table address="A3" class="border">
+      <tr><td>部品A</td><td type="number">1200</td></tr>
+      <tr><td>部品B</td><td type="number">800</td></tr>
+    </table>
+    <cell address="A+1">税別です</cell>            <!-- 表のすぐ下（A5） -->
+    <table address="A+2" class="border">           <!-- 1行空けて、その下（A7） -->
+      <tr><td>送料</td><td type="number">500</td></tr>
+    </table>
+  </sheet>
+</book>
 ```
+
+`<table address="A3">` の行を増やすと、下の2つも一緒に下がります。
 
 - 先に書いた `<cell>` と `<table>` の、一番下の行から数えます。後に書いたものと、シートに直接書いた画像は数えません。
 - 見るのは、置くものが広がる列だけです（3列の表を `A+2` に置くなら A〜C列）。何も書いていない列では、`A+1` は A1 です。
@@ -56,15 +90,22 @@
 
 `<cell>`・`<th>`・`<td>` の中か、`<sheet>` に直接書きます。どちらも、Excel の「セルの上に配置」と同じく、セルの左上に合わせてシートの上に置きます（「セルに配置」ではありません）。
 
+試すときは、好きな画像を2つ、`photo.png` と `stamp.png` という名前で、XML と同じフォルダーに置きます。
+
 ```xml
-<table address="A3">
-  <tr><th>品名</th><th class="w-20">写真</th></tr>
-  {{#each items as item}}
-  <tr><td>{{ item.name }}</td><td><img src="{{ item.photo }}" height="2"/></td></tr>   <!-- セルに合わせる -->
-  {{/each}}
-</table>
-<img address="A+2" src="stamp.png" width="2"/>                                          <!-- 表の下に置く -->
+<!-- 写真.xml -->
+<book>
+  <sheet name="写真">
+    <table address="A3" class="border">
+      <tr><th>品名</th><th class="w-20">写真</th></tr>
+      <tr><td>部品A</td><td><img src="photo.png" height="2"/></td></tr>   <!-- セルの中 -->
+    </table>
+    <img address="A+2" src="stamp.png" width="2"/>                        <!-- 表の下に置く -->
+  </sheet>
+</book>
 ```
+
+YAML の値を使うときは、`{{#each}}` の中に `<img src="{{ item.photo }}" height="2"/>` と書くと、行ごとに違う写真を置けます。
 
 | 書く場所 | 位置 | 使う場面 |
 |---|---|---|
@@ -100,13 +141,20 @@
 見出しの `<tr>` に `filter="true"` と書くと、その行から表の一番下の行までに、Excel のフィルター（▼ボタン）を付けます。
 
 ```xml
-<table address="A3">
-  <tr filter="true"><th>課題</th><th>担当</th><th>状態</th></tr>
-  {{#each issues as issue}}
-  <tr><td>{{ issue.title }}</td><td>{{ issue.owner }}</td><td>{{ issue.status }}</td></tr>
-  {{/each}}
-</table>
+<!-- 課題.xml -->
+<book>
+  <sheet name="課題">
+    <table address="A3" class="border">
+      <tr filter="true" class="font-bold"><th>課題</th><th>担当</th><th>状態</th></tr>
+      <tr><td>画面が遅い</td><td>佐藤</td><td>対応中</td></tr>
+      <tr><td>印刷がずれる</td><td>鈴木</td><td>完了</td></tr>
+      <tr><td>文字が切れる</td><td>佐藤</td><td>未着手</td></tr>
+    </table>
+  </sheet>
+</book>
 ```
+
+3行目の見出しに ▼ が付きます。「担当」の ▼ で「佐藤」だけを選ぶと、2行に絞り込めます。
 
 - 見出しが2行あるときは、下の行に書きます。
 - フィルターは、1つのシートに1つだけです（Excel の決まり）。2つ書いたときは、最初のものを使います。

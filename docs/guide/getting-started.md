@@ -1,8 +1,15 @@
 # 使い方
 
-1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-5.1.0.zip`）をダウンロードして展開し、`excellent.xlsm` を開いてマクロを有効にします。
-2. VBE(Alt+F11)の「ファイル → ファイルのインポート」で、`src` の4つの `.bas`（`Common`、`XmlToBook`、`YamlTemplate`、`Main`）を取り込み、上書き保存します。
-3. ボタンを押して、XMLかYAMLのファイルを選びます。すぐに試せる例は [`examples`](https://github.com/cat394/excellent/tree/main/examples) にあります。
+1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-5.1.0.zip`）をダウンロードします。
+2. ZIP を右クリックして「プロパティ」を開き、「全般」タブの下に「許可する」があれば、チェックを入れて「OK」を押します。その後で展開します（先に許可しないと、Windows がマクロを止めることがあります）。
+3. `excellent.xlsm` を開きます。「コンテンツの有効化」が出たら押します。
+4. マクロを取り込みます（最初の1回だけ）。
+   1. Alt+F11 を押して、VBE（マクロの編集画面）を開きます。
+   2. 「ファイル → ファイルのインポート」で、`src` フォルダーの `Common.bas`、`XmlToBook.bas`、`YamlTemplate.bas`、`Main.bas` を1つずつ取り込みます。
+   3. VBE を閉じて、`excellent.xlsm` を上書き保存します。
+5. ボタンを押して、XML か YAML のファイルを選びます。
+
+**初めて使うときは、[はじめてのブック](/guide/first-book)へ進んでください。** コードを貼り付けながら、1枚目のブックを作れます。
 
 | ボタン（マクロ） | すること |
 |---|---|
@@ -11,7 +18,7 @@
 | XMLを作る（`CreateXml`） | ブックは作らず、値を埋め込んだXMLを `名前.rendered.xml` に保存します |
 
 > [!NOTE]
-> エラーや警告は「ログ」シートに残ります。書き方の誤りは中止し、値や見た目の誤りはログに残して続けます。
+> エラーや警告は「ログ」シートに残ります。書き方の誤りは中止し、値や見た目の誤りはログに残して続けます。直し方は[困ったとき](/guide/troubleshooting)にあります。
 
 > [!TIP]
 > 新しいバージョンにするときや `.bas` を直したときは、VBEで古いモジュールを削除してから取り込み直します。変わったことは[変更履歴](https://github.com/cat394/excellent/blob/main/CHANGELOG.md)にあります。
@@ -30,3 +37,15 @@
 
 > [!TIP]
 > VS Code を使うなら、[`editors/vscode`](https://github.com/cat394/excellent/tree/main/editors/vscode) の拡張機能で、テンプレートの `{{ }}` を色分けできます。入れ方は、そのフォルダーの README にあります。
+
+## すぐに試せる例 {#examples}
+
+ダウンロードした ZIP の `examples` フォルダーに、仕上がった帳票の例があります（[GitHub で見る](https://github.com/cat394/excellent/tree/main/examples)）。「ブックを作る」で、次のファイルを選びます。
+
+| フォルダー | 選ぶファイル | できるもの |
+|---|---|---|
+| `basic` | `見積書.xml` | 表とロゴの画像がある、いちばん簡単な見積書 |
+| `template` | `見積書_A社.yaml` / `見積書_B社.yaml` | 同じテンプレートに、会社ごとの値を入れた見積書 |
+| `template` | `見積書_打ち間違い.yaml` | わざと間違えた値。ログの出かたを試せます |
+| `component` | `report.yaml` | 同じ形の「売上」と「経費」の2つのシート |
+| `gantt` | `予定表.yaml` | 担当者別と工程別の、2枚のガントチャート |

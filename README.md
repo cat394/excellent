@@ -8,9 +8,16 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 ## 使い方
 
-1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-5.1.0.zip`）をダウンロードして展開し、`excellent.xlsm` を開いてマクロを有効にします。
-2. VBE(Alt+F11)の「ファイル → ファイルのインポート」で、`src` の4つの `.bas`（`Common`、`XmlToBook`、`YamlTemplate`、`Main`）を取り込み、上書き保存します。
-3. ボタンを押して、XMLかYAMLのファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
+1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-5.1.0.zip`）をダウンロードします。
+2. ZIP を右クリックして「プロパティ」を開き、「全般」タブの下に「許可する」があれば、チェックを入れて「OK」を押します。その後で展開します（先に許可しないと、Windows がマクロを止めることがあります）。
+3. `excellent.xlsm` を開きます。「コンテンツの有効化」が出たら押します。
+4. マクロを取り込みます（最初の1回だけ）。
+   1. Alt+F11 を押して、VBE（マクロの編集画面）を開きます。
+   2. 「ファイル → ファイルのインポート」で、`src` フォルダーの `Common.bas`、`XmlToBook.bas`、`YamlTemplate.bas`、`Main.bas` を1つずつ取り込みます。
+   3. VBE を閉じて、`excellent.xlsm` を上書き保存します。
+5. ボタンを押して、XML か YAML のファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
+
+**初めて使うときは、[はじめてのブック](https://cat394.github.io/excellent/guide/first-book)へ進んでください。** コードを貼り付けながら、1枚目のブックを作れます。
 
 | ボタン（マクロ） | すること |
 |---|---|
@@ -19,7 +26,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | XMLを作る（`CreateXml`） | ブックは作らず、値を埋め込んだXMLを `名前.rendered.xml` に保存します |
 
 > [!NOTE]
-> エラーや警告は「ログ」シートに残ります。書き方の誤りは中止し、値や見た目の誤りはログに残して続けます。
+> エラーや警告は「ログ」シートに残ります。書き方の誤りは中止し、値や見た目の誤りはログに残して続けます。直し方は[困ったとき](https://cat394.github.io/excellent/guide/troubleshooting)にあります。
 
 > [!TIP]
 > 新しいバージョンにするときや `.bas` を直したときは、VBEで古いモジュールを削除してから取り込み直します。変わったことは[変更履歴](CHANGELOG.md)にあります。
@@ -51,12 +58,11 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
       <row address="1" height="24"/>      <!-- 行の高さ(ポイント) -->
       <freeze address="A2"/>              <!-- ウィンドウ枠の固定（1行目） -->
     </head>
-    <cell address="A1" colspan="3" class="font-bold">御見積書</cell>
+    <cell address="A1" colspan="2" class="font-bold">御見積書</cell>
     <table address="A3" class="border">
       <tr><th>品名</th><th>金額</th></tr>
       <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
     </table>
-    <img address="E1" src="logo.png" width="3"/>
   </sheet>
 </book>
 ```
@@ -67,10 +73,11 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 | ページ | 内容 |
 |---|---|
-| [XMLの書き方](https://cat394.github.io/excellent/xml/cells) | シート、セル、表、画像 |
+| [はじめてのブック](https://cat394.github.io/excellent/guide/first-book) ・ [困ったとき](https://cat394.github.io/excellent/guide/troubleshooting) | コードを貼り付けて作る1枚目、ログの見方と直し方 |
+| [セルと表](https://cat394.github.io/excellent/xml/cells) | シート、セル、表、画像 |
 | [クラス](https://cat394.github.io/excellent/xml/class) | 文字、背景、罫線、高さと幅、クラスの別名と変数 |
 | [入力規則](https://cat394.github.io/excellent/xml/rule) ・ [条件付き書式](https://cat394.github.io/excellent/xml/condition) ・ [セルの名前](https://cat394.github.io/excellent/xml/name) ・ [印刷の設定](https://cat394.github.io/excellent/xml/print) | |
-| [テンプレートとYAML](https://cat394.github.io/excellent/template/) ・ [値の宣言](https://cat394.github.io/excellent/template/param) | `{{ 名前 }}`、`{{#each}}`、`{{#if}}`、式 |
+| [テンプレートとYAML](https://cat394.github.io/excellent/template/) ・ [値の宣言](https://cat394.github.io/excellent/template/param) | `{{ 名前 }}`、`{{#each}}`、`{{#if}}`、式、日付のリスト（`dates`）、グループ分け（`group`） |
 | [コンポーネント](https://cat394.github.io/excellent/components) | import、slot |
 | [注意点](https://cat394.github.io/excellent/caveats) ・ [開発](https://cat394.github.io/excellent/development) ・ [謝辞](https://cat394.github.io/excellent/acknowledgements) | |
 

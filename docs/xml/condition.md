@@ -3,6 +3,7 @@
 セルの値によって、色や太さを変えます。`<book>` の `<head>` に、Excel の「条件付き書式」を `<condition>` で定義します。中に `<highlight>`（Excel の「セルの強調表示ルール」）を並べ、セルには `condition="名前"` で付けます。
 
 ```xml
+<!-- テスト結果.xml -->
 <book>
   <head>
     <class name="safe" value="text-[#006100] bg-[#C6EFCE]" />
@@ -17,10 +18,18 @@
       <highlight max="0.5" class="error" />              <!-- 50% 以下 -->
     </condition>
   </head>
-  …
-  <td rule="status" condition="result">OK</td>
-  <td type="number" format="0%" condition="rate">0.75</td>
+  <sheet name="テスト結果">
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>項目</th><th>結果</th><th>達成率</th></tr>
+      <tr><td>印刷</td><td condition="result">OK</td><td type="number" format="0%" condition="rate">0.95</td></tr>
+      <tr><td>検索</td><td condition="result">NG（再試験）</td><td type="number" format="0%" condition="rate">0.4</td></tr>
+      <tr><td>保存</td><td condition="result">OK</td><td type="number" format="0%" condition="rate">0.75</td></tr>
+    </table>
+  </sheet>
+</book>
 ```
+
+OK は緑、NG は赤になります。できたブックで B3 を `OK` に書き換えると、色も緑に変わります。
 
 `{{#if}}` で付けた色は、ブックを作ったときに決まります。条件付き書式は、ブックで値を変えると色も変わります。
 
@@ -45,7 +54,7 @@
   <condition name="overdue">
     <highlight formula-r1c1='=AND(TODAY()>RC4,NOT(RC5="完了"))' class="error" />
   </condition>
-  <!-- ガントチャート: 4行目の日付が、開始日（B列）から終了日（C列）の間なら塗る -->
+  <!-- ガントチャート（全体のコードは「テンプレートとYAML」の dates にあります）: 4行目の日付が、開始日（B列）から終了日（C列）の間なら塗る -->
   <condition name="period">
     <highlight formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
   </condition>

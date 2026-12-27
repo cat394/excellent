@@ -27,7 +27,14 @@ export default defineConfig({
       { text: 'ダウンロード', link: 'https://github.com/cat394/excellent/releases/latest' }
     ],
     sidebar: [
-      { text: 'はじめに', items: [{ text: '使い方', link: '/guide/getting-started' }] },
+      {
+        text: 'はじめに',
+        items: [
+          { text: '使い方', link: '/guide/getting-started' },
+          { text: 'はじめてのブック', link: '/guide/first-book' },
+          { text: '困ったとき', link: '/guide/troubleshooting' }
+        ]
+      },
       {
         text: 'XMLの書き方',
         items: [
