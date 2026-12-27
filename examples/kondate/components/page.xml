@@ -1,0 +1,12 @@
+<!-- components/page.xml -->
+<component>
+  <head>
+    <param name="name" />
+    <param name="title" />
+    <param name="columns" type="number" />
+  </head>
+  <sheet name="{{ name }}" class="tab-[--main]">
+    <cell address="A1" colspan="{{ columns }}" class="t-title">{{ title }}</cell>
+    <slot />
+  </sheet>
+</component>

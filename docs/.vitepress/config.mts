@@ -53,6 +53,14 @@ export default defineConfig({
         ]
       },
       {
+        text: '献立帖（試し書き）',
+        items: [
+          { text: '1. 献立帖を開く', link: '/guide/kondate/01-first-book' },
+          { text: '2. 料理を書く', link: '/guide/kondate/02-dish' },
+          { text: '3. 絵と色を付ける', link: '/guide/kondate/03-picture' }
+        ]
+      },
+      {
         text: 'はじめてのブック',
         items: [
           { text: '1. カフェを開く', link: '/guide/01-first-book' },
