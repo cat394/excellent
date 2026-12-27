@@ -1759,7 +1759,7 @@ End Function
 '   計算: + - * / %（% は余り。* / % を先に計算する）
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
-'   数字、"文字"、'文字'、名前、( )
+'   数字、"文字"、'文字'、名前、( )、dates(…).length、group(…).length
 ' 名前だけのときは、値をそのまま返す
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
     If IsPlainName(expression) Then
@@ -1768,7 +1768,8 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     End If
 
     ' 名前のすぐ後ろに ( があれば関数。値の名前に ( は使えないので、同じ名前の値があってもぶつからない
-    If expression Like "dates(*)" Or expression Like "group(*)" Then
+    ' dates(…).length のように続きがあるものは、式として ParseTerm で読む
+    If (expression Like "dates(*)" Or expression Like "group(*)") And InStr(expression, ").") = 0 Then
         If expression Like "dates(*)" Then Set value = ListDates(expression, data, scope) Else Set value = GroupItems(expression, data, scope)
         m_calculationFailed = False
         EvaluateExpression = True
@@ -2026,6 +2027,8 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
     Dim closePosition As Long
     Dim path As String
     Dim value As Variant
+    Dim savedExpression As String
+    Dim savedFailed As Boolean
 
     ParseTerm = ""
     SkipSpaces
@@ -2057,6 +2060,23 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
             m_position = m_position + 1
         Loop
         path = Mid(m_expression, startPosition, m_position - startPosition)
+
+        ' 式の中で使える関数は、dates(…).length と group(…).length だけ
+        closePosition = InStr(m_position, m_expression, ").length")
+        If (path = "dates" Or path = "group") And Mid(m_expression, m_position, 1) = "(" And closePosition > 0 Then
+            If m_skipDepth = 0 Then
+                ' 引数も式として計算するので、読んでいる途中の式を後で戻す
+                savedExpression = m_expression
+                savedFailed = m_calculationFailed
+                EvaluateExpression Mid(m_expression, startPosition, closePosition - startPosition + 1), data, scope, value
+                m_expression = savedExpression
+                m_calculationFailed = savedFailed
+                ParseTerm = value.Count
+            End If
+            m_position = closePosition + Len(").length")
+            Exit Function
+        End If
+
         ' 値がない名前は空として扱う
         If ResolveValue(path, data, scope, value) Then
             If IsObject(value) Then

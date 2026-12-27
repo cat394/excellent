@@ -171,7 +171,13 @@ Private Sub TestDates()
     CheckRenderProblem "日付として読めなければ、何も出さない", "[{{#each dates(start, '2027-01-01') as d}}x{{/each}}]", "start: 来週", "[]", "日付として読めない"
     CheckRenderProblem "値がなければ、何も出さない", "[{{#each dates('2027-01-01', end) as d}}x{{/each}}]", "", "[]", "日付として読めない"
     CheckRenderError "日付が1つだけだとエラー", "{{#each dates('2027-01-01') as d}}x{{/each}}", "", "dates(開始日, 終了日)"
-    CheckRenderError "ほかの式と混ぜるとエラー", "{{ dates('2027-01-01', '2027-01-02').length }}", "", "書き方が分かりません"
+    CheckRender ".length で日数を出す", "{{ dates('2027-01-30', '2027-02-02').length }}", "", "4"
+    CheckRender ".length を式の中で使う", "{{ 1 + dates(start, end).length * (2 + 1) }}{{#if dates(start, end).length > 1}}a{{/if}}{{ dates(start, end).length - dates(end, end).length }}", "start: 2027-01-30" & vbLf & "end: 2027-01-31", "7a1"
+    CheckRender ".length の後ろに ( ) があっても読める", "{{ dates(start, end).length * (2 + 1) }}", "start: 2027-01-30" & vbLf & "end: 2027-01-31", "6"
+    CheckRender ".length に const で名前を付ける、その数だけ繰り返す", "{{const n = dates('2027-01-01', '2027-01-03').length}}{{ n }}{{#each dates('2027-01-01', '2027-01-03').length as i}}{{ i }}{{/each}}", "", "3123"
+    CheckRender "条件で使わない方の関数は計算しない", "{{ 1 == 1 ? 0 : dates('a', 'b').length }}", "", "0"
+    CheckRenderProblem "日付として読めなければ、.length は 0", "{{ dates(start, '2027-01-01').length }}", "start: 来週", "0", "日付として読めない"
+    CheckRenderError ".length がなければ、式と混ぜられない", "{{ dates('2027-01-01', '2027-01-02') + 1 }}", "", "書き方が分かりません"
 End Sub
 
 Private Sub TestGroup()
@@ -183,6 +189,7 @@ Private Sub TestGroup()
     CheckRender "同じリストを、別のキーでもまとめる", "{{#each group(tasks, 'phase') as g}}{{ g.key }}:{{#each g.items as t}}{{ t.name }}{{/each}},{{/each}}", tasks, "1:AB,2:C,"
     CheckRender "グループの中を、さらにまとめる", "{{#each group(tasks, 'owner') as g}}{{ g.key }}[{{#each group(g.items, 'phase') as p}}{{ p.key }}:{{ p.items.length }},{{/each}}]{{/each}}", tasks, "佐藤[1:1,2:1,]鈴木[1:1,]"
     CheckRender "const で名前を付けて使う", "{{const g = group(tasks, ""owner"")}}{{ g.length }}{{#each g as x}}{{ x.key }}{{/each}}", tasks, "2佐藤鈴木"
+    CheckRender ".length でグループの数を出す", "{{ group(tasks, 'owner').length }}{{ group(tasks, 'owner').length + tasks.length }}", tasks, "25"
     CheckRender "まとまりの中のキー", "{{#each group(tasks, 'owner.name') as g}}{{ g.key }}{{ g.items.length }}{{/each}}", "tasks:" & vbLf & "  - id: 1" & vbLf & "    owner:" & vbLf & "      name: 佐藤" & vbLf & "  - id: 2" & vbLf & "    owner:" & vbLf & "      name: 佐藤", "佐藤2"
     CheckRender "キーのない項目は、key が空のグループになる", "{{#each group(tasks, 'owner') as g}}[{{ g.key }}]{{ g.items.length }}{{/each}}", "tasks:" & vbLf & "  - name: A" & vbLf & "    owner: 佐藤" & vbLf & "  - name: B", "[佐藤]1[]1"
     CheckRender "YAML の group という値は、そのまま使える", "{{ group }}{{#each group(tasks, 'owner') as g}}{{ g.key }}{{/each}}", "group: x" & vbLf & tasks, "x佐藤鈴木"
