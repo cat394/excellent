@@ -18,7 +18,7 @@ Public Sub CreateBook()
     BuildFiles sourcePaths, False
 End Sub
 
-' 前に選んだファイルから、もう一度ブックを作る。前に作ったブックは、手で変えていなければ入れ替える
+' 前に選んだファイルから、もう一度ブックを作る。前のブックは残さずに入れ替える
 ' Ctrl+Shift+Rで実行できる（このファイルのAttributeの行で決めている。VBEでは見えない）
 Public Sub RebuildBook()
 Attribute RebuildBook.VB_ProcData.VB_Invoke_Func = "R\n14"
@@ -29,19 +29,21 @@ Attribute RebuildBook.VB_ProcData.VB_Invoke_Func = "R\n14"
     End If
 End Sub
 
-Private Sub BuildFiles(sourcePaths As Variant, replaceMade As Boolean)
+Private Sub BuildFiles(sourcePaths As Variant, replaceOld As Boolean)
     If UBound(sourcePaths) = 1 Then
-        BuildFromFile CStr(sourcePaths(1)), replaceMade
+        BuildFromFile CStr(sourcePaths(1)), replaceOld
     Else
-        CreateBooks sourcePaths, replaceMade
+        CreateBooks sourcePaths, replaceOld
     End If
 End Sub
 
 ' 選んだファイルのブックをまとめて作る。作れないものがあっても残りを続け、できたブックは閉じて、最後に1回だけ知らせる
-Private Sub CreateBooks(sourcePaths As Variant, replaceMade As Boolean)
+' 入れ替えるときは、開いていたブックは開いたままにする
+Private Sub CreateBooks(sourcePaths As Variant, replaceOld As Boolean)
     Dim sourcePath As Variant
     Dim fso As Object
     Dim book As Workbook
+    Dim keepOpen As Boolean
     Dim renamedPath As String
     Dim renamedCount As Long
     Dim createdCount As Long
@@ -53,12 +55,13 @@ Private Sub CreateBooks(sourcePaths As Variant, replaceMade As Boolean)
     Common.SetQuiet True
     For Each sourcePath In sourcePaths
         renamedPath = ""
-        Set book = BuildFromFile(CStr(sourcePath), replaceMade, renamedPath)
+        keepOpen = replaceOld And Not XmlToBook.FindOpenBook(GetBookPath(CStr(sourcePath))) Is Nothing
+        Set book = BuildFromFile(CStr(sourcePath), replaceOld, renamedPath)
         If renamedPath <> "" Then renamedCount = renamedCount + 1
         If book Is Nothing Then
             failedNames = failedNames & vbLf & "・" & fso.GetFileName(sourcePath)
         Else
-            book.Close SaveChanges:=False
+            If Not keepOpen Then book.Close SaveChanges:=False
             createdCount = createdCount + 1
             If Common.ProblemCount > 0 Then problemNames = problemNames & vbLf & "・" & fso.GetFileName(sourcePath) & "（" & Common.ProblemCount & " 件）"
         End If
@@ -78,10 +81,10 @@ Private Sub CreateBooks(sourcePaths As Variant, replaceMade As Boolean)
 End Sub
 
 ' 1つのファイルからブックを作る。保存できたブックを開いたまま返し、できなければNothingを返す
-' replaceMadeとrenamedPathは、XmlToBook.BuildBookと同じ
+' replaceOldとrenamedPathは、XmlToBook.BuildBookと同じ
 ' YamlTemplateモジュールで値を埋め込み、コンポーネントを展開してから、XmlToBook.BuildBookに渡す
 ' XMLを選んだときも、コンポーネントを展開するために通す（YAMLの値はないものとして埋め込む）
-Private Function BuildFromFile(sourcePath As String, replaceMade As Boolean, Optional renamedPath As String) As Workbook
+Private Function BuildFromFile(sourcePath As String, replaceOld As Boolean, Optional renamedPath As String) As Workbook
     Dim folderPath As String
     Dim xmlText As String
     Dim imageFolder As String
@@ -102,7 +105,7 @@ Private Function BuildFromFile(sourcePath As String, replaceMade As Boolean, Opt
         Exit Function
     End If
 
-    Set BuildFromFile = XmlToBook.BuildBook(xmlText, GetBookPath(sourcePath), imageFolder, replaceMade, renamedPath)
+    Set BuildFromFile = XmlToBook.BuildBook(xmlText, GetBookPath(sourcePath), imageFolder, replaceOld, renamedPath)
 End Function
 
 ' 選んだファイルから作るブックの場所（同じフォルダーの、同じ名前の.xlsx）

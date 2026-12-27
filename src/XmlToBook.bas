@@ -71,15 +71,15 @@ Private m_borders As Object
 Private m_cellImages As Collection
 Private m_images As Collection
 
-' このマクロで作ったブック: 保存先（小文字） → Array(ブック, 保存したときの更新日時)。Excelを閉じると忘れる
+' このマクロで作ったブック: 保存先（小文字） → ブック。Excelを閉じると忘れる
 Private m_madeBooks As Object
 
 ' XMLの文字列からブックを作成し、保存する。テンプレートの{{…}}は扱わない
 ' savePathは保存先、imageFolderは<img>のsrcの基準（末尾は\）
 ' 保存先に前のブックがあれば名前を変えて残し、変えた後の場所をrenamedPathに入れる
-' replaceMadeをTrueにすると、前に作ったブックのままなら入れ替える
+' replaceOldをTrueにすると、前のブックを残さずに入れ替える。開いていれば閉じて、同じ見え方で新しいブックを出す
 ' 保存できたブックを開いたまま返す。できなければNothingを返す
-Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String, Optional replaceMade As Boolean = False, Optional renamedPath As String) As Workbook
+Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFolder As String, Optional replaceOld As Boolean = False, Optional renamedPath As String) As Workbook
     Dim xml As Object
     Dim rootNode As Object
     Dim sheetNodes As Object
@@ -90,7 +90,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     Dim sheet As Worksheet
     Dim previousAlerts As Boolean
     Dim saveError As String
-    Dim canReplace As Boolean
+    Dim view As Variant
 
     Set xml = Common.ParseXml(MarkSpanSpaces(xmlText))
     If xml.parseError.errorCode <> 0 Then
@@ -129,9 +129,6 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         Common.Abort reason
         Exit Function
     End If
-
-    ' 自動計算を止めたり戻したりすると、開いているブックが「変更あり」になることがあるので、その前に確かめる
-    If replaceMade Then canReplace = IsUntouched(savePath)
 
     Set book = Workbooks.Add(xlWBATWorksheet)
 
@@ -195,7 +192,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     previousAlerts = Application.DisplayAlerts
     Application.DisplayAlerts = False
     On Error Resume Next
-    ClearSavePath savePath, canReplace, renamedPath
+    ClearSavePath savePath, replaceOld, renamedPath, view
     If Err.Number <> 0 Then
         saveError = "前のブックの名前を変えられません。" & Err.Description
     Else
@@ -212,8 +209,9 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         Exit Function
     End If
 
-    m_madeBooks(LCase(savePath)) = Array(book, CreateObject("Scripting.FileSystemObject").GetFile(savePath).DateLastModified)
-    Common.Finish "ブック", savePath, renamedPath, hideSuccess:=(replaceMade And renamedPath = "")
+    Set m_madeBooks(LCase(savePath)) = book
+    If Not IsEmpty(view) Then ApplyView book, view
+    Common.Finish "ブック", savePath, renamedPath, hideSuccess:=replaceOld
     Set BuildBook = book
     Exit Function
 
@@ -240,7 +238,7 @@ Private Function CanSave(savePath As String, reason As String) As Boolean
 End Function
 
 ' savePathと同じファイル名の、開いているブックを返す。なければNothing
-Private Function FindOpenBook(savePath As String) As Workbook
+Public Function FindOpenBook(savePath As String) As Workbook
     Dim openBook As Workbook
 
     For Each openBook In Application.Workbooks
@@ -257,13 +255,13 @@ Private Function IsOpenedFrom(openBook As Workbook, savePath As String) As Boole
         IsOpenedFrom = True
     ElseIf openBook.FullName Like "http*" And m_madeBooks.Exists(LCase(savePath)) Then
         ' OneDriveのフォルダーでは、FullNameがURLになることがあるので、作ったブックかどうかで見分ける
-        IsOpenedFrom = (m_madeBooks(LCase(savePath))(0) Is openBook)
+        IsOpenedFrom = (m_madeBooks(LCase(savePath)) Is openBook)
     End If
 End Function
 
 ' 保存先を空ける。前のブックは、「名前 (1).xlsx」のように名前を変えて残し、変えた後の場所をrenamedPathに入れる
-' canReplaceがTrueなら、残さない（後の保存で入れ替わる）
-Private Sub ClearSavePath(savePath As String, canReplace As Boolean, renamedPath As String)
+' replaceOldがTrueなら残さない（後の保存で入れ替わる）。開いていれば、見え方をviewに入れてから閉じる
+Private Sub ClearSavePath(savePath As String, replaceOld As Boolean, renamedPath As String, view As Variant)
     Dim fso As Object
     Dim openBook As Workbook
     Dim newPath As String
@@ -271,8 +269,11 @@ Private Sub ClearSavePath(savePath As String, canReplace As Boolean, renamedPath
     Set fso = CreateObject("Scripting.FileSystemObject")
     Set openBook = FindOpenBook(savePath)
 
-    If canReplace Then
-        If Not openBook Is Nothing Then openBook.Close SaveChanges:=False
+    If replaceOld Then
+        If Not openBook Is Nothing Then
+            view = ReadView(openBook)
+            openBook.Close SaveChanges:=False
+        End If
         Exit Sub
     End If
 
@@ -288,21 +289,32 @@ Private Sub ClearSavePath(savePath As String, canReplace As Boolean, renamedPath
     renamedPath = newPath
 End Sub
 
-' savePathのブックが、このマクロで作ってから変わっていないか
-Private Function IsUntouched(savePath As String) As Boolean
-    Dim fso As Object
-    Dim openBook As Workbook
-
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    If Not m_madeBooks.Exists(LCase(savePath)) Or Not fso.FileExists(savePath) Then Exit Function
-    If fso.GetFile(savePath).DateLastModified <> m_madeBooks(LCase(savePath))(1) Then Exit Function
-    Set openBook = FindOpenBook(savePath)
-    If openBook Is Nothing Then
-        IsUntouched = True
-    Else
-        IsUntouched = openBook.Saved
-    End If
+' ブックのウィンドウの状態、位置、大きさ、開いているシート、表示している位置を読む。グラフのシートを開いているときなど、読めなければ空を返す
+Private Function ReadView(book As Workbook) As Variant
+    On Error Resume Next
+    With book.Windows(1)
+        ReadView = Array(.WindowState, .Left, .Top, .Width, .Height, book.ActiveSheet.Name, .ScrollRow, .ScrollColumn)
+    End With
 End Function
+
+' ReadViewで読んだ見え方にする。同じ名前のシートがなければ、シートと表示位置はそのままにする
+Private Sub ApplyView(book As Workbook, view As Variant)
+    On Error Resume Next
+    With book.Windows(1)
+        .WindowState = view(0)
+        If view(0) = xlNormal Then
+            .Left = view(1)
+            .Top = view(2)
+            .Width = view(3)
+            .Height = view(4)
+        End If
+        Err.Clear
+        book.Sheets(view(5)).Activate
+        If Err.Number <> 0 Then Exit Sub
+        .ScrollRow = view(6)
+        .ScrollColumn = view(7)
+    End With
+End Sub
 
 ' 「名前 (1).xlsx」のような、まだ使っていない名前を返す
 Private Function GetNumberedPath(savePath As String) As String

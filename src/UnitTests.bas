@@ -646,14 +646,18 @@ Private Sub TestSave()
     CheckEqual "開いている前のブックに、番号を付けて残す", Mid(renamedPath, Len(folder) + 1), "excellent保存テスト (1).xlsx"
     CheckEqual "番号を付けたブックがある", fso.FileExists(folder & "excellent保存テスト (1).xlsx"), True
 
-    Set book = XmlToBook.BuildBook(XML_TEXT, savePath, folder, True, renamedPath)
-    CheckEqual "もう一度作るとき、変えていなければ入れ替える", renamedPath, ""
-
+    Set book = Workbooks("excellent保存テスト.xlsx")
     book.Worksheets(1).Range("A1").Value = 2
+    XmlToBook.BuildBook XML_TEXT, savePath, folder, False, renamedPath
+    CheckEqual "保存していない変更も、番号を付けたほうに残る", Workbooks("excellent保存テスト (2).xlsx").Worksheets(1).Range("A1").Value, 2
+
+    Set book = Workbooks("excellent保存テスト.xlsx")
+    book.Worksheets(1).Range("A1").Value = 2
+    book.Windows(1).ScrollRow = 5
     Set book = XmlToBook.BuildBook(XML_TEXT, savePath, folder, True, renamedPath)
-    CheckEqual "もう一度作るとき、手で変えていれば残す", Mid(renamedPath, Len(folder) + 1), "excellent保存テスト (2).xlsx"
-    CheckEqual "保存していない変更も残る", Workbooks("excellent保存テスト (2).xlsx").Worksheets(1).Range("A1").Value, 2
-    CheckEqual "新しいブックが、元の名前になる", book.Worksheets(1).Range("A1").Value, 1
+    CheckEqual "入れ替えるときは、手で変えていても残さない", renamedPath, ""
+    CheckEqual "入れ替えると、新しい中身になる", book.Worksheets(1).Range("A1").Value, 1
+    CheckEqual "入れ替えても、表示している位置は変わらない", book.Windows(1).ScrollRow, 5
 
     book.Close SaveChanges:=False
     XmlToBook.BuildBook XML_TEXT, savePath, folder, False, renamedPath
