@@ -1,30 +1,113 @@
 # はじめてのブック
 
-コードをコピーして貼り付けながら、小さな見積書を作ります。先に[使い方](/guide/getting-started)の手順1〜4をすませて、`excellent.xlsm` を使えるようにしておきます。
+おうちカフェのメニュー表を作ります。数を選ぶと合計が変わるので、できたブックで注文も取れます。
 
-| すること | 分かること |
+| | A | B | C | D |
+|---|---|---|---|---|
+| **1** | **ねこのひるねカフェ** | | | |
+| **2** | *本日のおすすめは、いちごのタルトです* | | | |
+| **3** | | | | |
+| **4** | **メニュー** | **値段** | **数** | **小計** |
+| **5** | カフェラテ | 450円 | 2 | 900円 |
+| **6** | ホットココア | 480円 | 0 | 0円 |
+| **7** | **★ いちごのタルト** | **620円** | **1** | **620円** |
+| **8** | たまごサンド | 550円 | 0 | 0円 |
+| **9** | | | **合計** | **1,520円** |
+
+題名はコーヒー色、おすすめの行はピンクになります。
+
+- **[第1部](#part1)**：完成品の値を書き換えて、自分のカフェのメニュー表にします。
+- **[第2部](#part2)**：同じメニュー表を、何もない所から自分で作ります。
+
+先に[使い方](/guide/getting-started)の手順1〜4をすませて、`excellent.xlsm` を使えるようにしておきます。
+
+## 第1部: 自分のカフェを開く {#part1}
+
+### 完成品を作ってみる
+
+1. ダウンロードした ZIP の `examples` フォルダーから、`cafe` フォルダーをデスクトップなどにコピーします。中には、次の2つのファイルがあります。
+
+   | ファイル | 書いてあること |
+   |---|---|
+   | `ねこのひるねカフェ.yaml` | 店名やメニューなど、変えたい値 |
+   | `カフェ.xml` | 表の形、色、計算など、ブックの作り方 |
+
+2. `excellent.xlsm` の「ブックを作る」を押し、`ねこのひるねカフェ.yaml` を選びます。
+
+同じフォルダーに `ねこのひるねカフェ.xlsx` ができて、開きます。「数」の列のセルを選ぶと ▼ が出るので、好きな数を選んでみてください。小計と合計が変わります。
+
+うまくいかないときは、[困ったとき](/guide/troubleshooting)を見てください。
+
+### 自分の店に変える
+
+`ねこのひるねカフェ.yaml` を右クリックして、「プログラムから開く」でメモ帳を選びます。中身は、`名前: 値` を並べた YAML という形です。
+
+```yaml
+# ねこのひるねカフェ.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+message: 本日のおすすめは、いちごのタルトです
+color: "#6F4E37"
+menu:
+  - name: カフェラテ
+    price: 450
+  - name: ホットココア
+    price: 480
+  - name: いちごのタルト
+    price: 620
+    recommend: true
+  - name: たまごサンド
+    price: 550
+```
+
+次のように書き換えて、上書き保存します。
+
+| 変えたいこと | 書き換える所 |
 |---|---|
-| [1. XMLからブックを作る](#step1) | 表とセルの書き方、ボタンの使い方 |
-| [2. 書き換えて、作り直す](#step2) | 色や文字の変え方 |
-| [3. 値をYAMLに分ける](#step3) | 同じ形のブックを、中身だけ変えて作る方法 |
+| 店名、ひとこと | `shop`、`message` の `:` の後ろ |
+| 店の色 | `color`。緑なら `"#4B7F52"`、青なら `"#3B6EA5"` です。`"` は残します |
+| メニュー | `name` と `price`。`price` は、数字だけを書きます |
+| おすすめ | `recommend: true` の行を、おすすめにしたいメニューの下に移します |
 
-## 1. XMLからブックを作る {#step1}
+メニューを増やすときは、いちばん下に2行を足します。行の始めのスペースの数を、上のメニューとそろえてください。
 
-XML は、`<cell>` のようなタグで内容を書くテキストファイルです。Excel のどこに、何を、どんな見た目で置くかを書きます。
+```yaml
+  - name: レモンスカッシュ
+    price: 520
+```
+
+できたブックを開いていれば閉じます。もう一度「ブックを作る」で同じ YAML を選び、「上書きしますか？」に「はい」と答えると、自分のカフェのメニュー表になります。
+
+`:` の後ろには、半角スペースが1つ要ります。タブは使えません。
+
+## 第2部: 自分で作る {#part2}
+
+第1部では触らなかった `カフェ.xml` を、少しずつ書いていきます。6つの段階で、第1部と同じものができあがります。
+
+| 段階 | 使うもの | ブックの変化 |
+|---|---|---|
+| [1](#step1) | `<cell>` | 店名が出る |
+| [2](#step2) | `<table>` | メニューの表が出る |
+| [3](#step3) | `class` | カフェらしい色になる |
+| [4](#step4) | `{{ }}`、`{{#each}}` | YAML のメニューが並ぶ |
+| [5](#step5) | 式 | 数を変えると、合計が変わる |
+| [6](#step6) | `{{#if}}`、入力規則 | おすすめが目立ち、数を ▼ で選べる |
+
+どの段階にも、そのときのコードを全部載せています。途中で動かなくなったら、その段階のコードを丸ごと貼り付ければ続けられます。色の付いた行が、前の段階から変わった所です。
+
+### 段階1: 店名を書く {#step1}
+
+XML は、`<cell>` のようなタグで内容を書くテキストファイルです。Excel のどこに、何を置くかを書きます。
 
 1. デスクトップなどに、`練習` という名前のフォルダーを作ります。
-2. メモ帳を開き、次のコードを全部コピーして貼り付けます。
+2. メモ帳を開き、次のコードを全部貼り付けます。
 
    ```xml
-   <!-- はじめて.xml -->
+   <!-- カフェ.xml -->
    <book>
-     <sheet name="見積書">
-       <cell address="A1" class="font-bold text-16">御見積書</cell>
-       <table address="A3" class="border">
-         <tr class="font-bold bg-[#DDEBF7]"><th>品名</th><th>金額</th></tr>
-         <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
-         <tr><td>部品B</td><td type="number" format="#,##0">800</td></tr>
-       </table>
+     <sheet name="メニュー">
+       <cell address="A1">ねこのひるねカフェ</cell>
+       <cell address="A2">本日のおすすめは、いちごのタルトです</cell>
      </sheet>
    </book>
    ```
@@ -33,109 +116,240 @@ XML は、`<cell>` のようなタグで内容を書くテキストファイル�
 
    | 欄 | 選ぶもの |
    |---|---|
-   | ファイル名 | `はじめて.xml` |
+   | ファイル名 | `カフェ.xml` |
    | ファイルの種類 | すべてのファイル |
    | 文字コード（エンコード） | UTF-8 |
 
-4. `excellent.xlsm` の「ブックを作る」ボタンを押し、`はじめて.xml` を選びます。
+4. 「ブックを作る」を押し、`カフェ.xml` を選びます。
 
-「ブックを作成しました。」と出て、`練習` フォルダーに `はじめて.xlsx` ができます。「見積書」シートが次のようになっていれば成功です。
+`カフェ.xlsx` ができ、「メニュー」シートの A1 に店名、A2 にひとことが入ります。
 
-| | A | B |
-|---|---|---|
-| **1** | **御見積書** | |
-| **2** | | |
-| **3** | **品名** | **金額** |
-| **4** | 部品A | 1,200 |
-| **5** | 部品B | 800 |
+- `<sheet name="メニュー">` は、「メニュー」という名前のシートです。
+- `<cell address="A1">` は、A1 のセルです。`</cell>` までに書いた文字が、セルに入ります。
+- `<!-- … -->` は、メモを書くためのコメントです。ブックには出ません。
 
-うまくいかないときは、[困ったとき](/guide/troubleshooting)を見てください。
+### 段階2: メニューの表を作る {#step2}
 
-コードの意味は、次のとおりです。
+`<table>` を使うと、セルを1つずつ置かずに、表をまとめて書けます。`カフェ.xml` を次のように書き換え、上書き保存して、もう一度作ります。
 
-| 書いたもの | 意味 |
-|---|---|
-| `<sheet name="見積書">` | 「見積書」という名前のシート |
-| `<cell address="A1">` | A1 のセル |
-| `<table address="A3">` | A3 を左上にして置く表。`<tr>` が1行、`<th>`（見出し）と `<td>` が1つのセル |
-| `type="number"` | 数値として入れる（数字でない値は、ログで知らせる） |
-| `format="#,##0"` | 3桁ごとにカンマを付けて表示する |
-| `class="…"` | 見た目。`font-bold` は太字、`text-16` は16ポイント、`border` は格子の罫線、`bg-[#DDEBF7]` は背景色 |
-
-`<!-- … -->` は、メモを書くためのコメントです。ブックには出ません。
-
-## 2. 書き換えて、作り直す {#step2}
-
-`はじめて.xml` の部品Bの行の下に、次の1行を足して保存します。
-
-```xml
-<tr class="text-[#C00000]"><td>部品C</td><td type="number" format="#,##0">500</td></tr>
+```xml {6-10}
+<!-- カフェ.xml -->
+<book>
+  <sheet name="メニュー">
+    <cell address="A1">ねこのひるねカフェ</cell>
+    <cell address="A2">本日のおすすめは、いちごのタルトです</cell>
+    <table address="A4">
+      <tr><th>メニュー</th><th>値段</th></tr>
+      <tr><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
+      <tr><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+    </table>
+  </sheet>
+</book>
 ```
 
-`はじめて.xlsx` を開いていれば閉じます。もう一度「ブックを作る」を押して `はじめて.xml` を選び、「上書きしますか？」に「はい」と答えます。表の一番下に、赤い文字の「部品C」が増えます。
+A4 から、見出しとメニューの表が出ます。
 
-ブックを変えたいときは、このように XML を直して作り直します。
+- `<table address="A4">` は、A4 を左上にして表を置きます。
+- `<tr>` が1行です。その中に、見出しなら `<th>`、ふつうのセルなら `<td>` を、左から順に書きます。
+- `type="number"` は数値にします。数値にしておくと、後で計算に使えます。
+- `format='#,##0"円"'` は見せ方です。値は 450 のまま、「450円」と表示します。
 
-## 3. 値をYAMLに分ける {#step3}
+`<tr>` の行をまねして、好きなメニューを1つ足してみてください。
 
-会社ごとに見積書を作るとき、XML を会社の数だけ書くのは大変です。変わる値（会社名や品物）だけを、YAML という別のファイルに書きます。YAML は、`キー: 値` を1行ずつ並べるテキストファイルです。
+### 段階3: カフェの色にする {#step3}
 
-`練習` フォルダーに、次の2つのファイルを作ります。保存のしかたは、`はじめて.xml` と同じです。
+見た目は `class` に書きます。スペースで区切って、いくつでも並べられます。
 
-```xml
-<!-- 見積書.xml -->
+```xml {4-13}
+<!-- カフェ.xml -->
 <book>
-  <sheet name="見積書">
-    <cell address="A1" class="font-bold text-16">{{ customer }} 御中</cell>
-    <table address="A3" class="border">
-      <tr class="font-bold bg-[#DDEBF7]"><th>品名</th><th>金額</th></tr>
-      {{#each items as item}}
-      <tr><td>{{ item.name }}</td><td type="number" format="#,##0">{{ item.price }}</td></tr>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="26"/>
+      <column address="B" width="12"/>
+    </head>
+    <cell address="A1" colspan="2" class="font-bold text-20 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ</cell>
+    <cell address="A2" colspan="2" class="italic text-center align-middle h-24 text-[#6F4E37]">本日のおすすめは、いちごのタルトです</cell>
+    <table address="A4" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"><th>メニュー</th><th>値段</th></tr>
+      <tr class="h-24"><td>カフェラテ</td><td type="number" format='#,##0"円"'>450</td></tr>
+      <tr class="h-24"><td>ホットココア</td><td type="number" format='#,##0"円"'>480</td></tr>
+    </table>
+  </sheet>
+</book>
+```
+
+題名がコーヒー色の帯になり、表に薄い茶色の線が付きます。
+
+| 書いたもの | 効果 |
+|---|---|
+| `font-bold` / `italic` | 太字 / 斜体 |
+| `text-20` | 文字の大きさ（20ポイント） |
+| `text-center` / `align-middle` | 横の中央 / 縦の中央 |
+| `h-45` | 行の高さ（45ポイント） |
+| `text-[#FFFFFF]` / `bg-[#6F4E37]` | 文字の色 / 背景の色 |
+| `border border-[#D7BFA6]` | 格子の線と、その色 |
+
+`colspan="2"` は、右のセルまで広げて2列分を1つにします。`<column>` は列の幅です。使えるクラスは、ほかにも[たくさんあります](/xml/class)。
+
+### 段階4: メニューをYAMLから入れる {#step4}
+
+メニューが増えるたびに `<tr>` を書くのは大変です。第1部で使った YAML から、値を入れるようにします。
+
+`練習` フォルダーに、`ねこのひるねカフェ.yaml` を置きます。第1部で書き換えた自分のファイルをコピーしても、次のコードを貼り付けて作ってもかまいません。
+
+```yaml
+# ねこのひるねカフェ.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+message: 本日のおすすめは、いちごのタルトです
+color: "#6F4E37"
+menu:
+  - name: カフェラテ
+    price: 450
+  - name: ホットココア
+    price: 480
+  - name: いちごのタルト
+    price: 620
+    recommend: true
+  - name: たまごサンド
+    price: 550
+```
+
+`カフェ.xml` は、次のように変えます。
+
+```xml {8-9,11-17}
+<!-- カフェ.xml -->
+<book>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="26"/>
+      <column address="B" width="12"/>
+    </head>
+    <cell address="A1" colspan="2" class="font-bold text-20 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}</cell>
+    <cell address="A2" colspan="2" class="italic text-center align-middle h-24 text-[{{ color }}]">{{ message }}</cell>
+    <table address="A4" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]"><th>メニュー</th><th>値段</th></tr>
+      {{#each menu as item}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+      </tr>
       {{/each}}
     </table>
   </sheet>
 </book>
 ```
 
-```yaml
-# 見積書_A社.yaml
-template: 見積書.xml
-customer: 株式会社A
-items:
-  - name: 部品A
-    price: 1200
-  - name: 部品B
-    price: 800
+ここからは、`カフェ.xml` ではなく、**YAML のほう**（`ねこのひるねカフェ.yaml`）を選んで作ります。YAML に書いたメニューが、全部並びます。
+
+- `{{ shop }}` の所に、YAML の `shop` の値が入ります。`{{ color }}` のように、`class` の中でも使えます。
+- `{{#each menu as item}}` から `{{/each}}` までを、`menu` に書いたメニューの数だけくり返します。1つ分のメニューを `item` と呼んで、`{{ item.name }}` で名前を入れます。
+- どの XML を使うかは、YAML の `template: カフェ.xml` で決まります。
+
+### 段階5: 合計を計算する {#step5}
+
+「数」と「小計」の列、「合計」の行を足します。
+
+```xml {7-8,10-11,13,18-19,22-24}
+<!-- カフェ.xml -->
+<book>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="26"/>
+      <column address="B" width="12"/>
+      <column address="C" width="8"/>
+      <column address="D" width="14"/>
+    </head>
+    <cell address="A1" colspan="4" class="font-bold text-20 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}</cell>
+    <cell address="A2" colspan="4" class="italic text-center align-middle h-24 text-[{{ color }}]">{{ message }}</cell>
+    <table address="A4" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]"><th>メニュー</th><th>値段</th><th>数</th><th>小計</th></tr>
+      {{#each menu as item}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td type="number" class="text-center">0</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
+      </tr>
+      {{/each}}
+      <tr class="font-bold h-28 bg-[#EAD7BF]">
+        <td colspan="3" class="text-right">合計</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
+      </tr>
+    </table>
+  </sheet>
+</book>
 ```
 
-「ブックを作る」を押し、**YAML のほう**（`見積書_A社.yaml`）を選びます。`見積書_A社.xlsx` ができ、A1 が「株式会社A 御中」になります。
+「数」に 2 と入れると、小計と合計が変わります。
 
-- `template` に書いた XML に、YAML の値が入ります。このように値を入れて使う XML を、テンプレートと呼びます。
-- `{{ customer }}` の所に、`customer` の値が入ります。
-- `{{#each items as item}}` から `{{/each}}` までが、`items` に書いた品物の数だけ繰り返されます。
+- `type="formula-r1c1"` は、Excel の式を入れます。くり返す行では「B5」のような番地を決められないので、自分のセルから見た場所で書きます。
+- `=RC[-2]*RC[-1]` は「2つ左 × 1つ左」、つまり「値段 × 数」です。
+- `=SUM(R[-4]C:R[-1]C)` なら「4つ上から1つ上までの合計」です。メニューの数は変わるので、4 の所を `{{ menu.length }}`（メニューの件数）にしています。
 
-次に、B社の見積書を作ります。XML は変えずに、YAML をもう1つ作って選ぶだけです。
+### 段階6: おすすめを目立たせる {#step6}
 
-```yaml
-# 見積書_B社.yaml
-template: 見積書.xml
-customer: 株式会社B
-items:
-  - name: 部品A
-    price: 1200
-  - name: 部品D
-    price: 3000
-  - name: 部品E
-    price: 450
+最後の仕上げです。
+
+```xml {3-12,24-26,28}
+<!-- カフェ.xml -->
+<book>
+  <head>
+    <rule name="count" type="list">
+      <option>0</option>
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+    </rule>
+  </head>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="26"/>
+      <column address="B" width="12"/>
+      <column address="C" width="8"/>
+      <column address="D" width="14"/>
+    </head>
+    <cell address="A1" colspan="4" class="font-bold text-20 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}</cell>
+    <cell address="A2" colspan="4" class="italic text-center align-middle h-24 text-[{{ color }}]">{{ message }}</cell>
+    <table address="A4" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]"><th>メニュー</th><th>値段</th><th>数</th><th>小計</th></tr>
+      {{#each menu as item, i}}
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#FBF3E4]' : '' }} {{ item.recommend ? 'font-bold bg-[#FAD4D8]' : '' }}">
+        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td type="number" class="text-center" rule="count">0</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
+      </tr>
+      {{/each}}
+      <tr class="font-bold h-28 bg-[#EAD7BF]">
+        <td colspan="3" class="text-right">合計</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
+      </tr>
+    </table>
+  </sheet>
+</book>
 ```
 
-`見積書_B社.xlsx` ができ、表は品物の数に合わせて3行になります。
+おすすめの行に ★ とピンク色が付き、1行おきに薄いクリーム色になります。「数」は ▼ から選べます。**これで、第1部の完成品と同じメニュー表のできあがりです。**
 
-## 次に読むページ
+- `{{#if item.recommend}}★ {{/if}}` は、`recommend` があるメニューだけに ★ を付けます。
+- `{{ item.recommend ? '…' : '' }}` は、おすすめなら `?` の後ろのクラスを付け、そうでなければ何も付けません。
+- `, i` は 0 から始まる番号です。`i % 2 == 1` は「2で割った余りが1」で、1行おきに成り立ちます。
+- `<rule>` は Excel の「データの入力規則」です。`rule="count"` と書いたセルで、`<option>` から選べます。
 
-| したいこと | ページ |
+## もっと遊ぶ {#play}
+
+作ったメニュー表を、自分で変えてみましょう。
+
+| やってみること | ヒント |
 |---|---|
-| セルの結合、列の幅、画像 | [セルと表](/xml/cells) |
-| 色、罫線、文字の大きさ | [クラス](/xml/class) |
-| 繰り返し、条件、計算、日付のリスト | [テンプレートとYAML](/template/) |
-| 仕上がった帳票を見る | [すぐに試せる例](/guide/getting-started#examples) |
+| 「限定」の印を付ける | YAML に `limited: true` を足し、★ と同じように `{{#if item.limited}}【限定】{{/if}}` と書く |
+| 数を10まで選べるようにする | `<option>` を足す |
+| メニューの写真を入れる | [画像を置く](/xml/cells#img) |
+| 友だちの店のメニュー表も作る | YAML をコピーして、別の名前で保存して書き換える。`カフェ.xml` は同じものを使える |
+| A4の紙に印刷する | [印刷の設定](/xml/print) |
+
+仕事で使う帳票も、作り方は同じです。見積書やガントチャートの完成品が、[すぐに試せる例](/guide/getting-started#examples)にあります。繰り返しや条件の詳しい書き方は、[テンプレートとYAML](/template/)にあります。

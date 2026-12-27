@@ -1,0 +1,15 @@
+# ねこのひるねカフェ.yaml
+template: カフェ.xml
+shop: ねこのひるねカフェ
+message: 本日のおすすめは、いちごのタルトです
+color: "#6F4E37"
+menu:
+  - name: カフェラテ
+    price: 450
+  - name: ホットココア
+    price: 480
+  - name: いちごのタルト
+    price: 620
+    recommend: true
+  - name: たまごサンド
+    price: 550

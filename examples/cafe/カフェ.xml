@@ -1,0 +1,38 @@
+<!-- カフェ.xml -->
+<book>
+  <head>
+    <rule name="count" type="list">
+      <option>0</option>
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+    </rule>
+  </head>
+  <sheet name="メニュー">
+    <head>
+      <column address="A" width="26"/>
+      <column address="B" width="12"/>
+      <column address="C" width="8"/>
+      <column address="D" width="14"/>
+    </head>
+    <cell address="A1" colspan="4" class="font-bold text-20 text-center align-middle h-45 text-[#FFFFFF] bg-[{{ color }}]">{{ shop }}</cell>
+    <cell address="A2" colspan="4" class="italic text-center align-middle h-24 text-[{{ color }}]">{{ message }}</cell>
+    <table address="A4" class="align-middle border border-[#D7BFA6]">
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[{{ color }}]"><th>メニュー</th><th>値段</th><th>数</th><th>小計</th></tr>
+      {{#each menu as item, i}}
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#FBF3E4]' : '' }} {{ item.recommend ? 'font-bold bg-[#FAD4D8]' : '' }}">
+        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
+        <td type="number" format='#,##0"円"'>{{ item.price }}</td>
+        <td type="number" class="text-center" rule="count">0</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
+      </tr>
+      {{/each}}
+      <tr class="font-bold h-28 bg-[#EAD7BF]">
+        <td colspan="3" class="text-right">合計</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R[-{{ menu.length }}]C:R[-1]C)</td>
+      </tr>
+    </table>
+  </sheet>
+</book>
