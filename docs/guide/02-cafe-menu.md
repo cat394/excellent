@@ -86,7 +86,7 @@ outline: 2
 
 - 店名を、好きな名前に変える。
 - `A1` を `B2` に変える。店名が、B2 に引っ越します。
-- 店名の下に、あいさつを足す。`<cell>` は、何行でも書けます。
+- 店名の下に、あいさつを足す。`<cell>` は、何行でも書けます。次の緑の行（＋）が、足した行です。
 
 ```xml {5}
 <!-- カフェ.xml -->
@@ -104,7 +104,7 @@ outline: 2
 
 ## 商品と値段を並べる {#step2}
 
-`<cell>` だけで、もうメニューが書けます。店名の下に、商品と値段を並べましょう。
+`<cell>` だけで、もうメニューが書けます。店名の下に、商品と値段を並べましょう。試しに足した「ようこそ！」は、消しておきます。
 
 ```xml {5-10}
 <!-- カフェ.xml -->
@@ -121,7 +121,7 @@ outline: 2
 </book>
 ```
 
-色の付いた行が、新しく足した所です。作ってみると、A3 から B5 に、商品と値段が並びます。
+作ってみると、A3 から B5 に、商品と値段が並びます。
 
 「ホットココア」の右側が切れて見えるかもしれません。後で直すので、今は気にしなくて大丈夫です。
 
@@ -136,16 +136,24 @@ outline: 2
 
 `<table>` を使うと、**表の左上の番地だけを決めて、あとは順番に並べる**ことができます。
 
-```xml {5-9}
+次のコードで、赤い行（−）は消す行、緑の行（＋）は足す行です。`<cell>` で書いた商品と値段を消して、代わりに `<table>` を足します。
+
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
     <cell address="A1">ねこのひるねカフェ　メニュー</cell>
-    <table address="A3">
-      <tr><th>商品</th><th>値段</th></tr>
-      <tr><td>カフェラテ</td><td>450</td></tr>
-      <tr><td>ホットココア</td><td>480</td></tr>
-    </table>
+    <cell address="A3">商品</cell> // [!code --]
+    <cell address="B3">値段</cell> // [!code --]
+    <cell address="A4">カフェラテ</cell> // [!code --]
+    <cell address="B4">450</cell> // [!code --]
+    <cell address="A5">ホットココア</cell> // [!code --]
+    <cell address="B5">480</cell> // [!code --]
+    <table address="A3"> // [!code ++]
+      <tr><th>商品</th><th>値段</th></tr> // [!code ++]
+      <tr><td>カフェラテ</td><td>450</td></tr> // [!code ++]
+      <tr><td>ホットココア</td><td>480</td></tr> // [!code ++]
+    </table> // [!code ++]
   </sheet>
 </book>
 ```
@@ -165,9 +173,9 @@ outline: 2
 
 カフェラテの上に、本日のコーヒーを足してみましょう。`<tr>` を1行、間に入れるだけです。
 
-```xml {2}
+```xml
 <tr><th>商品</th><th>値段</th></tr>
-<tr><td>本日のコーヒー</td><td>400</td></tr>
+<tr><td>本日のコーヒー</td><td>400</td></tr> // [!code ++]
 <tr><td>カフェラテ</td><td>450</td></tr>
 <tr><td>ホットココア</td><td>480</td></tr>
 ```
@@ -180,13 +188,13 @@ outline: 2
 
 `<sheet>` のすぐ下に、`<head>` を足します。`<head>` は、シートの設定を書く所です。
 
-```xml {4-6}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
-    <head>
-      <column address="A" width="24"/>
-    </head>
+    <head> // [!code ++]
+      <column address="A" width="24"/> // [!code ++]
+    </head> // [!code ++]
     <cell address="A1">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
       <tr><th>商品</th><th>値段</th></tr>
@@ -212,8 +220,13 @@ outline: 2
 カフェラテの値段は B4、ホットココアの値段は B5 にあるので、式は `=B4+B5` です。`</table>` のすぐ下に、次の2行を足します。
 
 ```xml
-<cell address="A7">1つずつ頼むと</cell>
-<cell address="B7" type="formula">=B4+B5</cell>
+<sheet name="メニュー">
+  <!-- … -->
+    <tr><td>ホットココア</td><td>480</td></tr>
+  </table>
+  <cell address="A7">1つずつ頼むと</cell> // [!code ++]
+  <cell address="B7" type="formula">=B4+B5</cell> // [!code ++]
+</sheet>
 ```
 
 B7 に **930** と出ました。
@@ -231,7 +244,7 @@ B7 に **930** と出ました。
 
 「円」は、`format` に書きます。`format` は、値の見せ方を決めるものです。
 
-```xml {10-11,14}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -241,11 +254,14 @@ B7 に **930** と出ました。
     <cell address="A1">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
       <tr><th>商品</th><th>値段</th></tr>
-      <tr><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
-      <tr><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
+      <tr><td>カフェラテ</td><td>450</td></tr> // [!code --]
+      <tr><td>ホットココア</td><td>480</td></tr> // [!code --]
+      <tr><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr> // [!code ++]
+      <tr><td>ホットココア</td><td format='#,##0"円"'>480</td></tr> // [!code ++]
     </table>
     <cell address="A7">1つずつ頼むと</cell>
-    <cell address="B7" type="formula" format='#,##0"円"'>=B4+B5</cell>
+    <cell address="B7" type="formula">=B4+B5</cell> // [!code --]
+    <cell address="B7" type="formula" format='#,##0"円"'>=B4+B5</cell> // [!code ++]
   </sheet>
 </book>
 ```
@@ -260,6 +276,16 @@ B7 に **930** と出ました。
 - `"円"` を `"円（税込）"` に変える。
 
 お客さんに見せるメニューに、「1つずつ頼むと」は要りません。遊び終わったら、A7 と B7 の2行は消しておきます。
+
+```xml
+<sheet name="メニュー">
+  <!-- … -->
+    <tr><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
+  </table>
+  <cell address="A7">1つずつ頼むと</cell> // [!code --]
+  <cell address="B7" type="formula" format='#,##0"円"'>=B4+B5</cell> // [!code --]
+</sheet>
+```
 
 ## この章はここまで {#done}
 

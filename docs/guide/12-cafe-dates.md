@@ -12,22 +12,49 @@ outline: 2
 
 YAML には、7日分の日付を書いています。始まりの日と終わりの日だけを書けば、間の日付が並ぶようにしましょう。
 
-YAML の `days:` から始まる8行を消して、代わりに次の2行を書きます。
+YAML の `days:` から始まる8行を消して、代わりに `start` と `end` を書きます。
 
 ```yaml
-start: 2027-02-01
-end: 2027-02-07
+    sold: 40
+closed: 4
+days: # [!code --]
+  - 2027-02-01 # [!code --]
+  - 2027-02-02 # [!code --]
+  - 2027-02-03 # [!code --]
+  - 2027-02-04 # [!code --]
+  - 2027-02-05 # [!code --]
+  - 2027-02-06 # [!code --]
+  - 2027-02-07 # [!code --]
+start: 2027-02-01 # [!code ++]
+end: 2027-02-07 # [!code ++]
+staff:
 ```
 
-`カフェ.xml` の `<book>` のすぐ下に、次の1行を足します。
+`カフェ.xml` では、`<book>` のすぐ下に1行を足します。
 
 ```xml
-{{const days = dates(start, end)}}
+<!-- カフェ.xml -->
+<book>
+  {{const days = dates(start, end)}} // [!code ++]
+  <head>
 ```
 
-`dates` は、2つの日付を渡すと、その間の日付を1日ずつ並べた配列を返します。このように、値を渡すと結果を返してくれるものを、**関数**といいます。
+`dates(start, end)` のように、式の中で、名前の後ろに `( )` が付いているものを**関数**といいます。
 
-返ってきた配列に、これまでと同じ `days` という名前を付けたので、シートはそのままで動きます。
+- `( )` の中には、関数に使ってほしい値を書きます。これを、「値を渡す」といいます。2つ以上渡すときは、`,` で区切ります。
+- 関数は、渡された値を使って、決まった仕事をします。
+- 仕事が終わると、結果を返します。式の中の `dates(start, end)` が、その結果に置き換わると考えてください。
+
+どんな仕事をするかは、関数の名前ごとに決まっています。`dates` に渡すのは、始まりの日と終わりの日です。返ってくるのは、その間の日付を1日ずつ並べた配列です。
+
+| | |
+|---|---|
+| 渡した値 | `start`（2027-02-01）と `end`（2027-02-07） |
+| 返ってきた結果 | `['2027-02-01', '2027-02-02', …, '2027-02-07']` |
+
+つまり、`{{const days = dates(start, end)}}` は、9章で7つの日付を手で並べたときと、同じ配列になります。
+
+名前も、これまでと同じ `days` にしたので、シートはそのままで動きます。
 
 `start` を `2027-02-08` に、`end` を `2027-02-14` に変えると、来週のシフト表になります。確かめたら、元に戻しておきます。
 
@@ -35,39 +62,71 @@ end: 2027-02-07
 
 バイトの `hours` は、7日分を順番に並べているので、何日の時間なのかが読み取りにくくなっています。働く日だけを、日付と一緒に書くようにしましょう。
 
-YAML の `staff` を、次のように変えます。
+YAML の `staff` で、それぞれの人の `hours` を消して、代わりに `shifts` を書きます。
 
 ```yaml
 staff:
   - name: ひなた
     wage: 1100
-    shifts:
-      - date: 2027-02-01
-        hours: 4
-      - date: 2027-02-05
-        hours: 4
+    hours: # [!code --]
+      - 4 # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - 4 # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+    shifts: # [!code ++]
+      - date: 2027-02-01 # [!code ++]
+        hours: 4 # [!code ++]
+      - date: 2027-02-05 # [!code ++]
+        hours: 4 # [!code ++]
   - name: みなと
     wage: 1150
-    shifts:
-      - date: 2027-02-02
-        hours: 6
-      - date: 2027-02-06
-        hours: 8
+    hours: # [!code --]
+      - "" # [!code --]
+      - 6 # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - 8 # [!code --]
+      - "" # [!code --]
+    shifts: # [!code ++]
+      - date: 2027-02-02 # [!code ++]
+        hours: 6 # [!code ++]
+      - date: 2027-02-06 # [!code ++]
+        hours: 8 # [!code ++]
   - name: あおい
     wage: 1200
-    shifts:
-      - date: 2027-02-07
-        hours: 8
+    hours: # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - "" # [!code --]
+      - 8 # [!code --]
+    shifts: # [!code ++]
+      - date: 2027-02-07 # [!code ++]
+        hours: 8 # [!code ++]
 ```
 
 `shifts` は、働く日（`date`）と時間（`hours`）を並べた配列です。休みの日は、書かなくてかまいません。
 
-「シフト」シートでは、時間のセルのくり返し（`{{#each person.hours as hour}}` から `{{/each}}` まで）を、次のコードに置き換えます。
+「シフト」シートでは、時間のセルのくり返しを変えます。
 
 ```xml
-{{#each days as day}}
-<td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td>
-{{/each}}
+<sheet name="シフト" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <!-- … -->
+    <tr class="h-24">
+      <td>{{ person.name }}</td>
+      {{#each person.hours as hour}} // [!code --]
+      <td class="text-center" rule="hours" condition="working">{{ hour }}</td> // [!code --]
+      {{#each days as day}} // [!code ++]
+      <td class="text-center" rule="hours" condition="working">{{#if person.shifts}}{{#each person.shifts as shift}}{{#if shift.date == day}}{{ shift.hours }}{{/if}}{{/each}}{{/if}}</td> // [!code ++]
+      {{/each}}
 ```
 
 長いですが、使っているのは `{{#each}}` と `{{#if}}` だけです。外側から順に読んでみます。
@@ -83,8 +142,15 @@ staff:
 作ってみると、前と同じシフト表になります。ひなたに、2/4 のシフトを足してみてください。
 
 ```yaml
-      - date: 2027-02-04
+staff:
+  - name: ひなた
+    wage: 1100
+    shifts:
+      - date: 2027-02-01
         hours: 4
+      - date: 2027-02-04 # [!code ++]
+        hours: 4 # [!code ++]
+      - date: 2027-02-05
 ```
 
 2/4(木) の赤が消えます。確かめたら、足したシフトは消しておきます。

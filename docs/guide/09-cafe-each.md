@@ -15,25 +15,41 @@ outline: 2
 違う所だけを並べて、`days` という名前を付けます。`{{const closed = 4}}` のすぐ下に書いてください。
 
 ```xml
-{{const days = [
-  '2027-02-01',
-  '2027-02-02',
-  '2027-02-03',
-  '2027-02-04',
-  '2027-02-05',
-  '2027-02-06',
-  '2027-02-07'
-]}}
+{{const shop = 'ねこのひるねカフェ'}}
+{{const closed = 4}}
+{{const days = [ // [!code ++]
+  '2027-02-01', // [!code ++]
+  '2027-02-02', // [!code ++]
+  '2027-02-03', // [!code ++]
+  '2027-02-04', // [!code ++]
+  '2027-02-05', // [!code ++]
+  '2027-02-06', // [!code ++]
+  '2027-02-07' // [!code ++]
+]}} // [!code ++]
+{{const latte_price = 450}}
 ```
 
 `[` と `]` で囲んで、値を `,` で区切ったものを、**配列**といいます。1つの名前に、値をいくつも入れられます。
 
-日付の見出し7行は、次の3行に置き換えます。
+日付の見出し7行を消して、代わりに3行を書きます。
 
 ```xml
-{{#each days as day}}
-<th type="date" format="m/d([$-411]aaa)" condition="closed">{{ day }}</th>
-{{/each}}
+<sheet name="シフト" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head">
+      <th>名前</th>
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">2027-02-01</th> // [!code --]
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">2027-02-02</th> // [!code --]
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">2027-02-03</th> // [!code --]
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">2027-02-04</th> // [!code --]
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">2027-02-05</th> // [!code --]
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">2027-02-06</th> // [!code --]
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">2027-02-07</th> // [!code --]
+      {{#each days as day}} // [!code ++]
+      <th type="date" format="m/d([$-411]aaa)" condition="closed">{{ day }}</th> // [!code ++]
+      {{/each}} // [!code ++]
+      <th>時給</th><th>時間</th><th>給料</th>
 ```
 
 `{{#each days as day}}` から `{{/each}}` までを、**ブロック**といいます。この中が、日付の数だけくり返されます。`day` には、1回目は `2027-02-01`、2回目は `2027-02-02` と、順番に値が入ります。
@@ -41,9 +57,23 @@ outline: 2
 いちばん下の、人数の7つのセルも、くり返しにできます。
 
 ```xml
-{{#each days as day}}
-<td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td>
-{{/each}}
+<sheet name="シフト" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <!-- … -->
+    <tr class="t-total">
+      <td>人数</td>
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code --]
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code --]
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code --]
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code --]
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code --]
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code --]
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code --]
+      {{#each days as day}} // [!code ++]
+      <td type="formula-r1c1" class="text-center" condition="nobody">=COUNT(R4C:R[-1]C)</td> // [!code ++]
+      {{/each}} // [!code ++]
+      <td class="text-right">合計</td>
 ```
 
 作ってみると、前と同じシフト表ができます。`days` を好きな週の日付に変えると、曜日も、定休日の灰色もついてきます。
@@ -53,26 +83,37 @@ outline: 2
 次は、メニューの商品です。1つの商品には、写真、名前、値段の3つの値があります。このようなときは、`{` と `}` で1つにまとめます。`days` の `]}}` のすぐ下に、次のコードを足してください。商品を4つに増やしています。
 
 ```xml
-{{const menu = [
-  {name: 'カフェラテ', photo: 'images/latte.jpg', price: 450},
-  {name: 'ホットココア', photo: 'images/cocoa.jpg', price: 480},
-  {name: 'いちごのパンケーキ', photo: 'images/pancake.jpg', price: 620},
-  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550}
+  '2027-02-06',
+  '2027-02-07'
 ]}}
+{{const menu = [ // [!code ++]
+  {name: 'カフェラテ', photo: 'images/latte.jpg', price: 450}, // [!code ++]
+  {name: 'ホットココア', photo: 'images/cocoa.jpg', price: 480}, // [!code ++]
+  {name: 'いちごのパンケーキ', photo: 'images/pancake.jpg', price: 620}, // [!code ++]
+  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550} // [!code ++]
+]}} // [!code ++]
+{{const latte_price = 450}}
 ```
 
 `{name: …, photo: …, price: …}` のように、`名前: 値` を `,` で区切ってまとめたものを、**オブジェクト**といいます。`menu` は、オブジェクトを4つ並べた配列です。
 
-「メニュー」シートの、商品の `<tr>` を2つとも消して、次のコードに置き換えます。
+「メニュー」シートの、商品の `<tr>` を2行とも消して、くり返しに変えます。
 
 ```xml
-{{#each menu as item}}
-<tr>
-  <td><img src="{{ item.photo }}" height="3.3"/></td>
-  <td>{{ item.name }}</td>
-  <td format='#,##0"円"'>{{ item.price }}</td>
-</tr>
-{{/each}}
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head"><th>写真</th><th>商品</th><th>値段</th></tr>
+    <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>{{ latte_price }}</td></tr> // [!code --]
+    <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>{{ cocoa_price }}</td></tr> // [!code --]
+    {{#each menu as item}} // [!code ++]
+    <tr> // [!code ++]
+      <td><img src="{{ item.photo }}" height="3.3"/></td> // [!code ++]
+      <td>{{ item.name }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code ++]
+    </tr> // [!code ++]
+    {{/each}} // [!code ++]
+  </table>
 ```
 
 `item` は「今、順番が来ている商品」です。`{{ item.name }}` で、その商品の名前が出ます。
@@ -81,65 +122,140 @@ outline: 2
 
 ## 売上でも同じ商品を使う {#step3}
 
-`menu` は、ほかのシートでも使えます。売上には原価と売れた数も要るので、`cost` と `sold` を足します。
+`menu` は、ほかのシートでも使えます。売上には原価と売れた数も要るので、それぞれの商品の最後に、`cost` と `sold` を足します。
 
 ```xml
+]}}
 {{const menu = [
-  {name: 'カフェラテ', photo: 'images/latte.jpg', price: 450, cost: 120, sold: 80},
-  {name: 'ホットココア', photo: 'images/cocoa.jpg', price: 480, cost: 140, sold: 45},
-  {name: 'いちごのパンケーキ', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50},
-  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40}
+  {name: 'カフェラテ', photo: 'images/latte.jpg', price: 450}, // [!code --]
+  {name: 'ホットココア', photo: 'images/cocoa.jpg', price: 480}, // [!code --]
+  {name: 'いちごのパンケーキ', photo: 'images/pancake.jpg', price: 620}, // [!code --]
+  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550} // [!code --]
+  {name: 'カフェラテ', photo: 'images/latte.jpg', price: 450, cost: 120, sold: 80}, // [!code ++]
+  {name: 'ホットココア', photo: 'images/cocoa.jpg', price: 480, cost: 140, sold: 45}, // [!code ++]
+  {name: 'いちごのパンケーキ', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50}, // [!code ++]
+  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40} // [!code ++]
 ]}}
 ```
 
-「売上」シートの商品の `<tr>` も2つとも消して、次のコードに置き換えます。
+「売上」シートでも、カフェラテとホットココアの `<tr>` を2つとも消して、くり返しに変えます。
 
 ```xml
-{{#each menu as item}}
-<tr class="h-24">
-  <td>{{ item.name }}</td>
-  <td format='#,##0"円"'>{{ item.price }}</td>
-  <td format='#,##0"円"'>{{ item.cost }}</td>
-  <td class="text-center">{{ item.sold }}</td>
-  <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
-  <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
-  <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
-</tr>
-{{/each}}
+<sheet name="売上" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head">
+      <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
+    </tr>
+    <tr class="h-24"> // [!code --]
+      <td>カフェラテ</td> // [!code --]
+      <td format='#,##0"円"'>{{ latte_price }}</td> // [!code --]
+      <td format='#,##0"円"'>120</td> // [!code --]
+      <td class="text-center">80</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td> // [!code --]
+    </tr> // [!code --]
+    <tr class="h-24"> // [!code --]
+      <td>ホットココア</td> // [!code --]
+      <td format='#,##0"円"'>{{ cocoa_price }}</td> // [!code --]
+      <td format='#,##0"円"'>140</td> // [!code --]
+      <td class="text-center">45</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td> // [!code --]
+    </tr> // [!code --]
+    {{#each menu as item}} // [!code ++]
+    <tr class="h-24"> // [!code ++]
+      <td>{{ item.name }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.cost }}</td> // [!code ++]
+      <td class="text-center">{{ item.sold }}</td> // [!code ++]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td> // [!code ++]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td> // [!code ++]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td> // [!code ++]
+    </tr> // [!code ++]
+    {{/each}} // [!code ++]
+    <tr class="t-total">
 ```
 
 4つの商品が並び、売上の合計は 110,600円になりました。合計の式と、利益シートで使っている名前は、行が増えてもそのまま使えます。
 
-値段は `menu` に書いたので、8章で作った `latte_price` と `cocoa_price` の2行は消しておきます。
+値段は `menu` に書いたので、8章で作った `latte_price` と `cocoa_price` の2行は、もう使いません。消しておきます。
+
+```xml
+  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40}
+]}}
+{{const latte_price = 450}} // [!code --]
+{{const cocoa_price = 480}} // [!code --]
+<head>
+```
 
 ## バイトをくり返す {#step4}
 
 バイトも、`staff` という配列にまとめます。日曜に働く、あおいも加えましょう。`menu` の `]}}` のすぐ下に書きます。
 
 ```xml
-{{const staff = [
-  {name: 'ひなた', wage: 1100, hours: [4, '', '', '', 4, '', '']},
-  {name: 'みなと', wage: 1150, hours: ['', 6, '', '', '', 8, '']},
-  {name: 'あおい', wage: 1200, hours: ['', '', '', '', '', '', 8]}
+  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40}
 ]}}
+{{const staff = [ // [!code ++]
+  {name: 'ひなた', wage: 1100, hours: [4, '', '', '', 4, '', '']}, // [!code ++]
+  {name: 'みなと', wage: 1150, hours: ['', 6, '', '', '', 8, '']}, // [!code ++]
+  {name: 'あおい', wage: 1200, hours: ['', '', '', '', '', '', 8]} // [!code ++]
+]}} // [!code ++]
+<head>
 ```
 
 `wage` は時給、`hours` は月曜から日曜までの時間です。オブジェクトの中にも、このように配列を入れられます。`''` は、働かない日です。
 
-「シフト」シートの、ひなたとみなとの `<tr>` を2つとも消して、次のコードに置き換えます。
+「シフト」シートの、ひなたとみなとの `<tr>` を2つとも消して、くり返しに変えます。
 
 ```xml
-{{#each staff as person}}
-<tr class="h-24">
-  <td>{{ person.name }}</td>
-  {{#each person.hours as hour}}
-  <td class="text-center" rule="hours" condition="working">{{ hour }}</td>
-  {{/each}}
-  <td format='#,##0"円"'>{{ person.wage }}</td>
-  <td type="formula-r1c1" class="text-center">=SUM(RC2:RC[-2])</td>
-  <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
-</tr>
-{{/each}}
+<sheet name="シフト" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head">
+      <!-- … -->
+      <th>時給</th><th>時間</th><th>給料</th>
+    </tr>
+    <tr class="h-24"> // [!code --]
+      <td>ひなた</td> // [!code --]
+      <td class="text-center" rule="hours" condition="working">4</td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working">4</td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td format='#,##0"円"'>1100</td> // [!code --]
+      <td type="formula-r1c1" class="text-center">=SUM(RC2:RC[-2])</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td> // [!code --]
+    </tr> // [!code --]
+    <tr class="h-24"> // [!code --]
+      <td>みなと</td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working">6</td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td class="text-center" rule="hours" condition="working">8</td> // [!code --]
+      <td class="text-center" rule="hours" condition="working"></td> // [!code --]
+      <td format='#,##0"円"'>1150</td> // [!code --]
+      <td type="formula-r1c1" class="text-center">=SUM(RC2:RC[-2])</td> // [!code --]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td> // [!code --]
+    </tr> // [!code --]
+    {{#each staff as person}} // [!code ++]
+    <tr class="h-24"> // [!code ++]
+      <td>{{ person.name }}</td> // [!code ++]
+      {{#each person.hours as hour}} // [!code ++]
+      <td class="text-center" rule="hours" condition="working">{{ hour }}</td> // [!code ++]
+      {{/each}} // [!code ++]
+      <td format='#,##0"円"'>{{ person.wage }}</td> // [!code ++]
+      <td type="formula-r1c1" class="text-center">=SUM(RC2:RC[-2])</td> // [!code ++]
+      <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td> // [!code ++]
+    </tr> // [!code ++]
+    {{/each}} // [!code ++]
+    <tr class="t-total">
 ```
 
 くり返しの中に、もう1つくり返しがあります。外側で1人ずつ、内側でその人の時間を1日ずつ、順番に書いています。
@@ -147,7 +263,14 @@ outline: 2
 バイトが増えたので、印刷する範囲も広げます。`{{ staff.length }}` と書くと、`staff` の数、つまり 3 になります。題名から見出しまでの3行を足せば、最後の人の行です。「シフト」シートの `<print>` の `area` を、次のように変えます。
 
 ```xml
-<print area="A1:H{{ staff.length + 3 }}" orientation="landscape" paper="a4" fit-width="1" center="horizontal">
+<sheet name="シフト" class="tab-[--main]">
+  <head>
+    <!-- … -->
+    <column address="J" width="10"/>
+    <column address="K" width="12"/>
+    <print area="A1:H5" orientation="landscape" paper="a4" fit-width="1" center="horizontal"> // [!code --]
+    <print area="A1:H{{ staff.length + 3 }}" orientation="landscape" paper="a4" fit-width="1" center="horizontal"> // [!code ++]
+      <footer>
 ```
 
 あおいの行が増えて、2/7(日) の赤が消えました。利益は 41,200円です。Ctrl+P で見ると、3人とも印刷されます。
@@ -160,40 +283,44 @@ outline: 2
 - 「メニュー」シートの見出しに `<th>` を、商品の行に `<td>` を足す。
 - 列が4つになるので、題名の `colspan` と、列の幅を直す。
 
-`menu` は、次のようになります。
+`menu` は、こう変わります。
 
 ```xml
+]}}
 {{const menu = [
-  {name: 'カフェラテ', note: 'ミルクの泡に、葉っぱの模様を描いて', photo: 'images/latte.jpg', price: 450, cost: 120, sold: 80},
-  {name: 'ホットココア', note: 'ふわふわのクリームをたっぷりのせて', photo: 'images/cocoa.jpg', price: 480, cost: 140, sold: 45},
-  {name: 'いちごのパンケーキ', note: '焼きたてに、いちごとシロップをかけて', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50},
-  {name: 'たまごマフィン', note: '卵とハムをはさんだ、朝の人気もの', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40}
+  {name: 'カフェラテ', photo: 'images/latte.jpg', price: 450, cost: 120, sold: 80}, // [!code --]
+  {name: 'ホットココア', photo: 'images/cocoa.jpg', price: 480, cost: 140, sold: 45}, // [!code --]
+  {name: 'いちごのパンケーキ', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50}, // [!code --]
+  {name: 'たまごマフィン', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40} // [!code --]
+  {name: 'カフェラテ', note: 'ミルクの泡に、葉っぱの模様を描いて', photo: 'images/latte.jpg', price: 450, cost: 120, sold: 80}, // [!code ++]
+  {name: 'ホットココア', note: 'ふわふわのクリームをたっぷりのせて', photo: 'images/cocoa.jpg', price: 480, cost: 140, sold: 45}, // [!code ++]
+  {name: 'いちごのパンケーキ', note: '焼きたてに、いちごとシロップをかけて', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50}, // [!code ++]
+  {name: 'たまごマフィン', note: '卵とハムをはさんだ、朝の人気もの', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40} // [!code ++]
 ]}}
 ```
 
-「メニュー」シートは、次のようになります。
+「メニュー」シートは、こう変わります。
 
-```xml {5-6,8,10,15}
-  <sheet name="メニュー" class="tab-[--main]">
-    <head>
-      <column address="A" width="24"/>
-      <column address="B" width="24"/>
-      <column address="C" width="42"/>
-      <column address="D" width="12"/>
-    </head>
-    <cell address="A1" colspan="4" class="t-title">{{ shop }}　メニュー</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
-      {{#each menu as item}}
-      <tr>
-        <td><img src="{{ item.photo }}" height="3.3"/></td>
-        <td>{{ item.name }}</td>
-        <td>{{ item.note }}</td>
-        <td format='#,##0"円"'>{{ item.price }}</td>
-      </tr>
-      {{/each}}
-    </table>
-  </sheet>
+```xml
+<sheet name="メニュー" class="tab-[--main]">
+  <head>
+    <column address="A" width="24"/>
+    <column address="B" width="24"/>
+    <column address="C" width="12"/> // [!code --]
+    <column address="C" width="42"/> // [!code ++]
+    <column address="D" width="12"/> // [!code ++]
+  </head>
+  <cell address="A1" colspan="3" class="t-title">{{ shop }}　メニュー</cell> // [!code --]
+  <cell address="A1" colspan="4" class="t-title">{{ shop }}　メニュー</cell> // [!code ++]
+  <table address="A3" class="t-table">
+    <tr class="t-head"><th>写真</th><th>商品</th><th>値段</th></tr> // [!code --]
+    <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr> // [!code ++]
+    {{#each menu as item}}
+    <tr>
+      <td><img src="{{ item.photo }}" height="3.3"/></td>
+      <td>{{ item.name }}</td>
+      <td>{{ item.note }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.price }}</td>
 ```
 
 次は、[おすすめの商品だけを目立たせます](/guide/10-cafe-if)。

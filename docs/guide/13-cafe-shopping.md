@@ -13,51 +13,57 @@ outline: 2
 YAML のいちばん下に、買う物を足します。順番は、思い付いたままでかまいません。
 
 ```yaml
-supplies:
-  - name: コーヒー豆
-    store: 豆の店
-    amount: 2袋
-  - name: 牛乳
-    store: スーパー
-    amount: 6本
-  - name: いちご
-    store: 八百屋
-    amount: 4パック
-  - name: 卵
-    store: スーパー
-    amount: 3パック
-  - name: レタス
-    store: 八百屋
-    amount: 3個
+    shifts:
+      - date: 2027-02-07
+        hours: 8
+supplies: # [!code ++]
+  - name: コーヒー豆 # [!code ++]
+    store: 豆の店 # [!code ++]
+    amount: 2袋 # [!code ++]
+  - name: 牛乳 # [!code ++]
+    store: スーパー # [!code ++]
+    amount: 6本 # [!code ++]
+  - name: いちご # [!code ++]
+    store: 八百屋 # [!code ++]
+    amount: 4パック # [!code ++]
+  - name: 卵 # [!code ++]
+    store: スーパー # [!code ++]
+    amount: 3パック # [!code ++]
+  - name: レタス # [!code ++]
+    store: 八百屋 # [!code ++]
+    amount: 3個 # [!code ++]
 ```
 
 ## 店ごとに並べる {#step2}
 
 `group` は、同じ値のものどうしをまとめる関数です。`group(supplies, 'store')` と書くと、`supplies` を `store` の値ごとにまとめて、グループを並べた配列を返します。
 
-`カフェ.xml` の `</book>` のすぐ上に、次のコードを貼り付けてください。
+`カフェ.xml` の `</book>` のすぐ上に、「買い出し」シートを足してください。
 
 ```xml
-  <sheet name="買い出し" class="tab-[--main]">
-    <head>
-      <column address="A" width="24"/>
-      <column address="B:C" width="12"/>
-    </head>
-    <cell address="A1" colspan="3" class="t-title">買い出しリスト</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head"><th>買う物</th><th>数</th><th>済み</th></tr>
-      {{#each group(supplies, 'store') as g}}
-      <tr class="font-bold h-24 bg-[--total]"><td colspan="3">{{ g.key }}（{{ g.items.length }}つ）</td></tr>
-      {{#each g.items as item}}
-      <tr class="h-24">
-        <td>{{ item.name }}</td>
-        <td class="text-center">{{ item.amount }}</td>
-        <td class="text-center"></td>
-      </tr>
-      {{/each}}
-      {{/each}}
     </table>
   </sheet>
+  <sheet name="買い出し" class="tab-[--main]"> // [!code ++]
+    <head> // [!code ++]
+      <column address="A" width="24"/> // [!code ++]
+      <column address="B:C" width="12"/> // [!code ++]
+    </head> // [!code ++]
+    <cell address="A1" colspan="3" class="t-title">買い出しリスト</cell> // [!code ++]
+    <table address="A3" class="t-table"> // [!code ++]
+      <tr class="t-head"><th>買う物</th><th>数</th><th>済み</th></tr> // [!code ++]
+      {{#each group(supplies, 'store') as g}} // [!code ++]
+      <tr class="font-bold h-24 bg-[--total]"><td colspan="3">{{ g.key }}（{{ g.items.length }}つ）</td></tr> // [!code ++]
+      {{#each g.items as item}} // [!code ++]
+      <tr class="h-24"> // [!code ++]
+        <td>{{ item.name }}</td> // [!code ++]
+        <td class="text-center">{{ item.amount }}</td> // [!code ++]
+        <td class="text-center"></td> // [!code ++]
+      </tr> // [!code ++]
+      {{/each}} // [!code ++]
+      {{/each}} // [!code ++]
+    </table> // [!code ++]
+  </sheet> // [!code ++]
+</book>
 ```
 
 くり返しが、二重になっています。
@@ -70,49 +76,52 @@ supplies:
 YAML のいちばん下に、パン屋で買う物も足してみてください。XML を直さなくても、パン屋の見出しが増えます。
 
 ```yaml
-  - name: マフィン
-    store: パン屋
-    amount: 20個
+supplies:
+  # …
+  - name: レタス
+    store: 八百屋
+    amount: 3個
+  - name: マフィン # [!code ++]
+    store: パン屋 # [!code ++]
+    amount: 20個 # [!code ++]
 ```
 
 ## 買った物に線を引く {#step3}
 
-右端の「済み」の列で「済」を選んだら、その行が灰色になって、線が付くようにします。5章で使った `<rule>` と `<condition>` を、ブックの `</head>` のすぐ上に足します。
+右端の「済み」の列で「済」を選んだら、その行が灰色になって、線が付くようにします。5章で使った `<rule>` と `<condition>` を、ブックの `<head>` に足します。
 
 ```xml
-<rule name="done" type="list">
-  <option>済</option>
-</rule>
-<condition name="done">
-  <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" />
-</condition>
+<head>
+  <!-- … -->
+    <highlight formula-r1c1="=0>RC" class="text-[#9C0006] bg-[#FFC7CE]" />
+  </condition>
+  <rule name="done" type="list"> // [!code ++]
+    <option>済</option> // [!code ++]
+  </rule> // [!code ++]
+  <condition name="done"> // [!code ++]
+    <highlight formula-r1c1='=RC3="済"' class="line-through text-[#8C8C8C]" /> // [!code ++]
+  </condition> // [!code ++]
+</head>
 ```
 
 `RC3` は「同じ行の、3列目」、つまり「済み」の列です。買う物の行の3つのセル全部にこの条件を付けると、どのセルも「済み」の列を見て、一緒に色が変わります。
 
-「買い出し」シートは、次のようになります。
+右端のセルには、選べるように `rule="done"` も付けます。
 
-```xml {13-15}
-  <sheet name="買い出し" class="tab-[--main]">
-    <head>
-      <column address="A" width="24"/>
-      <column address="B:C" width="12"/>
-    </head>
-    <cell address="A1" colspan="3" class="t-title">買い出しリスト</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head"><th>買う物</th><th>数</th><th>済み</th></tr>
-      {{#each group(supplies, 'store') as g}}
-      <tr class="font-bold h-24 bg-[--total]"><td colspan="3">{{ g.key }}（{{ g.items.length }}つ）</td></tr>
-      {{#each g.items as item}}
-      <tr class="h-24">
-        <td condition="done">{{ item.name }}</td>
-        <td class="text-center" condition="done">{{ item.amount }}</td>
-        <td class="text-center" rule="done" condition="done"></td>
-      </tr>
-      {{/each}}
-      {{/each}}
-    </table>
-  </sheet>
+```xml
+<sheet name="買い出し" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <!-- … -->
+    {{#each g.items as item}}
+    <tr class="h-24">
+      <td>{{ item.name }}</td> // [!code --]
+      <td class="text-center">{{ item.amount }}</td> // [!code --]
+      <td class="text-center"></td> // [!code --]
+      <td condition="done">{{ item.name }}</td> // [!code ++]
+      <td class="text-center" condition="done">{{ item.amount }}</td> // [!code ++]
+      <td class="text-center" rule="done" condition="done"></td> // [!code ++]
+    </tr>
 ```
 
 これで、シートが5枚そろいました。最後の章では、[2号店を開きます](/guide/14-cafe-component)。

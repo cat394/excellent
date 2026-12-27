@@ -33,19 +33,22 @@ outline: 2
 
 写真は `<img>` で入れます。`src` に、写真の場所を書きます。いちばん左に、写真の列を足しましょう。
 
-```xml {6,10-12}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
     <head>
       <column address="A" width="24"/>
-      <column address="B" width="24"/>
+      <column address="B" width="24"/> // [!code ++]
     </head>
     <cell address="A1">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
-      <tr><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
+      <tr><th>商品</th><th>値段</th></tr> // [!code --]
+      <tr><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr> // [!code --]
+      <tr><td>ホットココア</td><td format='#,##0"円"'>480</td></tr> // [!code --]
+      <tr><th>写真</th><th>商品</th><th>値段</th></tr> // [!code ++]
+      <tr><td><img src="images/latte.jpg"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr> // [!code ++]
+      <tr><td><img src="images/cocoa.jpg"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr> // [!code ++]
     </table>
   </sheet>
 </book>
@@ -63,7 +66,7 @@ outline: 2
 
 写真は、元の大きさのまま入ります。今は大きすぎて、商品名と値段が隠れているので、`height="3.3"` を足します。「高さを 3.3 cm にする」という意味です。
 
-```xml {11-12}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -74,8 +77,10 @@ outline: 2
     <cell address="A1">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
       <tr><th>写真</th><th>商品</th><th>値段</th></tr>
-      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
-      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
+      <tr><td><img src="images/latte.jpg"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr> // [!code --]
+      <tr><td><img src="images/cocoa.jpg"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr> // [!code --]
+      <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr> // [!code ++]
+      <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr> // [!code ++]
     </table>
   </sheet>
 </book>
@@ -95,20 +100,22 @@ outline: 2
 ここからは、見た目です。色や文字の大きさは、`class` に書きます。まずは、店名を太字にしてみましょう。
 
 ```xml
-<cell address="A1" class="font-bold">ねこのひるねカフェ　メニュー</cell>
+<cell address="A1">ねこのひるねカフェ　メニュー</cell> // [!code --]
+<cell address="A1" class="font-bold">ねこのひるねカフェ　メニュー</cell> // [!code ++]
 ```
 
 太くなりました。文字の大きさも変えてみましょう。スペース区切りで、複数の `class` を書けます。
 
 ```xml
-<cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell>
+<cell address="A1" class="font-bold">ねこのひるねカフェ　メニュー</cell> // [!code --]
+<cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell> // [!code ++]
 ```
 
 文字が大きくなりました。`text-16` は、文字の大きさを 16 ポイントにするという意味です。
 
 ここまでの最終的なコードは、次のようになります。
 
-```xml {8}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -144,7 +151,7 @@ outline: 2
 
 見出しの行に付けましょう。`<tr>` に `class` を書くと、その行のセル全部に効きます。
 
-```xml {10}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -154,7 +161,8 @@ outline: 2
     </head>
     <cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell>
     <table address="A3">
-      <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
+      <tr><th>写真</th><th>商品</th><th>値段</th></tr> // [!code --]
+      <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr> // [!code ++]
       <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
       <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>
@@ -172,7 +180,7 @@ outline: 2
 
 今度は、表全体に線を引きます。行にまとめて付けられたように、`<table>` に付けると、表のセル全部に効きます。
 
-```xml {9}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -181,7 +189,8 @@ outline: 2
       <column address="B" width="24"/>
     </head>
     <cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell>
-    <table address="A3" class="border border-[#D7BFA6]">
+    <table address="A3"> // [!code --]
+    <table address="A3" class="border border-[#D7BFA6]"> // [!code ++]
       <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
       <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
       <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
@@ -207,16 +216,17 @@ outline: 2
 
 C列の幅も足して、いい感じの幅にします。
 
-```xml {7,9}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
-      <column address="C" width="12"/>
+      <column address="C" width="12"/> // [!code ++]
     </head>
-    <cell address="A1" colspan="3" class="font-bold text-16 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ　メニュー</cell>
+    <cell address="A1" class="font-bold text-16">ねこのひるねカフェ　メニュー</cell> // [!code --]
+    <cell address="A1" colspan="3" class="font-bold text-16 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ　メニュー</cell> // [!code ++]
     <table address="A3" class="border border-[#D7BFA6]">
       <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
       <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
@@ -234,7 +244,7 @@ C列の幅も足して、いい感じの幅にします。
 | `align-middle` | 縦の中央にそろえる |
 | `h-45` | 行の高さを 45 ポイントにする |
 
-```xml {9-11}
+```xml
 <!-- カフェ.xml -->
 <book>
   <sheet name="メニュー">
@@ -243,9 +253,12 @@ C列の幅も足して、いい感じの幅にします。
       <column address="B" width="24"/>
       <column address="C" width="12"/>
     </head>
-    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ　メニュー</cell>
-    <table address="A3" class="align-middle border border-[#D7BFA6]">
-      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr>
+    <cell address="A1" colspan="3" class="font-bold text-16 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ　メニュー</cell> // [!code --]
+    <table address="A3" class="border border-[#D7BFA6]"> // [!code --]
+      <tr class="font-bold text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr> // [!code --]
+    <cell address="A1" colspan="3" class="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[#6F4E37]">ねこのひるねカフェ　メニュー</cell> // [!code ++]
+    <table address="A3" class="align-middle border border-[#D7BFA6]"> // [!code ++]
+      <tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"><th>写真</th><th>商品</th><th>値段</th></tr> // [!code ++]
       <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr>
       <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
     </table>

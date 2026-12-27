@@ -14,6 +14,22 @@ export default defineConfig({
   base: '/excellent/',
   cleanUrls: true,
   markdown: {
+    // コードの行の最後に書いた `// [!code ++]` と `// [!code --]` を取り除き、足す行と消す行の色を付ける
+    // （VitePress の同じ機能は印がコメントのときだけ働くので、コメントに `--` を書けない XML では使えない）
+    codeTransformers: [
+      {
+        name: 'xml-diff',
+        preprocess(code) {
+          const marks = code.split('\n').map((line) => line.match(/ \/\/ \[!code (\+\+|--)\]$/)?.[1])
+          Object.assign(this.meta, { marks })
+          return code.replace(/ \/\/ \[!code (\+\+|--)\]$/gm, '')
+        },
+        line(node, line) {
+          const mark = (this.meta as { marks?: string[] }).marks?.[line - 1]
+          if (mark) this.addClassToHast(node, ['diff', mark === '++' ? 'add' : 'remove'])
+        }
+      }
+    ],
     // 文の中の `{{ 名前 }}` を Vue の埋め込みとして読ませない
     config(md) {
       const render = md.renderer.rules.code_inline!

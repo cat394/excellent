@@ -13,10 +13,13 @@ outline: 2
 `<var>` は、色などの値に名前を付けます。ブックの `<head>` の、いちばん上に書きます。
 
 ```xml
-<var name="--main" value="#6F4E37" />
-<var name="--line" value="#D7BFA6" />
-<var name="--total" value="#EAD7BF" />
-<var name="--accent" value="#FAD4D8" />
+<book>
+  <head>
+    <var name="--main" value="#6F4E37" /> // [!code ++]
+    <var name="--line" value="#D7BFA6" /> // [!code ++]
+    <var name="--total" value="#EAD7BF" /> // [!code ++]
+    <var name="--accent" value="#FAD4D8" /> // [!code ++]
+    <rule name="hours" type="list">
 ```
 
 `--main` は題名と見出し、`--line` は線、`--total` は合計の行、`--accent` は目立たせる所の色です。名前は自由に決められますが、`--` で始めます。
@@ -24,25 +27,33 @@ outline: 2
 使う所では、色の番号の代わりに、名前を書きます。
 
 ```xml
-<!-- 前 --> <th class="bg-[#6F4E37]">
-<!-- 後 --> <th class="bg-[--main]">
+<tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[#6F4E37]"> // [!code --]
+<tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]"> // [!code ++]
 ```
+
+色を使っている所はたくさんあるので、まだ書き換えなくて大丈夫です。後で、まとめて入れ替えます。
 
 ## クラスの組み合わせに名前を付ける {#class}
 
 見出しの行の `class` は、どのシートでも同じ長い組み合わせです。これにも、`<class>` で名前を付けられます。`<var>` のすぐ下に書きます。
 
 ```xml
-<class name="t-title" value="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]" />
-<class name="t-table" value="align-middle border border-[--line]" />
-<class name="t-head" value="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]" />
-<class name="t-total" value="font-bold h-28 bg-[--total]" />
+<head>
+  <!-- … -->
+  <var name="--total" value="#EAD7BF" />
+  <var name="--accent" value="#FAD4D8" />
+  <class name="t-title" value="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]" /> // [!code ++]
+  <class name="t-table" value="align-middle border border-[--line]" /> // [!code ++]
+  <class name="t-head" value="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]" /> // [!code ++]
+  <class name="t-total" value="font-bold h-28 bg-[--total]" /> // [!code ++]
+  <rule name="hours" type="list">
 ```
 
 上から、題名、表、見出しの行、合計の行です。使う所は、とても短くなります。
 
 ```xml
-<tr class="t-head">
+<tr class="font-bold text-center h-24 text-[#FFFFFF] bg-[--main]"> // [!code --]
+<tr class="t-head"> // [!code ++]
 ```
 
 `<var>` と `<class>` は、どちらも名前を付けるものですが、付ける相手が違います。
@@ -58,7 +69,7 @@ outline: 2
 
 ## 全部を置き換える {#step3}
 
-置き換える所が多いので、`カフェ.xml` の中身を、次のコードに丸ごと貼り替えてください。それぞれの `<sheet>` には、シート見出しの色（`tab-[--main]`）も足してあります。
+`<var>` と `<class>` を使うように、全部のシートを直します。置き換える所が多いので、**`カフェ.xml` の中身を全部消して**、次のコードを貼り付けてください。それぞれの `<sheet>` には、シート見出しの色（`tab-[--main]`）も足してあります。
 
 ```xml
 <!-- カフェ.xml -->

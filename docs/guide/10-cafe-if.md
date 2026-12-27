@@ -6,127 +6,226 @@ outline: 2
 
 初心者編 ●●●●●●● ・ **中級者編 ●●●○** ・ 上級者編 ○○○
 
-おすすめの商品に ★ と色を付けて、売上の表には1行おきに色を付けます。「この商品のときだけ」「1行おきに」と、行によって変える書き方です。
+おすすめの商品だけに ★ と色を付けます。「この商品のときだけ」と、行によって出すものを変える書き方です。
 
-## おすすめに ★ を付ける {#step1}
+## おすすめの商品を決める {#step1}
 
-今週のおすすめは、いちごのパンケーキです。`menu` のパンケーキに、`recommend: true` を足します。`true` は、「はい」という意味です。
+今週のおすすめは、いちごのパンケーキです。`menu` のパンケーキに、`recommend: true` を足します。
 
 ```xml
 {{const menu = [
   {name: 'カフェラテ', note: 'ミルクの泡に、葉っぱの模様を描いて', photo: 'images/latte.jpg', price: 450, cost: 120, sold: 80},
   {name: 'ホットココア', note: 'ふわふわのクリームをたっぷりのせて', photo: 'images/cocoa.jpg', price: 480, cost: 140, sold: 45},
-  {name: 'いちごのパンケーキ', note: '焼きたてに、いちごとシロップをかけて', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50, recommend: true},
+  {name: 'いちごのパンケーキ', note: '焼きたてに、いちごとシロップをかけて', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50}, // [!code --]
+  {name: 'いちごのパンケーキ', note: '焼きたてに、いちごとシロップをかけて', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50, recommend: true}, // [!code ++]
   {name: 'たまごマフィン', note: '卵とハムをはさんだ、朝の人気もの', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40}
-]}}
 ```
 
-「メニュー」シートの、商品名のセルを、次のように変えます。
+`true` は、「はい」を表す値です。反対の「いいえ」は、`false` と書きます。「はい」か「いいえ」のどちらかを表すこの2つを、**真偽値**といいます。`'カフェラテ'` のような文字ではないので、`'` で囲みません。
 
-```xml
-<td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
-```
+| 商品 | `recommend` | おすすめ？ |
+|---|---|---|
+| いちごのパンケーキ | `true` | はい |
+| ほかの商品 | 書いていない | いいえ |
 
-`{{#if item.recommend}}` から `{{/if}}` までは、`recommend` が `true` の商品にだけ出ます。書いていない商品には、何も出ません。
+ほかの商品に `recommend: false` と書いても同じですが、書いていないときも「いいえ」とみなされるので、書かなくてかまいません。
 
-パンケーキにだけ、★ が付きました。`recommend: true` を別の商品に移すと、★ も移ります。
+まだ `recommend` を使っていないので、ブックは前と同じです。
 
-## おすすめの行に色を付ける {#step2}
+## おすすめに ★ を付ける {#if}
 
-★ だけだと少し地味なので、行をピンク色にして、太字にします。クラスを付けるかどうかを決めるときは、`? :` を使います。「メニュー」シートの、商品の `<tr>` を次のように変えてください。
-
-```xml
-<tr class="{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
-```
-
-`? :` は、「はい」と「いいえ」で値を選ぶ書き方です。
+「はい」のときだけ何かを出すには、`{{#if}}` を使います。
 
 ```text
-{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}
-     おすすめ？    はい → 太字とピンク色    いいえ → 何も付けない
+{{#if 条件}}
+  条件が「はい」のときに出すもの
+{{/if}}
 ```
 
-「メニュー」シートは、次のようになります。
+`{{#each}}` と同じブロックです。`{{#each}}` は中身をくり返し、`{{#if}}` は中身を出すかどうかを決めます。
 
-```xml {12,14}
-  <sheet name="メニュー" class="tab-[--main]">
-    <head>
-      <column address="A" width="24"/>
-      <column address="B" width="24"/>
-      <column address="C" width="42"/>
-      <column address="D" width="12"/>
-    </head>
-    <cell address="A1" colspan="4" class="t-title">{{ shop }}　メニュー</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
-      {{#each menu as item}}
-      <tr class="{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}">
-        <td><img src="{{ item.photo }}" height="3.3"/></td>
-        <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td>
-        <td>{{ item.note }}</td>
-        <td format='#,##0"円"'>{{ item.price }}</td>
-      </tr>
-      {{/each}}
-    </table>
-  </sheet>
+「メニュー」シートの商品名の前に、「おすすめなら ★ を出す」と書きましょう。
+
+```xml
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <!-- … -->
+    <tr>
+      <td><img src="{{ item.photo }}" height="3.3"/></td>
+      <td>{{ item.name }}</td> // [!code --]
+      <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td> // [!code ++]
+      <td>{{ item.note }}</td>
 ```
 
-## 1行おきに色を付ける {#step3}
+くり返しで商品が1つずつ入るたびに、`item.recommend` が調べられます。
+
+| 商品 | `item.recommend` | できるセル |
+|---|---|---|
+| カフェラテ | いいえ | `<td>カフェラテ</td>` |
+| いちごのパンケーキ | はい | `<td>★ いちごのパンケーキ</td>` |
+
+ブックを作ると、パンケーキにだけ ★ が付きます。`recommend: true` を別の商品に移すと、★ も移ります。
+
+### 比べた結果も条件になる
+
+条件には、値を比べる式も書けます。`item.recommend` を、次のように変えてみてください。
+
+```xml
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <!-- … -->
+    <tr>
+      <td><img src="{{ item.photo }}" height="3.3"/></td>
+      <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td> // [!code --]
+      <td>{{#if item.price >= 500}}★ {{/if}}{{ item.name }}</td> // [!code ++]
+      <td>{{ item.note }}</td>
+```
+
+`>=` は「以上」という意味です。`item.price >= 500` は、値段が 500円以上なら `true`、そうでなければ `false` になります。今度は、620円のパンケーキと 550円のたまごマフィンに ★ が付きました。
+
+| 書き方 | `true` になるとき |
+|---|---|
+| `item.price >= 500` | 500 以上 |
+| `item.price > 500` | 500 より大きい |
+| `item.price == 500` | 500 と同じ |
+| `item.price != 500` | 500 ではない |
+
+試し終わったら、`item.recommend` に戻しておきます。
+
+## おすすめとそれ以外で行を変える {#else}
+
+★ だけだと少し地味なので、おすすめの行をピンク色の太字にします。ほかの行は、今のままにします。
+
+「はい」のときと「いいえ」のときで、別のものを出すには、間に `{{:else}}` を入れます。
+
+```text
+{{#if 条件}}
+  「はい」のときに出すもの
+{{:else}}
+  「いいえ」のときに出すもの
+{{/if}}
+```
+
+商品の行を、「おすすめの行」と「それ以外の行」の2つに分けましょう。
+
+```xml
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
+    {{#each menu as item}}
+    <tr> // [!code --]
+      <td><img src="{{ item.photo }}" height="3.3"/></td> // [!code --]
+      <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td> // [!code --]
+      <td>{{ item.note }}</td> // [!code --]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code --]
+    </tr> // [!code --]
+    {{#if item.recommend}} // [!code ++]
+    <tr class="font-bold bg-[--accent]"> // [!code ++]
+      <td><img src="{{ item.photo }}" height="3.3"/></td> // [!code ++]
+      <td>★ {{ item.name }}</td> // [!code ++]
+      <td>{{ item.note }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code ++]
+    </tr> // [!code ++]
+    {{:else}} // [!code ++]
+    <tr> // [!code ++]
+      <td><img src="{{ item.photo }}" height="3.3"/></td> // [!code ++]
+      <td>{{ item.name }}</td> // [!code ++]
+      <td>{{ item.note }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code ++]
+    </tr> // [!code ++]
+    {{/if}} // [!code ++]
+    {{/each}}
+```
+
+★ は「はい」の行だけに書けばよいので、商品名の前にあった `{{#if}}` はなくなりました。
+
+ブックを作ると、パンケーキの行だけが、太字のピンク色になります。
+
+## 短く書き直す {#ternary}
+
+2つの行を見比べると、違うのは `<tr>` の `class` と、★ だけです。ほかの同じセルを、2回ずつ書いています。
+
+`class` のように、**値だけを変えたいとき**は、`? :` を使うと1行で書けます。`{{ }}` の中に書く、excellent の式です。
+
+```text
+{{ 条件 ? 「はい」のときの値 : 「いいえ」のときの値 }}
+```
+
+`{{#if}}` から `{{/if}}` までを消して、1つの行に戻します。
+
+```xml
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head"><th>写真</th><th>商品</th><th>ひとこと</th><th>値段</th></tr>
+    {{#each menu as item}}
+    {{#if item.recommend}} // [!code --]
+    <tr class="font-bold bg-[--accent]"> // [!code --]
+      <td><img src="{{ item.photo }}" height="3.3"/></td> // [!code --]
+      <td>★ {{ item.name }}</td> // [!code --]
+      <td>{{ item.note }}</td> // [!code --]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code --]
+    </tr> // [!code --]
+    {{:else}} // [!code --]
+    <tr> // [!code --]
+      <td><img src="{{ item.photo }}" height="3.3"/></td> // [!code --]
+      <td>{{ item.name }}</td> // [!code --]
+      <td>{{ item.note }}</td> // [!code --]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code --]
+    </tr> // [!code --]
+    {{/if}} // [!code --]
+    <tr class="{{ item.recommend ? 'font-bold bg-[--accent]' : '' }}"> // [!code ++]
+      <td><img src="{{ item.photo }}" height="3.3"/></td> // [!code ++]
+      <td>{{#if item.recommend}}★ {{/if}}{{ item.name }}</td> // [!code ++]
+      <td>{{ item.note }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code ++]
+    </tr> // [!code ++]
+    {{/each}}
+```
+
+おすすめのときは `class="font-bold bg-[--accent]"` に、それ以外のときは `class=""` になります。`''` は、空の文字、つまり「何も書かない」という意味です。★ は、最初の `{{#if}}` の書き方に戻しました。
+
+できるブックは、さっきと同じです。
+
+| 使うもの | 向いているとき |
+|---|---|
+| `{{#if}}` と `{{:else}}` | タグや文字を出したり、出さなかったりする |
+| `? :` | `class` などの中で、値を選ぶ |
+
+## 1行おきに色を付ける {#stripe}
 
 「売上」シートは列が7つもあるので、1行おきに薄い色を付けて、横に読みやすくします。
 
 何行目かを知るには、くり返しの始まりに `, i` を足します。`i` には、0、1、2、3 と番号が入ります。
 
-```xml
+```text
 {{#each menu as item, i}}
 ```
 
-その下の `<tr>` で、`i` を使って色を付けます。
+`%` は、割り算の余りです。`i % 2 == 1` は「2で割った余りが 1 なら」という意味なので、2行目と4行目で `true` になります。`? :` で、そのときだけ薄い色を付けます。
+
+薄い色の `--light` も、`<head>` に足しておきます。
 
 ```xml
-<tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }}">
-```
-
-`%` は、割り算の余りです。`i % 2 == 1` は「2で割った余りが 1 なら」という意味なので、2行目と4行目に色が付きます。
-
-薄い色の `--light` は、`<head>` の `--main` のすぐ下に足しておきます。
-
-```xml
-<var name="--light" value="#FBF3E4" />
-```
-
-「売上」シートは、次のようになります。
-
-```xml {11-12}
-  <sheet name="売上" class="tab-[--main]">
-    <head>
-      <column address="A" width="24"/>
-      <column address="B:G" width="12"/>
-    </head>
-    <cell address="A1" colspan="7" class="t-title">今週の売上</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
-      </tr>
-      {{#each menu as item, i}}
-      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }}">
-        <td>{{ item.name }}</td>
-        <td format='#,##0"円"'>{{ item.price }}</td>
-        <td format='#,##0"円"'>{{ item.cost }}</td>
-        <td class="text-center">{{ item.sold }}</td>
-        <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-1]</td>
-        <td type="formula-r1c1" format='#,##0"円"'>=RC[-3]*RC[-2]</td>
-        <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]-RC[-1]</td>
-      </tr>
-      {{/each}}
-      <tr class="t-total">
-        <td colspan="4" class="text-right">合計</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_sales">=SUM(R4C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"' name="total_materials">=SUM(R4C:R[-1]C)</td>
-        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
-      </tr>
-    </table>
-  </sheet>
+<head>
+  <var name="--main" value="#6F4E37" />
+  <var name="--light" value="#FBF3E4" /> // [!code ++]
+  <var name="--line" value="#D7BFA6" />
+<!-- … -->
+<sheet name="売上" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head">
+      <th>商品</th><th>値段</th><th>原価</th><th>売れた数</th><th>売上</th><th>材料費</th><th>もうけ</th>
+    </tr>
+    {{#each menu as item}} // [!code --]
+    <tr class="h-24"> // [!code --]
+    {{#each menu as item, i}} // [!code ++]
+    <tr class="h-24 {{ i % 2 == 1 ? 'bg-[--light]' : '' }}"> // [!code ++]
+      <td>{{ item.name }}</td>
 ```
 
 次は中級者編の最後です。`{{const}}` に書いてきた値を、[別のファイルに分けます](/guide/11-cafe-yaml)。

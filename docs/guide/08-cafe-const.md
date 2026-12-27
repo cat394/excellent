@@ -13,14 +13,16 @@ outline: 2
 `{{ }}` の中には、**excellent の式**を書けます。試しに、「メニュー」シートのカフェラテの値段を、次のように変えて、ブックを作ります。
 
 ```xml
-<td format='#,##0"円"'>{{ 450 + 50 }}</td>
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <tr class="t-head"><th>写真</th><th>商品</th><th>値段</th></tr>
+    <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr> // [!code --]
+    <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>{{ 450 + 50 }}</td></tr> // [!code ++]
+    <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr>
 ```
 
-セルには「500円」と出ます。excellent は、ブックを作るときにこの式を計算して、`{{ }}` を答えに置き換えます。上の行は、次のように書いたのと同じです。
-
-```xml
-<td format='#,##0"円"'>500</td>
-```
+セルには「500円」と出ます。excellent は、ブックを作るときにこの式を計算して、`{{ }}` を答えに置き換えます。`500` と書いたのと同じです。
 
 2章で使った `type="formula"` は、Excel の式です。計算するときが違います。
 
@@ -31,14 +33,17 @@ outline: 2
 
 Excel で値を変えたときに、答えも変わってほしい所は、Excel の式にします。
 
-試し終わったら、値段は `450` に戻しておきます。
+試し終わったら、`{{ 450 + 50 }}` は `450` に戻しておきます。
 
 ## 店名を1か所で決める {#step1}
 
 excellent の式では、値に付けた名前も使えます。店名は今、「メニュー」と「シフト」の2枚のシートに書いてあるので、`shop` という名前を付けましょう。`<book>` のすぐ下に、次の1行を足します。
 
 ```xml
-{{const shop = 'ねこのひるねカフェ'}}
+<!-- カフェ.xml -->
+<book>
+  {{const shop = 'ねこのひるねカフェ'}} // [!code ++]
+  <head>
 ```
 
 `{{const 名前 = 値}}` で、値に名前が付きます。文字は `'` で囲みます。
@@ -46,11 +51,21 @@ excellent の式では、値に付けた名前も使えます。店名は今、�
 この行は名前を決めるだけで、セルには何も出ません。使う所では、`{{ }}` の中に名前を書きます。2枚のシートの題名を、次のように直してください。
 
 ```xml
-<cell address="A1" colspan="3" class="t-title">{{ shop }}　メニュー</cell>
-```
-
-```xml
-<cell address="A1" colspan="8" class="t-title">{{ shop }}　シフト表</cell>
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+    <column address="C" width="12"/>
+  </head>
+  <cell address="A1" colspan="3" class="t-title">ねこのひるねカフェ　メニュー</cell> // [!code --]
+  <cell address="A1" colspan="3" class="t-title">{{ shop }}　メニュー</cell> // [!code ++]
+  <table address="A3" class="t-table">
+<!-- … -->
+<sheet name="シフト" class="tab-[--main]">
+  <!-- … -->
+    </print>
+  </head>
+  <cell address="A1" colspan="8" class="t-title">ねこのひるねカフェ　シフト表</cell> // [!code --]
+  <cell address="A1" colspan="8" class="t-title">{{ shop }}　シフト表</cell> // [!code ++]
+  <table address="A3" class="t-table">
 ```
 
 ブックを作ると、`{{ shop }}` の所に店名が入ります。
@@ -64,14 +79,44 @@ excellent の式では、値に付けた名前も使えます。店名は今、�
 値段も、「メニュー」と「売上」の両方に書いてあります。`shop` のすぐ下に、2行足します。数は、`'` で囲みません。
 
 ```xml
-{{const latte_price = 450}}
-{{const cocoa_price = 480}}
+<book>
+  {{const shop = 'ねこのひるねカフェ'}}
+  {{const latte_price = 450}} // [!code ++]
+  {{const cocoa_price = 480}} // [!code ++]
+  <head>
 ```
 
 2枚のシートで、カフェラテの `450` を `{{ latte_price }}` に、ホットココアの `480` を `{{ cocoa_price }}` に変えます。
 
 ```xml
-<td format='#,##0"円"'>{{ latte_price }}</td>
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  <cell address="A1" colspan="3" class="t-title">{{ shop }}　メニュー</cell>
+  <table address="A3" class="t-table">
+    <tr class="t-head"><th>写真</th><th>商品</th><th>値段</th></tr>
+    <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>450</td></tr> // [!code --]
+    <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>480</td></tr> // [!code --]
+    <tr><td><img src="images/latte.jpg" height="3.3"/></td><td>カフェラテ</td><td format='#,##0"円"'>{{ latte_price }}</td></tr> // [!code ++]
+    <tr><td><img src="images/cocoa.jpg" height="3.3"/></td><td>ホットココア</td><td format='#,##0"円"'>{{ cocoa_price }}</td></tr> // [!code ++]
+  </table>
+</sheet>
+<sheet name="売上" class="tab-[--main]">
+  <!-- … -->
+  <table address="A3" class="t-table">
+    <!-- … -->
+    </tr>
+    <tr class="h-24">
+      <td>カフェラテ</td>
+      <td format='#,##0"円"'>450</td> // [!code --]
+      <td format='#,##0"円"'>{{ latte_price }}</td> // [!code ++]
+      <td format='#,##0"円"'>120</td>
+    <!-- … -->
+    </tr>
+    <tr class="h-24">
+      <td>ホットココア</td>
+      <td format='#,##0"円"'>480</td> // [!code --]
+      <td format='#,##0"円"'>{{ cocoa_price }}</td> // [!code ++]
+      <td format='#,##0"円"'>140</td>
 ```
 
 これで、値上げをするときは1か所を直すだけです。メニューも、売上も、利益も変わります。
@@ -83,13 +128,31 @@ excellent の式では、値に付けた名前も使えます。店名は今、�
 条件の式にある `=WEEKDAY(R3C)=4` の `4` は、水曜のことでした。同じ式が3か所にあるので、これにも名前を付けます。`shop` のすぐ下に足してください。
 
 ```xml
-{{const closed = 4}}
+<book>
+  {{const shop = 'ねこのひるねカフェ'}}
+  {{const closed = 4}} // [!code ++]
+  {{const latte_price = 450}}
 ```
 
 3か所の `4` を、`{{ closed }}` に変えます。`{{ }}` は、このように属性の中にも書けます。
 
 ```xml
-<highlight formula-r1c1="=WEEKDAY(R3C)={{ closed }}" class="text-[#595959] bg-[#D9D9D9]" />
+<head>
+  <!-- … -->
+  </rule>
+  <condition name="closed">
+    <highlight formula-r1c1="=WEEKDAY(R3C)=4" class="text-[#595959] bg-[#D9D9D9]" /> // [!code --]
+    <highlight formula-r1c1="=WEEKDAY(R3C)={{ closed }}" class="text-[#595959] bg-[#D9D9D9]" /> // [!code ++]
+  </condition>
+  <condition name="working">
+    <highlight formula-r1c1="=WEEKDAY(R3C)=4" class="text-[#595959] bg-[#D9D9D9]" /> // [!code --]
+    <highlight formula-r1c1="=WEEKDAY(R3C)={{ closed }}" class="text-[#595959] bg-[#D9D9D9]" /> // [!code ++]
+    <highlight min="1" class="bg-[--accent]" />
+  </condition>
+  <condition name="nobody">
+    <highlight formula-r1c1="=WEEKDAY(R3C)=4" class="text-[#595959] bg-[#D9D9D9]" /> // [!code --]
+    <highlight formula-r1c1="=WEEKDAY(R3C)={{ closed }}" class="text-[#595959] bg-[#D9D9D9]" /> // [!code ++]
+    <highlight match="0" class="text-[#9C0006] bg-[#FFC7CE]" />
 ```
 
 `closed` を `2` に変えると、灰色の列が月曜に移ります。

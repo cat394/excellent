@@ -42,17 +42,49 @@ outline: 2
 `カフェ.xml` では、最初の `<head>` のすぐ下で、部品を読み込みます。
 
 ```xml
-<import name="cafe-title" src="components/cafe-title.xml" />
+{{const days = dates(start, end)}}
+<head>
+  <import name="cafe-title" src="components/cafe-title.xml" /> // [!code ++]
+  <var name="--main" value="{{ theme.main }}" />
 ```
 
-これで、`<cafe-title>` というタグを使えるようになりました。5枚のシートの題名の `<cell>` を、それぞれ次の行に置き換えます。上から、メニュー、売上、シフト、利益、買い出しです。
+これで、`<cafe-title>` というタグを使えるようになりました。5枚のシートの題名の `<cell>` を消して、`<cafe-title>` に変えます。
 
 ```xml
-<cafe-title text="{{ shop }}　メニュー" columns="4" />
-<cafe-title text="今週の売上" columns="7" />
-<cafe-title text="{{ shop }}　シフト表" columns="8" />
-<cafe-title text="今週の利益" columns="2" />
-<cafe-title text="買い出しリスト" columns="3" />
+<sheet name="メニュー" class="tab-[--main]">
+  <!-- … -->
+  </head>
+  <cell address="A1" colspan="4" class="t-title">{{ shop }}　メニュー</cell> // [!code --]
+  <cafe-title text="{{ shop }}　メニュー" columns="4" /> // [!code ++]
+  <table address="A3" class="t-table">
+<!-- … -->
+<sheet name="売上" class="tab-[--main]">
+  <!-- … -->
+  </head>
+  <cell address="A1" colspan="7" class="t-title">今週の売上</cell> // [!code --]
+  <cafe-title text="今週の売上" columns="7" /> // [!code ++]
+  <table address="A3" class="t-table">
+<!-- … -->
+<sheet name="シフト" class="tab-[--main]">
+  <!-- … -->
+  </head>
+  <cell address="A1" colspan="8" class="t-title">{{ shop }}　シフト表</cell> // [!code --]
+  <cafe-title text="{{ shop }}　シフト表" columns="8" /> // [!code ++]
+  <table address="A3" class="t-table">
+<!-- … -->
+<sheet name="利益" class="tab-[--main]">
+  <!-- … -->
+  </head>
+  <cell address="A1" colspan="2" class="t-title">今週の利益</cell> // [!code --]
+  <cafe-title text="今週の利益" columns="2" /> // [!code ++]
+  <table address="A3" class="t-table">
+<!-- … -->
+<sheet name="買い出し" class="tab-[--main]">
+  <!-- … -->
+  </head>
+  <cell address="A1" colspan="3" class="t-title">買い出しリスト</cell> // [!code --]
+  <cafe-title text="買い出しリスト" columns="3" /> // [!code ++]
+  <table address="A3" class="t-table">
 ```
 
 作ってみると、前と同じ題名が出ます。
@@ -60,7 +92,15 @@ outline: 2
 部品に足したものは、使っている所の全部に出ます。`cafe-title.xml` の `<cell>` のすぐ下に、題名の下に付ける帯を足してみてください。
 
 ```xml
-<cell address="A2" colspan="{{ columns }}" class="bg-[--accent]"></cell>
+<!-- components/cafe-title.xml -->
+<component>
+  <head>
+    <param name="text" />
+    <param name="columns" type="number" />
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
+  <cell address="A2" colspan="{{ columns }}" class="bg-[--accent]"></cell> // [!code ++]
+</component>
 ```
 
 5枚の題名に、全部帯が付きました。帯は、付けたままでも、消してもかまいません。

@@ -26,7 +26,10 @@ shop: ねこのひるねカフェ
 `shop` は YAML に移ったので、`カフェ.xml` から次の1行を消します。
 
 ```xml
-{{const shop = 'ねこのひるねカフェ'}}
+<!-- カフェ.xml -->
+<book>
+  {{const shop = 'ねこのひるねカフェ'}} // [!code --]
+  {{const closed = 4}}
 ```
 
 「ブックを作る」を押して、**`ねこのひるねカフェ.yaml` のほうを選びます。** `ねこのひるねカフェ.xlsx` ができて、題名に店名が出ます。`{{ shop }}` と書いた所は、そのままで動きます。
@@ -52,114 +55,163 @@ menu:
 
 `-` が、1つの商品の始まりです。同じ商品の値は、書き始めを縦にそろえます。行の始めのすき間は、半角スペースで作ります。タブは使えません。
 
-`ねこのひるねカフェ.yaml` を、次のコードに置き換えます。
+`ねこのひるねカフェ.yaml` のいちばん下に、`menu` を足します。
 
-```yaml {4-29}
+```yaml
 # ねこのひるねカフェ.yaml
 template: カフェ.xml
 shop: ねこのひるねカフェ
-menu:
-  - name: カフェラテ
-    note: ミルクの泡に、葉っぱの模様を描いて
-    photo: images/latte.jpg
-    price: 450
-    cost: 120
-    sold: 80
-  - name: ホットココア
-    note: ふわふわのクリームをたっぷりのせて
-    photo: images/cocoa.jpg
-    price: 480
-    cost: 140
-    sold: 45
-  - name: いちごのパンケーキ
-    note: 焼きたてに、いちごとシロップをかけて
-    photo: images/pancake.jpg
-    price: 620
-    cost: 220
-    sold: 50
-    recommend: true
-  - name: たまごマフィン
-    note: 卵とハムをはさんだ、朝の人気もの
-    photo: images/muffin.jpg
-    price: 550
-    cost: 200
-    sold: 40
+menu: # [!code ++]
+  - name: カフェラテ # [!code ++]
+    note: ミルクの泡に、葉っぱの模様を描いて # [!code ++]
+    photo: images/latte.jpg # [!code ++]
+    price: 450 # [!code ++]
+    cost: 120 # [!code ++]
+    sold: 80 # [!code ++]
+  - name: ホットココア # [!code ++]
+    note: ふわふわのクリームをたっぷりのせて # [!code ++]
+    photo: images/cocoa.jpg # [!code ++]
+    price: 480 # [!code ++]
+    cost: 140 # [!code ++]
+    sold: 45 # [!code ++]
+  - name: いちごのパンケーキ # [!code ++]
+    note: 焼きたてに、いちごとシロップをかけて # [!code ++]
+    photo: images/pancake.jpg # [!code ++]
+    price: 620 # [!code ++]
+    cost: 220 # [!code ++]
+    sold: 50 # [!code ++]
+    recommend: true # [!code ++]
+  - name: たまごマフィン # [!code ++]
+    note: 卵とハムをはさんだ、朝の人気もの # [!code ++]
+    photo: images/muffin.jpg # [!code ++]
+    price: 550 # [!code ++]
+    cost: 200 # [!code ++]
+    sold: 40 # [!code ++]
 ```
 
 `カフェ.xml` からは、`{{const menu = [` から `]}}` までを消します。シートは、どこも直さなくて大丈夫です。
 
+```xml
+{{const days = [
+  <!-- … -->
+  '2027-02-07'
+]}}
+{{const menu = [ // [!code --]
+  {name: 'カフェラテ', note: 'ミルクの泡に、葉っぱの模様を描いて', photo: 'images/latte.jpg', price: 450, cost: 120, sold: 80}, // [!code --]
+  {name: 'ホットココア', note: 'ふわふわのクリームをたっぷりのせて', photo: 'images/cocoa.jpg', price: 480, cost: 140, sold: 45}, // [!code --]
+  {name: 'いちごのパンケーキ', note: '焼きたてに、いちごとシロップをかけて', photo: 'images/pancake.jpg', price: 620, cost: 220, sold: 50, recommend: true}, // [!code --]
+  {name: 'たまごマフィン', note: '卵とハムをはさんだ、朝の人気もの', photo: 'images/muffin.jpg', price: 550, cost: 200, sold: 40} // [!code --]
+]}} // [!code --]
+{{const staff = [
+```
+
 ## 残りの値を移す {#step3}
 
-定休日、日付、バイトも移します。YAML のいちばん下に、次のコードを足してください。
+定休日、日付、バイトも移します。YAML のいちばん下に足してください。
 
 ```yaml
-closed: 4
-days:
-  - 2027-02-01
-  - 2027-02-02
-  - 2027-02-03
-  - 2027-02-04
-  - 2027-02-05
-  - 2027-02-06
-  - 2027-02-07
-staff:
-  - name: ひなた
-    wage: 1100
-    hours:
-      - 4
-      - ""
-      - ""
-      - ""
-      - 4
-      - ""
-      - ""
-  - name: みなと
-    wage: 1150
-    hours:
-      - ""
-      - 6
-      - ""
-      - ""
-      - ""
-      - 8
-      - ""
-  - name: あおい
-    wage: 1200
-    hours:
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - 8
+    price: 550
+    cost: 200
+    sold: 40
+closed: 4 # [!code ++]
+days: # [!code ++]
+  - 2027-02-01 # [!code ++]
+  - 2027-02-02 # [!code ++]
+  - 2027-02-03 # [!code ++]
+  - 2027-02-04 # [!code ++]
+  - 2027-02-05 # [!code ++]
+  - 2027-02-06 # [!code ++]
+  - 2027-02-07 # [!code ++]
+staff: # [!code ++]
+  - name: ひなた # [!code ++]
+    wage: 1100 # [!code ++]
+    hours: # [!code ++]
+      - 4 # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - 4 # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+  - name: みなと # [!code ++]
+    wage: 1150 # [!code ++]
+    hours: # [!code ++]
+      - "" # [!code ++]
+      - 6 # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - 8 # [!code ++]
+      - "" # [!code ++]
+  - name: あおい # [!code ++]
+    wage: 1200 # [!code ++]
+    hours: # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - "" # [!code ++]
+      - 8 # [!code ++]
 ```
 
 `days` や `hours` のように値だけを並べるときは、`-` の後ろにそのまま値を書きます。`""` は、働かない日です。
 
-`カフェ.xml` から、`closed`、`days`、`staff` の `{{const}}` を消します。
+`カフェ.xml` から、`closed`、`days`、`staff` の `{{const}}` を消します。`<book>` のすぐ下が、`<head>` になります。
+
+```xml
+<!-- カフェ.xml -->
+<book>
+  {{const closed = 4}} // [!code --]
+  {{const days = [ // [!code --]
+    '2027-02-01', // [!code --]
+    '2027-02-02', // [!code --]
+    '2027-02-03', // [!code --]
+    '2027-02-04', // [!code --]
+    '2027-02-05', // [!code --]
+    '2027-02-06', // [!code --]
+    '2027-02-07' // [!code --]
+  ]}} // [!code --]
+  {{const staff = [ // [!code --]
+    {name: 'ひなた', wage: 1100, hours: [4, '', '', '', 4, '', '']}, // [!code --]
+    {name: 'みなと', wage: 1150, hours: ['', 6, '', '', '', 8, '']}, // [!code --]
+    {name: 'あおい', wage: 1200, hours: ['', '', '', '', '', '', 8]} // [!code --]
+  ]}} // [!code --]
+  <head>
+```
 
 ## 店の色を移す {#step4}
 
 色も YAML で決められるようにしましょう。`shop` のすぐ下に足します。`#` から後ろはメモとみなされるので、色は `"` で囲みます。
 
 ```yaml
-theme:
-  main: "#6F4E37"
-  light: "#FBF3E4"
-  line: "#D7BFA6"
-  total: "#EAD7BF"
-  accent: "#FAD4D8"
+template: カフェ.xml
+shop: ねこのひるねカフェ
+theme: # [!code ++]
+  main: "#6F4E37" # [!code ++]
+  light: "#FBF3E4" # [!code ++]
+  line: "#D7BFA6" # [!code ++]
+  total: "#EAD7BF" # [!code ++]
+  accent: "#FAD4D8" # [!code ++]
+menu:
 ```
 
 `カフェ.xml` の5つの `<var>` は、次のように変えます。`theme.main` は、「`theme` の中の `main`」です。
 
 ```xml
-<var name="--main" value="{{ theme.main }}" />
-<var name="--light" value="{{ theme.light }}" />
-<var name="--line" value="{{ theme.line }}" />
-<var name="--total" value="{{ theme.total }}" />
-<var name="--accent" value="{{ theme.accent }}" />
+<book>
+  <head>
+    <var name="--main" value="#6F4E37" /> // [!code --]
+    <var name="--light" value="#FBF3E4" /> // [!code --]
+    <var name="--line" value="#D7BFA6" /> // [!code --]
+    <var name="--total" value="#EAD7BF" /> // [!code --]
+    <var name="--accent" value="#FAD4D8" /> // [!code --]
+    <var name="--main" value="{{ theme.main }}" /> // [!code ++]
+    <var name="--light" value="{{ theme.light }}" /> // [!code ++]
+    <var name="--line" value="{{ theme.line }}" /> // [!code ++]
+    <var name="--total" value="{{ theme.total }}" /> // [!code ++]
+    <var name="--accent" value="{{ theme.accent }}" /> // [!code ++]
+    <class name="t-title" value="font-bold text-16 text-center align-middle h-45 text-[#FFFFFF] bg-[--main]" />
 ```
 
 これで、よく変わる値は、全部 YAML に移りました。
