@@ -14,6 +14,8 @@ export default defineConfig({
   base: '/excellent/',
   cleanUrls: true,
   markdown: {
+    // 文字と背景の明るさの差が大きい配色
+    theme: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
     // コードの行の最後に書いた `// [!code ++]` と `// [!code --]` を取り除き、足す行と消す行の色を付ける
     // （VitePress の同じ機能は印がコメントのときだけ働くので、コメントに `--` を書けない XML では使えない）
     codeTransformers: [

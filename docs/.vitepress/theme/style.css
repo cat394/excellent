@@ -1,0 +1,23 @@
+/* コードの、足す行（緑）と消す行（赤）の色 */
+:root {
+  --vp-code-line-diff-add-color: #d2f7da;
+  --vp-code-line-diff-add-symbol-color: #055d20;
+  --vp-code-line-diff-remove-color: #ffe3e0;
+  --vp-code-line-diff-remove-symbol-color: #a0111f;
+}
+
+.dark {
+  --vp-code-line-diff-add-color: #12361f;
+  --vp-code-line-diff-add-symbol-color: #72f088;
+  --vp-code-line-diff-remove-color: #4a1a1d;
+  --vp-code-line-diff-remove-symbol-color: #ffb1af;
+}
+
+/* VitePress は消す行の文字を薄くするので、元の濃さに戻す */
+.vp-doc [class*='language-'] code .diff.remove {
+  opacity: 1;
+}
+
+.vp-doc [class*='language-'] code .diff::before {
+  font-weight: bold;
+}
