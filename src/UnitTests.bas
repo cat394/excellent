@@ -192,6 +192,8 @@ Private Sub TestGroup()
     CheckRender "同じ値の項目を、出てきた順にまとめる", "{{#each group(tasks, 'owner') as g, i}}{{ i }}{{ g.key }}{{ g.items.length }}:{{#each g.items as t}}{{ t.name }}{{/each}},{{/each}}", tasks, "0佐藤2:AC,1鈴木1:B,"
     CheckRender "同じリストを、別のキーでもまとめる", "{{#each group(tasks, 'phase') as g}}{{ g.key }}:{{#each g.items as t}}{{ t.name }}{{/each}},{{/each}}", tasks, "1:AB,2:C,"
     CheckRender "グループの中を、さらにまとめる", "{{#each group(tasks, 'owner') as g}}{{ g.key }}[{{#each group(g.items, 'phase') as p}}{{ p.key }}:{{ p.items.length }},{{/each}}]{{/each}}", tasks, "佐藤[1:1,2:1,]鈴木[1:1,]"
+    CheckRender "同じリストを、くり返しの中で何度もまとめる", "{{#each tasks as t}}{{ group(tasks, 'owner').length }}{{#each group(tasks, 'owner') as g}}{{ g.key }}{{ g.items.length }}{{/each}},{{/each}}", tasks, "2佐藤2鈴木1,2佐藤2鈴木1,2佐藤2鈴木1,"
+    CheckRender "キーの値が同じでも、別のリストは別にまとめる", "{{const a = [{n: 'A', s: 1}]}}{{const b = [{n: 'B', s: 1}]}}{{#each group(a, 's') as g}}{{#each g.items as x}}{{ x.n }}{{/each}}{{/each}}{{#each group(b, 's') as g}}{{#each g.items as x}}{{ x.n }}{{/each}}{{/each}}", "", "AB"
     CheckRender "const で名前を付けて使う", "{{const g = group(tasks, ""owner"")}}{{ g.length }}{{#each g as x}}{{ x.key }}{{/each}}", tasks, "2佐藤鈴木"
     CheckRender ".length でグループの数を出す", "{{ group(tasks, 'owner').length }}{{ group(tasks, 'owner').length + tasks.length }}", tasks, "25"
     CheckRender "まとまりの中のキー", "{{#each group(tasks, 'owner.name') as g}}{{ g.key }}{{ g.items.length }}{{/each}}", "tasks:" & vbLf & "  - id: 1" & vbLf & "    owner:" & vbLf & "      name: 佐藤" & vbLf & "  - id: 2" & vbLf & "    owner:" & vbLf & "      name: 佐藤", "佐藤2"

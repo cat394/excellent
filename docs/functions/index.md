@@ -24,5 +24,5 @@
 | `.length` を付けて、[式](/template/expression)の中 | `{{ dates(start, end).length }}` |
 
 - コンポーネントには、`{{const}}` で名前を付けてから渡します。
-- `{{#each}}` の中で `group` を使うときは、[注意](/functions/group#reuse)があります。
+- `{{#each}}` の中で何度使っても、同じリストは作り直しません。
 - YAML に同じ名前のキーがあっても、ぶつかりません。すぐ後ろに `(` があるものだけを、関数として読みます。

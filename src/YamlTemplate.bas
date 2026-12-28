@@ -87,6 +87,9 @@ Private m_componentFiles As Object
 Private m_componentTags As Object
 ' dates(…) で作った日付のリスト（「開始日 終了日」 → リスト）。{{#each}}の中などで何度も使うときに、作り直さないため
 Private m_dateLists As Object
+' group(…) で作ったグループのリスト（「元のリストのメモリ上の場所 キー」 → Array(元のリスト, グループのリスト)）。何度も使うときに、作り直さないため
+' 元のリストも入れておくのは、使い終わった場所が別のリストに使われて、取り違えるのを防ぐため
+Private m_groupLists As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
 Private m_componentOutputs As Collection
@@ -363,6 +366,7 @@ Private Sub ResetState()
     Set m_componentFiles = NewDictionary()
     Set m_componentTags = NewDictionary()
     Set m_dateLists = NewDictionary()
+    Set m_groupLists = NewDictionary()
     Set m_componentOutputs = Nothing
     m_fileScope = Empty
     m_slotText = ""
@@ -1964,6 +1968,8 @@ Private Function GroupItems(expression As String, data As Object, scope As Objec
     Dim value As Variant
     Dim groups As Object
     Dim group As Object
+    Dim source As Collection
+    Dim cacheKey As String
 
     Set GroupItems = New Collection
     parts = Split(Mid(expression, 7, Len(expression) - 7), ",")
@@ -1974,6 +1980,14 @@ Private Function GroupItems(expression As String, data As Object, scope As Objec
     EvaluateExpression Trim(parts(0)), data, scope, list
     If TypeName(list) <> "Collection" Then
         Common.LogProblem "リストではないため、" & expression & "は空にしました。", ""
+        Exit Function
+    End If
+
+    ' 同じリストを同じキーでまとめたことがあれば、そのときの結果をそのまま返す（リストの中身は、途中で変わらない）
+    Set source = list
+    cacheKey = ObjPtr(source) & " " & key
+    If m_groupLists.Exists(cacheKey) Then
+        Set GroupItems = m_groupLists(cacheKey)(1)
         Exit Function
     End If
 
@@ -1991,6 +2005,7 @@ Private Function GroupItems(expression As String, data As Object, scope As Objec
         End If
         groups(value)("items").Add item
     Next
+    m_groupLists.Add cacheKey, Array(source, GroupItems)
 End Function
 
 Private Function IsPlainName(expression As String) As Boolean
