@@ -71,6 +71,9 @@ Private m_borders As Object
 Private m_cellImages As Collection
 Private m_images As Collection
 
+' 今のシートの、まだ置いていないグラフ: Array(セル, <chart>)。画像と同じく、行の高さと列の幅が決まってから置く
+Private m_charts As Collection
+
 ' このマクロで作ったブック: 保存先（小文字） → ブック。Excelを閉じると忘れる
 Private m_madeBooks As Object
 
@@ -163,13 +166,14 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         Set m_pageBreaks = CreateObject("Scripting.Dictionary")
         Set m_cellImages = New Collection
         Set m_images = New Collection
+        Set m_charts = New Collection
 
-        ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像を処理する
+        ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像とグラフを処理する
         For Each node In sheetNode.selectNodes("head/*")
             ProcessNode sheet, node, "column row freeze print"
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head)]")
-            ProcessNode sheet, node, "cell table img"
+            ProcessNode sheet, node, "cell table img chart"
         Next
         ApplyCells
         ApplyConditions sheet
@@ -177,6 +181,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         ApplySizes sheet
         ApplyPageBreaks sheet
         InsertImages imageFolder
+        InsertCharts
     Next
 
     On Error GoTo 0
@@ -386,6 +391,8 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             WriteTable sheet, node
         Case "img"
             m_images.Add Array(ReadBlockAddress(sheet, node, 1), node)
+        Case "chart"
+            m_charts.Add Array(ReadBlockAddress(sheet, node, 1), node)
     End Select
     Exit Sub
 
@@ -401,7 +408,7 @@ Private Function ReadCellAddress(sheet As Worksheet, node As Object) As Range
     End If
 End Function
 
-' <cell>と<table>と<img>のaddressのセルを返す
+' <cell>と<table>と<img>と<chart>のaddressのセルを返す
 ' A+2 は、columnCount列の中で一番下にある、先に書いた<cell>か<table>の2つ下の行にする。何もなければ2行目
 Private Function ReadBlockAddress(sheet As Worksheet, node As Object, columnCount As Long) As Range
     Dim text As String
@@ -2242,3 +2249,54 @@ Private Function InsertImage(ByVal target As Range, ByVal node As Object, imageF
 Failed:
     Common.LogProblem Err.Description, node.xml
 End Function
+
+' 覚えておいたグラフを置く。画像で行の高さが広がるので、画像の後に置く
+Private Sub InsertCharts()
+    Dim entry As Variant
+
+    For Each entry In m_charts
+        InsertChart entry(0), entry(1)
+    Next
+End Sub
+
+' グラフをセルの左上に合わせて置く。<columnplot>のdataは、1行目を系列の名前、1列目を横軸の名前として読む
+' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
+Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
+    Dim plotNode As Object
+    Dim source As Range
+    Dim rowCount As Long
+    Dim columnIndex As Long
+    Dim newChart As Chart
+
+    On Error GoTo Failed
+
+    Set plotNode = node.selectSingleNode("columnplot")
+    If plotNode Is Nothing Then Err.Raise ERROR_INVALID_INPUT, , "<chart>の中に<columnplot>がありません。"
+    Set source = target.Worksheet.Range(ReadAttribute(plotNode, "data"))
+    rowCount = source.Rows.Count - 1
+    If rowCount < 1 Or source.Columns.Count < 2 Then
+        Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & plotNode.getAttribute("data")
+    End If
+
+    ' -1 は、Excelの初めの見た目。選んでいるセルの表が自動で入ることがあるので、先に空にする
+    Set newChart = target.Worksheet.Shapes.AddChart2(-1, xlColumnClustered, target.Left, target.Top).Chart
+    Do While newChart.SeriesCollection.Count > 0
+        newChart.SeriesCollection(1).Delete
+    Loop
+
+    For columnIndex = 2 To source.Columns.Count
+        With newChart.SeriesCollection.NewSeries
+            .Name = "=" & source.Cells(1, columnIndex).Address(External:=True)
+            .Values = source.Cells(2, columnIndex).Resize(rowCount)
+            .XValues = source.Cells(2, 1).Resize(rowCount)
+        End With
+    Next
+
+    newChart.HasTitle = False
+    newChart.HasLegend = True
+    newChart.Legend.Position = xlLegendPositionBottom
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+End Sub

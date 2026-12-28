@@ -17,6 +17,7 @@
     <import name="filter-sheet" src="sheets/filter-sheet.xml" />
     <import name="image-sheet" src="sheets/image-sheet.xml" />
     <import name="dates-sheet" src="sheets/dates-sheet.xml" />
+    <import name="chart-sheet" src="sheets/chart-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -62,4 +63,5 @@
   <filter-sheet />
   <image-sheet />
   <dates-sheet />
+  <chart-sheet />
 </book>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book.xml の「グラフ」のシート -->
+<component>
+  <sheet name="16.グラフ">
+    <head>
+      <column address="A" width="44"/>
+      <column address="B" width="34"/>
+      <column address="C" width="20"/>
+      <column address="D" width="44"/>
+      <column address="E" width="12"/>
+    </head>
+
+    <cell address="A1" colspan="4" class="font-bold text-12">16. グラフ</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">&lt;chart&gt; と &lt;columnplot&gt; を確かめる。グラフにする表は10行目から、グラフは15行目から</cell>
+    <cell address="A4" class="t-head">書き方</cell>
+    <cell address="B4" class="t-head">確かめること</cell>
+    <cell address="C4" class="t-head">結果</cell>
+    <cell address="D4" class="t-head">期待する結果</cell>
+    <cell address="A5" type="text" class="code">&lt;chart address="A15"&gt;&lt;columnplot data="A10:C13"/&gt;&lt;/chart&gt;</cell>
+    <cell address="B5" type="text" class="cell">16-1　1行目が系列の名前、1列目が横軸の名前になる</cell>
+    <cell address="C5" type="text" class="cell">A15 のグラフ</cell>
+    <cell address="D5" type="text" class="cell">左上が A15。横軸が 1月・2月・3月、月ごとに「売上」と「経費」の棒が2本。凡例は下、題名はない</cell>
+    <cell address="A6" type="text" class="code">（16-1 と同じ）</cell>
+    <cell address="B6" type="text" class="cell">16-2　表の数値を直すと、グラフも変わる</cell>
+    <cell address="C6" type="text" class="cell">B11 を 300 に直す</cell>
+    <cell address="D6" type="text" class="cell">1月の「売上」の棒が、一番高くなる</cell>
+    <cell address="A7" type="text" class="code">&lt;chart address="D15"&gt;&lt;columnplot data="D10:E13"/&gt;&lt;/chart&gt;</cell>
+    <cell address="B7" type="text" class="cell">16-3　1列目が数値でも、横軸の名前になる</cell>
+    <cell address="C7" type="text" class="cell">D15 のグラフ</cell>
+    <cell address="D7" type="text" class="cell">横軸が 2024・2025・2026 で、棒は「件数」の1種類だけ。2000 くらいの高い棒はない</cell>
+
+    <table address="A10" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td type="text">1月</td><td>120</td><td>80</td></tr>
+      <tr><td type="text">2月</td><td>150</td><td>90</td></tr>
+      <tr><td type="text">3月</td><td>180</td><td>100</td></tr>
+    </table>
+    <table address="D10" class="border">
+      <tr class="t-head"><th>年</th><th>件数</th></tr>
+      <tr><td>2024</td><td>12</td></tr>
+      <tr><td>2025</td><td>18</td></tr>
+      <tr><td>2026</td><td>25</td></tr>
+    </table>
+
+    <chart address="A15"><columnplot data="A10:C13"/></chart>
+    <chart address="D15"><columnplot data="D10:E13"/></chart>
+  </sheet>
+</component>
