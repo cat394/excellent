@@ -2276,6 +2276,8 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
             chartKind = xlColumnClustered
         Case "line"
             chartKind = xlLine
+        Case "pie"
+            chartKind = xlPie
         Case Else
             Err.Raise ERROR_INVALID_INPUT, , "対応していないtypeです: " & node.getAttribute("type")
     End Select

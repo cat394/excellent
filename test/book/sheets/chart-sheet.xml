@@ -11,49 +11,53 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">16. グラフ</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">&lt;chart&gt; を確かめる。縦棒は11行目から、折れ線は31行目から</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">&lt;chart&gt; を確かめる。縦棒は21行目から、折れ線は41行目から、円は66行目から</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
     <cell address="D4" class="t-head">期待する結果</cell>
-    <cell address="A5" type="text" class="code">&lt;chart address="A16" data="A11:C14"/&gt;</cell>
+    <cell address="A5" type="text" class="code">&lt;chart address="A26" data="A21:C24"/&gt;</cell>
     <cell address="B5" type="text" class="cell">16-1　1行目が系列の名前、1列目が横軸の名前になる</cell>
-    <cell address="C5" type="text" class="cell">A16 のグラフ</cell>
-    <cell address="D5" type="text" class="cell">左上が A16。横軸が 1月・2月・3月、月ごとに「売上」と「経費」の棒が2本。凡例は下、題名はない</cell>
+    <cell address="C5" type="text" class="cell">A26 のグラフ</cell>
+    <cell address="D5" type="text" class="cell">左上が A26。横軸が 1月・2月・3月、月ごとに「売上」と「経費」の棒が2本。凡例は下、題名はない</cell>
     <cell address="A6" type="text" class="code">（16-1 と同じ）</cell>
     <cell address="B6" type="text" class="cell">16-2　表の数値を直すと、グラフも変わる</cell>
-    <cell address="C6" type="text" class="cell">B12 を 300 に直す</cell>
+    <cell address="C6" type="text" class="cell">B22 を 300 に直す</cell>
     <cell address="D6" type="text" class="cell">1月の「売上」の棒が、一番高くなる</cell>
-    <cell address="A7" type="text" class="code">&lt;chart address="D16" data="D11:E14"/&gt;</cell>
+    <cell address="A7" type="text" class="code">&lt;chart address="D26" data="D21:E24"/&gt;</cell>
     <cell address="B7" type="text" class="cell">16-3　1列目が数値でも、横軸の名前になる</cell>
-    <cell address="C7" type="text" class="cell">D16 のグラフ</cell>
+    <cell address="C7" type="text" class="cell">D26 のグラフ</cell>
     <cell address="D7" type="text" class="cell">横軸が 2024・2025・2026 で、棒は「件数」の1種類だけ。2000 くらいの高い棒はない</cell>
-    <cell address="A8" type="text" class="code">&lt;chart address="A39" type="line" data="A31:B37"/&gt;</cell>
+    <cell address="A8" type="text" class="code">&lt;chart address="A49" type="line" data="A41:B47"/&gt;</cell>
     <cell address="B8" type="text" class="cell">16-4　type="line" で折れ線になる。1列目は時刻</cell>
-    <cell address="C8" type="text" class="cell">A39 のグラフ</cell>
+    <cell address="C8" type="text" class="cell">A49 のグラフ</cell>
     <cell address="D8" type="text" class="cell">横軸が 6:00 から 21:00 まで、3時間ごとに左から右へ並び、気温の線が 15:00 で一番高い。線が縦に1本だけにならない。題名はない</cell>
-    <cell address="A9" type="text" class="code">&lt;chart address="D39" type="line" data="A31:B37" title="12月28日の東京の気温（℃）"/&gt;</cell>
+    <cell address="A9" type="text" class="code">&lt;chart address="D49" type="line" data="A41:B47" title="12月28日の東京の気温（℃）"/&gt;</cell>
     <cell address="B9" type="text" class="cell">16-5　title で題名を付ける</cell>
-    <cell address="C9" type="text" class="cell">D39 のグラフ</cell>
+    <cell address="C9" type="text" class="cell">D49 のグラフ</cell>
     <cell address="D9" type="text" class="cell">グラフの上に「12月28日の東京の気温（℃）」と出る。ほかは 16-4 と同じ</cell>
+    <cell address="A10" type="text" class="code">&lt;chart address="A72" type="pie" data="A66:B70" title="12月の支出"/&gt;</cell>
+    <cell address="B10" type="text" class="cell">16-6　type="pie" で円グラフになる。1列目が扇の名前、2列目が大きさになる</cell>
+    <cell address="C10" type="text" class="cell">A72 のグラフ</cell>
+    <cell address="D10" type="text" class="cell">食費（60）が円の半分で、家賃・光熱費・その他が続く。扇ごとに色が違い、凡例に4つの名前が出る。題名は「12月の支出」</cell>
 
-    <table address="A11" class="border">
+    <table address="A21" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
       <tr><td type="text">1月</td><td>120</td><td>80</td></tr>
       <tr><td type="text">2月</td><td>150</td><td>90</td></tr>
       <tr><td type="text">3月</td><td>180</td><td>100</td></tr>
     </table>
-    <table address="D11" class="border">
+    <table address="D21" class="border">
       <tr class="t-head"><th>年</th><th>件数</th></tr>
       <tr><td>2024</td><td>12</td></tr>
       <tr><td>2025</td><td>18</td></tr>
       <tr><td>2026</td><td>25</td></tr>
     </table>
 
-    <chart address="A16" data="A11:C14"/>
-    <chart address="D16" data="D11:E14"/>
+    <chart address="A26" data="A21:C24"/>
+    <chart address="D26" data="D21:E24"/>
 
-    <table address="A31" class="border">
+    <table address="A41" class="border">
       <tr class="t-head"><th>時刻</th><th>気温</th></tr>
       <tr><td>6:00</td><td>3</td></tr>
       <tr><td>9:00</td><td>7</td></tr>
@@ -62,7 +66,16 @@
       <tr><td>18:00</td><td>9</td></tr>
       <tr><td>21:00</td><td>6</td></tr>
     </table>
-    <chart address="A39" type="line" data="A31:B37"/>
-    <chart address="D39" type="line" data="A31:B37" title="12月28日の東京の気温（℃）"/>
+    <chart address="A49" type="line" data="A41:B47"/>
+    <chart address="D49" type="line" data="A41:B47" title="12月28日の東京の気温（℃）"/>
+
+    <table address="A66" class="border">
+      <tr class="t-head"><th>費目</th><th>千円</th></tr>
+      <tr><td>食費</td><td>60</td></tr>
+      <tr><td>家賃</td><td>30</td></tr>
+      <tr><td>光熱費</td><td>18</td></tr>
+      <tr><td>その他</td><td>12</td></tr>
+    </table>
+    <chart address="A72" type="pie" data="A66:B70" title="12月の支出"/>
   </sheet>
 </component>
