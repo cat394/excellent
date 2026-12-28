@@ -42,10 +42,10 @@
     <cell address="B9" type="text" class="cell">5　type="pie" で円グラフになる。1列目が扇の名前、2列目が大きさになる</cell>
     <cell address="C9" type="text" class="cell">81行目から</cell>
     <cell address="D9" type="text" class="cell">食費（60）が円の半分で、家賃・光熱費・その他が続く。扇ごとに色が違い、凡例に4つの名前が出る。題名は「12月の支出」</cell>
-    <cell address="A10" type="text" class="code">&lt;chart address="E102" type="bar" data="A102:B105"/&gt;</cell>
+    <cell address="A10" type="text" class="code">&lt;chart address="E102" type="bar" data="A102:B108"/&gt;</cell>
     <cell address="B10" type="text" class="cell">6　type="bar" で横棒になる。1列目が縦軸の名前になる</cell>
     <cell address="C10" type="text" class="cell">101行目から</cell>
-    <cell address="D10" type="text" class="cell">横に伸びる棒が3本で、「見積書の作成」が一番長い。並びは Excel の初めのままで、表と上下が逆になる（一番下が「見積書の作成」）</cell>
+    <cell address="D10" type="text" class="cell">図書館の本の冊数を、ジャンルごとに比べる。横に伸びる棒が6本で、「文学」が一番長い。並びは Excel の初めのままで、表と上下が逆になる（一番下が「文学」）</cell>
   </sheet>
 
   <sheet name="グラフの結果">
@@ -103,11 +103,14 @@
 
     <cell address="A101" type="text" class="font-bold">6</cell>
     <table address="A102" class="border">
-      <tr class="t-head"><th>作業</th><th>件数</th></tr>
-      <tr><td>見積書の作成</td><td>24</td></tr>
-      <tr><td>問い合わせの返信</td><td>17</td></tr>
-      <tr><td>サーバーの更新</td><td>9</td></tr>
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td>文学</td><td>4200</td></tr>
+      <tr><td>児童書</td><td>3400</td></tr>
+      <tr><td>社会科学</td><td>2600</td></tr>
+      <tr><td>歴史・地理</td><td>1800</td></tr>
+      <tr><td>自然科学</td><td>1500</td></tr>
+      <tr><td>芸術・スポーツ</td><td>1100</td></tr>
     </table>
-    <chart address="E102" type="bar" data="A102:B105"/>
+    <chart address="E102" type="bar" data="A102:B108"/>
   </sheet>
 </book>
