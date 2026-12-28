@@ -17,7 +17,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
    3. VBE を閉じて、`excellent.xlsm` を上書き保存します。
 5. ボタンを押して、XML か YAML のファイルを選びます。すぐに試せる例は [`examples`](examples) にあります。
 
-**初めて使うときは、[はじめてのブック](https://cat394.github.io/excellent/guide/01-first-book)へ進んでください。** カフェのオーナーになって、写真入りのメニューから、売上やシフトのブックまでを作ります。18の章で、少しずつ書き方を覚えます。
+**初めて使うときは、[初級のガイド](https://cat394.github.io/excellent/guide/beginner/01-open)へ進んでください。** 絵の入った献立の表を、9つの短い章で作ります。その先に、買い物帖を作る[中級](https://cat394.github.io/excellent/guide/intermediate/01-open)と、一週間の献立帖を作る[上級](https://cat394.github.io/excellent/guide/advanced/01-open)があります。
 
 | ボタン（マクロ） | すること |
 |---|---|
@@ -73,7 +73,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 | ページ | 内容 |
 |---|---|
-| [はじめてのブック](https://cat394.github.io/excellent/guide/01-first-book) ・ [困ったとき](https://cat394.github.io/excellent/guide/troubleshooting) | カフェのオーナーになって作る入門、ログの見方と直し方 |
+| [初級](https://cat394.github.io/excellent/guide/beginner/01-open) ・ [中級](https://cat394.github.io/excellent/guide/intermediate/01-open) ・ [上級](https://cat394.github.io/excellent/guide/advanced/01-open) ・ [困ったとき](https://cat394.github.io/excellent/guide/troubleshooting) | 献立の表や買い物帖を作りながら覚えるガイド、ログの見方と直し方 |
 | [セルと表](https://cat394.github.io/excellent/xml/cells) | シート、セル、表、画像 |
 | [クラス](https://cat394.github.io/excellent/xml/class) | 文字、背景、罫線、高さと幅、クラスの別名と変数 |
 | [入力規則](https://cat394.github.io/excellent/xml/rule) ・ [条件付き書式](https://cat394.github.io/excellent/xml/condition) ・ [セルの名前](https://cat394.github.io/excellent/xml/name) ・ [印刷の設定](https://cat394.github.io/excellent/xml/print) | |

@@ -1,0 +1,8 @@
+<!-- components/page-title.xml -->
+<component>
+  <head>
+    <param name="text" />
+    <param name="columns" type="number" />
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
+</component>

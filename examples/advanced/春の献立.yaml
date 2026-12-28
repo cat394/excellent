@@ -1,0 +1,52 @@
+# 春の献立.yaml
+template: 献立帖.xml
+title: 春の献立
+start: 2027-04-05
+end: 2027-04-11
+plan:
+  - date: 2027-04-05
+    dish: 焼き鮭
+  - date: 2027-04-06
+    dish: 菜の花のおひたし
+  - date: 2027-04-07
+    dish: だし巻き卵
+  - date: 2027-04-09
+    dish: 菜の花のおひたし
+  - date: 2027-04-10
+    dish: 焼き鮭
+dishes:
+  - name: ごはん
+    picture: images/gohan.png
+    minutes: 60
+    steps:
+      - 米を洗い、30分ほど水につける
+      - 沸くまで強火、沸いたら弱火で10分炊く
+      - 火を止めて、10分蒸らす
+  - name: 豆腐の味噌汁
+    picture: images/misoshiru.png
+    minutes: 15
+    steps:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
+  - name: 焼き鮭
+    picture: images/yakizake.png
+    minutes: 20
+    steps:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
+  - name: 菜の花のおひたし
+    picture: images/nanohana.png
+    minutes: 10
+    steps:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
+  - name: だし巻き卵
+    picture: images/dashimaki.png
+    minutes: 15
+    steps:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る

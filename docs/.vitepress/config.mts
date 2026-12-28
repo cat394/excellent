@@ -16,15 +16,15 @@ export default defineConfig({
   markdown: {
     // コードに色を付けない
     theme: 'none',
-    // コードの行の最後に書いた `// [!code ++]` と `// [!code --]` を取り除き、足す行と消す行の色を付ける
-    // （VitePress の同じ機能は印がコメントのときだけ働くので、コメントに `--` を書けない XML では使えない）
+    // コードの行の最後に書いた `// [!code ++]` と `// [!code --]`（YAML では `#`）を取り除き、足す行と消す行の色を付ける
+    // （VitePress の同じ機能は、色分けでコメントと分かった印だけに働くので、色を付けないコードでは使えない）
     codeTransformers: [
       {
-        name: 'xml-diff',
+        name: 'line-diff',
         preprocess(code) {
-          const marks = code.split('\n').map((line) => line.match(/ \/\/ \[!code (\+\+|--)\]$/)?.[1])
+          const marks = code.split('\n').map((line) => line.match(/ (?:\/\/|#) \[!code (\+\+|--)\]$/)?.[1])
           Object.assign(this.meta, { marks })
-          return code.replace(/ \/\/ \[!code (\+\+|--)\]$/gm, '')
+          return code.replace(/ (?:\/\/|#) \[!code (\+\+|--)\]$/gm, '')
         },
         line(node, line) {
           const mark = (this.meta as { marks?: string[] }).marks?.[line - 1]
@@ -53,15 +53,49 @@ export default defineConfig({
         ]
       },
       {
-        text: '献立帖（試し書き）',
+        text: '初級：料理の表',
         items: [
-          { text: '1. 献立帖を開く', link: '/guide/kondate/01-first-book' },
-          { text: '2. 料理を書く', link: '/guide/kondate/02-dish' },
-          { text: '3. 絵と色を付ける', link: '/guide/kondate/03-picture' }
+          { text: '1. できあがりを見る', link: '/guide/beginner/01-open' },
+          { text: '2. 題名を書く', link: '/guide/beginner/02-title' },
+          { text: '3. 表を作る', link: '/guide/beginner/03-table' },
+          { text: '4. 列の幅を決める', link: '/guide/beginner/04-width' },
+          { text: '5. 絵を入れる', link: '/guide/beginner/05-picture' },
+          { text: '6. 合計の時間を計算する', link: '/guide/beginner/06-total' },
+          { text: '7. 題名と見出しに色を付ける', link: '/guide/beginner/07-color' },
+          { text: '8. 線を引いて整える', link: '/guide/beginner/08-line' },
+          { text: '9. 印刷する', link: '/guide/beginner/09-print' }
         ]
       },
       {
-        text: 'はじめてのブック',
+        text: '中級：買い物帖',
+        items: [
+          { text: '1. できあがりを見る', link: '/guide/intermediate/01-open' },
+          { text: '2. もとになる表を用意する', link: '/guide/intermediate/02-base' },
+          { text: '3. 値を YAML に分ける', link: '/guide/intermediate/03-yaml' },
+          { text: '4. 買う物をくり返す', link: '/guide/intermediate/04-each' },
+          { text: '5. 1行ずつ金額を計算する', link: '/guide/intermediate/05-formula' },
+          { text: '6. 合計を出す', link: '/guide/intermediate/06-total' },
+          { text: '7. 旬の物だけに印を付ける', link: '/guide/intermediate/07-if' },
+          { text: '8. 買った物に線を引く', link: '/guide/intermediate/08-done' },
+          { text: '9. 来週の買い物帖を作る', link: '/guide/intermediate/09-next' }
+        ]
+      },
+      {
+        text: '上級：一週間の献立帖',
+        items: [
+          { text: '1. できあがりを見る', link: '/guide/advanced/01-open' },
+          { text: '2. もとになるブックを用意する', link: '/guide/advanced/02-base' },
+          { text: '3. 色と見た目に名前を付ける', link: '/guide/advanced/03-style' },
+          { text: '4. 一週間の日付を並べる', link: '/guide/advanced/04-dates' },
+          { text: '5. 日ごとのおかずを入れる', link: '/guide/advanced/05-plan' },
+          { text: '6. 題名を部品にする', link: '/guide/advanced/06-title' },
+          { text: '7. シートの形を部品にする', link: '/guide/advanced/07-page' },
+          { text: '8. 1品ずつの作り方を作る', link: '/guide/advanced/08-recipe' },
+          { text: '9. 渡す値を決めておく', link: '/guide/advanced/09-param' }
+        ]
+      },
+      {
+        text: 'カフェ（前の版）',
         items: [
           { text: '1. カフェを開く', link: '/guide/01-first-book' },
           { text: '2. メニューを書く', link: '/guide/02-cafe-menu' },

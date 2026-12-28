@@ -3,7 +3,6 @@
   <head>
     <import name="page" src="page.xml" />
     <param name="name" />
-    <param name="minutes" type="number" />
     <param name="steps" type="list" />
   </head>
   <page name="{{ name }}" title="{{ name }}" columns="2">
@@ -12,9 +11,12 @@
       <column address="B" width="56"/>
     </head>
     <table address="A3" class="t-table">
-      <tr class="t-head"><th>順番</th><th>作り方（{{ minutes }}分）</th></tr>
+      <tr class="t-head"><th>順番</th><th>作り方</th></tr>
       {{#each steps as step, i}}
-      <tr class="h-24"><td class="text-center">{{ i + 1 }}</td><td>{{ step }}</td></tr>
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
       {{/each}}
     </table>
   </page>
