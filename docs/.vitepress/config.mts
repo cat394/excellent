@@ -120,7 +120,10 @@ export default defineConfig({
           text: 'テンプレート',
           items: [
             { text: 'テンプレートとYAML', link: '/template/' },
-            { text: '式と名前', link: '/template/expression' },
+            { text: 'くり返す（each）', link: '/template/each' },
+            { text: '切り替える（if）', link: '/template/if' },
+            { text: '名前を付ける（const）', link: '/template/const' },
+            { text: '式', link: '/template/expression' },
             { text: 'YAML の書き方', link: '/template/yaml' },
             { text: '値の宣言', link: '/template/param' },
             { text: 'コンポーネント', link: '/components' }

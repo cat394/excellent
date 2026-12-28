@@ -77,8 +77,8 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 | [セルと表](https://cat394.github.io/excellent/xml/cells) | シート、セル、表、画像 |
 | [クラス](https://cat394.github.io/excellent/xml/class) | 文字、背景、罫線、高さと幅、クラスの別名と変数 |
 | [入力規則](https://cat394.github.io/excellent/xml/rule) ・ [条件付き書式](https://cat394.github.io/excellent/xml/condition) ・ [セルの名前](https://cat394.github.io/excellent/xml/name) ・ [印刷の設定](https://cat394.github.io/excellent/xml/print) | |
-| [テンプレートとYAML](https://cat394.github.io/excellent/template/) ・ [YAML の書き方](https://cat394.github.io/excellent/template/yaml) ・ [値の宣言](https://cat394.github.io/excellent/template/param) | `{{ 名前 }}`、`{{#each}}`、`{{#if}}`、YAML の決まりと、書き間違いの見つけ方 |
-| [式と名前](https://cat394.github.io/excellent/template/expression) ・ [関数](https://cat394.github.io/excellent/functions/) | 計算と比較、`{{const}}`、日付のリスト（`dates`）、グループ分け（`group`） |
+| [テンプレートとYAML](https://cat394.github.io/excellent/template/) ・ [YAML の書き方](https://cat394.github.io/excellent/template/yaml) ・ [値の宣言](https://cat394.github.io/excellent/template/param) | `{{ 名前 }}`、YAML の決まりと、書き間違いの見つけ方 |
+| [each](https://cat394.github.io/excellent/template/each) ・ [if](https://cat394.github.io/excellent/template/if) ・ [const](https://cat394.github.io/excellent/template/const) ・ [式](https://cat394.github.io/excellent/template/expression) ・ [関数](https://cat394.github.io/excellent/functions/) | くり返し、切り替え、名前付け、計算と比較、日付のリスト（`dates`）、グループ分け（`group`） |
 | [Excel の式](https://cat394.github.io/excellent/xml/formula) | `type="formula"`、くり返す行に入れる R1C1 形式 |
 | [コンポーネント](https://cat394.github.io/excellent/components) | import、slot |
 | [注意点](https://cat394.github.io/excellent/caveats) ・ [開発](https://cat394.github.io/excellent/development) ・ [謝辞](https://cat394.github.io/excellent/acknowledgements) | |
