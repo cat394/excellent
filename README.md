@@ -31,15 +31,28 @@ XML から、Excel のブックを作る VBA マクロです。
 表は `<table>` で書きます。`address` は、表の左上のセルです。
 
 ```xml
-<table address="A3" class="border">
-  <tr class="font-bold bg-[#E2EEDA]"><th>品名</th><th>金額</th></tr>
+<table address="A3">
+  <tr><th>品名</th><th>金額</th></tr>
   <tr><td>りんご</td><td>150</td></tr>
   <tr><td>みかん</td><td>80</td></tr>
-  <tr><td>合計</td><td type="formula">=SUM(B4:B5)</td></tr>
 </table>
 ```
 
-A3 から B6 に、罫線の付いた表ができます。見た目は `class` で付け、`type="formula"` のセルには Excel の式が入ります。
+A3 から B5 に、見出しと2行の表が入ります。
+
+### スタイル
+
+見た目は、Tailwind CSS のように `class` で付けます。
+
+```xml
+<table address="A3" class="border">
+  <tr class="font-bold text-center bg-[#E2EEDA]"><th>品名</th><th>金額</th></tr>
+  <tr><td>りんご</td><td>150</td></tr>
+  <tr><td>みかん</td><td class="text-[#C00000]">80</td></tr>
+</table>
+```
+
+表の全部のセルに罫線が付きます。見出しは、薄い緑の背景に、中央揃えの太字です。みかんの金額だけ、赤い文字になります。
 
 ### 値を埋め込む
 
@@ -61,7 +74,7 @@ items:
 <book>
   <sheet name="見積書">
     <cell address="A1">{{ customer }} 御中</cell>
-    <table address="A3" class="border">
+    <table address="A3">
       {{#each items as item}}
       <tr>
         <td>{{ item.name }}</td>
