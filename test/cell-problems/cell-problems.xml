@@ -25,8 +25,7 @@
     <img address="E1" src="../book/images/logo.png" width="3cm" />
     <img address="E1" src="../book/images/logo.png" height="高い" />
     <chart address="H1" />
-    <chart address="H1"><columnplot /></chart>
-    <chart address="H1"><columnplot data="A1" /></chart>
+    <chart address="H1" data="A1" />
   </sheet>
   <sheet name="大きさ">
     <cell address="A1" class="h-500">高すぎる</cell>

@@ -2259,10 +2259,9 @@ Private Sub InsertCharts()
     Next
 End Sub
 
-' グラフをセルの左上に合わせて置く。<columnplot>のdataは、1行目を系列の名前、1列目を横軸の名前として読む
+' グラフをセルの左上に合わせて置く。dataは、1行目を系列の名前、1列目を横軸の名前として読む
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
-    Dim plotNode As Object
     Dim source As Range
     Dim rowCount As Long
     Dim columnIndex As Long
@@ -2270,12 +2269,10 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
 
     On Error GoTo Failed
 
-    Set plotNode = node.selectSingleNode("columnplot")
-    If plotNode Is Nothing Then Err.Raise ERROR_INVALID_INPUT, , "<chart>の中に<columnplot>がありません。"
-    Set source = target.Worksheet.Range(ReadAttribute(plotNode, "data"))
+    Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
     rowCount = source.Rows.Count - 1
     If rowCount < 1 Or source.Columns.Count < 2 Then
-        Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & plotNode.getAttribute("data")
+        Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
 
     ' -1 は、Excelの初めの見た目。選んでいるセルの表が自動で入ることがあるので、先に空にする

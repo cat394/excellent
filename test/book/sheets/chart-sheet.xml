@@ -11,12 +11,12 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">16. グラフ</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">&lt;chart&gt; と &lt;columnplot&gt; を確かめる。グラフにする表は10行目から、グラフは15行目から</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">&lt;chart&gt; を確かめる。グラフにする表は10行目から、グラフは15行目から</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
     <cell address="D4" class="t-head">期待する結果</cell>
-    <cell address="A5" type="text" class="code">&lt;chart address="A15"&gt;&lt;columnplot data="A10:C13"/&gt;&lt;/chart&gt;</cell>
+    <cell address="A5" type="text" class="code">&lt;chart address="A15" data="A10:C13"/&gt;</cell>
     <cell address="B5" type="text" class="cell">16-1　1行目が系列の名前、1列目が横軸の名前になる</cell>
     <cell address="C5" type="text" class="cell">A15 のグラフ</cell>
     <cell address="D5" type="text" class="cell">左上が A15。横軸が 1月・2月・3月、月ごとに「売上」と「経費」の棒が2本。凡例は下、題名はない</cell>
@@ -24,7 +24,7 @@
     <cell address="B6" type="text" class="cell">16-2　表の数値を直すと、グラフも変わる</cell>
     <cell address="C6" type="text" class="cell">B11 を 300 に直す</cell>
     <cell address="D6" type="text" class="cell">1月の「売上」の棒が、一番高くなる</cell>
-    <cell address="A7" type="text" class="code">&lt;chart address="D15"&gt;&lt;columnplot data="D10:E13"/&gt;&lt;/chart&gt;</cell>
+    <cell address="A7" type="text" class="code">&lt;chart address="D15" data="D10:E13"/&gt;</cell>
     <cell address="B7" type="text" class="cell">16-3　1列目が数値でも、横軸の名前になる</cell>
     <cell address="C7" type="text" class="cell">D15 のグラフ</cell>
     <cell address="D7" type="text" class="cell">横軸が 2024・2025・2026 で、棒は「件数」の1種類だけ。2000 くらいの高い棒はない</cell>
@@ -42,7 +42,7 @@
       <tr><td>2026</td><td>25</td></tr>
     </table>
 
-    <chart address="A15"><columnplot data="A10:C13"/></chart>
-    <chart address="D15"><columnplot data="D10:E13"/></chart>
+    <chart address="A15" data="A10:C13"/>
+    <chart address="D15" data="D10:E13"/>
   </sheet>
 </component>
