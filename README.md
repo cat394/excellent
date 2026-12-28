@@ -45,7 +45,7 @@ Windows の Excel で動きます。Mac の Excel と、ブラウザーの Excel
 
 ### 表
 
-表は `<table>` で書きます。`address` は、表の左上のセルです。
+表は、`<sheet>` の中に `<table>` で書きます。`address` は、表の左上のセルです。
 
 ```xml
 <table address="A3">
