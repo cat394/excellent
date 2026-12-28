@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントが省略した値を足しても、渡した元のデータは変わらないことを確かめる。値は immutable-data.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="first-cell" src="components/first-cell.xml" />
+    <import name="second-cell" src="components/second-cell.xml" />
+    <param name="tasks" type="list" />
+  </head>
+
+  <sheet name="データ">
+    <!-- 渡す前と後で、グループが同じ -->
+    <cell address="A1">{{#each group(tasks, 'owner') as g}}[{{ g.key }}]{{/each}}</cell>
+    <first-cell address="A2" tasks="{{ tasks }}" />
+    <!-- first-cell が足した owner と note は、second-cell には見えない -->
+    <second-cell address="A3" tasks="{{ tasks }}" />
+    <cell address="A4">{{#each group(tasks, 'owner') as g}}[{{ g.key }}]{{/each}}</cell>
+    <!-- {{const}} のリストも変わらない -->
+    {{const plan = [{name: '準備'}]}}<first-cell address="A5" tasks="{{ plan }}" />
+    <second-cell address="A6" tasks="{{ plan }}" />
+  </sheet>
+</book>
