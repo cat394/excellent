@@ -40,11 +40,12 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [
-      { text: 'ガイド', link: '/guide/getting-started' },
+      { text: '使い方', link: '/guide/getting-started' },
+      { text: 'チュートリアル', link: '/guide/tutorial' },
       { text: '変更履歴', link: 'https://github.com/cat394/excellent/blob/main/CHANGELOG.md' },
       { text: 'ダウンロード', link: 'https://github.com/cat394/excellent/releases/latest' }
     ],
-    // 初級・中級・上級のページでは、そのガイドの章だけを出す
+    // 初級・中級・上級のページでは、そのコースの章だけを出す
     sidebar: {
       '/guide/beginner/': [
         {
@@ -99,15 +100,8 @@ export default defineConfig({
           text: 'はじめに',
           items: [
             { text: '使い方', link: '/guide/getting-started' },
+            { text: 'チュートリアル', link: '/guide/tutorial' },
             { text: '困ったとき', link: '/guide/troubleshooting' }
-          ]
-        },
-        {
-          text: 'ガイド',
-          items: [
-            { text: '初級：料理の表', link: '/guide/beginner/01-open' },
-            { text: '中級：買い物帖', link: '/guide/intermediate/01-open' },
-            { text: '上級：一週間の献立帖', link: '/guide/advanced/01-open' }
           ]
         },
         {

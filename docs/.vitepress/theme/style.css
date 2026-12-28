@@ -171,3 +171,30 @@ body {
 .vp-doc [class*='language-'] code .diff.remove {
   opacity: 1;
 }
+
+/* チュートリアルのコース一覧。枠のどこを押しても開く */
+.vp-doc .course {
+  display: block;
+  margin: 16px 0;
+  padding: 20px 24px;
+  border: 1px solid var(--vp-c-divider);
+  text-decoration: none;
+}
+
+.vp-doc .course:hover {
+  border-color: var(--vp-c-text-1);
+}
+
+.course span {
+  display: block;
+}
+
+.course-title {
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.course-learn {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+}
