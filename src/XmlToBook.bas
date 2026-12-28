@@ -2263,6 +2263,7 @@ End Sub
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim chartKind As Long
+    Dim titleText As String
     Dim source As Range
     Dim rowCount As Long
     Dim columnIndex As Long
@@ -2299,7 +2300,10 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         End With
     Next
 
-    newChart.HasTitle = False
+    ' 系列が1つだと、Excelが系列の名前を題名にするので、titleがなければ消す
+    titleText = node.getAttribute("title") & ""
+    newChart.HasTitle = (titleText <> "")
+    If titleText <> "" Then newChart.ChartTitle.Text = titleText
     newChart.HasLegend = True
     newChart.Legend.Position = xlLegendPositionBottom
     Exit Sub
