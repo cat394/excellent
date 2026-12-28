@@ -10,8 +10,15 @@
 ## 書ける所 {#place}
 
 ```xml
+<!-- start は 2027-01-01、end は 2027-01-03 -->
+
+<!-- 3回くり返す -->
 {{#each dates(start, end) as day}}…{{/each}}
+
+<!-- days は、3つの日付のリスト -->
 {{const days = dates(start, end)}}
+
+<!-- colspan="3" になる -->
 <cell address="A1" colspan="{{ dates(start, end).length }}">予定表</cell>
 ```
 

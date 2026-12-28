@@ -3,9 +3,20 @@
 開始日から終了日までの日付を、1日ずつ並べます。
 
 ```xml
+<!-- YAML の値
+start: 2027-01-01
+end: 2027-01-03
+-->
+
 {{#each dates(start, end) as day}}
 <tr><td type="date" format="m/d">{{ day }}</td></tr>
 {{/each}}
+
+<!-- 結果（1日が1行になる）
+1/1
+1/2
+1/3
+-->
 ```
 
 ## 引数 {#arguments}
@@ -41,6 +52,18 @@
 ```
 
 ```xml
+<!-- YAML の値
+start: 2027-02-01
+end: 2027-02-05
+tasks:
+  - name: 設計
+    start: 2027-02-01
+    end: 2027-02-03
+  - name: 実装
+    start: 2027-02-04
+    end: 2027-02-05
+-->
+
 <table address="A1">
   <tr>
     <th>作業</th><th>開始</th><th>終了</th>
@@ -55,6 +78,12 @@
   </tr>
   {{/each}}
 </table>
+
+<!-- 結果（■ は、色の付いたセル）
+作業  開始      終了      1  2  3  4  5
+設計  2027/2/1  2027/2/3  ■ ■ ■
+実装  2027/2/4  2027/2/5           ■ ■
+-->
 ```
 
 1行目の日付が、開始（B列）から終了（C列）の間なら塗ります。動く例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
