@@ -53,26 +53,6 @@
 
 リストでないものを渡すと、`[]` が返り、ログに残ります。
 
-## 何度も使うとき {#reuse}
-
-> [!WARNING] 注意
-> `group` は、書いた所を通るたびに、リストを全部まとめ直します。大きいリストを `{{#each}}` の中で使うと、遅くなります。`{{#each}}` の前に `{{const}}` で名前を付けておくと、1回で済みます。
-
-```xml
-<!-- 1回だけまとめる -->
-{{const groups = group(tasks, 'owner')}}
-{{#each tasks as task}}
-<tr><td>{{ task.name }}</td><td>{{ groups.length }}</td></tr>
-{{/each}}
-
-<!-- 作業の数だけ、まとめ直す -->
-{{#each tasks as task}}
-<tr><td>{{ task.name }}</td><td>{{ group(tasks, 'owner').length }}</td></tr>
-{{/each}}
-```
-
-`dates` は、同じ期間なら前に作ったリストを使うので、どこに書いてもかまいません。
-
 ## 決まり {#rule}
 
 - グループも項目も、リストに出てきた順に並びます。
