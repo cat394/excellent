@@ -121,10 +121,17 @@ export default defineConfig({
           items: [
             { text: 'テンプレートとYAML', link: '/template/' },
             { text: '式と名前', link: '/template/expression' },
-            { text: '日付とグループ', link: '/template/functions' },
             { text: 'YAML の書き方', link: '/template/yaml' },
             { text: '値の宣言', link: '/template/param' },
             { text: 'コンポーネント', link: '/components' }
+          ]
+        },
+        {
+          text: '関数',
+          items: [
+            { text: '関数の使い方', link: '/functions/' },
+            { text: '日付を並べる（dates）', link: '/functions/dates' },
+            { text: 'まとめる（group）', link: '/functions/group' }
           ]
         },
         {

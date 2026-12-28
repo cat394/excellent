@@ -200,7 +200,7 @@ items:
 | したいこと | ページ |
 |---|---|
 | 計算する、比べる、条件で見た目を変える | [式と名前](/template/expression) |
-| 日付を並べる、同じ値ごとにまとめる | [日付とグループ](/template/functions) |
+| 日付を並べる、同じ値ごとにまとめる | [関数](/functions/) |
 | 何行もある値や、`:` の入った値を書く | [YAML の書き方](/template/yaml) |
 | YAML の書き間違いを見つける | [値の宣言](/template/param) |
 | 数量を直したら金額も変わるようにする | [Excel の式](/xml/formula) |
