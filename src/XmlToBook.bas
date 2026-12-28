@@ -2274,6 +2274,8 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Select Case node.getAttribute("type") & ""
         Case "", "column"
             chartKind = xlColumnClustered
+        Case "bar"
+            chartKind = xlBarClustered
         Case "line"
             chartKind = xlLine
         Case "pie"
