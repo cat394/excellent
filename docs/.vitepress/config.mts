@@ -109,6 +109,7 @@ export default defineConfig({
           items: [
             { text: 'セルと表', link: '/xml/cells' },
             { text: 'クラス', link: '/xml/class' },
+            { text: 'Excel の式', link: '/xml/formula' },
             { text: '入力規則', link: '/xml/rule' },
             { text: '条件付き書式', link: '/xml/condition' },
             { text: 'セルの名前', link: '/xml/name' },
@@ -119,6 +120,9 @@ export default defineConfig({
           text: 'テンプレート',
           items: [
             { text: 'テンプレートとYAML', link: '/template/' },
+            { text: '式と名前', link: '/template/expression' },
+            { text: '日付とグループ', link: '/template/functions' },
+            { text: 'YAML の書き方', link: '/template/yaml' },
             { text: '値の宣言', link: '/template/param' },
             { text: 'コンポーネント', link: '/components' }
           ]

@@ -83,8 +83,8 @@ HTML と同じように、横に広げるときは `colspan`、縦に広げる�
 | `text` | 文字 | `<td type="text">0012</td>` |
 | `number` | 数値 | `<td type="number">1200</td>` |
 | `date` | 日付 | `<td type="date">2027-01-31</td>` |
-| `formula` | Excel の式 | `<td type="formula">=SUM(B4:B5)</td>` |
-| `formula-r1c1` | Excel の式。番地を「何行・何列離れているか」で書きます（[書き方](/template/#r1c1)） | `<td type="formula-r1c1">=RC[-2]*RC[-1]</td>` |
+| `formula` | [Excel の式](/xml/formula) | `<td type="formula">=SUM(B4:B5)</td>` |
+| `formula-r1c1` | Excel の式。番地を「何行・何列離れているか」で書きます（[書き方](/xml/formula#r1c1)） | `<td type="formula-r1c1">=RC[-2]*RC[-1]</td>` |
 
 - `text` は、`0012` の先頭の0や、`1-2` のような番号を残したいときに使います。
 - `number` と `date` は、数値や日付として読めないときに、ログで知らせます。
