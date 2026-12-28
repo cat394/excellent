@@ -1,0 +1,218 @@
+/* 白と黒だけで見せる。区切りは、線や背景の色ではなく余白で付ける */
+:root {
+  --vp-font-family-base: 'Noto Sans JP', sans-serif;
+  --vp-font-family-mono: Consolas, Menlo, 'BIZ UDGothic', monospace;
+
+  --vp-c-bg: #fff;
+  --vp-c-bg-alt: #fff;
+  --vp-c-bg-soft: #f7f7f6;
+  --vp-c-text-1: #1c1c1c;
+  --vp-c-text-2: #555;
+  --vp-c-text-3: #707070;
+  --vp-c-divider: #e4e4e2;
+  --vp-c-gutter: transparent;
+  --vp-c-brand-1: var(--vp-c-text-1);
+  --vp-c-brand-2: var(--vp-c-text-2);
+  --vp-c-brand-3: var(--vp-c-text-1);
+  --vp-c-brand-soft: #ededeb;
+
+  --vp-sidebar-bg-color: var(--vp-c-bg);
+  --vp-home-hero-name-color: var(--vp-c-text-1);
+  --vp-code-color: var(--vp-c-text-1);
+  --vp-code-bg: #f3f3f1;
+  --vp-code-block-bg: var(--vp-c-bg);
+  --vp-code-block-color: var(--vp-c-text-1);
+
+  /* 足す行は白緑（びゃくろく）に千歳緑、消す行は灰桜に蘇芳（すおう） */
+  --vp-code-line-diff-add-color: #e2eeda;
+  --vp-code-line-diff-add-symbol-color: #316745;
+  --vp-code-line-diff-remove-color: #f1e2e0;
+  --vp-code-line-diff-remove-symbol-color: #9e3d3f;
+}
+
+.dark {
+  --vp-c-bg: #191918;
+  --vp-c-bg-alt: #191918;
+  --vp-c-bg-soft: #232322;
+  --vp-c-text-1: #e6e5e1;
+  --vp-c-text-2: #b3b2ad;
+  --vp-c-text-3: #959490;
+  --vp-c-divider: #3a3a38;
+  --vp-c-brand-soft: #333331;
+  --vp-code-bg: #2a2a28;
+
+  --vp-code-line-diff-add-color: #27382c;
+  --vp-code-line-diff-add-symbol-color: #b4d3a4;
+  --vp-code-line-diff-remove-color: #43292a;
+  --vp-code-line-diff-remove-symbol-color: #e8c0bc;
+}
+
+/* 文字の太さ。見出しは大きいので、本文よりも細くする */
+body {
+  font-weight: 300;
+}
+
+.VPHero .name,
+.VPHero .text,
+.vp-doc h1,
+.vp-doc h2 {
+  font-weight: 200;
+}
+
+.VPHero .tagline,
+.vp-doc h3,
+.VPSidebarItem .text,
+.VPNavBarTitle .title,
+.VPNavBarMenuLink,
+.VPNavBarSearch .DocSearch-Button-Placeholder,
+.VPFeature .details,
+.VPDocAsideOutline .outline-link,
+.VPButton {
+  font-weight: 300 !important;
+}
+
+.VPSidebarItem.level-0 > .item > .text,
+.VPSidebarItem.level-1.is-active > .item .text,
+.VPDocAsideOutline .outline-link.active,
+.VPFeature .title,
+.vp-doc strong,
+.vp-doc th {
+  font-weight: 500 !important;
+}
+
+/* 上のメニューと左の目次 */
+.VPNavBar .divider-line,
+.VPNavBarSearch kbd,
+.VPNavBarSearch .DocSearch-Button-Keys,
+.VPSidebar .curtain,
+.outline-marker {
+  display: none !important;
+}
+
+.VPNavBar .title,
+.VPSidebar .group + .group,
+.VPDocAsideOutline .content {
+  border: 0 !important;
+}
+
+.VPNavBarSearch .DocSearch-Button {
+  background: none;
+}
+
+/* トップページ */
+.VPHero .name,
+.VPHero .text {
+  font-size: 34px !important;
+  line-height: 1.6 !important;
+}
+
+.VPHero .tagline {
+  font-size: 16px !important;
+  line-height: 2 !important;
+}
+
+.VPHero .VPButton {
+  padding: 0 !important;
+  margin-right: 24px;
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+  color: var(--vp-c-text-1) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.VPHero .VPButton:hover {
+  text-decoration-thickness: 2px;
+}
+
+.VPFeature {
+  border: 0 !important;
+  background: none !important;
+}
+
+.VPFeature .box {
+  padding: 0 24px 24px 0 !important;
+}
+
+/* 本文 */
+.vp-doc h2 {
+  border: 0;
+  padding-top: 8px;
+}
+
+.vp-doc a {
+  font-weight: inherit;
+  text-decoration-thickness: 1px;
+}
+
+.vp-doc th,
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  background: none;
+}
+
+/* コードは、メモ帳のように、細い枠の中に1色の文字で書く */
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 0;
+}
+
+.vp-doc [class*='language-'] > span.lang {
+  display: none;
+}
+
+.vp-doc :not(pre) > code {
+  border-radius: 2px;
+}
+
+/* VitePress は消す行の文字を薄くするので、元の濃さに戻す */
+.vp-doc [class*='language-'] code .diff.remove {
+  opacity: 1;
+}
+
+/* チュートリアルのコース一覧。枠のどこを押しても開く */
+.vp-doc .course {
+  display: block;
+  margin: 16px 0;
+  padding: 20px 24px;
+  border: 1px solid var(--vp-c-divider);
+  text-decoration: none;
+}
+
+.vp-doc .course:hover {
+  border-color: var(--vp-c-text-1);
+}
+
+.course span {
+  display: block;
+}
+
+.course-title {
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.course-learn {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+}
+
+/* 注意などの囲み。色は付けず、左の線で見分ける */
+.vp-doc .custom-block:not(.details) {
+  border: 0;
+  border-left: 2px solid var(--vp-c-text-1);
+  border-radius: 0;
+  background: none;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .custom-block:not(.details) code {
+  background: var(--vp-code-bg);
+  color: var(--vp-code-color);
+}
+
+.vp-doc .custom-block-title {
+  font-weight: 500;
+}

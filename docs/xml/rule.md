@@ -1,42 +1,47 @@
 # 入力規則（rule）
 
-`<book>` の `<head>` に、Excel の「データの入力規則」を `<rule>` で定義します。セルには `rule="名前"` で付けます。
+セルに入れてよい値を決めます。Excel の「データの入力規則」です。
 
 ```xml
-<book>
-  <head>
-    <rule name="status" type="list">
-      <option>未着手</option>
-      <option>対応中</option>
-      <option>完了</option>
-    </rule>
-    <rule name="percent" type="number" min="0" max="100" />
-    <rule name="due" type="date" min="2026-01-01" />
-  </head>
-  …
-  <td rule="status">未着手</td>
-  <td rule="percent" type="number">50</td>
+<head>
+  <rule name="status" type="list">
+    <option>未着手</option>
+    <option>完了</option>
+  </rule>
+  <rule name="percent" type="number" min="0" max="100" />
+</head>
 ```
 
-| type | 書き方 | 入れられる値 |
+```xml
+<td rule="status">未着手</td>
+<td rule="percent">50</td>
+```
+
+`<book>` の `<head>` に書くとブック全体で、`<component>` の `<head>` に書くと[その中だけ](/components/#scope)で使えます。`rule` は、`<cell>`、`<th>`、`<td>` に書けます。
+
+| `type` | 書くもの | 入れられる値 |
 |---|---|---|
-| `list` | 子に `<option>` を並べる | `<option>` のどれか。セルを選ぶと ▼ から選べます |
-| `number` | `min`、`max` | その間の数値。片方だけ書くと、`min` 以上か `max` 以下 |
-| `date` | `min`、`max`（`2026-01-01`） | その間の日付。片方だけ書くと、`min` 以降か `max` 以前 |
+| `list` | `<option>` | そのどれか。▼ から選べます |
+| `number` | `min`、`max` | その間の数値 |
+| `date` | `min`、`max`（`2026-01-01`） | その間の日付 |
 
-- 合わない値を入れたときにどうするかは、`alert` で決めます（Excel の「エラー メッセージ」）。書かなければ、Excel の初期設定と同じ `stop` です。
+- `min` と `max` は、片方だけでも書けます。
+- 空のセルは、いつでも許します。
+- `<option>` は、`{{#each}}` でくり返せます。
+- `<rule>` の書き方に誤りがあるときや、`<head>` にない名前を使ったときは、決まりを付けずにログに残します。
 
-  | alert | 合わない値を入れたとき |
-  |---|---|
-  | `stop`（書かないとき） | 入れられない（停止） |
-  | `warn` | 「続けますか？」と聞かれ、「はい」で入れられる（注意） |
-  | `info` | 知らせが出て、そのまま入れられる（情報） |
-  | `none` | 何も言われずに入れられる。リストは ▼ から選べる候補になるだけ |
+> [!NOTE] メモ
+> `<option>` に、カンマは使えません。全部つないで255文字までです。Excel には、選択肢をカンマでつないだ1つの文字で渡すためです。
 
-- 空のセルは、どの `alert` でも入れられます（Excel の「空白を無視する」がオン）。
-- `<option>` にはスペースを含められます。カンマは使えません（Excel の「元の値」と同じく、カンマでつないで渡すため）。つないだ長さは255文字までです。
-- YAML のリストから選ぶ項目を作れます（`{{#each statuses as s}}<option>{{ s }}</option>{{/each}}`）。
-- `rule` は `<cell>`、`<th>`、`<td>` に書きます。
-- コンポーネントの `<head>` にも書けます。そのコンポーネントの中だけで使え、`<book>` の同じ名前より優先されます（`<class>` と同じです）。`<option>` には、属性で渡した値を埋め込めます。
-- コンポーネントの `<rule>` は、`名前@番号` の名前にして `<book>` のすぐ後ろの `<head>` に足します。「XMLを作る」で保存したXMLでは、この名前になっています。
-- 書き方に誤りがある `<rule>` は使わずに、ログに残します。定義していない名前を使ったときも、ログに残します。
+## 合わない値を入れたとき（alert） {#alert}
+
+```xml
+<rule name="percent" type="number" min="0" max="100" alert="warn" />
+```
+
+| `alert` | どうなるか | Excel の「エラー メッセージ」 |
+|---|---|---|
+| `stop`（書かないとき） | 入れられない | 停止 |
+| `warn` | 「はい」を押すと入れられる | 注意 |
+| `info` | 知らせが出て、入れられる | 情報 |
+| `none` | 何も出ずに入れられる。`list` は、選べる候補になるだけ | 表示しない |

@@ -1,0 +1,12 @@
+# <param> を書いていないコンポーネントに値を渡せるかを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと no-param.rendered.xml ができるので、no-param.expected.xml と比べる
+# ログの最後は「終了 …（問題 0 件）」になる
+template: no-param.xml
+shop: カフェ
+staff:
+  name: ひなた
+  shifts:
+    - date: 2027-02-01
+      hours: 4
+    - date: 2027-02-05
+      hours: 4

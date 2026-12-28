@@ -1,58 +1,51 @@
 # 値の宣言（param）
 
-テンプレートの `<head>` に、YAMLに書く値を `<param>` で並べます。テンプレートを開けば、YAMLに何を書けばよいかが分かります。
+YAML に書く値を、テンプレートに並べておきます。書き忘れや書き間違いが、ログに残ります。
 
 ```xml
 <book>
   <head>
-    <param name="customer" />                <!-- YAMLに書く値 -->
-    <param name="note" value="" />           <!-- 省略すると空 -->
-    <param name="issued" type="date" />      <!-- 日付で書く -->
-    <param name="items" type="list">         <!-- リストと、項目のキー -->
+    <param name="customer" />
+    <param name="issued" type="date" />
+    <param name="note" value="" />
+    <param name="items" type="list">
       <param name="name" />
       <param name="price" type="number" />
-      <param name="qty" type="number" />
-    </param>
-    <param name="shop" type="object">        <!-- まとまりと、中のキー -->
-      <param name="name" />
-      <param name="tel" />
     </param>
   </head>
   …
 </book>
 ```
 
-```yaml
-template: 見積書.xml
-custmer: 株式会社A     # <param> にないキー → ログに残る（customer もないと残る）
-issued: 来週           # 日付でない → ログに残る
-items:
-  - name: 部品A
-    price: 千二百円    # 数値でない → ログに残る
-    qty: 3
-```
+`<book>` の `<head>` には YAML の値を、`<component>` の `<head>` には[コンポーネント](/components/#param)に渡す値を書きます。
 
-| 属性 | 説明 |
+| 属性 | 書くもの |
 |---|---|
-| `name`(必須) | YAMLのキー |
-| `type` | `string`（省略時）/ `number` / `date` / `boolean`（true・false）/ `list` / `object`（字下げした `キー: 値` のまとまり）/ `path`（ファイルの場所。[パスの基準](/components#paths)） |
-| `value` | 省略したときの値。書くとYAMLで省略できます。`list` はカンマ区切り（`value="品名, 単価, 数量"`、`value=""` は空のリスト）。`object` には `value=""` だけ使えます |
+| `name` | キー。省略できません |
+| `type` | 値の種類 |
+| `value` | 省略したときの値 |
 
-- `object` の中の `<param>` にも `value` を書けます。`value=""` のない `object` をまとまりごと省略すると、中の `value` でまとまりを作ります（`value` のないキーはログに残ります）。
-- 合わないものはログに残し、ブックは作ります。
-- `<param>` を1つも書かなければ、照らし合わせません。
+ログには、`「customer」がYAMLにありません。` や `「issued」は日付で書いてください: 来週` のように残ります。ブックは作ります。`<param>` を1つも書かなければ、何も調べません。
 
-## 省略できるようにする
+## 値の種類（type） {#type}
 
-`value=""` と書くと、省略してもログに残りません。省略した値は空になり、`{{#if}}` では「ない」とみなします。どの `type` でも同じです。
+| `type` | 書く値 |
+|---|---|
+| `string`（書かないとき） | 文字 |
+| `number` | 数値 |
+| `date` | 日付 |
+| `boolean` | `true` か `false` |
+| `list` | リスト。中に `<param>` を書くと、項目のキーも調べます |
+| `object` | まとまり。中に `<param>` を書くと、中のキーも調べます |
+| `path` | ファイルの場所（[パスの基準](/components/paths)） |
 
-```xml
-<param name="logo" type="path" value="" />
-<param name="contact" type="object" value="">    <!-- 書くときは、name と tel が要る -->
-  <param name="name" />
-  <param name="tel" />
-</param>
-…
-{{#if logo}}<img address="A1" src="{{ logo }}" />{{/if}}                  <!-- あるときだけ画像を出す -->
-{{#if contact}}<cell address="A5">担当: {{ contact.name }}</cell>{{/if}}
-```
+## 省略できるようにする（value） {#optional}
+
+| 書き方 | 省略したとき |
+|---|---|
+| `value="個"` | 「個」になる |
+| `value=""` | 空になる。`{{#if}}` では「ない」とみなします |
+| `type="list" value="品名, 単価"` | 2つの項目のリストになる |
+| `type="object" value=""` | 空になる |
+
+`object` に書けるのは、`value=""` だけです。`value` のない `object` を省略すると、中の `<param>` の `value` でまとまりを作ります。`value` のないキーは、ログに残ります。

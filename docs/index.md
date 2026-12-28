@@ -10,6 +10,9 @@ hero:
       text: 使い方
       link: /guide/getting-started
     - theme: alt
+      text: チュートリアル
+      link: /guide/tutorial
+    - theme: alt
       text: ダウンロード
       link: https://github.com/cat394/excellent/releases/latest
 

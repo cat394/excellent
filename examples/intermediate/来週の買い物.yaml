@@ -1,0 +1,14 @@
+# 来週の買い物.yaml
+template: 買い物帖.xml
+title: 来週の買い物
+items:
+  - name: 豆腐
+    price: 90
+    amount: 2
+  - name: 鶏肉（300g）
+    price: 380
+    amount: 2
+  - name: たけのこ
+    price: 450
+    amount: 1
+    season: true

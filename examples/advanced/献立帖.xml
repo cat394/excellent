@@ -1,0 +1,62 @@
+<!-- 献立帖.xml -->
+<book>
+  <head>
+    <import name="page" src="components/page.xml" />
+    <import name="recipe" src="components/recipe.xml" />
+    <param name="title" />
+    <param name="start" type="date" />
+    <param name="end" type="date" />
+    <param name="plan" type="list">
+      <param name="date" type="date" />
+      <param name="dish" />
+    </param>
+    <param name="dishes" type="list">
+      <param name="name" />
+      <param name="picture" />
+      <param name="minutes" type="number" />
+      <param name="steps" type="list" />
+    </param>
+    <var name="--ink" value="#316745" />
+    <var name="--main" value="#E2EEDA" />
+    <var name="--line" value="#CFCCC2" />
+    <class name="t-title" value="text-16 text-center align-middle h-45" />
+    <class name="t-table" value="align-middle border border-[--line]" />
+    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]" />
+  </head>
+  <page name="料理" title="{{ title }}" columns="3">
+    <head>
+      <column address="A:B" width="24"/>
+      <column address="C" width="12"/>
+    </head>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      {{#each dishes as dish}}
+      <tr>
+        <td><img src="{{ dish.picture }}" height="3.3"/></td>
+        <td>{{ dish.name }}</td>
+        <td class="text-center" format='0"分"'>{{ dish.minutes }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </page>
+  <page name="予定" title="一週間の予定" columns="2">
+    <head>
+      <column address="A" width="16"/>
+      <column address="B" width="30"/>
+    </head>
+    <table address="A3" class="t-table">
+      <tr class="t-head"><th>日付</th><th>おかず</th></tr>
+      {{#each dates(start, end) as day}}
+      <tr class="h-24 text-center">
+        <td type="date" format="m/d([$-411]aaa)">{{ day }}</td>
+        <td>{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </page>
+  {{#each dishes as dish}}
+  <recipe name="{{ dish.name }}" steps="{{ dish.steps }}" />
+  {{/each}}
+</book>

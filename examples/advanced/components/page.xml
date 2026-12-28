@@ -1,0 +1,13 @@
+<!-- components/page.xml -->
+<component>
+  <head>
+    <import name="page-title" src="page-title.xml" />
+    <param name="name" />
+    <param name="title" />
+    <param name="columns" type="number" />
+  </head>
+  <sheet name="{{ name }}">
+    <page-title text="{{ title }}" columns="{{ columns }}" />
+    <slot />
+  </sheet>
+</component>

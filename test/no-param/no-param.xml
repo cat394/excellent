@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <param> を書いていないコンポーネントにも、文字・式・まとまりを渡せるかを確かめる。値は no-param.yaml から埋め込む -->
+<book>
+  <head>
+    <import name="plain-cell" src="components/plain-cell.xml" />
+  </head>
+
+  <sheet name="paramなし">
+    <plain-cell address="A1" text="文字" person="{{ staff }}" />
+    <plain-cell address="A{{ staff.shifts.length }}" text="{{ shop }}　シフト" person="{{ staff }}" />
+  </sheet>
+</book>

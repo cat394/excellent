@@ -1,65 +1,79 @@
 # 条件付き書式（condition）
 
-セルの値によって、色や太さを変えます。`<book>` の `<head>` に、Excel の「条件付き書式」を `<condition>` で定義します。中に `<highlight>`（Excel の「セルの強調表示ルール」）を並べ、セルには `condition="名前"` で付けます。
+セルの値によって、見た目を変えます。Excel の「条件付き書式」です。
 
 ```xml
-<book>
-  <head>
-    <class name="safe" value="text-[#006100] bg-[#C6EFCE]" />
-    <class name="error" value="text-[#9C0006] bg-[#FFC7CE]" />
-    <condition name="result">
-      <highlight match="OK" class="safe" />
-      <highlight match="NG*" class="error" />            <!-- NG、NG（再試験）など -->
-    </condition>
-    <condition name="rate">
-      <highlight min="0.9" class="safe" />               <!-- 90% 以上 -->
-      <highlight min="0.5" max="0.9" class="bg-[#FFEB9C]" />
-      <highlight max="0.5" class="error" />              <!-- 50% 以下 -->
-    </condition>
-  </head>
-  …
-  <td rule="status" condition="result">OK</td>
-  <td type="number" format="0%" condition="rate">0.75</td>
+<head>
+  <condition name="result">
+    <highlight match="OK" class="bg-[#C6EFCE]" />
+    <highlight match="NG*" class="bg-[#FFC7CE] font-bold" />
+  </condition>
+</head>
 ```
 
-`{{#if}}` で付けた色は、ブックを作ったときに決まります。条件付き書式は、ブックで値を変えると色も変わります。
+```xml
+<td condition="result">OK</td>
+```
 
-`<highlight>` には、`match`、`min` と `max`、`formula-r1c1` のうち、1つを書きます。
+`<book>` の `<head>` に書くとブック全体で、`<component>` の `<head>` に書くと[その中だけ](/components/#scope)で使えます。`condition` は、`<cell>`、`<th>`、`<td>` に書けます。
 
-| 書き方 | 色が変わるとき | Excel の設定 |
-|---|---|---|
-| `match="OK"` | OK と等しい | セルの値 ＝ 次の値に等しい |
-| `match="*OK*"` | OK を含む | 特定の文字列 ＝ 次の値を含む |
-| `match="OK*"` | OK で始まる | 特定の文字列 ＝ 次の値で始まる |
-| `match="*OK"` | OK で終わる | 特定の文字列 ＝ 次の値で終わる |
-| `min="80"` | 80 以上 | セルの値 ＝ 次の値以上 |
-| `max="20"` | 20 以下 | セルの値 ＝ 次の値以下 |
-| `min="0" max="100"` | 0 から 100 の間（0 と 100 を含む） | セルの値 ＝ 次の値の間 |
-| `formula-r1c1="=TODAY()>RC"` | 式が TRUE になる | 数式を使用して、書式設定するセルを決定 |
+`{{#if}}` はブックを作るときに決まり、`<condition>` はできたブックで値を変えるたびに変わります。
 
-- `*` は、前と後ろだけに書けます（`A*B` は書けません）。
-- `formula-r1c1` の式は、セルの `type="formula-r1c1"` と同じ R1C1 形式で書き、そのまま Excel に渡します。`RC` は色を付けるセル自身、`RC4` は同じ行の4列目（D列）、`R4C` は4行目の同じ列です。同じ `condition` を付けたセルは、それぞれ自分のセルから見て式を計算します。
+## いつ変えるか {#when}
 
-  ```xml
-  <!-- 期限（D列）を過ぎて、状態（E列）が完了でない行を、行ごと赤くする。行の全部のセルに condition="overdue" を付ける -->
-  <condition name="overdue">
-    <highlight formula-r1c1='=AND(TODAY()>RC4,NOT(RC5="完了"))' class="error" />
-  </condition>
-  <!-- ガントチャート: 4行目の日付が、開始日（B列）から終了日（C列）の間なら塗る -->
-  <condition name="period">
-    <highlight formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
-  </condition>
-  ```
+`<highlight>` に、1つを書きます。
 
-- XML の属性には `<` を書けません。比べる向きを変えて `>` で書いてください（`RC4<TODAY()` は `TODAY()>RC4`、`RC5<>"完了"` は `NOT(RC5="完了")`）。式に `"` を書くときは、属性を `'` で囲むか、`&quot;` と書きます。
-- A1 形式（`=$D5<TODAY()`）は書けません。A1 形式の番地は、条件を付けた範囲の左上から見た番地になり、excellent がまとめた範囲の左上はテンプレートからは分からないためです。
-- Excel が受け付けない式（`=SUM(` など）は、条件を付けずに「Excelが受け付けない式です」とログに残します。
-- `match` に数だけを書くと、数として比べます（`match="100"` は、数値の 100 のセル）。`1,000` のように数以外の文字を含むときは、文字として比べます。
-- 大文字と小文字は区別しません（`match="OK"` は `ok` にも当たります。Excel の決まりです）。
-- `class` で使えるのは、Excel の条件付き書式で変えられるものだけです: `bg-[…]`、`text-[#…]`（文字の色）、`font-bold`、`italic`、`underline`、`line-through`、`font-normal`、`not-italic`、`no-underline`。`<class>` の別名と `[--名前]` の変数も使えます。
-- `<highlight>` は、書いた順に優先します（Excel の「ルールの管理」で上）。当てはまるものが2つ以上あると書式を重ね、ぶつかる所（背景色など）は上のものを使います。「条件を満たす場合は停止」はオフです。
-- 同じシートで同じ `condition` を付けたセルは、まとめて1つのルールにします。
-- `<highlight>` には、YAML の値を埋め込めます（`{{#each marks as m}}<highlight match="{{ m }}" class="safe" />{{/each}}`）。
-- `condition` は `<cell>`、`<th>`、`<td>` に書きます。`rule` と一緒に書けます。
-- コンポーネントの `<head>` にも書けます。決まりは `<rule>` と同じです（`名前@番号` の名前にして `<book>` の `<head>` に足します）。`<highlight>` の `class` には、そのコンポーネントの `<class>` と `<var>` を使えます。
-- 書き方に誤りがある `<highlight>` と、使えないクラスは使わずに、ログに残します。定義していない名前を使ったときも、ログに残します。
+| 書き方 | 変わるとき |
+|---|---|
+| `match="OK"` | OK と等しい |
+| `match="*OK*"` | OK を含む |
+| `match="OK*"` / `match="*OK"` | OK で始まる / OK で終わる |
+| `min="80"` / `max="20"` | 80 以上 / 20 以下 |
+| `min="0" max="100"` | 0 から 100 の間 |
+| `formula-r1c1="…"` | [式](#formula)が TRUE |
+
+- `*` は、前と後ろだけに書けます。大文字と小文字は区別しません。
+- `match="100"` は、数として比べます。`1,000` のように数でない文字があれば、文字として比べます。
+
+## 式で決める（formula-r1c1） {#formula}
+
+[R1C1 形式](/xml/formula#r1c1)の式を書きます。`RC` は自分のセル、`RC4` は同じ行の4列目（D列）です。
+
+```xml
+<!-- 期限（D列）を過ぎて、状態（E列）が「完了」でない -->
+<highlight formula-r1c1='=AND(TODAY()>RC4,NOT(RC5="完了"))' class="bg-[#FFC7CE]" />
+```
+
+行の全部のセルに付けると、行ごと色が変わります。
+
+| 書けないもの | 代わりの書き方 |
+|---|---|
+| `RC4<TODAY()` | `TODAY()>RC4` |
+| `RC5<>"完了"` | `NOT(RC5="完了")` |
+| `"` を含む式 | 属性を `'` で囲む |
+| `=$D5<TODAY()`（A1 形式） | R1C1 形式で書く |
+
+> [!NOTE] メモ
+> `<` を書けないのは、XML ではタグの始まりの印だからです。属性の中でも使えません。
+>
+> A1 形式を書けないのは、番地が「条件を付けた範囲の左上」から数えられるためです。左上がどこになるかは、テンプレートからは分かりません。
+
+予定表では、日付が作業の期間に入る所を塗れます。
+
+```xml
+<!-- 1行目の日付が、開始（B列）から終了（C列）の間 -->
+<highlight formula-r1c1="=AND(R1C>=RC2,RC3>=R1C)" class="bg-[#9BC2E6]" />
+```
+
+動く例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
+
+## 使えるクラス {#class}
+
+`bg-[…]`、`text-[#…]`、`font-bold`、`italic`、`underline`、`line-through`、`font-normal`、`not-italic`、`no-underline` と、[`<class>` と `<var>`](/xml/alias) の名前です。
+
+## 決まり {#rule}
+
+- 2つ以上に当てはまるときは、先に書いたほうを優先します。背景と太字のように、違うものなら両方が付きます。
+- `<highlight>` は、`{{#each}}` でくり返せます。
+- `<highlight>` の書き方に誤りがあるとき、使えないクラスや、`<head>` にない名前を使ったときは、それを使わずにログに残します。
+- Excel が受け付けない式も、使わずにログに残します。
