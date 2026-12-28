@@ -1,8 +1,8 @@
 # excellent
 
-HTML に似た XML から、Excel のブック（`.xlsx`）を作る VBA マクロです。値を YAML に分ければ、同じ形の帳票を何枚も作れます。Excel だけで動きます。
+XML から、Excel のブックを作る VBA マクロです。
 
-**使い方と書き方は、[ドキュメントのサイト](https://cat394.github.io/excellent/)にあります。**
+[ドキュメントのサイト](https://cat394.github.io/excellent/)
 
 - [使い方](https://cat394.github.io/excellent/guide/getting-started)：ダウンロードと準備
 - [チュートリアル](https://cat394.github.io/excellent/guide/tutorial)：作りながら覚える
@@ -13,7 +13,7 @@ HTML に似た XML から、Excel のブック（`.xlsx`）を作る VBA マク�
 
 ## 例
 
-この XML を選んで「ブックを作る」を押すと、
+以下の XML ファイルを作成し、マクロを実行するとします。
 
 ```xml
 <!-- 今日の献立.xml -->
@@ -57,5 +57,3 @@ HTML に似た XML から、Excel のブック（`.xlsx`）を作る VBA マク�
 このブックができます。
 
 <img src="docs/images/example.png" width="465" alt="「献立」シート。題名の下に、絵、料理、時間の表があり、合計は95分">
-
-ファイルは [`examples/beginner`](examples/beginner) にあります（印刷の設定も入っています）。ほかの例は [`examples`](examples) にあります。
