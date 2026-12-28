@@ -2,7 +2,12 @@
 
 セルに入れてよい値を決めます。Excel の「データの入力規則」と同じものです。
 
-決まりは、`<book>` のすぐ下の `<head>` に、`<rule>` で書きます。使うセルには、`rule="決まりの名前"` と書きます。
+決まりは、`<head>` の中に `<rule>` で書きます。書けるのは、次の2か所です。
+
+- `<book>` のすぐ下の `<head>`：ブック全体で使えます。
+- `<component>` のすぐ下の `<head>`：その[コンポーネント](/components)の中だけで使えます（[書き方](#component)）。
+
+使うセルには、`rule="決まりの名前"` と書きます。次は、`<book>` に書いた例です。
 
 ```xml
 <!-- 進み具合.xml -->
@@ -89,9 +94,25 @@ statuses:
 
 ## コンポーネントで使う {#component}
 
-`<rule>` は、[コンポーネント](/components)の `<head>` にも書けます。
+`<component>` のすぐ下の `<head>` に、同じように書きます。
 
-- 使えるのは、そのコンポーネントの中だけです。
+```xml
+<!-- components/task-row.xml -->
+<component>
+  <head>
+    <rule name="status" type="list">
+      <option>未着手</option>
+      <option>完了</option>
+    </rule>
+  </head>
+  <tr>
+    <td>{{ name }}</td>
+    <td rule="status">未着手</td>
+  </tr>
+</component>
+```
+
+- 決まりを使えるのは、このコンポーネントの中だけです。
 - `<book>` に同じ名前の決まりがあれば、コンポーネントのほうを使います。
 - `<option>` には、属性で渡した値を入れられます。
 
