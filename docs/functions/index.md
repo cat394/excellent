@@ -15,7 +15,7 @@
 <!-- 3回くり返す -->
 {{#each dates(start, end) as day}}…{{/each}}
 
-<!-- days は、3つの日付のリスト -->
+<!-- days = ['2027-01-01', '2027-01-02', '2027-01-03'] -->
 {{const days = dates(start, end)}}
 
 <!-- colspan="3" になる -->
