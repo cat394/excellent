@@ -2262,12 +2262,22 @@ End Sub
 ' グラフをセルの左上に合わせて置く。dataは、1行目を系列の名前、1列目を横軸の名前として読む
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
+    Dim chartKind As Long
     Dim source As Range
     Dim rowCount As Long
     Dim columnIndex As Long
     Dim newChart As Chart
 
     On Error GoTo Failed
+
+    Select Case node.getAttribute("type") & ""
+        Case "", "column"
+            chartKind = xlColumnClustered
+        Case "line"
+            chartKind = xlLine
+        Case Else
+            Err.Raise ERROR_INVALID_INPUT, , "対応していないtypeです: " & node.getAttribute("type")
+    End Select
 
     Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
     rowCount = source.Rows.Count - 1
@@ -2276,7 +2286,7 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     End If
 
     ' -1 は、Excelの初めの見た目。選んでいるセルの表が自動で入ることがあるので、先に空にする
-    Set newChart = target.Worksheet.Shapes.AddChart2(-1, xlColumnClustered, target.Left, target.Top).Chart
+    Set newChart = target.Worksheet.Shapes.AddChart2(-1, chartKind, target.Left, target.Top).Chart
     Do While newChart.SeriesCollection.Count > 0
         newChart.SeriesCollection(1).Delete
     Loop

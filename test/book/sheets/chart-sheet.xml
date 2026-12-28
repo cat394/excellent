@@ -11,7 +11,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">16. グラフ</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">&lt;chart&gt; を確かめる。グラフにする表は10行目から、グラフは15行目から</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">&lt;chart&gt; を確かめる。縦棒は10行目から、折れ線は30行目から</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
@@ -28,6 +28,10 @@
     <cell address="B7" type="text" class="cell">16-3　1列目が数値でも、横軸の名前になる</cell>
     <cell address="C7" type="text" class="cell">D15 のグラフ</cell>
     <cell address="D7" type="text" class="cell">横軸が 2024・2025・2026 で、棒は「件数」の1種類だけ。2000 くらいの高い棒はない</cell>
+    <cell address="A8" type="text" class="code">&lt;chart address="A38" type="line" data="A30:B36"/&gt;</cell>
+    <cell address="B8" type="text" class="cell">16-4　type="line" で折れ線になる。1列目は時刻</cell>
+    <cell address="C8" type="text" class="cell">A38 のグラフ</cell>
+    <cell address="D8" type="text" class="cell">横軸が 6:00 から 21:00 まで、3時間ごとに左から右へ並び、気温の線が 15:00 で一番高い。線が縦に1本だけにならない</cell>
 
     <table address="A10" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
@@ -44,5 +48,16 @@
 
     <chart address="A15" data="A10:C13"/>
     <chart address="D15" data="D10:E13"/>
+
+    <table address="A30" class="border">
+      <tr class="t-head"><th>時刻</th><th>気温</th></tr>
+      <tr><td>6:00</td><td>3</td></tr>
+      <tr><td>9:00</td><td>7</td></tr>
+      <tr><td>12:00</td><td>12</td></tr>
+      <tr><td>15:00</td><td>14</td></tr>
+      <tr><td>18:00</td><td>9</td></tr>
+      <tr><td>21:00</td><td>6</td></tr>
+    </table>
+    <chart address="A38" type="line" data="A30:B36"/>
   </sheet>
 </component>
