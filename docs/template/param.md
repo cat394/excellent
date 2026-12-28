@@ -48,4 +48,4 @@ YAML に書く値を、テンプレートに並べておきます。書き忘れ
 | `type="list" value="品名, 単価"` | 2つの項目のリストになる |
 | `type="object" value=""` | 空になる |
 
-`object` に書けるのは、`value=""` だけです。`value` のない `object` を省略すると、中の `<param>` の `value` でまとまりを作ります。
+`object` に書けるのは、`value=""` だけです。`value` のない `object` を省略すると、中の `<param>` の `value` でまとまりを作ります。`value` のないキーは、ログに残ります。
