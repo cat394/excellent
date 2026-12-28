@@ -10,17 +10,22 @@ XML から、Excel のブックを作る VBA マクロです。
 - [チュートリアル](https://cat394.github.io/excellent/guide/tutorial)：作りながら覚える
 - [変更履歴](CHANGELOG.md)
 
-## 動く環境
+## 動作環境
 
 Windows の Excel で動きます。Mac の Excel と、ブラウザーの Excel では動きません。
 
 テストした環境：Microsoft® Excel® for Microsoft 365 MSO (Version 2612 Build 16.0.20729.20100) 64-bit
 
-## 試す
+## 始め方
 
 1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip` をダウンロードして、展開します。
-2. `excellent.xlsm` を開き、Alt+F11 で VBE を開きます。「ファイル → ファイルのインポート」で、`src` フォルダーの4つの `.bas` を1つずつ取り込みます。
-3. 下の「概要」の XML を、`挨拶.xml` のような名前で、UTF-8 で保存します。
+2. `excellent.xlsm` を開き、Alt+F11 で VBE を開きます。「ファイル → ファイルのインポート」で、`src` フォルダーにある以下のファイルを読み込みます。
+   - `Main.bas`
+   - `YamlTemplate.bas`
+   - `XmlToBook.bas`
+   - `Common.bas`
+
+3. 下の「概要」にあるような XML ファイル作成し、UTF-8 で保存します。
 4. `excellent.xlsm` の「ブックを作る」を押して、保存したファイルを選びます。同じフォルダーに `.xlsx` ができます。
 
 マクロが止められたときなど、詳しくは[使い方](https://cat394.github.io/excellent/guide/getting-started)を見てください。
@@ -41,7 +46,7 @@ Windows の Excel で動きます。Mac の Excel と、ブラウザーの Excel
 </book>
 ```
 
-このファイルを選んでブックを作ると、`挨拶.xlsx` ができます。「挨拶」シートの A1 に「こんにちは」と入っています。
+このファイルを選んでブックを作ると、同じフォルダ内に `挨拶.xlsx` ができます。「挨拶」シートの A1 に「こんにちは」と入っています。
 
 ### 表
 
@@ -63,17 +68,19 @@ A3 から B5 に、見出しと2行の表が入ります。
 
 ```xml
 <table address="A3" class="border">
-  <tr class="font-bold text-center bg-[#E2EEDA]"><th>品名</th><th>金額</th></tr>
+  <tr class="font-bold text-center"><th>品名</th><th>金額</th></tr>
   <tr><td>りんご</td><td>150</td></tr>
-  <tr><td>みかん</td><td class="text-[#C00000]">80</td></tr>
+  <tr><td>みかん</td><td>80</td></tr>
 </table>
 ```
 
-表の全部のセルに罫線が付きます。見出しは、薄い緑の背景に、中央揃えの太字です。みかんの金額だけ、赤い文字になります。
+表の全部のセルに罫線が付きます。見出しの文字は中央揃えで太字になります。
 
 ### 値を埋め込む
 
-値を YAML に分けると、XML をテンプレートとして使い回せます。2つを同じフォルダーに保存し、「ブックを作る」では YAML のほうを選びます。
+値を YAML に分けて、XML をテンプレートとして使い回せます。
+
+2つを同じフォルダーに保存し、「ブックを作る」では YAML のほうを選びます。
 
 ```yaml
 # 見積書_A社.yaml
@@ -110,19 +117,15 @@ items:
 | `{{#each}}` | リストの項目の数だけくり返す |
 | `{{#if}}` | 条件に合うときだけ出す |
 
-A1 は「株式会社A 御中」になり、表は2行できます。「送料無料」と出るのは、りんごの行だけです。
+A1 は「株式会社A 御中」になり、表は2行できます。「送料無料」と出るのは、りんごの行だけ（item.price >= 100 の条件を満たしている）です。
 
 ### コンポーネント
 
-くり返し使う部分は、別のファイルに分けて、タグとして使えます。
+くり返し使うテンプレートは、別のファイルに分けて、コンポーネントとして再利用できます。
 
 ```xml
 <!-- item-row.xml -->
 <component>
-  <head>
-    <param name="name" />
-    <param name="price" />
-  </head>
   <tr><td>{{ name }}</td><td>{{ price }}</td></tr>
 </component>
 ```
@@ -141,7 +144,7 @@ A1 は「株式会社A 御中」になり、表は2行できます。「送料�
 </book>
 ```
 
-`<param>` は、受け取る値です。`<item-row>` を書いた所に、値の入った `<tr>` が入ります。
+ブック作成時は、`<item-row>` を書いた所が、値の入った `<tr>` に置き換わります。
 
 ほかにできることは、[ドキュメントのサイト](https://cat394.github.io/excellent/)にあります。
 
