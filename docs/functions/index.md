@@ -10,19 +10,18 @@
 ## 書ける所 {#place}
 
 ```xml
-<!-- start は 2027-01-01、end は 2027-01-03 -->
+{{const days = dates('2027-01-01', '2027-01-03')}}
 
-<!-- 3回くり返す -->
-{{#each dates(start, end) as day}}…{{/each}}
-
-<!-- days = ['2027-01-01', '2027-01-02', '2027-01-03'] -->
-{{const days = dates(start, end)}}
-
-<!-- colspan="3" になる -->
-<cell address="A1" colspan="{{ dates(start, end).length }}">予定表</cell>
+<!-- days
+['2027-01-01', '2027-01-02', '2027-01-03']
+-->
 ```
 
-[`{{#each}}`](/template/each) と [`{{const}}`](/template/const) に書けます。ほかの所では、`.length` を付けたときだけ書けます。
+| 書ける所 | 例 |
+|---|---|
+| [`{{const}}`](/template/const) | `{{const days = dates(start, end)}}` |
+| [`{{#each}}`](/template/each) | `{{#each dates(start, end) as day}}` |
+| `.length` を付けて、[式](/template/expression)の中 | `{{ dates(start, end).length }}` |
 
 - コンポーネントには、`{{const}}` で名前を付けてから渡します。
 - 書いた所を通るたびに、リストを作り直します。何度も使うときは、`{{const}}` で名前を付けます。

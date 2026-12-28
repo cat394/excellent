@@ -58,7 +58,14 @@
 >
 > A1 形式を書けないのは、番地が「条件を付けた範囲の左上」から数えられるためです。左上がどこになるかは、テンプレートからは分かりません。
 
-予定表に使う例は、[ガントチャート](/functions/dates#gantt)にあります。
+予定表では、日付が作業の期間に入る所を塗れます。
+
+```xml
+<!-- 1行目の日付が、開始（B列）から終了（C列）の間 -->
+<highlight formula-r1c1="=AND(R1C>=RC2,RC3>=R1C)" class="bg-[#9BC2E6]" />
+```
+
+動く例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
 
 ## 使えるクラス {#class}
 

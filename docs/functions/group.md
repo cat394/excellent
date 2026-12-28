@@ -3,17 +3,14 @@
 キーの値が同じ項目を、グループにまとめます。
 
 ```xml
-<!-- YAML の値
-tasks:
-  - name: 設計
-    owner: 佐藤
-  - name: 実装
-    owner: 鈴木
-  - name: 試験
-    owner: 佐藤
--->
+{{const tasks = [
+  { name: '設計', owner: '佐藤' },
+  { name: '実装', owner: '鈴木' },
+  { name: '試験', owner: '佐藤' }
+]}}
+{{const groups = group(tasks, 'owner')}}
 
-<!-- group(tasks, 'owner') の戻り値
+<!-- groups
 [
   {
     key: '佐藤',
@@ -30,14 +27,9 @@ tasks:
   }
 ]
 -->
-
-{{#each group(tasks, 'owner') as g}}
-<tr><td>{{ g.key }}（{{ g.items.length }}件）</td></tr>
-{{#each g.items as task}}
-<tr><td>{{ task.name }}</td></tr>
-{{/each}}
-{{/each}}
 ```
+
+`tasks` には、YAML のリストも渡せます。
 
 ## 引数 {#arguments}
 
@@ -48,11 +40,11 @@ tasks:
 | リスト | まとめるリスト | `tasks` |
 | キー | 比べるキー。`'…'` で囲みます。まとまりの中は `.` でつなぎます | `'owner'`、`'owner.name'` |
 
-どちらも省略できません。
+どちらも省略できません。リストは、`[ ]` で直接書けないので、名前で渡します。
 
 ## 戻り値 {#returns}
 
-グループのリストです。`as g` と名前を付けたとき、1つのグループには次の2つが入っています。
+グループのリストです。1つのグループには、次の2つが入っています。[`{{#each groups as g}}`](/template/each) でくり返して使います。
 
 | 名前 | 中身 | 例 |
 |---|---|---|
@@ -66,5 +58,5 @@ tasks:
 - グループも項目も、リストに出てきた順に並びます。
 - 値は、文字として比べます。
 - キーのない項目は、`g.key` が空のグループにまとまります。
-- 2つのキーで分けるときは、中でもう一度使います（`{{#each group(g.items, 'phase') as p}}`）。
-- グループの数は、`{{ group(tasks, 'owner').length }}` です。
+- 2つのキーで分けるときは、グループの `items` をもう一度まとめます（`group(g.items, 'phase')`）。
+- グループの数は、`{{ groups.length }}` です。
