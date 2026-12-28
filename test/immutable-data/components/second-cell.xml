@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- owner がなければ「担当なし」にする。note は使わない -->
+<component>
+  <head>
+    <param name="address" />
+    <param name="tasks" type="list">
+      <param name="name" />
+      <param name="owner" value="担当なし" />
+    </param>
+  </head>
+  <cell address="{{ address }}">{{#each tasks as task}}{{ task.name }}={{ task.owner }},{{/each}}</cell>
+</component>

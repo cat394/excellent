@@ -1,0 +1,7 @@
+# コンポーネントに渡したデータが、変わらないことを確かめるためのデータ
+# 「テスト」には owner がない。ログの最後は「終了 …（問題 0 件）」になる
+template: immutable-data.xml
+tasks:
+  - name: 設計
+    owner: 佐藤
+  - name: テスト

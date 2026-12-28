@@ -192,6 +192,8 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             If paramType = "list" And Not textAttributes Is Nothing Then
                 If textAttributes.Exists(paramName) Then Set values(paramName) = ReadListText(CStr(values(paramName)), where & "「" & paramName & "」")
             End If
+            ' 省略した値を足したり、パスを直したりしても、渡した元のリストやまとまりが変わらないように、写しを使う
+            If IsObject(values(paramName)) And paramNode.selectNodes("param").Length > 0 Then Set values(paramName) = CopyValue(values(paramName))
             CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
             If paramType = "path" And Not IsObject(values(paramName)) Then values(paramName) = ResolvePathValue(valuesFolder, CStr(values(paramName)))
         ElseIf paramType = "object" And HasEmptyValue(paramNode) Then
@@ -225,6 +227,26 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
         End If
     Next
 End Sub
+
+' まとまりの写し、またはリストと、その項目の写しを作る
+' もっと中のリストやまとまりは、CheckValuesが中の<param>を調べるときに写しを作る
+Private Function CopyValue(source As Variant) As Object
+    Dim result As Object
+    Dim item As Variant
+
+    If TypeName(source) = "Collection" Then
+        Set result = New Collection
+        For Each item In source
+            If TypeName(item) = "Dictionary" Then result.Add CopyValue(item) Else result.Add item
+        Next
+    Else
+        Set result = NewDictionary()
+        For Each item In source.Keys
+            result.Add item, source(item)
+        Next
+    End If
+    Set CopyValue = result
+End Function
 
 ' <param>に value="" と書いてあるか（value がないときは False）
 Private Function HasEmptyValue(paramNode As Object) As Boolean
