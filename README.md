@@ -8,7 +8,7 @@ HTMLに似たXMLから、Excelのブック(.xlsx)を作るVBAです。YAMLの値
 
 ## 使い方
 
-1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-5.1.0.zip`）をダウンロードします。
+1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)の `excellent-バージョン.zip`（例: `excellent-5.2.0.zip`）をダウンロードします。
 2. ZIP を右クリックして「プロパティ」を開き、「全般」タブの下に「許可する」があれば、チェックを入れて「OK」を押します。その後で展開します（先に許可しないと、Windows がマクロを止めることがあります）。
 3. `excellent.xlsm` を開きます。「コンテンツの有効化」が出たら押します。
 4. マクロを取り込みます（最初の1回だけ）。
