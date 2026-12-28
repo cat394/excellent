@@ -173,6 +173,8 @@ Private Sub TestDates()
     CheckRenderProblem "日付として読めなければ、何も出さない", "[{{#each dates(start, '2027-01-01') as d}}x{{/each}}]", "start: 来週", "[]", "日付として読めない"
     CheckRenderProblem "値がなければ、何も出さない", "[{{#each dates('2027-01-01', end) as d}}x{{/each}}]", "", "[]", "日付として読めない"
     CheckRenderError "日付が1つだけだとエラー", "{{#each dates('2027-01-01') as d}}x{{/each}}", "", "dates(開始日, 終了日)"
+    CheckRender "同じ期間を、くり返しの中と外で何度も使う", "{{#each dates(start, end) as a}}{{#each dates(start, end) as b}}{{ b }},{{/each}}{{ dates(start, end).length }};{{/each}}", "start: 2027-01-01" & vbLf & "end: 2027-01-02", "2027-01-01,2027-01-02,2;2027-01-01,2027-01-02,2;"
+    CheckRender "くり返しの中で、項目ごとに違う期間を使う", "{{#each tasks as t}}{{#each dates(t.start, t.end) as d}}{{ d }},{{/each}};{{/each}}", "tasks:" & vbLf & "  - start: 2027-01-01" & vbLf & "    end: 2027-01-02" & vbLf & "  - start: 2027-01-05" & vbLf & "    end: 2027-01-05", "2027-01-01,2027-01-02,;2027-01-05,;"
     CheckRender ".length で日数を出す", "{{ dates('2027-01-30', '2027-02-02').length }}", "", "4"
     CheckRender ".length を式の中で使う", "{{ 1 + dates(start, end).length * (2 + 1) }}{{#if dates(start, end).length > 1}}a{{/if}}{{ dates(start, end).length - dates(end, end).length }}", "start: 2027-01-30" & vbLf & "end: 2027-01-31", "7a1"
     CheckRender ".length の後ろに ( ) があっても読める", "{{ dates(start, end).length * (2 + 1) }}", "start: 2027-01-30" & vbLf & "end: 2027-01-31", "6"

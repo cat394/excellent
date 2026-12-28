@@ -85,6 +85,8 @@ Private m_scopedDefinitions As Object
 Private m_componentFiles As Object
 ' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
 Private m_componentTags As Object
+' dates(…) で作った日付のリスト（「開始日 終了日」 → リスト）。{{#each}}の中などで何度も使うときに、作り直さないため
+Private m_dateLists As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
 Private m_componentOutputs As Collection
@@ -338,6 +340,7 @@ Private Sub ResetState()
     Set m_scopedDefinitions = NewDictionary()
     Set m_componentFiles = NewDictionary()
     Set m_componentTags = NewDictionary()
+    Set m_dateLists = NewDictionary()
     Set m_componentOutputs = Nothing
     m_fileScope = Empty
     m_slotText = ""
@@ -1901,6 +1904,7 @@ Private Function ListDates(expression As String, data As Object, scope As Object
     Dim days(1) As Variant
     Dim index As Long
     Dim day As Long
+    Dim period As String
 
     Set ListDates = New Collection
     parts = Split(Mid(expression, 7, Len(expression) - 7), ",")
@@ -1915,9 +1919,17 @@ Private Function ListDates(expression As String, data As Object, scope As Object
         End If
     Next
 
+    ' 同じ期間なら、前に作ったリストをそのまま返す
+    period = days(0) & " " & days(1)
+    If m_dateLists.Exists(period) Then
+        Set ListDates = m_dateLists(period)
+        Exit Function
+    End If
+
     For day = Int(CDate(days(0))) To Int(CDate(days(1)))
         ListDates.Add Format(CDate(day), "yyyy-mm-dd")
     Next
+    m_dateLists.Add period, ListDates
 End Function
 
 ' group(リスト, 'キー'): キーの値が同じ項目をまとめ、key（その値）と items（項目のリスト）を持つグループのリストを返す
