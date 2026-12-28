@@ -1,22 +1,34 @@
 # 値の宣言（param）
 
-テンプレートの `<head>` に、YAMLに書く値を `<param>` で並べます。テンプレートを開けば、YAMLに何を書けばよいかが分かります。書き間違いも、ログで見つけられます。
+YAML にどんな値を書くかを、テンプレートの中に `<param>` で並べておきます。次の2つに役立ちます。
 
-次の2つのファイルを新しいフォルダーに作り、`見積書_打ち間違い.yaml` を選ぶと試せます。
+- テンプレートの上のほうを見るだけで、YAML に何を書けばよいかが分かります。
+- YAML の書き間違いを、ログで知らせます。
+
+`<param>` は、`<head>` の中に書きます。書けるのは、次の2か所です。
+
+- `<book>` のすぐ下の `<head>`：YAML に書く値を並べます。
+- `<component>` のすぐ下の `<head>`：[コンポーネント](/components)に渡す値を並べます（[書き方](/components#param)）。
+
+`<param>` を1つも書かなければ、何も調べません。
+
+## まず動かす {#start}
+
+わざと書き間違えた YAML で試します。新しいフォルダーに、次の2つのファイルを作ります。
 
 ```xml
 <!-- 見積書.xml -->
 <book>
   <head>
-    <param name="customer" />                <!-- YAMLに書く値 -->
-    <param name="note" value="" />           <!-- 省略すると空 -->
-    <param name="issued" type="date" />      <!-- 日付で書く -->
-    <param name="items" type="list">         <!-- リストと、項目のキー -->
+    <param name="customer" />
+    <param name="note" value="" />
+    <param name="issued" type="date" />
+    <param name="items" type="list">
       <param name="name" />
       <param name="price" type="number" />
       <param name="qty" type="number" />
     </param>
-    <param name="shop" type="object">        <!-- まとまりと、中のキー -->
+    <param name="shop" type="object">
       <param name="name" />
       <param name="tel" />
     </param>
@@ -27,7 +39,11 @@
     <cell address="A3">{{ shop.name }}　TEL {{ shop.tel }}</cell>
     <table address="A5" class="border">
       {{#each items as item}}
-      <tr><td>{{ item.name }}</td><td type="number">{{ item.price }}</td><td type="number">{{ item.qty }}</td></tr>
+      <tr>
+        <td>{{ item.name }}</td>
+        <td type="number">{{ item.price }}</td>
+        <td type="number">{{ item.qty }}</td>
+      </tr>
       {{/each}}
     </table>
     {{#if note}}<cell address="A+2">{{ note }}</cell>{{/if}}
@@ -49,7 +65,7 @@ shop:
   tel: 03-0000-0000
 ```
 
-ブックはでき、「ログ」シートに次のような記録が残ります。
+`見積書_打ち間違い.yaml` を選ぶと、ブックはできて、「ログ」シートに次のような記録が残ります。
 
 - `「customer」がYAMLにありません。`
 - `「custmer」は、テンプレートの<param>にありません。`
@@ -57,23 +73,55 @@ shop:
 
 `custmer` を `customer` に、`来週` を `2027-01-31` に、`千二百円` を `1200` に直すと、問題は0件になります。
 
-| 属性 | 説明 |
+## 値の種類（type） {#type}
+
+`name` には、YAML のキーを書きます。`name` は省略できません。`type` には、どんな値かを書きます。
+
+| `type` | 書く値 |
 |---|---|
-| `name`(必須) | YAMLのキー |
-| `type` | `string`（省略時）/ `number` / `date` / `boolean`（true・false）/ `list` / `object`（字下げした `キー: 値` のまとまり）/ `path`（ファイルの場所。[パスの基準](/components#paths)） |
-| `value` | 省略したときの値。書くとYAMLで省略できます。`list` はカンマ区切り（`value="品名, 単価, 数量"`、`value=""` は空のリスト）。`object` には `value=""` だけ使えます |
+| `string`（書かないとき） | 文字 |
+| `number` | 数値 |
+| `date` | 日付 |
+| `boolean` | `true` か `false` |
+| `list` | リスト |
+| `object` | まとまり（字下げした `キー: 値`） |
+| `path` | ファイルの場所（[パスの基準](/components#paths)） |
 
-- `object` の中の `<param>` にも `value` を書けます。`value=""` のない `object` をまとまりごと省略すると、中の `value` でまとまりを作ります（`value` のないキーはログに残ります）。
-- 合わないものはログに残し、ブックは作ります。
-- `<param>` を1つも書かなければ、照らし合わせません。
+`list` と `object` は、中に `<param>` を書くと、項目やまとまりの中のキーも調べます。
 
-## 省略できるようにする
+## 省略できるようにする（value） {#optional}
 
-`value=""` と書くと、省略してもログに残りません。省略した値は空になり、`{{#if}}` では「ない」とみなします。どの `type` でも同じです。
+`value` を書くと、YAML に書かなくてもログに残りません。書かなかったときは、`value` の値になります。
+
+```xml
+<param name="unit" value="個" />
+```
+
+`value=""` なら、空になります。`{{#if}}` では「ない」とみなすので、あるときだけ出す、という書き方ができます。
 
 ```xml
 <param name="logo" type="path" value="" />
-<param name="contact" type="object" value="">    <!-- 書くときは、name と tel が要る -->
+```
+
+```xml
+<!-- <sheet> の中 -->
+{{#if logo}}<img address="A1" src="{{ logo }}" />{{/if}}
+```
+
+### リスト {#optional-list}
+
+カンマで区切って書きます。`value=""` は、空のリストです。
+
+```xml
+<param name="headers" type="list" value="品名, 単価, 数量" />
+```
+
+### まとまり {#optional-object}
+
+`object` に書けるのは、`value=""` だけです。
+
+```xml
+<param name="contact" type="object" value="">
   <param name="name" />
   <param name="tel" />
 </param>
@@ -81,6 +129,9 @@ shop:
 
 ```xml
 <!-- <sheet> の中 -->
-{{#if logo}}<img address="A1" src="{{ logo }}" />{{/if}}                  <!-- あるときだけ画像を出す -->
 {{#if contact}}<cell address="A5">担当: {{ contact.name }}</cell>{{/if}}
 ```
+
+`contact` は、書かなくてもかまいません。書くときは、`name` と `tel` の両方が要ります。
+
+中の `<param>` にも `value` を書けます。`object` に `value=""` がなければ、まとまりごと省略したときに、中の `value` でまとまりを作ります。`value` のないキーは、ログに残ります。

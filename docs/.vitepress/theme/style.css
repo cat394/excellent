@@ -198,3 +198,21 @@ body {
   color: var(--vp-c-text-2);
   font-size: 14px;
 }
+
+/* 注意などの囲み。色は付けず、左の線で見分ける */
+.vp-doc .custom-block:not(.details) {
+  border: 0;
+  border-left: 2px solid var(--vp-c-text-1);
+  border-radius: 0;
+  background: none;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .custom-block:not(.details) code {
+  background: var(--vp-code-bg);
+  color: var(--vp-code-color);
+}
+
+.vp-doc .custom-block-title {
+  font-weight: 500;
+}
