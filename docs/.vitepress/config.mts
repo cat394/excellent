@@ -105,15 +105,34 @@ export default defineConfig({
           ]
         },
         {
-          text: 'XMLの書き方',
+          text: 'セルと表',
           items: [
             { text: 'セルと表', link: '/xml/cells' },
+            { text: 'シートの設定（sheet）', link: '/xml/sheet' },
+            { text: '値の種類と見せ方（type）', link: '/xml/type' },
+            { text: 'Excel の式（formula）', link: '/xml/formula' },
+            { text: 'セルの名前（name）', link: '/xml/name' },
+            { text: 'リンク（link）', link: '/xml/link' },
+            { text: '画像（img）', link: '/xml/img' },
+            { text: '表の下に置く（A+2）', link: '/xml/below' },
+            { text: 'フィルター（filter）', link: '/xml/filter' },
+            { text: '入力規則（rule）', link: '/xml/rule' }
+          ]
+        },
+        {
+          text: '見た目',
+          items: [
             { text: 'クラス', link: '/xml/class' },
-            { text: 'Excel の式', link: '/xml/formula' },
-            { text: '入力規則', link: '/xml/rule' },
-            { text: '条件付き書式', link: '/xml/condition' },
-            { text: 'セルの名前', link: '/xml/name' },
-            { text: '印刷の設定', link: '/xml/print' }
+            { text: '文字の一部だけ変える（span）', link: '/xml/span' },
+            { text: 'クラスに名前を付ける（var）', link: '/xml/alias' },
+            { text: '条件付き書式（condition）', link: '/xml/condition' }
+          ]
+        },
+        {
+          text: '印刷',
+          items: [
+            { text: '印刷の設定（print）', link: '/xml/print' },
+            { text: 'ヘッダーとフッター', link: '/xml/header' }
           ]
         },
         {
@@ -125,8 +144,16 @@ export default defineConfig({
             { text: '名前を付ける（const）', link: '/template/const' },
             { text: '式', link: '/template/expression' },
             { text: 'YAML の書き方', link: '/template/yaml' },
-            { text: '値の宣言', link: '/template/param' },
-            { text: 'コンポーネント', link: '/components' }
+            { text: '値の宣言（param）', link: '/template/param' }
+          ]
+        },
+        {
+          text: 'コンポーネント',
+          items: [
+            { text: 'コンポーネント（import）', link: '/components/' },
+            { text: '中身を渡す（slot）', link: '/components/slot' },
+            { text: '変えられる変数（default）', link: '/components/default' },
+            { text: 'パスの基準', link: '/components/paths' }
           ]
         },
         {

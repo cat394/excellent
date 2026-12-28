@@ -17,7 +17,7 @@ YAML に書く値を、テンプレートに並べておきます。書き忘れ
 </book>
 ```
 
-`<book>` の `<head>` には YAML の値を、`<component>` の `<head>` には[コンポーネント](/components#param)に渡す値を書きます。
+`<book>` の `<head>` には YAML の値を、`<component>` の `<head>` には[コンポーネント](/components/#param)に渡す値を書きます。
 
 | 属性 | 書くもの |
 |---|---|
@@ -37,7 +37,7 @@ YAML に書く値を、テンプレートに並べておきます。書き忘れ
 | `boolean` | `true` か `false` |
 | `list` | リスト。中に `<param>` を書くと、項目のキーも調べます |
 | `object` | まとまり。中に `<param>` を書くと、中のキーも調べます |
-| `path` | ファイルの場所（[パスの基準](/components#paths)） |
+| `path` | ファイルの場所（[パスの基準](/components/paths)） |
 
 ## 省略できるようにする（value） {#optional}
 

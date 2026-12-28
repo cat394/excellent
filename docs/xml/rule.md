@@ -17,7 +17,7 @@
 <td rule="percent">50</td>
 ```
 
-`<book>` の `<head>` に書くとブック全体で、`<component>` の `<head>` に書くと[その中だけ](/components#scope)で使えます。`rule` は、`<cell>`、`<th>`、`<td>` に書けます。
+`<book>` の `<head>` に書くとブック全体で、`<component>` の `<head>` に書くと[その中だけ](/components/#scope)で使えます。`rule` は、`<cell>`、`<th>`、`<td>` に書けます。
 
 | `type` | 書くもの | 入れられる値 |
 |---|---|---|

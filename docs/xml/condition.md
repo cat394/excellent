@@ -15,7 +15,7 @@
 <td condition="result">OK</td>
 ```
 
-`<book>` の `<head>` に書くとブック全体で、`<component>` の `<head>` に書くと[その中だけ](/components#scope)で使えます。`condition` は、`<cell>`、`<th>`、`<td>` に書けます。
+`<book>` の `<head>` に書くとブック全体で、`<component>` の `<head>` に書くと[その中だけ](/components/#scope)で使えます。`condition` は、`<cell>`、`<th>`、`<td>` に書けます。
 
 `{{#if}}` はブックを作るときに決まり、`<condition>` はできたブックで値を変えるたびに変わります。
 
@@ -62,7 +62,7 @@
 
 ## 使えるクラス {#class}
 
-`bg-[…]`、`text-[#…]`、`font-bold`、`italic`、`underline`、`line-through`、`font-normal`、`not-italic`、`no-underline` と、[`<class>` と `<var>`](/xml/class#alias) の名前です。
+`bg-[…]`、`text-[#…]`、`font-bold`、`italic`、`underline`、`line-through`、`font-normal`、`not-italic`、`no-underline` と、[`<class>` と `<var>`](/xml/alias) の名前です。
 
 ## 決まり {#rule}
 

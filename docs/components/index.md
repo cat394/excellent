@@ -63,75 +63,18 @@
 
 `<param>` を書かなくても、値は渡せます。
 
-## 中身を渡す（slot） {#slot}
-
-タグの中に書いたものが、`<slot />` の所に入ります。
-
-```xml
-<!-- components/company-sheet.xml -->
-<component>
-  <sheet name="{{ title }}">
-    <cell address="A1">株式会社A　{{ title }}</cell>
-    <slot />
-  </sheet>
-</component>
-```
-
-```xml
-<!-- 使う側 -->
-<company-sheet title="作業報告">
-  <table address="A+2">…</table>
-</company-sheet>
-```
-
-- 中身では、中身を書いたファイルの値と `<class>` などを使います。コンポーネントに渡した属性や、コンポーネントの `<class>` は使えません。
-- `<slot />` は、`<table>` の中にも書けます。中身には `<tr>` を書きます。
-- 2つ書くと、中身は2か所に出ます。中身がなければ何も出ません。`<slot />` がなければ、中身は使いません。
-- 受け取った中身を、中で使うコンポーネントに渡すときは、`<task-rows><slot /></task-rows>` と書きます。
-
 ## 中だけで使う名前 {#scope}
 
-コンポーネントの `<head>` に書いた[`<class>`、`<var>`](/xml/class#alias)、[`<rule>`](/xml/rule)、[`<condition>`](/xml/condition) は、そのコンポーネントの中だけで使えます。
+コンポーネントの `<head>` に書いた[`<class>`、`<var>`](/xml/alias)、[`<rule>`](/xml/rule)、[`<condition>`](/xml/condition) は、そのコンポーネントの中だけで使えます。
 
 - `<book>` に同じ名前があれば、コンポーネントのほうを使います。
 - 中で使った、別のコンポーネントには届きません。
 - 「XMLを作る」で保存した XML では、`<rule>` と `<condition>` は `<book>` の `<head>` に移り、`status@1` のような名前になります。
 
-## 使う人が変えられる変数（default） {#var-default}
+## 関係するページ {#next}
 
-`<var>` に、`value` の代わりに `default` を書きます。
-
-```xml
-<!-- コンポーネント -->
-<var name="--accent" default="#E2EEDA" />
-
-<!-- 使う側の <book> の <head> -->
-<var name="--accent" value="#DDEBF7" />
-```
-
-| コンポーネントの書き方 | `<book>` に同じ名前があるとき | ないとき |
-|---|---|---|
-| `value="…"` | コンポーネントの値 | コンポーネントの値 |
-| `default="…"` | `<book>` の値 | `default` の値 |
-
-- 両方書いたときは、`value` を使います。
-- `<book>` の `<var>` には、`value` を書きます。
-
-## パスの基準 {#paths}
-
-パスは、それを書いたファイルのフォルダーから見て書きます。
-
-| 書く場所 | 基準 |
+| したいこと | ページ |
 |---|---|
-| `<import src>` | `<import>` を書いたファイル |
-| `<img src>` | `<img>` を書いたファイル |
-| YAML の `template` | YAML のファイル |
-| `<param type="path">` の値 | 値を書いたファイル |
-
-画像のパスを渡すときは、受け取る `<param>` に `type="path"` を書きます。
-
-```xml
-<param name="logo" type="path" />
-```
-
-`type="path"` がないと、一番上のテンプレートのフォルダーから探します。
+| タグの中に書いたものを、コンポーネントに入れる | [中身を渡す（slot）](/components/slot) |
+| 使う人が、色などを変えられるようにする | [変えられる変数（default）](/components/default) |
+| 画像や部品の場所を書く | [パスの基準](/components/paths) |

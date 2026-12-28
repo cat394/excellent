@@ -8,6 +8,8 @@
 
 表、行、セルに書けます。ぶつかったときは、内側を使います。
 
+文字の一部だけを変えるときは [`<span>`](/xml/span)、組み合わせに名前を付けるときは [`<class>` と `<var>`](/xml/alias) を使います。
+
 ## 文字 {#text}
 
 | クラス | 効果 |
@@ -59,43 +61,3 @@
 | `tab-[#C00000]` | シート見出しの色 | `<sheet>` |
 
 `<sheet>` に書けるクラスは、`tab-[…]` だけです。`break-before-page` は、1行目に付けても何も起きません。
-
-## 文字の一部だけ変える（span） {#span}
-
-```xml
-<cell address="A1">締切は<span class="text-[#C00000]">12月25日</span>です</cell>
-```
-
-- 使えるのは、[文字](#text)のクラスです。セルのクラスより優先します。
-- 数字だけの文字に使うときは、セルに `type="text"` を書きます。
-- 前後の空白や改行は、スペース1つになります。
-
-> [!NOTE] メモ
-> 数値、日付、式のセルでは使えません。Excel が、文字の一部の見た目を変えられるのは、文字のセルだけだからです。
-
-
-## 名前を付ける（class と var） {#alias}
-
-クラスの組み合わせは `<class>` で、値1つは `<var>` で名前を付けます。
-
-```xml
-<head>
-  <var name="--main" value="#E2EEDA" />
-  <class name="t-head" value="font-bold border bg-[--main]" />
-</head>
-```
-
-```xml
-<th class="t-head">品名</th>
-```
-
-`<book>` の `<head>` に書くとブック全体で、`<component>` の `<head>` に書くと[その中だけ](/components#scope)で使えます。
-
-- `<class>` は、ほかのクラスと並べられます。後ろに書いたほうを優先します。
-- `<var>` の名前は、`--` で始めます。`bg-[--main]`、`text-[--main]`、`border-[--main]`、`h-[--big]`、`w-[--big]` の形で使います。大きさには、数だけを書きます（`value="18"`）。
-- YAML の値から名前を作れます（`class="color-{{ item.color }}"`）。
-- `<head>` にない名前を使うと、ログに残します。
-- コンポーネントでは、[使う人が変えられる変数](/components#var-default)も作れます。
-
-> [!NOTE] メモ
-> XML のコメントの中に、`--main` は書けません。コメントには、`--` を付けずに `<!-- main は見出しの色 -->` と書きます（[理由](/caveats#comment)）。
