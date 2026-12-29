@@ -62,6 +62,18 @@
     <cell address="B14" type="text" class="cell">10　width だけを書くと、高さは Excel の初めのまま</cell>
     <cell address="C14" type="text" class="cell">181行目から</cell>
     <cell address="D14" type="text" class="cell">幅が 18 cm で横に長い。高さは、大きさを書いていないグラフ（1〜8）と同じ</cell>
+    <cell address="A15" type="text" class="code">&lt;chart address="E202" type="pie" labels="percent" data="A202:B206" title="好きな給食（40人）"/&gt;</cell>
+    <cell address="B15" type="text" class="cell">11　labels="percent" で、円グラフに割合を出す</cell>
+    <cell address="C15" type="text" class="cell">201行目から</cell>
+    <cell address="D15" type="text" class="cell">扇の上に、カレー 45%、からあげ 30%、ラーメン 15%、そのほか 10% と出る</cell>
+    <cell address="A16" type="text" class="code">&lt;chart address="E222" labels="value" data="A222:B229" title="一週間の歩数"/&gt;</cell>
+    <cell address="B16" type="text" class="cell">12　labels="value" で、棒に値を出す</cell>
+    <cell address="C16" type="text" class="cell">221行目から</cell>
+    <cell address="D16" type="text" class="cell">棒の上に、8,200 のように、表と同じカンマの付いた数字が出る</cell>
+    <cell address="A17" type="text" class="code">&lt;chart address="E242" stacked="true" labels="value" data="A242:D245" title="食事のカロリー（kcal）"/&gt;</cell>
+    <cell address="B17" type="text" class="cell">13　積み上げにも値を出せる</cell>
+    <cell address="C17" type="text" class="cell">241行目から</cell>
+    <cell address="D17" type="text" class="cell">棒の中の、朝・昼・夜の色の所に、それぞれの数字が出る</cell>
   </sheet>
 
   <sheet name="グラフの結果">
@@ -182,5 +194,37 @@
       <tr><td type="text">12月</td><td>8</td></tr>
     </table>
     <chart address="E182" type="line" data="A182:B194" width="18" title="一年の平均気温（℃）"/>
+
+    <cell address="A201" type="text" class="font-bold">11</cell>
+    <table address="A202" class="border">
+      <tr class="t-head"><th>給食</th><th>人数</th></tr>
+      <tr><td>カレー</td><td>18</td></tr>
+      <tr><td>からあげ</td><td>12</td></tr>
+      <tr><td>ラーメン</td><td>6</td></tr>
+      <tr><td>そのほか</td><td>4</td></tr>
+    </table>
+    <chart address="E202" type="pie" labels="percent" data="A202:B206" title="好きな給食（40人）"/>
+
+    <cell address="A221" type="text" class="font-bold">12</cell>
+    <table address="A222" class="border">
+      <tr class="t-head"><th>曜日</th><th>歩数</th></tr>
+      <tr><td>月</td><td type="number" format="#,##0">8200</td></tr>
+      <tr><td>火</td><td type="number" format="#,##0">7400</td></tr>
+      <tr><td>水</td><td type="number" format="#,##0">9100</td></tr>
+      <tr><td>木</td><td type="number" format="#,##0">6800</td></tr>
+      <tr><td>金</td><td type="number" format="#,##0">10300</td></tr>
+      <tr><td>土</td><td type="number" format="#,##0">4500</td></tr>
+      <tr><td>日</td><td type="number" format="#,##0">3900</td></tr>
+    </table>
+    <chart address="E222" labels="value" data="A222:B229" title="一週間の歩数"/>
+
+    <cell address="A241" type="text" class="font-bold">13</cell>
+    <table address="A242" class="border">
+      <tr class="t-head"><th>曜日</th><th>朝</th><th>昼</th><th>夜</th></tr>
+      <tr><td>月</td><td>450</td><td>700</td><td>800</td></tr>
+      <tr><td>火</td><td>300</td><td>850</td><td>650</td></tr>
+      <tr><td>水</td><td>500</td><td>600</td><td>900</td></tr>
+    </table>
+    <chart address="E242" stacked="true" labels="value" data="A242:D245" title="食事のカロリー（kcal）"/>
   </sheet>
 </book>

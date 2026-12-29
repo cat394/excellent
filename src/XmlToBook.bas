@@ -2264,6 +2264,7 @@ End Sub
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim chartKind As Long
     Dim titleText As String
+    Dim labelKind As String
     Dim source As Range
     Dim rowCount As Long
     Dim columnIndex As Long
@@ -2309,11 +2310,17 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         newChart.SeriesCollection(1).Delete
     Loop
 
+    labelKind = node.getAttribute("labels") & ""
     For columnIndex = 2 To source.Columns.Count
         With newChart.SeriesCollection.NewSeries
             .Name = "=" & source.Cells(1, columnIndex).Address(External:=True)
             .Values = source.Cells(2, columnIndex).Resize(rowCount)
             .XValues = source.Cells(2, 1).Resize(rowCount)
+            If labelKind = "value" Or labelKind = "percent" Then .HasDataLabels = True
+            If labelKind = "percent" Then
+                .DataLabels.ShowPercentage = True
+                .DataLabels.ShowValue = False
+            End If
         End With
     Next
 
