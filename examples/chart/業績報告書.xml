@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- グラフを入れた業績報告書。月の数（months）と経費の件数（costs）は、YAML ごとに変わる -->
+<book>
+  <head>
+    <param name="title" />
+    <param name="summary" />
+    <param name="months" type="list" />
+    <param name="costs" type="list" />
+
+    <var name="--main" value="#1F4E79" />
+    <var name="--sub" value="#BFBFBF" />
+    <var name="--accent" value="#C00000" />
+    <class name="heading" value="font-bold text-12 text-[--main]" />
+    <class name="t-head" value="font-bold text-center text-[#FFFFFF] bg-[--main]" />
+    <class name="t-total" value="font-bold bg-[#F2F2F2]" />
+  </head>
+
+  <sheet name="業績報告">
+    <head>
+      <column address="A:E" width="14"/>
+      <print orientation="portrait" paper="a4" fit-width="1" fit-height="1" center="horizontal"/>
+    </head>
+
+    <cell address="A1" colspan="5" class="font-bold text-16 text-center h-30">{{ title }}</cell>
+    <cell address="A3" colspan="5" class="wrap align-top border-outer h-40">{{ summary }}</cell>
+
+    <cell address="A5" colspan="3" class="heading">月ごとの業績</cell>
+    <cell address="D5" colspan="2" class="text-right">単位：万円</cell>
+    <table address="A6" name="performance" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益</th><th>利益率</th></tr>
+      {{#each months as month}}
+      {{const profit = month.sales - month.cost}}
+      <tr>
+        <td type="text">{{ month.name }}</td>
+        <td type="number" format="#,##0">{{ month.sales }}</td>
+        <td type="number" format="#,##0">{{ month.cost }}</td>
+        <td type="number" format="#,##0">{{ profit }}</td>
+        <td type="number" format="0%">{{ profit / month.sales }}</td>
+      </tr>
+      {{/each}}
+    </table>
+    <!-- 合計は、グラフに入らないように別の表にする -->
+    <table address="A+1" class="border">
+      <tr class="t-total">
+        <td>合計</td>
+        {{#each 3 as n}}<td type="formula-r1c1" format="#,##0">=SUM(R[-{{ months.length }}]C:R[-1]C)</td>{{/each}}
+        <td type="formula-r1c1" format="0%">=RC[-1]/RC[-3]</td>
+      </tr>
+    </table>
+
+    <chart address="A+2" data="performance" width="15" height="8">
+      <title class="text-12 font-bold">売上・経費と利益率</title>
+      <axis>万円</axis>
+      <axis side="right" class="text-[--accent]">利益率</axis>
+      <series header="売上" class="bg-[--main]"/>
+      <series header="経費" class="bg-[--sub]"/>
+      <series header="利益率" type="line" axis="right" labels="value" class="border-[--accent] text-[--accent] font-bold"/>
+    </chart>
+    <!-- グラフは A+2 の行数に数えないので、同じ場所の行を、グラフの高さ（8cm = 227ポイント）より高くして空けておく -->
+    <cell address="A+2" colspan="5" class="h-235"/>
+
+    <cell address="A+2" colspan="5" class="heading">経費の内訳</cell>
+    <chart address="C+1" type="pie" data="costs" width="9" height="7">
+      <title class="text-12 font-bold">経費の内訳</title>
+      <legend position="right"/>
+      <series header="万円" labels="percent" class="text-[#FFFFFF] font-bold"/>
+    </chart>
+    <table address="A+1" name="costs" class="border">
+      <tr class="t-head"><th>費目</th><th>万円</th></tr>
+      {{#each costs as item}}
+      <tr><td>{{ item.name }}</td><td type="number" format="#,##0">{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+    <table address="A+1" class="border">
+      <tr class="t-total"><td>合計</td><td type="formula-r1c1" format="#,##0">=SUM(R[-{{ costs.length }}]C:R[-1]C)</td></tr>
+    </table>
+  </sheet>
+</book>
