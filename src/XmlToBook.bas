@@ -2259,7 +2259,7 @@ Private Sub InsertCharts()
     Next
 End Sub
 
-' グラフをセルの左上に合わせて置く。dataは、1行目を系列の名前、1列目を横軸の名前として読む
+' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは、1行目を系列の名前、1列目を横軸の名前として読む
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim chartKind As Long
@@ -2267,6 +2267,9 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim source As Range
     Dim rowCount As Long
     Dim columnIndex As Long
+    Dim chartWidth As Double
+    Dim chartHeight As Double
+    Dim chartShape As Shape
     Dim newChart As Chart
 
     On Error GoTo Failed
@@ -2294,8 +2297,14 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
 
+    If node.getAttribute("width") & "" <> "" Then chartWidth = ReadNumber(node, "width") * POINTS_PER_CM
+    If node.getAttribute("height") & "" <> "" Then chartHeight = ReadNumber(node, "height") * POINTS_PER_CM
+
     ' -1 は、Excelの初めの見た目。選んでいるセルの表が自動で入ることがあるので、先に空にする
-    Set newChart = target.Worksheet.Shapes.AddChart2(-1, chartKind, target.Left, target.Top).Chart
+    Set chartShape = target.Worksheet.Shapes.AddChart2(-1, chartKind, target.Left, target.Top)
+    If chartWidth > 0 Then chartShape.Width = chartWidth
+    If chartHeight > 0 Then chartShape.Height = chartHeight
+    Set newChart = chartShape.Chart
     Do While newChart.SeriesCollection.Count > 0
         newChart.SeriesCollection(1).Delete
     Loop
