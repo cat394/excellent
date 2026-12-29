@@ -18,13 +18,13 @@
 
 ### 変更（書き直しが必要）
 
-- コンポーネントの `<var>` の `default` をなくしました。`<book>` で変えられる変数は、`value` と `overridable="true"` で書きます。`<book>` の `<var>` は、今までと同じです。
+- コンポーネントの `<var>` の `default` をなくしました。`<book>` で変えられる変数は、`value` に `var(--名前, 初めの値)` と書きます。中で使う名前と、`<book>` で使う名前を、別にできます。`<book>` の `<var>` は、今までと同じです。
 
   ```xml
   <!-- 前 -->
   <var name="--accent" default="#DDEBF7" />
   <!-- 今 -->
-  <var name="--accent" value="#DDEBF7" overridable="true" />
+  <var name="--accent" value="var(--accent, #DDEBF7)" />
   ```
 
 ### 変更

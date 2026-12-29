@@ -452,7 +452,8 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim ruleNodes As Object
     Dim hoisted As String
     Dim ruleName As String
-    Dim variableName As String
+    Dim variableName As Variant
+    Dim names As Variant
     Dim hasScope As Boolean
     Dim definitions As Variant
     Dim rendered As String
@@ -487,10 +488,12 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
             Set classes = NewDictionary()
             Set variables = NewDictionary()
             Common.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables
-            ' overridable="true" の<var>は、<book>に同じ名前があれば<book>の値を使うので、ここでは置き換えない
-            For Each node In xml.selectNodes("/component/head/var[@overridable='true']")
-                variableName = node.getAttribute("name") & ""
-                If m_bookVariables.Exists(variableName) And variables.Exists(variableName) Then variables.Remove variableName
+            ' var(--名前, 初めの値) は、<book>に --名前 があればその名前に、なければ初めの値にする
+            For Each variableName In variables.Keys
+                If variables(variableName) Like "var(--*,*)" Then
+                    names = Split(Mid(variables(variableName), 5, Len(variables(variableName)) - 5), ",", 2)
+                    If m_bookVariables.Exists(Trim(names(0))) Then variables(variableName) = Trim(names(0)) Else variables(variableName) = Trim(names(1))
+                End If
             Next
             m_scopedDefinitions.Add LCase(path), Array(classes, variables)
         End If

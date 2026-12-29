@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- コンポーネントの <var overridable="true"> を確かめる。book の accent の変数で、テーマの色を青に変える -->
+<!-- コンポーネントの <var> の var() を確かめる。book の accent の変数で、テーマの色を青に変える -->
 <book>
   <head>
     <import name="theme-card" src="components/theme-card.xml" />
 
     <var name="--accent" value="#1F4E79" />
     <var name="--line" value="#FF0000" />
+    <var name="--card-text" value="#C00000" />
+    <var name="--note" value="#FF0000" />
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
     <class name="accent-text" value="text-[--accent]" />
   </head>
@@ -17,8 +19,8 @@
       <column address="C" width="57"/>
     </head>
 
-    <cell address="A1" class="font-bold">コンポーネントの var overridable（book: --accent は濃い青、--line は赤）</cell>
+    <cell address="A1" class="font-bold">コンポーネントの var の var()（book: --accent は濃い青、--line は赤）</cell>
     <theme-card address="A3" />
-    <cell address="A11" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
+    <cell address="A13" class="font-bold">ログ: 最後の行が「終了 …（問題 0 件）」になっている</cell>
   </sheet>
 </book>

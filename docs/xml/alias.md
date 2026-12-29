@@ -19,7 +19,7 @@
 - `<var>` の名前は、`--` で始めます。`bg-[--main]`、`text-[--main]`、`border-[--main]`、`h-[--big]`、`w-[--big]` の形で使います。大きさには、数だけを書きます（`value="18"`）。
 - YAML の値から名前を作れます（`class="color-{{ item.color }}"`）。
 - `<head>` にない名前を使うと、ログに残します。
-- コンポーネントでは、[使う人が変えられる変数](/components/overridable)も作れます。
+- コンポーネントでは、[使う人が変えられる変数](/components/var)も作れます。
 
 > [!NOTE] メモ
 > XML のコメントの中に、`--main` は書けません。コメントには、`--` を付けずに `<!-- main は見出しの色 -->` と書きます（[理由](/caveats#comment)）。

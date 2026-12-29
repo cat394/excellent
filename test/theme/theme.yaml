@@ -1,6 +1,6 @@
-# コンポーネントの <var overridable="true"> を確かめるためのデータ（埋め込む値はない）
+# コンポーネントの <var value="var(--名前, 初めの値)"> を確かめるためのデータ（埋め込む値はない）
 # CreateXml でこのファイルを選ぶと theme.rendered.xml ができるので、theme.expected.xml と比べる
-# 確かめること: <var overridable="true"> は、book に同じ名前の <var> があれば book の値を使い、なければコンポーネントの値を使う。
-#               overridable のない <var> は今までどおり、book に同じ名前があってもコンポーネントの値を使う
+# 確かめること: <var value="var(--名前, 初めの値)"> は、book に同じ名前の <var> があれば book の値を使い、なければ初めの値を使う。中と外で、別の名前にできる。
+#               var() を使わない <var> は今までどおり、book に同じ名前があってもコンポーネントの値を使う
 # ログの最後は「終了 …（問題 0 件）」になる
 template: theme.xml
