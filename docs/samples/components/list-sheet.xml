@@ -7,7 +7,7 @@
   <sheet name="{{ title }}">
     <table address="A1" class="border">
       {{#each items as item}}
-      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      <tr><td>{{ item.name }}</td><td>{{ item.value }}</td></tr>
       {{/each}}
     </table>
   </sheet>

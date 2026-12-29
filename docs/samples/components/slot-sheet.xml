@@ -4,7 +4,8 @@
     <param name="title" />
   </head>
   <sheet name="{{ title }}">
-    <cell address="A1" class="font-bold">株式会社A　{{ title }}</cell>
+    <cell address="A1">cell1</cell>
     <slot />
+    <cell address="A3">cell3</cell>
   </sheet>
 </component>

@@ -2,24 +2,24 @@
 <!-- ドキュメントに載せる画像のもと。シートの名前が、画像の名前 -->
 <book>
   <head>
-    <var name="--main" value="#E2EEDA" />
-    <var name="--big" value="18" />
-    <class name="t-head" value="font-bold text-center border bg-[--main]" />
+    <var name="--color" value="#E2EEDA" />
+    <var name="--size" value="18" />
+    <class name="class1" value="font-bold text-center border bg-[--color]" />
 
-    <rule name="status" type="list">
-      <option>未着手</option>
-      <option>完了</option>
+    <rule name="rule1" type="list">
+      <option>option1</option>
+      <option>option2</option>
     </rule>
-    <rule name="percent-stop" type="number" min="0" max="100" />
-    <rule name="percent-warn" type="number" min="0" max="100" alert="warn" />
-    <rule name="percent-info" type="number" min="0" max="100" alert="info" />
+    <rule name="rule-stop" type="number" min="0" max="100" />
+    <rule name="rule-warn" type="number" min="0" max="100" alert="warn" />
+    <rule name="rule-info" type="number" min="0" max="100" alert="info" />
 
-    <condition name="result">
+    <condition name="condition1">
       <highlight match="OK" class="bg-[#C6EFCE]" />
       <highlight match="NG*" class="bg-[#FFC7CE] font-bold" />
     </condition>
-    <condition name="late">
-      <highlight formula-r1c1='=AND(TODAY()>RC2,NOT(RC3="完了"))' class="bg-[#FFC7CE]" />
+    <condition name="condition2">
+      <highlight formula-r1c1="=RC2>100" class="bg-[#FFC7CE]" />
     </condition>
   </head>
 
@@ -39,7 +39,7 @@
     <table address="A1" class="border">
       <tr class="h-40"><td class="text-left">text-left</td><td class="text-center">text-center</td><td class="text-right">text-right</td></tr>
       <tr class="h-40"><td class="align-top">align-top</td><td class="align-middle">align-middle</td><td class="align-bottom">align-bottom</td></tr>
-      <tr class="h-40"><td class="wrap">wrap は長い文字を折り返して表示します</td><td class="shrink">shrink は長い文字を縮小して表示します</td><td class="bg-[#E2EEDA]">bg-[#E2EEDA]</td></tr>
+      <tr class="h-40"><td class="wrap">wrap wrap wrap wrap wrap wrap</td><td class="shrink">shrink shrink shrink shrink shrink</td><td class="bg-[#E2EEDA]">bg-[#E2EEDA]</td></tr>
     </table>
   </sheet>
 
@@ -74,48 +74,45 @@
 
   <sheet name="var">
     <table address="A1">
-      <tr><th class="t-head">品名</th><th class="t-head">金額</th></tr>
-      <tr><td>部品A</td><td>1200</td></tr>
+      <tr><td class="class1">class1</td><td class="class1">class1</td></tr>
+      <tr><td>cell1</td><td>cell2</td></tr>
     </table>
-    <cell address="A4" class="bg-[--main] text-[--big]">合計</cell>
+    <cell address="A4" class="bg-[--color] text-[--size]">cell3</cell>
   </sheet>
 
   <sheet name="rule">
     <head><column address="A:B" width="14"/></head>
     <table address="A1" class="border">
-      <tr class="font-bold"><th>作業</th><th>状態</th></tr>
-      <tr><td>設計</td><td rule="status">完了</td></tr>
-      <tr><td>実装</td><td rule="status">未着手</td></tr>
+      <tr class="font-bold"><th>header1</th><th>header2</th></tr>
+      <tr><td>cell1</td><td rule="rule1">option1</td></tr>
+      <tr><td>cell2</td><td rule="rule1">option2</td></tr>
     </table>
   </sheet>
 
   <sheet name="rule-alert">
     <head><column address="A:B" width="14"/></head>
     <table address="A1" class="border">
-      <tr class="font-bold"><th>alert</th><th>進み（%）</th></tr>
-      <tr><td>stop</td><td rule="percent-stop">50</td></tr>
-      <tr><td>warn</td><td rule="percent-warn">50</td></tr>
-      <tr><td>info</td><td rule="percent-info">50</td></tr>
+      <tr class="font-bold"><th>alert</th><th>0 ～ 100</th></tr>
+      <tr><td>stop</td><td rule="rule-stop">50</td></tr>
+      <tr><td>warn</td><td rule="rule-warn">50</td></tr>
+      <tr><td>info</td><td rule="rule-info">50</td></tr>
     </table>
   </sheet>
 
   <sheet name="condition">
-    <head><column address="A:B" width="14"/></head>
     <table address="A1" class="border">
-      <tr class="font-bold"><th>検査</th><th>結果</th></tr>
-      <tr><td>外観</td><td condition="result">OK</td></tr>
-      <tr><td>寸法</td><td condition="result">NG（幅）</td></tr>
-      <tr><td>重さ</td><td condition="result">検査中</td></tr>
+      <tr><td condition="condition1">OK</td></tr>
+      <tr><td condition="condition1">NG</td></tr>
+      <tr><td condition="condition1">NG1</td></tr>
+      <tr><td condition="condition1">cell1</td></tr>
     </table>
   </sheet>
 
   <sheet name="highlight">
-    <head><column address="A:C" width="14"/></head>
     <table address="A1" class="border">
-      <tr class="font-bold"><th>作業</th><th>期限</th><th>状態</th></tr>
-      <tr><td condition="late">設計</td><td condition="late" type="date" format="yyyy/m/d">2026-12-01</td><td condition="late">完了</td></tr>
-      <tr><td condition="late">実装</td><td condition="late" type="date" format="yyyy/m/d">2026-12-10</td><td condition="late">対応中</td></tr>
-      <tr><td condition="late">試験</td><td condition="late" type="date" format="yyyy/m/d">2030-01-31</td><td condition="late">未着手</td></tr>
+      <tr><td condition="condition2">cell1</td><td condition="condition2" type="number">50</td></tr>
+      <tr><td condition="condition2">cell2</td><td condition="condition2" type="number">150</td></tr>
+      <tr><td condition="condition2">cell3</td><td condition="condition2" type="number">200</td></tr>
     </table>
   </sheet>
 </book>

@@ -1,13 +1,13 @@
 template: 5-template.xml
-items:
-  - name: 部品A
-    price: 1200
-  - name: 部品B
-    price: 800
-  - name: 部品C
-    price: 300
-costs:
-  - name: 交通費
-    price: 5000
-  - name: 送料
-    price: 1500
+list1:
+  - name: item1
+    value: 100
+  - name: item2
+    value: 50
+  - name: item3
+    value: 10
+list2:
+  - name: item4
+    value: 20
+  - name: item5
+    value: 30
