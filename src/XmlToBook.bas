@@ -546,8 +546,6 @@ Private Sub ApplySheetClass(sheet As Worksheet, sheetNode As Object)
         className = ExpandVariable(CStr(className), sheetNode.cloneNode(False))
         If Left(className, 5) = "tab-[" Then
             sheet.Tab.Color = ConvertColor(Mid(className, 5))
-        ElseIf className <> "" Then
-            Common.LogProblem "<sheet>では使えないクラスです: " & className, "<sheet name='" & sheet.Name & "'>"
         End If
     Next
     Exit Sub
@@ -1372,11 +1370,7 @@ Private Sub ApplySpan(cell As Range, ByVal node As Object, first As Long, length
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
         className = ExpandVariable(CStr(className), node)
         ReadFontClass CStr(className), styleName, styleValue
-        If styleName <> "" Then
-            If Not IsEmpty(styleValue) Then CallByName cell.Characters(first, length).Font, Mid(styleName, 6), VbLet, styleValue
-        ElseIf className <> "" Then
-            Common.LogProblem "<span>では使えないクラスです: " & className, node.xml
-        End If
+        If Not IsEmpty(styleValue) Then CallByName cell.Characters(first, length).Font, Mid(styleName, 6), VbLet, styleValue
     Next
     Exit Sub
 
@@ -2002,15 +1996,10 @@ Private Function ReadHighlightStyles(node As Object) As Collection
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
         className = ExpandVariable(CStr(className), node)
         ReadFontClass CStr(className), styleName, styleValue
-        If styleName = "Font.Size" Or styleName = "Font.Name" Then
-            Common.LogProblem "<highlight>では使えないクラスです: " & className, node.xml
-        ElseIf styleName <> "" Then
-            ' 値が不正なときは、エラーをログに残してここに来るので、足さない
-            If Not IsEmpty(styleValue) Then styles.Add Array(styleName, styleValue)
-        ElseIf Left(className, 4) = "bg-[" Then
+        If Left(className, 4) = "bg-[" Then
             styles.Add Array("Interior.Color", ConvertColor(Mid(className, 4)))
-        ElseIf className <> "" Then
-            Common.LogProblem "<highlight>では使えないクラスです: " & className, node.xml
+        ElseIf Not IsEmpty(styleValue) And styleName <> "Font.Size" And styleName <> "Font.Name" Then
+            styles.Add Array(styleName, styleValue)
         End If
     Next
     Set ReadHighlightStyles = styles
@@ -2374,8 +2363,6 @@ Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
         ElseIf Left(className, 8) = "border-[" Then
             target.Format.Line.Visible = msoTrue
             target.Format.Line.ForeColor.RGB = ConvertColor(Mid(className, 8))
-        ElseIf className <> "" Then
-            Common.LogProblem "<series>では使えないクラスです: " & className, node.xml
         End If
     Next
     Exit Sub
