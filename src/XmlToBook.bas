@@ -2265,6 +2265,7 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim newSeries As Series
     Dim addedSeries As Collection
     Dim entry As Variant
+    Dim axisNode As Object
 
     On Error GoTo Failed
 
@@ -2295,7 +2296,7 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         Next
     End If
 
-    ' <series>があれば、書いた列だけを使う。全部の系列を右の目盛りにはできないので、目盛りと色は、全部を足した後に決める
+    ' <series>があれば、書いた列だけを使う。全部の系列を右の目盛りにはできないので、左右の目盛りと色は、全部を足した後に決める
     Set addedSeries = New Collection
     For Each seriesNode In seriesNodes
         seriesLabel = seriesNode.getAttribute("labels") & ""
@@ -2308,14 +2309,10 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         Set newSeries = entry(0)
         Set seriesNode = entry(1)
         If seriesNode.getAttribute("axis") & "" = "right" Then newSeries.AxisGroup = xlSecondary
-        ' 同じ目盛りの系列に違う単位を書いたら、最後のものになる
-        If seriesNode.getAttribute("unit") & "" <> "" Then
-            With newChart.Axes(xlValue, newSeries.AxisGroup)
-                .HasTitle = True
-                .AxisTitle.Text = seriesNode.getAttribute("unit")
-            End With
-        End If
         ApplySeriesClass newSeries, seriesNode
+    Next
+    For Each axisNode In node.selectNodes("axis")
+        ApplyAxis newChart, axisNode
     Next
 
     ' 系列が1つだと、Excelが系列の名前を題名にするので、titleがなければ消す
@@ -2365,6 +2362,38 @@ Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
             target.Format.Line.ForeColor.RGB = ConvertColor(Mid(className, 8))
         End If
     Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Sub
+
+' <axis>の単位と、文字のクラスを、数字の目盛りに設定する。その目盛りがグラフになければ、何もしない
+Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object)
+    Dim axisSide As Long
+    Dim className As Variant
+    Dim styleName As String
+    Dim styleValue As Variant
+
+    On Error GoTo Failed
+    axisSide = IIf(node.getAttribute("side") & "" = "right", xlSecondary, xlPrimary)
+    If Not target.HasAxis(xlValue, axisSide) Then Exit Sub
+
+    With target.Axes(xlValue, axisSide)
+        If node.Text <> "" Then
+            .HasTitle = True
+            .AxisTitle.Text = node.Text
+        End If
+        For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+            className = ExpandVariable(CStr(className), node)
+            ReadFontClass CStr(className), styleName, styleValue
+            If Not IsEmpty(styleValue) Then
+                CallByName .TickLabels.Font, Mid(styleName, 6), VbLet, styleValue
+                If .HasTitle Then CallByName .AxisTitle.Font, Mid(styleName, 6), VbLet, styleValue
+            End If
+        Next
+    End With
     Exit Sub
 
 Failed:

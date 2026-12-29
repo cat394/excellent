@@ -430,7 +430,7 @@
     </table>
   </sheet>
 
-  <sheet name="8.単位">
+  <sheet name="8.目盛り">
     <head>
       <column address="A:E" width="14"/>
       <column address="F" width="3"/>
@@ -443,18 +443,25 @@
       <column address="Y:AC" width="14"/>
       <column address="AD" width="3"/>
       <column address="AE:AI" width="14"/>
+      <column address="AJ" width="3"/>
+      <column address="AK:AO" width="14"/>
+      <column address="AP" width="3"/>
+      <column address="AQ:AU" width="14"/>
+      <column address="AV" width="3"/>
       <row address="1" height="40"/>
-      <row address="2" height="80"/>
+      <row address="2" height="110"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
 
-    <cell address="A1" colspan="5" type="text" class="t-head">8-1　unit で、左右の目盛りに単位を付ける</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" type="line" data="A6:C10" title="東京の気温と降水量"&gt;<br/>  &lt;series header="気温" unit="℃"/&gt;<br/>  &lt;series header="降水量" axis="right" unit="mm"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A1" colspan="5" type="text" class="t-head">8-1　axis で、左右の目盛りに単位を付ける</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" type="line" data="A6:C10" title="東京の気温と降水量"&gt;<br/>  &lt;axis&gt;℃&lt;/axis&gt;<br/>  &lt;axis side="right"&gt;mm&lt;/axis&gt;<br/>  &lt;series header="気温"/&gt;<br/>  &lt;series header="降水量" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="A3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの横に「℃」、右の目盛りの横に「mm」と出る</cell>
     <chart address="A4" type="line" data="A6:C10" title="東京の気温と降水量">
-      <series header="気温" unit="℃"/>
-      <series header="降水量" axis="right" unit="mm"/>
+      <axis>℃</axis>
+      <axis side="right">mm</axis>
+      <series header="気温"/>
+      <series header="降水量" axis="right"/>
     </chart>
     <table address="A6" class="border">
       <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th></tr>
@@ -464,27 +471,25 @@
       <tr><td type="text">10月</td><td>18</td><td>235</td></tr>
     </table>
 
-    <cell address="G1" colspan="5" type="text" class="t-head">8-2　同じ目盛りの列は、同じ単位を書く。単位を書かない列があってもよい</cell>
-    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:J10" title="売上・経費と利益率"&gt;<br/>  &lt;series header="売上" unit="万円"/&gt;<br/>  &lt;series header="経費" unit="万円"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの横に「万円」が1つだけ出る。右は、目盛りの数字に % が付いているので、単位を書いていない。右には何も出ない</cell>
-    <chart address="G4" data="G6:J10" title="売上・経費と利益率">
-      <series header="売上" unit="万円"/>
-      <series header="経費" unit="万円"/>
-      <series header="利益率" type="line" axis="right"/>
+    <cell address="G1" colspan="5" type="text" class="t-head">8-2　series がなくても、axis だけを書ける</cell>
+    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:H10" title="図書館の本"&gt;<br/>  &lt;axis&gt;冊&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：縦棒で、左の目盛りの横に「冊」と出る</cell>
+    <chart address="G4" data="G6:H10" title="図書館の本">
+      <axis>冊</axis>
     </chart>
     <table address="G6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td type="text">文学</td><td>4200</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
     <cell address="M1" colspan="5" type="text" class="t-head">8-3　横棒では、下の目盛りに単位が付く</cell>
-    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" type="bar" data="M6:N10" title="図書館の本"&gt;<br/>  &lt;series header="冊数" unit="冊"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" type="bar" data="M6:N10" title="図書館の本"&gt;<br/>  &lt;axis&gt;冊&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="M3" colspan="5" type="text" class="cell">期待する結果：下の数字の目盛りの近くに「冊」と出る。ジャンルの名前の側には出ない</cell>
     <chart address="M4" type="bar" data="M6:N10" title="図書館の本">
-      <series header="冊数" unit="冊"/>
+      <axis>冊</axis>
     </chart>
     <table address="M6" class="border">
       <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
@@ -494,14 +499,46 @@
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
-    <cell address="S1" colspan="5" type="text" class="t-head">8-4　同じ目盛りに違う単位を書くと、最後のものが出る（左）</cell>
-    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:U10" title="売上と経費"&gt;<br/>  &lt;series header="売上" unit="万円"/&gt;<br/>  &lt;series header="経費" unit="千円"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：単位を書き間違えた例。左の目盛りの横に、あとに書いた「千円」だけが出る。「万円」は出ない</cell>
-    <chart address="S4" data="S6:U10" title="売上と経費">
-      <series header="売上" unit="万円"/>
-      <series header="経費" unit="千円"/>
+    <cell address="S1" colspan="5" type="text" class="t-head">8-4　axis の class で、目盛りの文字の見た目を変える</cell>
+    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:V10" title="売上・経費と利益率"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis side="right" class="text-[#C00000] font-bold"&gt;利益率&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：右の目盛りの数字（%）と「利益率」が、線と同じ赤の太字。左の目盛りの数字と「万円」は、Excel の初めの見た目のまま</cell>
+    <chart address="S4" data="S6:V10" title="売上・経費と利益率">
+      <axis>万円</axis>
+      <axis side="right" class="text-[#C00000] font-bold">利益率</axis>
+      <series header="売上"/>
+      <series header="経費"/>
+      <series header="利益率" type="line" axis="right" class="border-[#C00000]"/>
     </chart>
     <table address="S6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
+    </table>
+
+    <cell address="Y1" colspan="5" type="text" class="t-head">8-5　単位を書かずに、class だけも書ける</cell>
+    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" data="Y6:Z10" title="図書館の本"&gt;<br/>  &lt;axis class="text-14"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="Y3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの数字だけが大きい（14ポイント）。単位は出ない。下のジャンルの名前の大きさは変わらない</cell>
+    <chart address="Y4" data="Y6:Z10" title="図書館の本">
+      <axis class="text-14"/>
+    </chart>
+    <table address="Y6" class="border">
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td type="text">文学</td><td>4200</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td></tr>
+    </table>
+
+    <cell address="AE1" colspan="5" type="text" class="t-head">8-6　右の目盛りを使う列がなければ、右の axis は無視される</cell>
+    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" data="AE6:AG10" title="売上と経費"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis side="right"&gt;利益率&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AE3" colspan="5" type="text" class="cell">期待する結果：左に「万円」と出る。右には、目盛りも「利益率」も出ない。ログにも残らない</cell>
+    <chart address="AE4" data="AE6:AG10" title="売上と経費">
+      <axis>万円</axis>
+      <axis side="right">利益率</axis>
+    </chart>
+    <table address="AE6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
       <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
       <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
@@ -509,35 +546,33 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
     </table>
 
-    <cell address="Y1" colspan="5" type="text" class="t-head">8-5　8-4 と同じ決まりが、右の目盛りでも使われる</cell>
-    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" data="Y6:AB10" title="新潟の気温と、雨と雪の量"&gt;<br/>  &lt;series header="気温" type="line" unit="℃"/&gt;<br/>  &lt;series header="降水量" axis="right" unit="mm"/&gt;<br/>  &lt;series header="降雪量" axis="right" unit="cm"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="Y3" colspan="5" type="text" class="cell">期待する結果：右の目盛りの横に、あとに書いた「cm」だけが出る。「mm」は出ない。左は「℃」のまま</cell>
-    <chart address="Y4" data="Y6:AB10" title="新潟の気温と、雨と雪の量">
-      <series header="気温" type="line" unit="℃"/>
-      <series header="降水量" axis="right" unit="mm"/>
-      <series header="降雪量" axis="right" unit="cm"/>
+    <cell address="AK1" colspan="5" type="text" class="t-head">8-7　目盛りのない円グラフでは、axis は無視される</cell>
+    <cell address="AK2" colspan="5" type="text" class="code">&lt;chart address="AK4" type="pie" data="AK6:AL10" title="図書館の本"&gt;<br/>  &lt;axis&gt;冊&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AK3" colspan="5" type="text" class="cell">期待する結果：円グラフがふつうに出て、「冊」は出ない。ログにも残らない</cell>
+    <chart address="AK4" type="pie" data="AK6:AL10" title="図書館の本">
+      <axis>冊</axis>
     </chart>
-    <table address="Y6" class="border">
-      <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th><th>降雪量</th></tr>
-      <tr><td type="text">1月</td><td>3</td><td>180</td><td>60</td></tr>
-      <tr><td type="text">4月</td><td>12</td><td>95</td><td>0</td></tr>
-      <tr><td type="text">7月</td><td>25</td><td>220</td><td>0</td></tr>
-      <tr><td type="text">12月</td><td>6</td><td>220</td><td>25</td></tr>
+    <table address="AK6" class="border">
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td type="text">文学</td><td>4200</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
-    <cell address="AE1" colspan="5" type="text" class="t-head">8-6　8-4 と同じ決まりが、横棒の下の目盛りでも使われる</cell>
-    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" type="bar" data="AE6:AG10" title="図書館の本と貸出"&gt;<br/>  &lt;series header="冊数" unit="冊"/&gt;<br/>  &lt;series header="貸出" unit="回"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AE3" colspan="5" type="text" class="cell">期待する結果：下の目盛りの近くに、あとに書いた「回」だけが出る。「冊」は出ない</cell>
-    <chart address="AE4" type="bar" data="AE6:AG10" title="図書館の本と貸出">
-      <series header="冊数" unit="冊"/>
-      <series header="貸出" unit="回"/>
+    <cell address="AQ1" colspan="5" type="text" class="t-head">8-8　同じ側の axis を2つ書くと、後の単位が使われる</cell>
+    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" data="AQ6:AS10" title="売上と経費"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;千円&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AQ3" colspan="5" type="text" class="cell">期待する結果：左に「千円」だけが出る。「万円」は出ない</cell>
+    <chart address="AQ4" data="AQ6:AS10" title="売上と経費">
+      <axis>万円</axis>
+      <axis>千円</axis>
     </chart>
-    <table address="AE6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th><th>貸出</th></tr>
-      <tr><td type="text">文学</td><td>4200</td><td>3100</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td><td>4600</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td><td>500</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td><td>700</td></tr>
+    <table address="AQ6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
     </table>
   </sheet>
 
