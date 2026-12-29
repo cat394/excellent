@@ -1,22 +1,51 @@
 # \<class>
 
-クラスの組み合わせに、名前を付けます。[`<head>`](/tags/head) に書きます。
+クラスの組み合わせに、名前を付けます。同じ見た目を、何か所にも付けるときに使います。`<book>` か `<component>` の `<head>` に書きます。
 
 ```xml
-<head>
-  <class name="t-head" value="font-bold text-center border" />
-</head>
+<book>
+  <head>
+    <class name="t-head" value="font-bold text-center border" />
+  </head>
+  <sheet name="sheet1">
+    <cell address="A1" class="t-head">cell1</cell>
+  </sheet>
+</book>
 ```
+
+## 属性
+
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `name` | 文字 | はい | 名前。スペースは入れられない |
+| `value` | [クラス](/attributes/class) | はい | スペースで区切って並べる |
+
+## メモ
+
+- ほかのクラスと並べられます。後ろに書いたほうを優先します（`class="t-head text-left"` は左揃え）。
+- `value` に、ほかの `<class>` の名前は書けません。[`<var>`](/tags/var) は使えます。
+- `border` のような、もとからあるクラスと同じ名前を付けると、`<class>` のほうを使います。
+- セルで、`<head>` にない名前を使うと、無視してログに残します。
+- 同じ名前を2回書くと、先に書いたほうを使い、ログに残します。
+- 使える範囲は、[`<head>`](/tags/head#scope) にあります。
+
+## 例
+
+YAML の値で、クラスを選びます。
 
 ```xml
-<th class="t-head">品名</th>
+<book>
+  <head>
+    <class name="type-a" value="bg-[#E2EEDA] font-bold" />
+    <class name="type-b" value="bg-[#DDEBF7]" />
+  </head>
+  <sheet name="sheet1">
+    <table address="A1">
+      {{#each items as item}}
+      <!-- item.type が a なら type-a -->
+      <tr class="type-{{ item.type }}"><td>{{ item.name }}</td></tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
 ```
-
-| 属性 | 決めること |
-|---|---|
-| `name` | 名前 |
-| `value` | [クラス](/attributes/class)。スペースで区切ります |
-
-- ほかのクラスと並べられます。後ろに書いたほうを優先します。
-- YAML の値から名前を作れます（`class="color-{{ item.color }}"`）。
-- `<head>` にない名前を使うと、ログに残します。

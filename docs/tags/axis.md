@@ -4,40 +4,53 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 # \<axis>
 
-数字の目盛りに、単位を付けます。`<chart>` の中に書きます。
+数字の目盛りに、単位を付けます。単位の違う2つの目盛りを使うときにも書きます。`<chart>` の中に書きます。
 
 ```xml
-<chart address="E3" data="sales">
-  <axis class="text-10">万円</axis>
-  <bar header="売上"/>
-</chart>
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="E3" data="table1">
+    <axis>unit1</axis>
+    <bar header="data1"/>
+  </chart>
+</sheet>
 ```
 
-| 属性 | 決めること |
-|---|---|
-| `position` | 目盛りを反対側に出します。縦棒と折れ線では `right`、横棒では `top` |
-| `class` | [文字のクラス](/attributes/class#text)。単位と、目盛りの数字に付きます |
+中の文字が、単位になります。
 
-`<axis>` を書かなくても、目盛りの数字は出ます。
+## 属性
 
-## 2つ目の目盛り {#second}
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `position` | `right`、`top` | | 目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` |
+| `class` | [文字のクラス](/attributes/class#text) | | 単位と、目盛りの数字の見た目 |
 
-万円と % のように、単位の違う数字を重ねるときに使います。
+## メモ
+
+- `<axis>` を書かなくても、目盛りの数字は出ます。
+- 書いた順に、1つ目、2つ目の目盛りになります。3つ目からは使いません。
+- その目盛りがグラフにないとき（円グラフなど）は、ログに残さずに無視します。
+
+### 2つ目の目盛り {#second}
+
+- 2つ目を使う列の `<bar>` か `<line>` に、`axis="2"` と書きます。全部の列を2つ目にはできません。
+- 1つ目は左、2つ目は右に出ます。横棒では、下と上です。`position` は使えません。
+- 2つ目だけに単位を付けるときは、先に空の `<axis/>` を書きます。
+
+## 例
+
+単位の違う数字を重ねます。同じ色の列、棒や線、目盛りが、1組です。
 
 ```xml
-<chart address="G3" data="performance">
-  <axis>万円</axis>
-  <axis>利益率</axis>
-  <bar header="売上"/>
-  <line header="利益率" axis="2"/>
-</chart>
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="E3" data="table1">
+    <axis>unit1</axis>
+    <axis>unit2</axis>
+    <bar header="data1"/>
+    <line header="data2" axis="2"/>
+  </chart>
+</sheet>
 ```
 
 <SecondAxis />
-
-同じ色の列、棒や線、目盛りが、1組です。
-
-- `<axis>` は、書いた順に1つ目、2つ目の目盛りになります。
-- 2つ目を使う列には、`axis="2"` と書きます。全部の列を2つ目にはできません。
-- 1つ目は左、2つ目は右に出ます。横棒では、下と上です。`position` は使えません。
-- 2つ目だけを決めるときは、先に空の `<axis/>` を書きます。

@@ -1,18 +1,52 @@
 # \<table>
 
-表です。`<sheet>` の中に書きます。
+表を表します。`address` のセルを左上にして、行と列を並べます。`<sheet>` の中に書きます。
 
 ```xml
-<table address="A3" class="border">
-  <tr><th>品名</th><th>金額</th></tr>
-  <tr><td>部品A</td><td>1200</td></tr>
-</table>
+<sheet name="sheet1">
+  <table address="A1">
+    <tr><th>header1</th><th>header2</th></tr>
+    <tr><td>cell1</td><td>cell2</td></tr>
+  </table>
+</sheet>
 ```
 
-| 属性 | 決めること |
-|---|---|
-| [`address`](/attributes/address) | 左上のセル。省略できません |
-| [`class`](/attributes/class) | 表の全部のセルの見た目 |
-| [`name`](/attributes/name) | 表の名前。[グラフ](/tags/chart)の `data` に使えます |
+## 属性
 
-中には、[`<tr>`](/tags/tr) を書きます。
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| [`address`](/attributes/address) | `A1`、`A+2` | はい | 左上のセル |
+| [`class`](/attributes/class) | クラス | | 表の全部のセルの見た目 |
+| [`name`](/attributes/name) | 文字 | | 表の全体に付ける名前。[`<chart>`](/tags/chart) の `data` に使える |
+
+## 中に書くタグ
+
+| タグ | 内容 |
+|---|---|
+| [`<tr>`](/tags/tr) | 行 |
+
+## メモ
+
+- `class` は、`<table>`、`<tr>`、`<td>` の順に付けます。同じ設定がぶつかると、内側のものになります。
+- `<thead>` と `<tbody>` は書けません。中の行も読まずに、ログに残します。
+- `<tr>` のセルの数がそろっていなくてもかまいません。表の列の数は、いちばん多い行に合わせます。
+- 列の幅は、中の文字に合わせて広がりません。[`<column>`](/tags/column) か [`w-20`](/attributes/class#size) で決めます。
+
+## 例
+
+リストの件数だけ行を作り、その下に合計を置きます。
+
+```xml
+<sheet name="sheet1">
+  <table address="A1" class="border">
+    <tr class="font-bold"><th>header1</th><th>header2</th></tr>
+    {{#each items as item}}
+    <tr><td>{{ item.name }}</td><td type="number">{{ item.value }}</td></tr>
+    {{/each}}
+  </table>
+  <!-- 表のすぐ下 -->
+  <table address="A+1">
+    <tr><td>total</td><td type="formula-r1c1">=SUM(R2C:R[-1]C)</td></tr>
+  </table>
+</sheet>
+```

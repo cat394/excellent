@@ -1,27 +1,60 @@
 # \<condition>
 
-セルの値によって、見た目を変えます。Excel の「条件付き書式」です。[`<head>`](/tags/head) に書き、`<cell>`、`<th>`、`<td>` の `condition` で使います。
+セルの値によって、見た目を変えます。Excel の「条件付き書式」です。`<book>` か `<component>` の `<head>` に書き、セルの `condition` 属性で使います。
 
 ```xml
-<head>
-  <condition name="result">
-    <highlight match="OK" class="bg-[#C6EFCE]" />
-    <highlight match="NG*" class="bg-[#FFC7CE] font-bold" />
-  </condition>
-</head>
+<book>
+  <head>
+    <condition name="condition1">
+      <highlight match="OK" class="bg-[#C6EFCE]" />
+      <highlight match="NG" class="bg-[#FFC7CE]" />
+    </condition>
+  </head>
+  <sheet name="sheet1">
+    <cell address="A1" condition="condition1">OK</cell>
+  </sheet>
+</book>
 ```
 
-```xml
-<td condition="result">OK</td>
-```
+## 属性
 
-`{{#if}}` はブックを作るときに決まり、`<condition>` はできたブックで値を変えるたびに変わります。
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `name` | 文字 | はい | 名前 |
 
-| 属性 | 決めること |
+## 中に書くタグ
+
+| タグ | 内容 |
 |---|---|
-| `name` | 名前。省略できません |
+| [`<highlight>`](/tags/highlight) | いつ、どう見た目を変えるか |
 
-中には、いつ、どう変えるかを、[`<highlight>`](/tags/highlight) で1つずつ書きます。
+## メモ
 
-- 2つ以上に当てはまるときは、先に書いたほうを優先します。背景と太字のように、違うものなら両方が付きます。
-- `<head>` にない名前を使ったときは、ログに残します。
+- [`{{#if}}`](/template/if) は、ブックを作るときに決まります。`<condition>` は、できたブックで値を変えるたびに変わります。
+- 2つ以上に当てはまるときは、先に書いた `<highlight>` を優先します。背景と太字のように、違うものなら両方が付きます。
+- セルの `class` より優先します。
+- `<head>` にない名前を使ったセルは、ログに残します。
+- 同じ名前を2回書くと、先に書いたほうを使い、ログに残します。
+- 使える範囲は、[`<head>`](/tags/head#scope) にあります。
+
+## 例
+
+80以上を緑、50以下を赤にします。
+
+```xml
+<book>
+  <head>
+    <condition name="condition1">
+      <highlight min="80" class="bg-[#C6EFCE]" />
+      <highlight max="50" class="bg-[#FFC7CE] font-bold" />
+    </condition>
+  </head>
+  <sheet name="sheet1">
+    <table address="A1">
+      <tr><td condition="condition1">90</td></tr>
+      <tr><td condition="condition1">60</td></tr>
+      <tr><td condition="condition1">30</td></tr>
+    </table>
+  </sheet>
+</book>
+```

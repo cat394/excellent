@@ -1,13 +1,13 @@
 # \<head>
 
-設定を書く所です。`<book>`、`<sheet>`、`<component>` の中に書きます。
+設定を書く所です。`<book>`、`<component>`、`<sheet>` の中に書きます。親によって、書けるタグが変わります。
 
 ```xml
 <book>
   <head>
     <class name="t-head" value="font-bold border" />
   </head>
-  <sheet name="見積書">
+  <sheet name="sheet1">
     <head>
       <column address="A" width="14"/>
     </head>
@@ -16,7 +16,13 @@
 </book>
 ```
 
-| 書くタグ | `<book>` | `<component>` | `<sheet>` |
+## 属性
+
+ありません。
+
+## 中に書くタグ
+
+| タグ | `<book>` | `<component>` | `<sheet>` |
 |---|---|---|---|
 | [`<class>`](/tags/class)、[`<var>`](/tags/var) | ○ | ○ | |
 | [`<rule>`](/tags/rule)、[`<condition>`](/tags/condition) | ○ | ○ | |
@@ -24,10 +30,34 @@
 | [`<column>`](/tags/column)、[`<row>`](/tags/row) | | | ○ |
 | [`<freeze>`](/tags/freeze)、[`<print>`](/tags/print) | | | ○ |
 
-## 使える範囲 {#scope}
+## メモ
 
-`<book>` に書いた `<class>`、`<var>`、`<rule>`、`<condition>` は、ブック全体で使えます。`<component>` に書いたものは、そのコンポーネントの中だけで使えます。
+- 書けないタグは、使わずにログに残します。
+- `<class>`、`<var>`、`<rule>`、`<condition>` は、同じ名前が2つあると、先に書いたほうを使い、ログに残します。
 
-- 同じ名前があれば、コンポーネントのほうを使います。
-- コンポーネントの中で使った、別のコンポーネントには届きません。
-- 「XMLを作る」で保存した XML では、コンポーネントの `<rule>` と `<condition>` は `<book>` の `<head>` に移り、`status@1` のような名前になります。
+### 使える範囲 {#scope}
+
+| 書く所 | `<class>`、`<var>`、`<rule>`、`<condition>` を使える範囲 |
+|---|---|
+| `<book>` の `<head>` | ブック全体。コンポーネントの中でも使える |
+| `<component>` の `<head>` | そのコンポーネントの中だけ。中で使った別のコンポーネントには届かない |
+
+- 両方に同じ名前があると、コンポーネントのほうを使います。
+- [`<import>`](/tags/import) は、書いたファイルの中だけで使えます。`<book>` に書いても、コンポーネントの中には届きません。
+- 「XMLを作る」で保存した XML では、コンポーネントの `<rule>` と `<condition>` は `<book>` の `<head>` に移り、`rule1@1` のような名前になります。
+
+## 例
+
+コンポーネントの中だけで使う `<var>` です。
+
+```xml
+<!-- components/list-sheet.xml -->
+<component>
+  <head>
+    <var name="--main" value="#DDEBF7" />
+  </head>
+  <sheet name="sheet2">
+    <cell address="A1" class="bg-[--main]">cell1</cell>
+  </sheet>
+</component>
+```

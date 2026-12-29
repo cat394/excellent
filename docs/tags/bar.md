@@ -1,20 +1,50 @@
 # \<bar>
 
-棒です。`<chart>` の中に、棒にする列を1つずつ書きます。
+グラフに棒を出します。棒にする列を、`<chart>` の中に1つずつ書きます。
 
 ```xml
-<chart address="E3" data="sales">
-  <bar header="売上" class="bg-[#1F4E79]"/>
-  <bar header="経費"/>
-</chart>
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="E3" data="table1">
+    <bar header="data1"/>
+    <bar header="data2"/>
+  </chart>
+</sheet>
 ```
 
-| 属性 | 決めること |
-|---|---|
-| [`header`](/tags/chart#header) | 使う列の見出し。省略できません |
-| `axis` | `2` で、[2つ目の目盛り](/tags/axis#second)を使います |
-| `class` | `bg-[…]` は棒の色、`border-[…]` は枠の色 |
+## 属性
 
-- 数字を出すときは、中に [`<label>`](/tags/label) を書きます。
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| [`header`](/tags/chart#header) | 文字 | はい | 使う列の見出し |
+| `axis` | `2` | | [2つ目の目盛り](/tags/axis#second)を使う |
+| `class` | `bg-[…]`、`border-[…]` | | 棒の色、枠の色 |
+
+## 中に書くタグ
+
+| タグ | 内容 |
+|---|---|
+| [`<label>`](/tags/label) | 棒に数字を出す |
+
+## メモ
+
+- 書いた順に、左から並びます。
+- 横に伸ばす [`horizontal`](/tags/chart#horizontal) と、積み上げる [`stacked`](/tags/chart#stacked) は、`<chart>` に書きます。
 - [`<line>`](/tags/line) と、1つのグラフに重ねられます。
-- 横に伸ばすのは [`horizontal`](/tags/chart#horizontal)、積み上げるのは [`stacked`](/tags/chart#stacked) です。`<chart>` に書きます。
+- `class` を書かないときは、Excel の初めの色です。ほかのクラスは無視します。
+
+## 例
+
+色と、数字を付けます。
+
+```xml
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="E3" data="table1">
+    <bar header="data1" class="bg-[#1F4E79]">
+      <label/>
+    </bar>
+    <bar header="data2" class="bg-[#9BC2E6]"/>
+  </chart>
+</sheet>
+```

@@ -3,9 +3,43 @@
 ヘッダーとフッターに、ブックのあるフォルダーの場所を出します。[`<left>`](/tags/left)、[`<center>`](/tags/center)、[`<right>`](/tags/right) の中に書きます。
 
 ```xml
-<footer>
-  <left><filepath/><filename/></left>
-</footer>
+<sheet name="sheet1">
+  <head>
+    <print>
+      <footer>
+        <center><filepath/></center>
+      </footer>
+    </print>
+  </head>
+  …
+</sheet>
 ```
 
-`C:\書類\見積書.xlsx` のように出ます。`<filepath/>` だけだと、ファイル名の付かない `C:\書類\` になります。属性はありません。
+`C:\folder1\` のように出ます。
+
+## 属性
+
+ありません。
+
+## メモ
+
+- Excel のヘッダーの記号 `&Z` と同じです。
+- ファイル名は付きません。後ろに [`<filename/>`](/tags/filename) を書きます。
+- フォルダーの場所には、パソコンのユーザー名が入ることがあります。人に渡すブックでは気を付けます。
+
+## 例
+
+`C:\folder1\book1.xlsx` のように、ファイル名とつなげます。
+
+```xml
+<sheet name="sheet1">
+  <head>
+    <print>
+      <footer>
+        <left><filepath/><filename/></left>
+      </footer>
+    </print>
+  </head>
+  …
+</sheet>
+```

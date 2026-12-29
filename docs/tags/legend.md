@@ -1,17 +1,41 @@
 # \<legend>
 
-グラフの凡例です。`<chart>` の中に書きます。書かなくても、凡例は下に出ます。
+グラフの凡例の、場所と見た目を決めます。凡例を消すときにも書きます。`<chart>` の中に書きます。
 
 ```xml
-<chart address="E3" data="sales">
-  <legend position="top"/>
-  <bar header="売上"/>
-  <bar header="経費"/>
-</chart>
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="E3" data="table1">
+    <legend position="top"/>
+    <bar header="data1"/>
+    <bar header="data2"/>
+  </chart>
+</sheet>
 ```
 
-| 属性 | 決めること |
-|---|---|
-| `position` | 場所（`top` / `left` / `right`）。書かないときは下 |
-| `hidden` | `true` で、凡例を消します |
-| `class` | [文字のクラス](/attributes/class#text) |
+## 属性
+
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `position` | `top`、`left`、`right` | | 場所。省略すると下 |
+| `hidden` | `true` | | 凡例を消す |
+| `class` | [文字のクラス](/attributes/class#text) | | 凡例の文字の見た目 |
+
+## メモ
+
+- `<legend>` を書かなくても、凡例は下に出ます。グラフの種類や、列の数では変わりません。
+
+## 例
+
+列が1つのグラフで、凡例を消します。
+
+```xml
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="E3" data="table1">
+    <title>data1</title>
+    <legend hidden="true"/>
+    <bar header="data1"/>
+  </chart>
+</sheet>
+```

@@ -1,14 +1,14 @@
 <!-- 同じ表を、列ごとに読んだときと、行ごとに読んだときの図。表のセルと、そのセルから立つ棒を、同じ色にする -->
 <script setup lang="ts">
-const months = ['4月', '5月', '6月']
-const stores = ['東京店', '大阪店']
-const sales = [
-  [820, 860, 910],
-  [510, 530, 560]
+const headers = ['data1', 'data2', 'data3']
+const items = ['item1', 'item2']
+const values = [
+  [20, 25, 30],
+  [10, 15, 5]
 ]
 const figures = [
-  { byRow: false, title: 'transposed="false"（書かないとき）', note: '列ごとに読む', groups: stores, bars: months },
-  { byRow: true, title: 'transposed="true"', note: '行ごとに読む', groups: months, bars: stores }
+  { byRow: false, title: 'transposed="false"（書かないとき）', note: '列ごとに読む', groups: items, bars: headers },
+  { byRow: true, title: 'transposed="true"', note: '行ごとに読む', groups: headers, bars: items }
 ]
 
 const width = 320
@@ -21,9 +21,9 @@ function drawBars(figure: (typeof figures)[number]) {
   const step = width / figure.groups.length
   return figure.groups.flatMap((_, group) =>
     figure.bars.map((_, bar) => {
-      const value = figure.byRow ? sales[bar][group] : sales[group][bar]
+      const value = figure.byRow ? values[bar][group] : values[group][bar]
       const total = figure.bars.length * (barWidth + gap) - gap
-      const height = value * 0.13
+      const height = value * 4
       return { value, bar, height, x: step * (group + 0.5) - total / 2 + bar * (barWidth + gap), y: base - height }
     })
   )
@@ -35,11 +35,11 @@ function drawBars(figure: (typeof figures)[number]) {
     <figure v-for="figure in figures" :key="figure.title">
       <figcaption>{{ figure.title }}<br />{{ figure.note }}</figcaption>
       <div class="grid">
-        <span class="corner">店</span>
-        <span v-for="(month, m) in months" :key="month" :class="figure.byRow ? 'axis' : ['fill', `c${m}`, 'name']">{{ month }}</span>
-        <template v-for="(store, s) in stores" :key="store">
-          <span :class="figure.byRow ? ['fill', `c${s}`, 'name', 'row'] : 'axis'">{{ store }}</span>
-          <span v-for="(amount, m) in sales[s]" :key="m" :class="['fill', `c${figure.byRow ? s : m}`]">{{ amount }}</span>
+        <span class="corner">item</span>
+        <span v-for="(header, m) in headers" :key="header" :class="figure.byRow ? 'axis' : ['fill', `c${m}`, 'name']">{{ header }}</span>
+        <template v-for="(item, s) in items" :key="item">
+          <span :class="figure.byRow ? ['fill', `c${s}`, 'name', 'row'] : 'axis'">{{ item }}</span>
+          <span v-for="(amount, m) in values[s]" :key="m" :class="['fill', `c${figure.byRow ? s : m}`]">{{ amount }}</span>
         </template>
       </div>
       <div class="arrow" aria-hidden="true">↓</div>

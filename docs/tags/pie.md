@@ -3,24 +3,48 @@
 円グラフです。列の数字を、扇の大きさで見せます。`<chart>` の中に、1つだけ書きます。
 
 ```xml
-<table address="A3" name="costs">
-  <tr><th>費目</th><th>金額</th></tr>
-  <tr><td>人件費</td><td>540</td></tr>
-  <tr><td>広告費</td><td>180</td></tr>
-</table>
-
-<chart address="D3" data="costs">
-  <title>経費の内訳</title>
-  <pie header="金額">
-    <label type="percent"/>
-  </pie>
-</chart>
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="D3" data="table1">
+    <pie header="data1"/>
+  </chart>
+</sheet>
 ```
 
-| 属性 | 決めること |
-|---|---|
-| [`header`](/tags/chart#header) | 使う列の見出し。省略できません |
+## 属性
 
-- 表の1列目が、扇の名前になります。
-- 割合や金額は、[`<label>`](/tags/label) で出します。
-- 扇の色は、Excel の初めの色です。
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| [`header`](/tags/chart#header) | 文字 | はい | 使う列の見出し |
+
+## 中に書くタグ
+
+| タグ | 内容 |
+|---|---|
+| [`<label>`](/tags/label) | 扇に、数字や割合を出す |
+
+## メモ
+
+- 表の1列目が、扇の名前になり、凡例に出ます。
+- 扇の色は、Excel の初めの色です。1つずつは変えられません。
+
+## 例
+
+割合を出します。
+
+```xml
+<sheet name="sheet1">
+  <table address="A3" name="table1">
+    <tr><th>item</th><th>data1</th></tr>
+    <tr><td>item1</td><td>50</td></tr>
+    <tr><td>item2</td><td>30</td></tr>
+    <tr><td>item3</td><td>20</td></tr>
+  </table>
+  <chart address="D3" data="table1">
+    <title>title1</title>
+    <pie header="data1">
+      <label type="percent"/>
+    </pie>
+  </chart>
+</sheet>
+```

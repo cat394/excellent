@@ -1,50 +1,80 @@
 # \<rule>
 
-セルに入れてよい値を決めます。Excel の「データの入力規則」です。[`<head>`](/tags/head) に書き、`<cell>`、`<th>`、`<td>` の `rule` で使います。
+セルに入れてよい値を決めます。できたブックに、人が入力するときに使います。Excel の「データの入力規則」です。`<book>` か `<component>` の `<head>` に書き、セルの `rule` 属性で使います。
 
 ```xml
-<head>
-  <rule name="status" type="list">
-    <option>未着手</option>
-    <option>完了</option>
-  </rule>
-  <rule name="percent" type="number" min="0" max="100" />
-</head>
+<book>
+  <head>
+    <rule name="rule1" type="list">
+      <option>item1</option>
+      <option>item2</option>
+    </rule>
+    <rule name="rule2" type="number" min="0" max="100" />
+  </head>
+  <sheet name="sheet1">
+    <cell address="A1" rule="rule1">item1</cell>
+    <cell address="A2" rule="rule2">50</cell>
+  </sheet>
+</book>
 ```
 
-```xml
-<td rule="status">未着手</td>
-<td rule="percent">50</td>
-```
+## 属性
 
-| 属性 | 決めること |
-|---|---|
-| `name` | 名前。省略できません |
-| `type` | 値の種類（`list`、`number`、`date`） |
-| `min`、`max` | 入れられる範囲 |
-| [`alert`](#alert) | 合わない値を入れたときに出すもの |
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `name` | 文字 | はい | 名前 |
+| [`type`](#type) | `list`、`number`、`date` | はい | 値の種類 |
+| `min` | 数、日付 | `number` と `date` では、どちらか | これ以上 |
+| `max` | 数、日付 | 同上 | これ以下 |
+| [`alert`](#alert) | `stop`、`warn`、`info`、`none` | | 合わない値を入れたときに、どうするか。省略すると `stop` |
 
-| `type` | 書くもの | 入れられる値 |
+### type {#type}
+
+| 値 | 書くもの | 入れられる値 |
 |---|---|---|
-| `list` | [`<option>`](/tags/option) | そのどれか。▼ から選べます |
-| `number` | `min`、`max` | その間の数値 |
-| `date` | `min`、`max`（`2026-01-01`） | その間の日付 |
+| `list` | [`<option>`](/tags/option) | `<option>` のどれか。▼ から選べる |
+| `number` | `min`、`max` | その間の数値。小数も入れられる |
+| `date` | `min`、`max`（`2027-01-31`） | その間の日付 |
 
-- `min` と `max` は、片方だけでも書けます。
-- 空のセルは、いつでも許します。
-- `<rule>` の書き方に誤りがあるときや、`<head>` にない名前を使ったときは、決まりを付けずにログに残します。
+### alert {#alert}
 
-## alert
-
-合わない値を入れたときに、どうなるかを決めます。
-
-```xml
-<rule name="percent" type="number" min="0" max="100" alert="warn" />
-```
-
-| `alert` | どうなるか | Excel の「エラー メッセージ」 |
+| 値 | 合わない値を入れたとき | Excel の「エラー メッセージ」 |
 |---|---|---|
-| `stop`（書かないとき） | 入れられない | 停止 |
+| `stop` | 入れられない | 停止 |
 | `warn` | 「はい」を押すと入れられる | 注意 |
 | `info` | 知らせが出て、入れられる | 情報 |
 | `none` | 何も出ずに入れられる。`list` は、選べる候補になるだけ | 表示しない |
+
+## 中に書くタグ
+
+| タグ | 内容 |
+|---|---|
+| [`<option>`](/tags/option) | 選べる値。`type="list"` のときに書く |
+
+## メモ
+
+- 調べるのは、Excel で人が入力した値だけです。テンプレートで書いた値は、合わなくてもそのまま入ります。
+- 空のセルは、いつでも許します。
+- 書き方に誤りのある `<rule>`（`min` が `max` より大きいなど）は、使わずにログに残します。`<head>` にない名前を使ったセルも、ログに残します。
+- 同じ名前を2回書くと、先に書いたほうを使い、ログに残します。
+- 使える範囲は、[`<head>`](/tags/head#scope) にあります。
+
+## 例
+
+表の列に付けます。
+
+```xml
+<book>
+  <head>
+    <rule name="rule1" type="number" min="1" />
+    <rule name="rule2" type="date" min="2027-01-01" max="2027-12-31" alert="warn" />
+  </head>
+  <sheet name="sheet1">
+    <table address="A1">
+      <tr><th>1以上の数</th><th>2027年の日付</th></tr>
+      <tr><td rule="rule1">10</td><td rule="rule2" type="date">2027-01-31</td></tr>
+      <tr><td rule="rule1"></td><td rule="rule2"></td></tr>
+    </table>
+  </sheet>
+</book>
+```

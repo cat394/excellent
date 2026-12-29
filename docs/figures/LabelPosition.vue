@@ -1,9 +1,9 @@
 <!-- 数字を、棒と円の中に出したときと、外に出したときの図 -->
 <script setup lang="ts">
 const bars = [
-  { name: '4月', value: 400 },
-  { name: '5月', value: 420 },
-  { name: '6月', value: 450 }
+  { name: 'item1', value: 400 },
+  { name: 'item2', value: 420 },
+  { name: 'item3', value: 450 }
 ]
 const percents = [72, 24, 4]
 const figures = [

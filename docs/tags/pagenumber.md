@@ -3,9 +3,42 @@
 ヘッダーとフッターに、ページ番号を出します。[`<left>`](/tags/left)、[`<center>`](/tags/center)、[`<right>`](/tags/right) の中に書きます。
 
 ```xml
-<footer>
-  <center><pagenumber/> ページ</center>
-</footer>
+<sheet name="sheet1">
+  <head>
+    <print>
+      <footer>
+        <center><pagenumber/></center>
+      </footer>
+    </print>
+  </head>
+  …
+</sheet>
 ```
 
-`1 ページ` のように出ます。属性はありません。
+`1` のように出ます。
+
+## 属性
+
+ありません。
+
+## メモ
+
+- Excel のヘッダーの記号 `&P` と同じです。
+- ブックを作るときではなく、印刷するときに Excel が数えます。
+
+## 例
+
+`1 / 3` のように、全部のページ数と並べます。
+
+```xml
+<sheet name="sheet1">
+  <head>
+    <print>
+      <footer>
+        <center><pagenumber/> / <pagecount/></center>
+      </footer>
+    </print>
+  </head>
+  …
+</sheet>
+```

@@ -235,3 +235,8 @@ body {
   min-width: 0;
   margin: 16px 0;
 }
+
+/* 「必須」のような短い見出しを、途中で折り返さない */
+.vp-doc th {
+  word-break: keep-all;
+}

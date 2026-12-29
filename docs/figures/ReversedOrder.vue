@@ -1,16 +1,16 @@
 <!-- 横棒の並びが、reversed で表と同じになる図。表の1行目を追えるように、1行目だけに色を付ける -->
 <script setup lang="ts">
 const rows = [
-  { name: '給料', count: 62 },
-  { name: '仕事の内容', count: 45 },
-  { name: '会社の場所', count: 31 },
-  { name: '福利厚生', count: 28 }
+  { name: 'item1', count: 60 },
+  { name: 'item2', count: 45 },
+  { name: 'item3', count: 30 },
+  { name: 'item4', count: 20 }
 ]
 const figures = [
   { title: 'reversed="false"（書かないとき）', note: '表と上下が逆', bars: [...rows].reverse() },
   { title: 'reversed="true"', note: '表と同じ並び', bars: rows }
 ]
-const left = 84
+const left = 56
 </script>
 
 <template>
@@ -18,7 +18,7 @@ const left = 84
     <figure v-for="figure in figures" :key="figure.title">
       <figcaption>{{ figure.title }}<br />{{ figure.note }}</figcaption>
       <div class="grid two">
-        <span class="corner">理由</span><span class="corner">人数</span>
+        <span class="corner">item</span><span class="corner">data1</span>
         <template v-for="(row, r) in rows" :key="row.name">
           <span :class="r === 0 ? ['fill', 'c0', 'name', 'row'] : ''">{{ row.name }}</span>
           <span :class="r === 0 ? ['fill', 'c0'] : ''">{{ row.count }}</span>

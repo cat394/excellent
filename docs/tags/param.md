@@ -1,55 +1,107 @@
 # \<param>
 
-受け取る値を並べておきます。渡し忘れや書き間違いが、ログに残ります。[`<head>`](/tags/head) に書きます。
+受け取る値の名前と種類を並べます。渡し忘れや書き間違いを、ログで知るために書きます。`<book>` か `<component>` の [`<head>`](/tags/head) に書きます。
 
 ```xml
 <book>
   <head>
-    <param name="customer" />
-    <param name="issued" type="date" />
-    <param name="note" value="" />
+    <param name="name1" />
+    <param name="date1" type="date" />
     <param name="items" type="list">
       <param name="name" />
-      <param name="price" type="number" />
+      <param name="value" type="number" />
     </param>
   </head>
   …
 </book>
 ```
 
-`<book>` の `<head>` には YAML の値を、`<component>` の `<head>` には[コンポーネント](/tags/component#attributes)に渡す値を書きます。
-
-| 属性 | 書くもの |
+| 書く所 | 調べる値 |
 |---|---|
-| `name` | キー。省略できません |
-| [`type`](#type) | 値の種類 |
-| [`value`](#value) | 省略したときの値 |
+| `<book>` の `<head>` | YAML の値 |
+| `<component>` の `<head>` | 使う側のタグの[属性](/tags/component#attributes)で渡した値 |
 
-ログには、`「customer」がYAMLにありません。` や `「issued」は日付で書いてください: 来週` のように残ります。ブックは作ります。`<param>` を書かなくても値は渡せますが、何も調べません。
+## 属性
 
-## type
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `name` | 文字 | はい | キー |
+| [`type`](#type) | `string`、`number` など | | 値の種類。省略すると `string` |
+| [`value`](#value) | 文字 | | 値を省略したときに使う値 |
 
-| `type` | 書く値 |
+### type {#type}
+
+| 値 | 受け取る値 |
 |---|---|
-| `string`（書かないとき） | 文字 |
+| `string` | 文字 |
 | `number` | 数値 |
 | `date` | 日付 |
 | `boolean` | `true` か `false` |
-| `list` | リスト。中に `<param>` を書くと、項目のキーも調べます |
-| `object` | まとまり。中に `<param>` を書くと、中のキーも調べます |
+| `list` | リスト。中に `<param>` を書くと、項目のキーも調べる |
+| `object` | まとまり。中に `<param>` を書くと、中のキーも調べる |
 | `path` | ファイルの場所（[`src`](/attributes/src#path)） |
 
-## value
-
-書いておくと、その値を省略できます。
+### value {#value}
 
 | 書き方 | 省略したとき |
 |---|---|
-| `value="個"` | 「個」になる |
-| `value=""` | 空になる。`{{#if}}` では「ない」とみなします |
-| `type="list" value="['品名', '単価']"` | 2つの項目のリストになる |
+| `value="item1"` | `item1` になる |
+| `value=""` | 空になる。`{{#if}}` では「ない」とみなす |
+| `type="list" value="['item1', 'item2']"` | 2つの項目のリストになる |
+| `type="list" value=""` | 空のリストになる |
 | `type="object" value=""` | 空になる |
 
-コンポーネントの `value` で足した値は、そのコンポーネントの中だけで使います。渡した元のリストやまとまりは変わりません。
+- `value` のない `<param>` の値を省略すると、ログに残します。
+- `object` に書けるのは、`value=""` だけです。`value` のない `object` を省略すると、中の `<param>` の `value` でまとまりを作ります。
+- `value` で足した値は、そのコンポーネントの中だけで使います。渡した元のリストやまとまりは変わりません。
 
-`object` に書けるのは、`value=""` だけです。`value` のない `object` を省略すると、中の `<param>` の `value` でまとまりを作ります。`value` のないキーは、ログに残ります。
+## 中に書くタグ
+
+| タグ | 内容 |
+|---|---|
+| `<param>` | `list` の項目や、`object` の中のキー |
+
+## メモ
+
+- 合わない値は、ログに残すだけです。その値のまま、ブックを作ります。
+- `<param>` に書いていないキーが渡されたときも、ログに残します。
+- 空の値は、どの `type` でも許します。
+- `<param>` を1つも書かなければ、何も調べません。値はそのまま使えます。
+
+| ログ | 原因 |
+|---|---|
+| `「name1」がYAMLにありません。` | YAML に書いていない |
+| `<list-sheet>の「title」が渡されていません。` | 使う側のタグに、属性を書いていない |
+| `「date1」は日付で書いてください: abc` | `type` と合わない |
+| `「name2」は、テンプレートの<param>にありません。` | キーの書き間違いか、`<param>` の書き忘れ |
+
+## 例
+
+省略できる値のある、コンポーネントです。
+
+```xml
+<!-- components/list-sheet.xml -->
+<component>
+  <head>
+    <param name="title" />
+    <param name="unit" value="unit1" />
+    <param name="items" type="list" value="" />
+  </head>
+  <sheet name="{{ title }}">
+    <cell address="A1">{{ unit }}</cell>
+    <table address="A3">
+      {{#each items as item}}<tr><td>{{ item.name }}</td></tr>{{/each}}
+    </table>
+  </sheet>
+</component>
+```
+
+```xml
+<!-- 使う側。unit は unit1、items は空のリストになる -->
+<book>
+  <head>
+    <import name="list-sheet" src="components/list-sheet.xml" />
+  </head>
+  <list-sheet title="sheet1" />
+</book>
+```

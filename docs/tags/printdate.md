@@ -3,9 +3,43 @@
 ヘッダーとフッターに、印刷した日付を出します。[`<left>`](/tags/left)、[`<center>`](/tags/center)、[`<right>`](/tags/right) の中に書きます。
 
 ```xml
-<footer>
-  <right>印刷日: <printdate/></right>
-</footer>
+<sheet name="sheet1">
+  <head>
+    <print>
+      <footer>
+        <center><printdate/></center>
+      </footer>
+    </print>
+  </head>
+  …
+</sheet>
 ```
 
-`印刷日: 2027/1/31` のように出ます。ブックを作った日ではなく、印刷するときの日付です。属性はありません。
+`2027/1/31` のように出ます。
+
+## 属性
+
+ありません。
+
+## メモ
+
+- Excel のヘッダーの記号 `&D` と同じです。
+- ブックを作った日ではなく、印刷するときの日付です。
+- 表示の形は変えられません。
+
+## 例
+
+文字の後ろに出します。
+
+```xml
+<sheet name="sheet1">
+  <head>
+    <print>
+      <footer>
+        <right>date: <printdate/></right>
+      </footer>
+    </print>
+  </head>
+  …
+</sheet>
+```

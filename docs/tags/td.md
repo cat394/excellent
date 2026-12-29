@@ -1,20 +1,44 @@
 # \<td>
 
-表の値のセルです。`<tr>` の中に書きます。
+表の値のセルを表します。`<tr>` の中に書きます。
 
 ```xml
-<table address="A3">
-  <tr class="font-bold"><th>品名</th><th>金額</th></tr>
-  <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
-</table>
+<sheet name="sheet1">
+  <table address="A1">
+    <tr><th>header1</th><th>header2</th></tr>
+    <tr><td>cell1</td><td>cell2</td></tr>
+  </table>
+</sheet>
 ```
 
-見出しには、[`<th>`](/tags/th) を使います。
+## 属性
 
-| 属性 | 決めること |
-|---|---|
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
 <!--@include: ../parts/cell-attributes.md-->
 
-| 中に書くタグ | 書くもの |
+## 中に書くタグ
+
+| タグ | 内容 |
 |---|---|
 <!--@include: ../parts/cell-children.md-->
+
+## メモ
+
+- [`<th>`](/tags/th) と、できるセルは同じです。見出しと値を、読み分けやすくするための区別です。
+<!--@include: ../parts/cell-memo.md-->
+<!--@include: ../parts/table-cell-memo.md-->
+
+## 例
+
+```xml
+<sheet name="sheet1">
+  <table address="A1">
+    <tr><th>header1</th><th>header2</th><th>header3</th></tr>
+    <!-- 1,200 と表示する -->
+    <tr><td>cell1</td><td type="number" format="#,##0">1200</td><td type="date">2027-01-31</td></tr>
+    <!-- 2つの列を結合する -->
+    <tr><td colspan="2">cell2</td><td type="formula">=B2*2</td></tr>
+  </table>
+</sheet>
+```

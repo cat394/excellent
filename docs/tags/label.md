@@ -7,23 +7,43 @@ import LabelPosition from '../figures/LabelPosition.vue'
 グラフに数字を出します。`<bar>`、`<line>`、`<pie>` の中に書きます。
 
 ```xml
-<bar header="売上">
-  <label/>
-</bar>
-
-<pie header="金額">
-  <label type="percent" position="outside" class="font-bold"/>
-</pie>
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="E3" data="table1">
+    <bar header="data1">
+      <label position="outside"/>
+    </bar>
+  </chart>
+</sheet>
 ```
-
-| 属性 | 決めること |
-|---|---|
-| `type` | `percent` で、円グラフの割合を出します。書かなければ、表の数字です |
-| `position` | `inside`（中） / `outside`（外） |
-| `class` | [文字のクラス](/attributes/class#text) |
 
 <LabelPosition />
 
+## 属性
+
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `type` | `percent` | | 円グラフの割合を出す。省略すると、表の数字 |
+| `position` | `inside`、`outside` | | 中か、外か。省略すると、Excel の初めの場所 |
+| `class` | [文字のクラス](/attributes/class#text) | | 数字の見た目 |
+
+## メモ
+
+- 書いた列だけに出ます。全部の列に出すときは、それぞれの中に書きます。
 - 表の数字は、表と同じ見せ方（`format`）で出ます。
-- `position` は、棒と円で使えます。積み上げた棒では、`inside` だけです。
-- 小さい扇の数字が読みにくいときは、`position="outside"` にします。
+- `position` は、棒と円で使えます。積み上げた棒では、`inside` だけです。Excel が置けない場所は、ログに残さずに無視します。
+
+## 例
+
+割合を、円の外に太字で出します。扇が小さくても読めます。
+
+```xml
+<sheet name="sheet1">
+  <table address="A3" name="table1">…</table>
+  <chart address="D3" data="table1">
+    <pie header="data1">
+      <label type="percent" position="outside" class="font-bold"/>
+    </pie>
+  </chart>
+</sheet>
+```

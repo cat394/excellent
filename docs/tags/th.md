@@ -1,20 +1,44 @@
 # \<th>
 
-表の見出しのセルです。`<tr>` の中に書きます。
+表の見出しのセルを表します。`<tr>` の中に書きます。
 
 ```xml
-<table address="A3">
-  <tr class="font-bold"><th>品名</th><th>金額</th></tr>
-  <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
-</table>
+<sheet name="sheet1">
+  <table address="A1">
+    <tr><th>header1</th><th>header2</th></tr>
+    <tr><td>cell1</td><td>cell2</td></tr>
+  </table>
+</sheet>
 ```
 
-[`<td>`](/tags/td) と、できるセルは同じです。太字などは、`class` で付けます。
+## 属性
 
-| 属性 | 決めること |
-|---|---|
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
 <!--@include: ../parts/cell-attributes.md-->
 
-| 中に書くタグ | 書くもの |
+## 中に書くタグ
+
+| タグ | 内容 |
 |---|---|
 <!--@include: ../parts/cell-children.md-->
+
+## メモ
+
+- [`<td>`](/tags/td) と、できるセルは同じです。HTML のように太字や中央揃えにはなりません。見た目は `class` で付けます。
+<!--@include: ../parts/cell-memo.md-->
+<!--@include: ../parts/table-cell-memo.md-->
+
+## 例
+
+2行の見出しです。
+
+```xml
+<sheet name="sheet1">
+  <table address="A1" class="border text-center">
+    <tr><th rowspan="2">header1</th><th colspan="2">header2</th></tr>
+    <tr><th>header3</th><th>header4</th></tr>
+    <tr><td>cell1</td><td>cell2</td><td>cell3</td></tr>
+  </table>
+</sheet>
+```

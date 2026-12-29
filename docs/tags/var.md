@@ -1,49 +1,72 @@
 # \<var>
 
-色や大きさなどの値1つに、名前を付けます。[`<head>`](/tags/head) に書きます。
+色や大きさなどの値1つに、名前を付けます。何か所にも使う値を、1か所で変えられるようにします。`<book>` か `<component>` の `<head>` に書きます。
 
 ```xml
-<head>
-  <var name="--main" value="#E2EEDA" />
-  <var name="--big" value="18" />
-</head>
+<book>
+  <head>
+    <var name="--main" value="#E2EEDA" />
+    <var name="--big" value="18" />
+  </head>
+  <sheet name="sheet1">
+    <cell address="A1" class="bg-[--main] text-[--big]">cell1</cell>
+  </sheet>
+</book>
 ```
 
-```xml
-<th class="bg-[--main] text-[--big]">品名</th>
-```
+## 属性
 
-| 属性 | 決めること |
-|---|---|
-| `name` | 名前。`--` で始めます |
-| `value` | 値。大きさには、数だけを書きます |
+| 属性 | 値 | 必須 | 内容 |
+|---|---|---|---|
+| `name` | `--main` | はい | 名前。`--` で始める。スペースは入れられない |
+| `value` | 文字 | はい | 値。色は `#E2EEDA`、大きさは単位のない数 |
 
-- `bg-[--main]`、`text-[--main]`、`border-[--main]`、`h-[--big]`、`w-[--big]` の形で使います。[`<class>`](/tags/class) の `value` にも書けます。
-- `<head>` にない名前を使うと、ログに残します。
+## メモ
 
-> [!NOTE] メモ
-> XML のコメントの中に、`--main` は書けません。コメントには、`--` を付けずに `<!-- main は見出しの色 -->` と書きます（[理由](/caveats#comment)）。
+- クラスの `[ ]` の中に、`bg-[--main]`、`text-[--big]`、`border-[--main]`、`h-[--big]`、`w-[--big]` の形で書きます。[`<class>`](/tags/class) の `value` にも書けます。
+- `class` のほか（セルの文字や `width` など）には使えません。[const](/template/const) を使います。
+- `<head>` にない名前を使うと、そのクラスを付けずにログに残します。
+- 同じ名前を2回書くと、先に書いたほうを使い、ログに残します。
+- 使える範囲は、[`<head>`](/tags/head#scope) にあります。
+- XML のコメントの中に、`--main` は書けません。`--` は、コメントの終わりの印だからです（[注意点](/caveats#comment)）。
 
-## コンポーネントの色を変えられるようにする {#component}
+### コンポーネントの色を、使う側で変える {#component}
 
-コンポーネントの `<var>` の `value` に、`<book>` で使う名前と、それがないときの値を、カンマで並べます。
+コンポーネントの `<var>` の `value` には、`<book>` の `<var>` の名前と、それがないときの値を、カンマで並べて書けます。
 
-```xml
-<!-- コンポーネント -->
-<var name="--accent" value="--invoice-accent, #E2EEDA" />
-
-<!-- 使う側の <book> の <head> -->
-<var name="--invoice-accent" value="#DDEBF7" />
-```
-
-コンポーネントの中では、`bg-[--accent]` のように、`name` の名前で使います。
-
-| コンポーネントの `value` | `<book>` に `--invoice-accent` があるとき | ないとき |
+| コンポーネントの `value` | `<book>` に `--list-accent` があるとき | ないとき |
 |---|---|---|
-| `--invoice-accent, #E2EEDA` | `<book>` の値 | `#E2EEDA` |
+| `--list-accent, #E2EEDA` | `<book>` の値 | `#E2EEDA` |
 | `#E2EEDA` | `#E2EEDA` | `#E2EEDA` |
 
 - 先頭から見て、最初に使えるものを使います。`--a, --b, #E2EEDA` のように、いくつでも並べられます。
-- 中で使う名前と同じでもかまいません（`name="--accent" value="--accent, #E2EEDA"`）。いくつものコンポーネントで同じ名前にすると、`<book>` の1行で全部の色が変わります。
+- `name` と同じ名前でもかまいません（`name="--accent" value="--accent, #E2EEDA"`）。いくつものコンポーネントで同じ名前にすると、`<book>` の1行で全部の色が変わります。
 - 並べて書けるのは、コンポーネントの `<var>` だけです。
 - コンポーネントの中で使ったコンポーネントにも、`<book>` の値が届きます。1段ずつ渡す必要はありません。
+
+## 例
+
+`list-sheet` の色を、`<book>` で変えます。
+
+```xml
+<!-- components/list-sheet.xml -->
+<component>
+  <head>
+    <var name="--accent" value="--list-accent, #E2EEDA" />
+  </head>
+  <sheet name="sheet1">
+    <cell address="A1" class="bg-[--accent]">cell1</cell>
+  </sheet>
+</component>
+```
+
+```xml
+<!-- 使う側 -->
+<book>
+  <head>
+    <import name="list-sheet" src="components/list-sheet.xml" />
+    <var name="--list-accent" value="#DDEBF7" />
+  </head>
+  <list-sheet />
+</book>
+```
