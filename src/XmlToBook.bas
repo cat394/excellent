@@ -2328,7 +2328,7 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     newChart.HasLegend = Not legendNode Is Nothing Or newChart.SeriesCollection.Count > 1 Or chartKind = xlPie
     If newChart.HasLegend Then newChart.Legend.Position = xlLegendPositionBottom
     If Not legendNode Is Nothing Then
-        Select Case legendNode.getAttribute("side") & ""
+        Select Case legendNode.getAttribute("position") & ""
             Case "top"
                 newChart.Legend.Position = xlLegendPositionTop
             Case "left"

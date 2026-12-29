@@ -853,12 +853,12 @@
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
-    <cell address="Y1" colspan="5" type="text" class="t-head">10-5　side="right" で右に出し、class で文字の見た目を変える</cell>
-    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" type="pie" data="Y6:Z10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;legend side="right" class="text-14 font-bold"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="Y1" colspan="5" type="text" class="t-head">10-5　position="right" で右に出し、class で文字の見た目を変える</cell>
+    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" type="pie" data="Y6:Z10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;legend position="right" class="text-14 font-bold"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="Y3" colspan="5" type="text" class="cell">期待する結果：凡例が円の右に縦に並ぶ。文字は、10-3 より大きい太字</cell>
     <chart address="Y4" type="pie" data="Y6:Z10">
       <title>好きな給食（40人）</title>
-      <legend side="right" class="text-14 font-bold"/>
+      <legend position="right" class="text-14 font-bold"/>
     </chart>
     <table address="Y6" class="border">
       <tr class="t-head"><th>給食</th><th>人数</th></tr>
@@ -868,12 +868,12 @@
       <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
 
-    <cell address="AE1" colspan="5" type="text" class="t-head">10-6　side="left" で左に出す</cell>
-    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" data="AE6:AG10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;legend side="left"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AE1" colspan="5" type="text" class="t-head">10-6　position="left" で左に出す</cell>
+    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" data="AE6:AG10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;legend position="left"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AE3" colspan="5" type="text" class="cell">期待する結果：凡例がグラフの左に出る</cell>
     <chart address="AE4" data="AE6:AG10">
       <title>売上と経費</title>
-      <legend side="left"/>
+      <legend position="left"/>
     </chart>
     <table address="AE6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
@@ -883,12 +883,12 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
     </table>
 
-    <cell address="AK1" colspan="5" type="text" class="t-head">10-7　side="top" で上に出す</cell>
-    <cell address="AK2" colspan="5" type="text" class="code">&lt;chart address="AK4" data="AK6:AM10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;legend side="top"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AK1" colspan="5" type="text" class="t-head">10-7　position="top" で上に出す</cell>
+    <cell address="AK2" colspan="5" type="text" class="code">&lt;chart address="AK4" data="AK6:AM10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;legend position="top"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AK3" colspan="5" type="text" class="cell">期待する結果：凡例が、題名の下、棒の上に出る</cell>
     <chart address="AK4" data="AK6:AM10">
       <title>売上と経費</title>
-      <legend side="top"/>
+      <legend position="top"/>
     </chart>
     <table address="AK6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
