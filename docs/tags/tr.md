@@ -14,7 +14,7 @@
 | [`class`](/attributes/class) | 行の全部のセルの見た目 |
 | [`filter`](#filter) | `true` で、行の全部の列に ▼ を付けます |
 
-中には、[`<th>` と `<td>`](/tags/td) を書きます。
+中には、[`<th>`](/tags/th) と [`<td>`](/tags/td) を書きます。
 
 ## filter
 

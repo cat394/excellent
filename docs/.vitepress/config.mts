@@ -115,9 +115,7 @@ export default defineConfig({
             { text: '&lt;sheet&gt;', link: '/tags/sheet' },
             { text: '&lt;column&gt;', link: '/tags/column' },
             { text: '&lt;row&gt;', link: '/tags/row' },
-            { text: '&lt;freeze&gt;', link: '/tags/freeze' },
-            { text: '&lt;print&gt;', link: '/tags/print' },
-            { text: '&lt;header&gt;、&lt;footer&gt;', link: '/tags/header' }
+            { text: '&lt;freeze&gt;', link: '/tags/freeze' }
           ]
         },
         {
@@ -126,7 +124,8 @@ export default defineConfig({
             { text: '&lt;cell&gt;', link: '/tags/cell' },
             { text: '&lt;table&gt;', link: '/tags/table' },
             { text: '&lt;tr&gt;', link: '/tags/tr' },
-            { text: '&lt;th&gt;、&lt;td&gt;', link: '/tags/td' },
+            { text: '&lt;th&gt;', link: '/tags/th' },
+            { text: '&lt;td&gt;', link: '/tags/td' },
             { text: '&lt;span&gt;', link: '/tags/span' },
             { text: '&lt;br&gt;', link: '/tags/br' },
             { text: '&lt;img&gt;', link: '/tags/img' }
@@ -138,7 +137,9 @@ export default defineConfig({
             { text: '&lt;class&gt;', link: '/tags/class' },
             { text: '&lt;var&gt;', link: '/tags/var' },
             { text: '&lt;rule&gt;', link: '/tags/rule' },
-            { text: '&lt;condition&gt;', link: '/tags/condition' }
+            { text: '&lt;option&gt;', link: '/tags/option' },
+            { text: '&lt;condition&gt;', link: '/tags/condition' },
+            { text: '&lt;highlight&gt;', link: '/tags/highlight' }
           ]
         },
         {
@@ -152,6 +153,24 @@ export default defineConfig({
             { text: '&lt;axis&gt;', link: '/tags/axis' },
             { text: '&lt;title&gt;', link: '/tags/title' },
             { text: '&lt;legend&gt;', link: '/tags/legend' }
+          ]
+        },
+        {
+          text: '印刷設定',
+          items: [
+            { text: '&lt;print&gt;', link: '/tags/print' },
+            { text: '&lt;header&gt;', link: '/tags/header' },
+            { text: '&lt;footer&gt;', link: '/tags/footer' },
+            { text: '&lt;left&gt;', link: '/tags/left' },
+            { text: '&lt;center&gt;', link: '/tags/center' },
+            { text: '&lt;right&gt;', link: '/tags/right' },
+            { text: '&lt;pagenumber&gt;', link: '/tags/pagenumber' },
+            { text: '&lt;pagecount&gt;', link: '/tags/pagecount' },
+            { text: '&lt;printdate&gt;', link: '/tags/printdate' },
+            { text: '&lt;printtime&gt;', link: '/tags/printtime' },
+            { text: '&lt;filename&gt;', link: '/tags/filename' },
+            { text: '&lt;filepath&gt;', link: '/tags/filepath' },
+            { text: '&lt;sheetname&gt;', link: '/tags/sheetname' }
           ]
         },
         {

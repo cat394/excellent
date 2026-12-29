@@ -26,4 +26,4 @@ Excel で開くと、`=C4*D4` のような、ふつうの式で表示されま�
 > [!WARNING] 注意
 > `formula-r1c1` に、`=B4*C4` のような番地は書けません。`#NAME?` になるか、別のセルを指します。
 
-`type` の値として、`<cell>`、`<th>`、`<td>` に書けます。[`<highlight>`](/tags/condition#formula) には、属性として書きます。式の中の `<` と `&` の書き方は、[`formula`](/attributes/type#formula) と同じです。
+`type` の値として、`<cell>`、`<th>`、`<td>` に書けます。[`<highlight>`](/tags/highlight#formula) には、属性として書きます。式の中の `<` と `&` の書き方は、[`formula`](/attributes/type#formula) と同じです。

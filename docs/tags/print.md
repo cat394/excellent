@@ -27,4 +27,9 @@
 - 一覧表には `fit-width="1"`、1枚のものには `fit-width="1" fit-height="1"` が向いています。
 - 値に誤りがあるときや、プリンターが用紙に対応していないときは、その `<print>` を使わずに、ログに残します。
 
-ページ番号や日付は、[`<header>` と `<footer>`](/tags/header) に書きます。改ページは、[`break-before-page`](/attributes/class#break) です。
+| 中に書くタグ | 書くもの |
+|---|---|
+| [`<header>`](/tags/header) | ページの上に出すもの |
+| [`<footer>`](/tags/footer) | ページの下に出すもの |
+
+改ページは、[`break-before-page`](/attributes/class#break) です。
