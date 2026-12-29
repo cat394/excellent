@@ -839,12 +839,12 @@
       <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
 
-    <cell address="S1" colspan="5" type="text" class="t-head">10-4　hide="true" で、凡例を消す</cell>
-    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:T10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;legend hide="true"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="S1" colspan="5" type="text" class="t-head">10-4　hidden="true" で、凡例を消す</cell>
+    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:T10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;legend hidden="true"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="S3" colspan="5" type="text" class="cell">期待する結果：凡例が出ない。棒の下は、ジャンルの名前だけ</cell>
     <chart address="S4" data="S6:T10">
       <title>図書館の本</title>
-      <legend hide="true"/>
+      <legend hidden="true"/>
     </chart>
     <table address="S6" class="border">
       <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
@@ -899,12 +899,12 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
     </table>
 
-    <cell address="AQ1" colspan="5" type="text" class="t-head">10-8　hide="true" は、円でも同じ</cell>
-    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" type="pie" data="AQ6:AR10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;legend hide="true"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AQ1" colspan="5" type="text" class="t-head">10-8　hidden="true" は、円でも同じ</cell>
+    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" type="pie" data="AQ6:AR10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;legend hidden="true"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AQ3" colspan="5" type="text" class="cell">期待する結果：円の下に凡例が出ない</cell>
     <chart address="AQ4" type="pie" data="AQ6:AR10">
       <title>好きな給食（40人）</title>
-      <legend hide="true"/>
+      <legend hidden="true"/>
     </chart>
     <table address="AQ6" class="border">
       <tr class="t-head"><th>給食</th><th>人数</th></tr>

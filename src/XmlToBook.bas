@@ -2324,7 +2324,7 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         ApplyFontClass titleNode, newChart.ChartTitle.Font
     End If
     Set legendNode = node.selectSingleNode("legend")
-    newChart.HasLegend = node.selectSingleNode("legend[@hide='true']") Is Nothing
+    newChart.HasLegend = node.selectSingleNode("legend[@hidden='true']") Is Nothing
     If newChart.HasLegend Then newChart.Legend.Position = xlLegendPositionBottom
     If newChart.HasLegend And Not legendNode Is Nothing Then
         Select Case legendNode.getAttribute("position") & ""
