@@ -2283,6 +2283,10 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         Case Else
             Err.Raise ERROR_INVALID_INPUT, , "対応していないtypeです: " & node.getAttribute("type")
     End Select
+    If node.getAttribute("stacked") & "" = "true" Then
+        If chartKind = xlColumnClustered Then chartKind = xlColumnStacked
+        If chartKind = xlBarClustered Then chartKind = xlBarStacked
+    End If
 
     Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
     rowCount = source.Rows.Count - 1

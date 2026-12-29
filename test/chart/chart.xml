@@ -46,6 +46,14 @@
     <cell address="B10" type="text" class="cell">6　type="bar" で横棒になる。1列目が縦軸の名前になる</cell>
     <cell address="C10" type="text" class="cell">101行目から</cell>
     <cell address="D10" type="text" class="cell">図書館の本の冊数を、ジャンルごとに比べる。横に伸びる棒が6本で、「文学」が一番長い。並びは Excel の初めのままで、表と上下が逆になる（一番下が「文学」）</cell>
+    <cell address="A11" type="text" class="code">&lt;chart address="E122" stacked="true" data="A122:D125" title="月ごとの光熱費（千円）"/&gt;</cell>
+    <cell address="B11" type="text" class="cell">7　stacked="true" で、縦棒を積み上げる</cell>
+    <cell address="C11" type="text" class="cell">121行目から</cell>
+    <cell address="D11" type="text" class="cell">月ごとに棒が1本で、電気・ガス・水道が下から順に、ずれずにまっすぐ重なる。1月が一番高い（25）</cell>
+    <cell address="A12" type="text" class="code">&lt;chart address="E142" type="bar" stacked="true" data="A142:D145" title="一日の過ごし方（時間）"/&gt;</cell>
+    <cell address="B12" type="text" class="cell">8　stacked="true" で、横棒を積み上げる</cell>
+    <cell address="C12" type="text" class="cell">141行目から</cell>
+    <cell address="D12" type="text" class="cell">家族ごとに横棒が1本で、睡眠・仕事や学校・そのほかが左から順に、ずれずにまっすぐ重なる。3本とも同じ長さ（24）</cell>
   </sheet>
 
   <sheet name="グラフの結果">
@@ -112,5 +120,23 @@
       <tr><td>芸術・スポーツ</td><td>1100</td></tr>
     </table>
     <chart address="E102" type="bar" data="A102:B108"/>
+
+    <cell address="A121" type="text" class="font-bold">7</cell>
+    <table address="A122" class="border">
+      <tr class="t-head"><th>月</th><th>電気</th><th>ガス</th><th>水道</th></tr>
+      <tr><td type="text">1月</td><td>12</td><td>9</td><td>4</td></tr>
+      <tr><td type="text">4月</td><td>7</td><td>5</td><td>4</td></tr>
+      <tr><td type="text">8月</td><td>14</td><td>3</td><td>5</td></tr>
+    </table>
+    <chart address="E122" stacked="true" data="A122:D125" title="月ごとの光熱費（千円）"/>
+
+    <cell address="A141" type="text" class="font-bold">8</cell>
+    <table address="A142" class="border">
+      <tr class="t-head"><th>家族</th><th>睡眠</th><th>仕事や学校</th><th>そのほか</th></tr>
+      <tr><td>父</td><td>7</td><td>10</td><td>7</td></tr>
+      <tr><td>母</td><td>7</td><td>8</td><td>9</td></tr>
+      <tr><td>子</td><td>9</td><td>7</td><td>8</td></tr>
+    </table>
+    <chart address="E142" type="bar" stacked="true" data="A142:D145" title="一日の過ごし方（時間）"/>
   </sheet>
 </book>
