@@ -2323,11 +2323,10 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         newChart.ChartTitle.Text = titleNode.Text
         ApplyFontClass titleNode, newChart.ChartTitle.Font
     End If
-    ' <legend>がなければ、Excelで作るときと同じように、系列が2つ以上か円のときだけ出す
     Set legendNode = node.selectSingleNode("legend")
-    newChart.HasLegend = Not legendNode Is Nothing Or newChart.SeriesCollection.Count > 1 Or chartKind = xlPie
+    newChart.HasLegend = node.selectSingleNode("legend[@hide='true']") Is Nothing
     If newChart.HasLegend Then newChart.Legend.Position = xlLegendPositionBottom
-    If Not legendNode Is Nothing Then
+    If newChart.HasLegend And Not legendNode Is Nothing Then
         Select Case legendNode.getAttribute("position") & ""
             Case "top"
                 newChart.Legend.Position = xlLegendPositionTop

@@ -790,15 +790,16 @@
       <column address="AJ" width="3"/>
       <column address="AK:AO" width="14"/>
       <column address="AP" width="3"/>
+      <column address="AQ:AU" width="14"/>
       <row address="1" height="40"/>
       <row address="2" height="114"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
 
-    <cell address="A1" colspan="5" type="text" class="t-head">10-1　列が1つなら、凡例は出ない</cell>
+    <cell address="A1" colspan="5" type="text" class="t-head">10-1　legend を書かなければ、凡例は下に出る（列が1つ）</cell>
     <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:B10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：グラフの下に「冊数」の凡例が出ない</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：グラフの下に「冊数」の凡例が出る</cell>
     <chart address="A4" data="A6:B10">
       <title>図書館の本</title>
     </chart>
@@ -810,7 +811,7 @@
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
-    <cell address="G1" colspan="5" type="text" class="t-head">10-2　列が2つ以上なら、凡例が下に出る</cell>
+    <cell address="G1" colspan="5" type="text" class="t-head">10-2　legend を書かなければ、凡例は下に出る（列が2つ）</cell>
     <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:I10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="G3" colspan="5" type="text" class="cell">期待する結果：グラフの下に「売上」と「経費」の凡例が出る</cell>
     <chart address="G4" data="G6:I10">
@@ -824,7 +825,7 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
     </table>
 
-    <cell address="M1" colspan="5" type="text" class="t-head">10-3　円なら、列が1つでも凡例が下に出る</cell>
+    <cell address="M1" colspan="5" type="text" class="t-head">10-3　legend を書かなければ、凡例は下に出る（円）</cell>
     <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" type="pie" data="M6:N10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="M3" colspan="5" type="text" class="cell">期待する結果：グラフの下に、カレー・からあげ・ラーメン・そのほかの凡例が出る</cell>
     <chart address="M4" type="pie" data="M6:N10">
@@ -838,12 +839,12 @@
       <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
 
-    <cell address="S1" colspan="5" type="text" class="t-head">10-4　legend を書くと、列が1つでも凡例が出る</cell>
-    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:T10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;legend/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：グラフの下に「冊数」の凡例が出る</cell>
+    <cell address="S1" colspan="5" type="text" class="t-head">10-4　hide="true" で、凡例を消す</cell>
+    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:T10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;legend hide="true"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：凡例が出ない。棒の下は、ジャンルの名前だけ</cell>
     <chart address="S4" data="S6:T10">
       <title>図書館の本</title>
-      <legend/>
+      <legend hide="true"/>
     </chart>
     <table address="S6" class="border">
       <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
@@ -896,6 +897,21 @@
       <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
       <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
       <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
+    </table>
+
+    <cell address="AQ1" colspan="5" type="text" class="t-head">10-8　hide="true" は、円でも同じ</cell>
+    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" type="pie" data="AQ6:AR10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;legend hide="true"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AQ3" colspan="5" type="text" class="cell">期待する結果：円の下に凡例が出ない</cell>
+    <chart address="AQ4" type="pie" data="AQ6:AR10">
+      <title>好きな給食（40人）</title>
+      <legend hide="true"/>
+    </chart>
+    <table address="AQ6" class="border">
+      <tr class="t-head"><th>給食</th><th>人数</th></tr>
+      <tr><td type="text">カレー</td><td>18</td></tr>
+      <tr><td type="text">からあげ</td><td>12</td></tr>
+      <tr><td type="text">ラーメン</td><td>6</td></tr>
+      <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
   </sheet>
 </book>
