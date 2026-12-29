@@ -1,16 +1,14 @@
-# colspan、rowspan
+# colspan
 
-セルを結合します。`<cell>`、`<th>`、`<td>` に書けます。
+右のセルとつなげて、1つのセルにします。`<cell>`、`<th>`、`<td>` に書けます。
 
 ```xml
-<cell address="A1" colspan="3">御見積書</cell>
-<tr><td rowspan="2">佐藤</td><td>設計</td></tr>
-<tr><td>試験</td></tr>
+<table address="A1">
+  <tr><td colspan="2">合計</td><td>1200</td></tr>
+  <tr><td>部品A</td><td>2個</td><td>1200</td></tr>
+</table>
 ```
 
-| 属性 | 決めること |
-|---|---|
-| `colspan` | 右に、何列つなげるか |
-| `rowspan` | 下に、何行つなげるか |
+つなげる列の数を書きます。`合計` は A1 と B1 をつなげたセルに入り、後ろの `1200` は、ずれて C1 に入ります。
 
-表の中では、つなげた分だけ、後ろのセルがずれます。上の `試験` は、2列目に入ります。
+下のセルとつなげるときは、[`rowspan`](/attributes/rowspan) を書きます。

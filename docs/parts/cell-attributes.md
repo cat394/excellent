@@ -1,4 +1,5 @@
-| [`colspan`、`rowspan`](/attributes/colspan) | 結合する列と行の数 |
+| [`colspan`](/attributes/colspan) | 右に、何列つなげるか |
+| [`rowspan`](/attributes/rowspan) | 下に、何行つなげるか |
 | [`type`](/attributes/type) | 値の種類 |
 | [`format`](/attributes/format) | 値の見せ方 |
 | [`class`](/attributes/class) | 見た目 |

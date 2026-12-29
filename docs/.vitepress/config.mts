@@ -190,7 +190,8 @@ export default defineConfig({
             { text: 'type', link: '/attributes/type' },
             { text: 'format', link: '/attributes/format' },
             { text: 'formula-r1c1', link: '/attributes/formula-r1c1' },
-            { text: 'colspan、rowspan', link: '/attributes/colspan' },
+            { text: 'colspan', link: '/attributes/colspan' },
+            { text: 'rowspan', link: '/attributes/rowspan' },
             { text: 'name', link: '/attributes/name' },
             { text: 'link', link: '/attributes/link' },
             { text: 'src', link: '/attributes/src' }
