@@ -2259,17 +2259,14 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     Dim chartKind As Long
     Dim titleNode As Object
     Dim legendNode As Object
-    Dim labelKind As String
     Dim source As Range
     Dim lines As Range
-    Dim lineIndex As Long
     Dim chartWidth As Double
     Dim chartHeight As Double
     Dim chartShape As Shape
     Dim newChart As Chart
     Dim seriesNodes As Object
     Dim seriesNode As Object
-    Dim seriesLabel As String
     Dim newSeries As Series
     Dim addedSeries As Collection
     Dim entry As Variant
@@ -2278,12 +2275,13 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
 
     On Error GoTo Failed
 
-    chartKind = GetChartKind(node.getAttribute("type") & "", node)
-
     Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
     If source.Rows.Count < 2 Or source.Columns.Count < 2 Then
         Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
+    Set seriesNodes = node.selectNodes("series")
+    If seriesNodes.Length = 0 Then Err.Raise ERROR_INVALID_INPUT, , "<series>がありません。グラフに出す列を書いてください。"
+    chartKind = GetChartKind(seriesNodes(0).getAttribute("type") & "", node)
     ' 系列になる並び。lines(1)が横軸の名前、lines(2)からが系列で、どれも最初のセルが見出し
     Set lines = source.Columns
     If node.getAttribute("transposed") & "" = "true" Then Set lines = source.Rows
@@ -2300,21 +2298,12 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
         newChart.SeriesCollection(1).Delete
     Loop
 
-    labelKind = node.getAttribute("labels") & ""
-    Set seriesNodes = node.selectNodes("series")
-    If seriesNodes.Length = 0 Then
-        For lineIndex = 2 To lines.Count
-            AddSeries newChart, lines, lineIndex, labelKind
-        Next
-    End If
-
-    ' <series>があれば、書いた列だけを使う。全部の系列を2つ目の目盛りにはできないので、目盛りと色は、全部を足した後に決める
+    ' 全部の系列を2つ目の目盛りにはできないので、目盛りと色は、全部を足した後に決める
     Set addedSeries = New Collection
     For Each seriesNode In seriesNodes
-        seriesLabel = seriesNode.getAttribute("labels") & ""
-        If seriesLabel = "" Then seriesLabel = labelKind
-        Set newSeries = AddSeries(newChart, lines, FindHeader(lines, ReadAttribute(seriesNode, "header")), seriesLabel)
-        If seriesNode.getAttribute("type") & "" <> "" Then newSeries.ChartType = GetChartKind(seriesNode.getAttribute("type"), node)
+        Set newSeries = AddSeries(newChart, lines, FindHeader(lines, ReadAttribute(seriesNode, "header")), seriesNode.getAttribute("labels") & "")
+        chartKind = GetChartKind(seriesNode.getAttribute("type") & "", node)
+        If newSeries.ChartType <> chartKind Then newSeries.ChartType = chartKind
         addedSeries.Add Array(newSeries, seriesNode)
     Next
     For Each entry In addedSeries

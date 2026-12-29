@@ -26,9 +26,10 @@
     <img address="E1" src="../book/images/logo.png" height="高い" />
     <chart address="H1" />
     <chart address="H1" data="A1" />
-    <chart address="H1" type="bubbles" data="A1:B2" />
-    <chart address="H1" data="A1:B2" width="広い" />
-    <chart address="H1" data="A1:B2" height="高い" />
+    <chart address="H1" data="A1:B2" />
+    <chart address="H1" data="A1:B2"><series header="冊数" type="bubbles" /></chart>
+    <chart address="H1" data="A1:B2" width="広い"><series header="冊数" /></chart>
+    <chart address="H1" data="A1:B2" height="高い"><series header="冊数" /></chart>
     <chart address="H1" data="A1:B2"><series header="利率" /></chart>
     <table address="J1">
       <tr><th>ジャンル</th><th>冊数</th></tr>

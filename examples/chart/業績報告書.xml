@@ -62,10 +62,10 @@
 
     <cell address="A+2" colspan="5" class="heading">経費の内訳（単位：万円）</cell>
     <!-- 表の横に置くグラフは、シートに直接書く。セルの中に書くと、表の行まで高くなるため -->
-    <chart address="C+1" type="pie" data="costs" width="9" height="7">
+    <chart address="C+1" data="costs" width="9" height="7">
       <title class="text-12 font-bold">経費の内訳</title>
       <legend position="right"/>
-      <series header="金額" labels="percent" class="text-[#FFFFFF] font-bold"/>
+      <series header="金額" type="pie" labels="percent" class="text-[#FFFFFF] font-bold"/>
     </chart>
     <table address="A+1" name="costs" class="border">
       <tr class="t-head"><th>費目</th><th>金額</th></tr>

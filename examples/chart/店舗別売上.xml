@@ -46,20 +46,20 @@
       <tr>
         <td colspan="4">
           <!-- 合計の列をグラフに入れないように、番地で G列までにする -->
-          <chart type="line" transposed="true" data="A4:G{{ stores.length + 4 }}" width="9" height="7">
+          <chart transposed="true" data="A4:G{{ stores.length + 4 }}" width="9" height="7">
             <title class="text-12 font-bold">月ごとの推移</title>
             <axis>万円</axis>
             {{#each stores as store}}
-            <series header="{{ store.name }}" class="border-[{{ store.color }}]"/>
+            <series header="{{ store.name }}" type="line" class="border-[{{ store.color }}]"/>
             {{/each}}
           </chart>
         </td>
         <td colspan="4">
           <!-- 上の表の「店」と「合計」の列だけを使う -->
-          <chart type="bar" data="sales" width="9" height="7">
+          <chart data="sales" width="9" height="7">
             <title class="text-12 font-bold">上期の合計（万円）</title>
             <legend hidden="true"/>
-            <series header="合計" labels="value" class="bg-[#1F4E79]"/>
+            <series header="合計" type="bar" labels="value" class="bg-[#1F4E79]"/>
           </chart>
         </td>
       </tr>

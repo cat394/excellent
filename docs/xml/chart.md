@@ -12,30 +12,68 @@
 <chart address="E3" data="sales">
   <title>売上と経費</title>
   <axis>万円</axis>
+  <series header="売上"/>
+  <series header="経費"/>
 </chart>
 ```
 
-表の1列目が横軸に並び、2列目からの1列ずつが、1組の棒になります。棒の名前は、1行目の見出しです。
+表の1列目が横軸に並び、`<series>` に書いた列が、それぞれ1組の棒になります。
 
 | `<chart>` の属性 | 決めること |
 |---|---|
 | `data` | 使う表の `name` か、`A3:C5` のような範囲。省略できません |
-| `type` | `column`（縦棒） / `bar`（横棒） / `line`（折れ線） / `pie`（円）。書かなければ `column` |
 | `stacked` | `true` で、縦棒と横棒を積み上げます |
 | `transposed` | `true` で、[1行を1組にします](#transposed) |
-| `labels` | グラフに出す数字。`value`（値） / `percent`（円グラフの割合） |
 | `width`、`height` | 幅と高さ（cm）。書かないほうは、Excel の初めの大きさ |
 
 - `data` の表は、グラフと同じシートに置きます。見出しの行と列も入れます。
 - 表の `name` を書くと、行数が変わる表でも、全部の行がグラフに入ります。合計の行は、[すぐ下（`A+1`）](/xml/below)に別の表で書けば、入りません。
-- 円グラフに出るのは、数字の列1つだけです。ほかの列があるときは、[`<series>`](#series) で選びます。
+
+## グラフに出す列（series） {#series}
+
+出す列と、その種類や色を決めます。1つは必ず書きます。書いていない列は、グラフに出ません。
+
+```xml
+<chart address="G3" data="performance">
+  <axis>万円</axis>
+  <axis>利益率</axis>
+  <series header="売上" class="bg-[#1F4E79]"/>
+  <series header="利益率" type="line" axis="2" labels="value" class="border-[#C00000]"/>
+</chart>
+```
+
+| 属性 | 決めること |
+|---|---|
+| `header` | 使う列の見出し。省略できません |
+| `type` | `column`（縦棒） / `bar`（横棒） / `line`（折れ線） / `pie`（円）。書かなければ `column` |
+| `labels` | グラフに出す数字。`value`（値） / `percent`（円グラフの割合） |
+| `axis` | `2` で、[2つ目の目盛り](#axis)を使います |
+| `class` | `bg-[…]` は棒の色、`border-[…]` は線の色。文字のクラスは、`labels` の数字に付きます |
+
+- 縦棒と折れ線は、1つのグラフに重ねられます。
+- 円グラフでは、`<series>` を1つだけ書きます。
 - 横棒は、表の上の行が、グラフの下に来ます。Excel と同じです。
+
+よく変わる見出しは、[`{{const}}`](/template/const) で名前を付けると、1か所を直すだけで済みます。
+
+```xml
+{{const rate = '利益率'}}
+<th>{{ rate }}</th>
+<series header="{{ rate }}" type="line" axis="2"/>
+```
+
+### 2つ目の目盛り {#axis}
+
+万円と % のように、単位の違う数字を重ねるときに使います。上の例では、売上が1つ目、利益率が2つ目の目盛りです。
+
+- `<axis>` は、書いた順に1つ目、2つ目の目盛りになります。2つ目だけを決めるときは、先に空の `<axis/>` を書きます。
+- 1つ目は左、2つ目は右に出ます。横棒では、下と上です。目盛りが2つあるときは、`position` は使えません。
 
 ## 書く場所 {#place}
 
 ```xml
-<cell address="A+2"><chart data="sales" height="8"/></cell>
-<chart address="E3" data="sales"/>
+<cell address="A+2"><chart data="sales" height="8">…</chart></cell>
+<chart address="E3" data="sales">…</chart>
 ```
 
 | 書く場所 | 位置 |
@@ -54,6 +92,7 @@
   <title class="text-14 font-bold">売上と経費</title>
   <axis class="text-10">万円</axis>
   <legend position="top"/>
+  <series header="売上"/>
 </chart>
 ```
 
@@ -67,43 +106,6 @@
 - 目盛りを反対側に出すときは、縦棒と折れ線では `<axis position="right">`、横棒では `<axis position="top">` と書きます。
 - 凡例を消すときは、`<legend hidden="true"/>` と書きます。
 
-## 列ごとに変える（series） {#series}
-
-種類や色を、列ごとに決めます。
-
-```xml
-<chart address="G3" data="performance">
-  <axis>万円</axis>
-  <axis>利益率</axis>
-  <series header="売上" class="bg-[#1F4E79]"/>
-  <series header="利益率" type="line" axis="2" labels="value" class="border-[#C00000]"/>
-</chart>
-```
-
-| 属性 | 決めること |
-|---|---|
-| `header` | 使う列の見出し。省略できません |
-| `type`、`labels` | その列だけの種類と数字。書かなければ、`<chart>` と同じ |
-| `axis` | `2` で、[2つ目の目盛り](#axis)を使います |
-| `class` | `bg-[…]` は棒の色、`border-[…]` は線の色。文字のクラスは、`labels` の数字に付きます |
-
-`<series>` を1つでも書くと、書いた列だけがグラフに出ます。
-
-よく変わる見出しは、[`{{const}}`](/template/const) で名前を付けると、1か所を直すだけで済みます。
-
-```xml
-{{const rate = '利益率'}}
-<th>{{ rate }}</th>
-<series header="{{ rate }}" type="line" axis="2"/>
-```
-
-### 2つ目の目盛り {#axis}
-
-万円と % のように、単位の違う数字を重ねるときに使います。上の例では、売上が1つ目、利益率が2つ目の目盛りです。
-
-- `<axis>` は、書いた順に1つ目、2つ目の目盛りになります。2つ目だけを決めるときは、先に空の `<axis/>` を書きます。
-- 1つ目は左、2つ目は右に出ます。横棒では、下と上です。目盛りが2つあるときは、`position` は使えません。
-
 ## 月が横に並ぶ表 {#transposed}
 
 `transposed="true"` と書くと、1列ではなく、1行が1組になります。`<series>` の `header` には、行の見出しを書きます。
@@ -114,7 +116,10 @@
   <tr><td>東京店</td><td>820</td><td>860</td></tr>
   <tr><td>大阪店</td><td>510</td><td>530</td></tr>
 </table>
-<chart address="E3" type="line" transposed="true" data="stores"/>
+<chart address="E3" transposed="true" data="stores">
+  <series header="東京店" type="line"/>
+  <series header="大阪店" type="line"/>
+</chart>
 ```
 
 右端に合計の列があるときは、`data="A3:C5"` のように、合計を除いた範囲を書きます。

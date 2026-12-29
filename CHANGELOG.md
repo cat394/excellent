@@ -18,7 +18,7 @@
 
 ### 追加
 
-- 表からグラフを作る `<chart>` を足しました（`<chart address="E3" data="A3:C8"/>`）。縦棒、横棒、折れ線、円と、縦棒に折れ線を重ねたグラフを作れます。例は `examples/chart` にあります。
+- 表からグラフを作る `<chart>` を足しました（`<chart address="E3" data="A3:C8"><series header="売上"/></chart>`）。縦棒、横棒、折れ線、円と、縦棒に折れ線を重ねたグラフを作れます。例は `examples/chart` にあります。
 - `<table>` に `name` を書けるようにしました。表の全体に名前が付き、グラフの `data` に使えます。
 
 ### 変更
