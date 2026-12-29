@@ -587,9 +587,9 @@
     </table>
 
     <cell address="M1" colspan="5" type="text" class="t-head">9-3　棒に border-[…] を書くと、棒の枠の色になる。class のない列は、Excel の初めの色</cell>
-    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" stacked="true" data="M6:O10" title="2つの店の売上（万円）"&gt;<br/>  &lt;series header="東京店" class="bg-[#DDEBF7] border-[#1F4E79]"/&gt;<br/>  &lt;series header="大阪店"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：東京店は、薄い水色の棒に紺の枠。大阪店は枠がなく、Excel の初めの色</cell>
-    <chart address="M4" stacked="true" data="M6:O10" title="2つの店の売上（万円）">
+    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" data="M6:O10" title="2つの店の売上（万円）"&gt;<br/>  &lt;series header="東京店" class="bg-[#DDEBF7] border-[#1F4E79]"/&gt;<br/>  &lt;series header="大阪店"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：月ごとに、2つの店の棒が隣り合って並ぶ。東京店は、薄い水色の棒に紺の枠。大阪店は枠がなく、Excel の初めの色</cell>
+    <chart address="M4" data="M6:O10" title="2つの店の売上（万円）">
       <series header="東京店" class="bg-[#DDEBF7] border-[#1F4E79]"/>
       <series header="大阪店"/>
     </chart>
