@@ -165,7 +165,7 @@ export default defineConfig({
           items: [
             { text: 'コンポーネント（import）', link: '/components/' },
             { text: '中身を渡す（slot）', link: '/components/slot' },
-            { text: '変えられる変数（default）', link: '/components/default' },
+            { text: '変えられる変数（var）', link: '/components/var' },
             { text: 'パスの基準', link: '/components/paths' }
           ]
         },

@@ -1,21 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- テーマの色を default で持つコンポーネント。book に同じ名前の <var> があれば、そちらの色になる -->
+<!-- テーマの色を、book の変数を先の候補にして持つコンポーネント。book に同じ名前の <var> があれば、そちらの色になる -->
 <component>
   <head>
     <import name="theme-badge" src="theme-badge.xml" />
     <param name="address" />
 
-    <var name="--accent" default="#ED7D31" />
-    <var name="--sub" default="#FCE4D6" />
+    <var name="--accent" value="--accent, #ED7D31" />
+    <var name="--sub" value="--sub, #FCE4D6" />
     <var name="--line" value="#808080" />
+    <var name="--text" value="--card-text, #808080" />
+    <var name="--note" value="--card-note, #808080" />
+    <var name="--mark" value="--card-mark, --card-text, #808080" />
   </head>
 
   <table address="{{ address }}" class="border">
     <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
-    <tr><td>1. default の変数。book に同じ名前がある（--accent）</td><td class="bg-[--accent] text-[#FFFFFF]">背景</td><td>濃い青の背景（book の --accent。default のオレンジは使わない）</td></tr>
-    <tr><td>2. default の変数。book に同じ名前がない（--sub）</td><td class="bg-[--sub]">背景</td><td>薄いオレンジの背景（default の値）</td></tr>
-    <tr><td>3. value の変数。book に同じ名前がある（--line）</td><td class="border-b border-thick border-[--line]">下線</td><td>灰色の太い下線（コンポーネントの value。book の赤は使わない）</td></tr>
-    <tr><td>4. book のクラスの中の、default の変数（accent-text）</td><td class="accent-text">文字</td><td>濃い青の文字（book の --accent）</td></tr>
+    <tr><td>1. 候補を並べた変数。book に同じ名前がある（--accent）</td><td class="bg-[--accent] text-[#FFFFFF]">背景</td><td>濃い青の背景（book の --accent。コンポーネントのオレンジは使わない）</td></tr>
+    <tr><td>2. 候補を並べた変数。book に同じ名前がない（--sub）</td><td class="bg-[--sub]">背景</td><td>薄いオレンジの背景（最後の候補）</td></tr>
+    <tr><td>3. カンマのない変数。book に同じ名前がある（--line）</td><td class="border-b border-thick border-[--line]">下線</td><td>灰色の太い下線（コンポーネントの value。book の赤は使わない）</td></tr>
+    <tr><td>4. book のクラスの中の、候補を並べた変数（accent-text）</td><td class="accent-text">文字</td><td>濃い青の文字（book の --accent）</td></tr>
     <theme-badge />
+    <tr><td>6. 中では --text、外では --card-text の変数。book に --card-text がある</td><td class="text-[--text]">文字</td><td>赤い文字（book の --card-text。最後の候補の灰色は使わない）</td></tr>
+    <tr><td>7. 中では --note、外では --card-note の変数。book には --note だけがある</td><td class="text-[--note]">文字</td><td>灰色の文字（最後の候補。名前が違うので、book の --note の赤は使わない）</td></tr>
+    <tr><td>8. 候補を3つ並べた変数。book には2つ目（--card-text）だけがある</td><td class="text-[--mark]">文字</td><td>赤い文字（book の --card-text。1つ目を飛ばして、2つ目を使う）</td></tr>
   </table>
 </component>

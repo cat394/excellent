@@ -1,2 +1,0 @@
-<book>の<var>はvalueで書いてください。
-<var>にはnameと、valueかdefaultを書いてください。

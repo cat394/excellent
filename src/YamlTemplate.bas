@@ -42,7 +42,7 @@ Option Explicit
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
 '   <名前-名前 属性="…">中身</名前-名前>          中身は、コンポーネントの中の<slot />に入れる（<slot />がなければ使わない）。中身には、このタグを書いたファイルの値とクラスを使う
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
-'   属性="文字, 文字"                            コンポーネントの<param type="list">にカンマ区切りの文字で渡すと、リストにする
+'   属性="{{ ['文字', 10] }}"                   属性に、リストをそのまま書いて渡す
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
@@ -158,17 +158,16 @@ End Function
 '   <param name="名前" type="string|number|date|boolean|list|object|path" value="省略したときの値"/>
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   リストの項目のキーは、<param type="list">の中に<param>で書く
-'   list の value はカンマ区切りで書く（ReadListText）。value="" は空のリスト
+'   list の value は ['文字', 10] の形で書く。value="" は空のリスト
 '   object の value は "" だけ使える。省略すると空になる（{{#if}}で「ない」とみなす）
 '   value="" がなく、中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
 ' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
-' textAttributes は、コンポーネントの属性に文字で書いた（{{ 名前 }} でない）属性の名前。type="list" ならリストにする
-Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String, textAttributes As Object)
-    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage, valuesFolder, paramFolder, textAttributes
+Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage, valuesFolder, paramFolder
 End Sub
 
 ' paramNodesとvaluesを照らし合わせる。whereは、ログで場所を示す前置き（例: 「items」の1番目の）
-Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String, Optional textAttributes As Object)
+Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
     Dim paramNode As Object
     Dim names As Object
     Dim paramName As String
@@ -192,9 +191,6 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
-            If paramType = "list" And Not textAttributes Is Nothing Then
-                If textAttributes.Exists(paramName) Then Set values(paramName) = ReadListText(CStr(values(paramName)), where & "「" & paramName & "」")
-            End If
             ' 省略した値を足したり、パスを直したりしても、渡した元のリストやまとまりが変わらないように、写しを使う
             If IsObject(values(paramName)) And paramNode.selectNodes("param").Length > 0 Then Set values(paramName) = CopyValue(values(paramName))
             CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
@@ -211,7 +207,13 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
         ElseIf paramType = "list" And Not IsNull(paramNode.getAttribute("value")) Then
             ' 項目は文字なので、中に<param>があれば「- キー: 値」でないとログに残る
             names.Add paramName, True
-            values.Add paramName, ReadListText(CStr(paramNode.getAttribute("value")), where & "「" & paramName & "」")
+            If HasEmptyValue(paramNode) Then
+                values.Add paramName, New Collection
+            ElseIf Left(paramNode.getAttribute("value"), 1) = "[" Then
+                values.Add paramName, ReadLiteral(CStr(paramNode.getAttribute("value")))
+            Else
+                values.Add paramName, CStr(paramNode.getAttribute("value"))
+            End If
             CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
         ElseIf paramType <> "object" And Not IsNull(paramNode.getAttribute("value")) Then
             names.Add paramName, True
@@ -307,25 +309,6 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
         End Select
     End If
 End Sub
-
-' コンポーネントの属性に文字で書いたリスト（例: 未着手, 対応中, 完了）を読む（単体テストからも使う）
-' カンマで区切り、項目の前後のスペースは取る。項目にカンマは書けない。空の文字は空のリスト
-' 空の項目があるときは中止する。label は、エラーで場所を示す前置き（例: <status-cell>の「status」）
-Public Function ReadListText(text As String, label As String) As Collection
-    Dim items As Collection
-    Dim part As Variant
-    Dim item As String
-
-    Set items = New Collection
-    If TrimWhiteSpace(text) <> "" Then
-        For Each part In Split(text, ",")
-            item = TrimWhiteSpace(CStr(part))
-            If item = "" Then Err.Raise ERROR_TEMPLATE, , label & "に空の項目があります: " & text
-            items.Add item
-        Next
-    End If
-    Set ReadListText = items
-End Function
 
 ' <param type="path">の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
 ' すでに場所が決まっている値（C:\… などの絶対パス）は、そのまま使う
@@ -437,7 +420,7 @@ End Function
 ' where と missingMessage は、<param>と照らし合わせたときのログの書き方
 ' コンポーネントは、<component>の<head>を除いた中身に埋め込んで返す
 ' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
-Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String, valuesFolder As String, Optional textAttributes As Object) As String
+Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String, valuesFolder As String) As String
     Dim text As String
     Dim xml As Object
     Dim node As Object
@@ -446,7 +429,6 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim savedScope As Variant
     Dim classes As Object
     Dim variables As Object
-    Dim defaults As Object
     Dim rules As Object
     Dim conditions As Object
     Dim scopedNames As Object
@@ -454,6 +436,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim hoisted As String
     Dim ruleName As String
     Dim variableName As Variant
+    Dim candidate As Variant
     Dim hasScope As Boolean
     Dim definitions As Variant
     Dim rendered As String
@@ -487,11 +470,13 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
             Set classes = NewDictionary()
             Set variables = NewDictionary()
-            Set defaults = NewDictionary()
-            Common.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables, defaults
-            ' default で書いた<var>は、<book>に同じ名前があれば<book>の値を使うので、ここでは置き換えない
-            For Each variableName In defaults.Keys
-                If m_bookVariables.Exists(variableName) Then variables.Remove variableName
+            Common.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables
+            ' カンマで並べた値のうち、最初に使えるものにする。--名前 は、<book>にあれば使える
+            For Each variableName In variables.Keys
+                For Each candidate In Split(variables(variableName), ",")
+                    variables(variableName) = Trim(candidate)
+                    If Not candidate Like "*--*" Or m_bookVariables.Exists(Trim(candidate)) Then Exit For
+                Next
             Next
             m_scopedDefinitions.Add LCase(path), Array(classes, variables)
         End If
@@ -534,7 +519,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Set savedImports = m_imports
     Set m_imports = NewDictionary()
     If xml.parseError.errorCode = 0 Then
-        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage, valuesFolder, fileFolder, textAttributes
+        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage, valuesFolder, fileFolder
         ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
     End If
 
@@ -620,18 +605,14 @@ Private Function RemoveComments(text As String) As String
     RemoveComments = result
 End Function
 
-' <book>の<head>の<var>の名前を読む
-' default を書いた誤りはここでログに残す（RunTests で確かめられるように）。ほかの書き方の誤りは、ブックを作るときにログに残す
+' <book>の<head>の<var>の名前を読む（書き方の誤りは、ブックを作るときにログに残す）
 Private Sub ReadBookVariables(variableNodes As Object)
     Dim node As Object
     Dim variableName As String
 
     For Each node In variableNodes
         variableName = node.getAttribute("name") & ""
-        If Trim(node.getAttribute("value") & "") = "" And Trim(node.getAttribute("default") & "") <> "" Then
-            Common.LogProblem "<book>の<var>はvalueで書いてください。", node.xml
-        End If
-        If variableName <> "" And Trim(node.getAttribute("value") & node.getAttribute("default") & "") <> "" Then
+        If variableName <> "" And Trim(node.getAttribute("value") & "") <> "" Then
             If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
         End If
     Next
@@ -795,7 +776,6 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     Dim attributeText As String
     Dim valueName As String
     Dim value As Variant
-    Dim textAttributes As Object
     Dim openTag As String
     Dim separatorPosition As Long
     Dim slotText As String
@@ -818,13 +798,14 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
 
     Set values = NewDictionary()
-    Set textAttributes = NewDictionary()
     For attributeIndex = 0 To UBound(attributeNames)
         attributeName = attributeNames(attributeIndex)
         attributeText = Trim(attributeValues(attributeIndex))
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
             valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
-            If ResolveValue(valueName, data, scope, value) Then
+            If Left(valueName, 1) = "[" Then
+                values.Add attributeName, ReadLiteral(valueName)
+            ElseIf ResolveValue(valueName, data, scope, value) Then
                 ' {{const}}で計算した値も、YAMLの値と同じように文字で渡す
                 If IsObject(value) Then values.Add attributeName, value Else values.Add attributeName, ToText(value)
             ElseIf Not IsPlainName(valueName) Then
@@ -837,7 +818,6 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
             values.Add attributeName, RenderAttribute(CStr(attributeValues(attributeIndex)), data, scope)
         Else
             values.Add attributeName, attributeValues(attributeIndex)
-            textAttributes.Add attributeName, True
         End If
     Next
 
@@ -850,7 +830,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     componentPath = m_imports(componentName)
     savedSlot = m_slotText
     m_slotText = slotText
-    RenderComponent = RenderFile(componentPath, values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder, textAttributes)
+    RenderComponent = RenderFile(componentPath, values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder)
     m_slotText = savedSlot
 End Function
 
@@ -1657,7 +1637,7 @@ Private Sub RaiseLiteralError(message As String)
 
     near = Mid(m_expression, m_position, 20)
     If near = "" Then near = Right(m_expression, 20)
-    Err.Raise ERROR_TEMPLATE, , "{{const}}の「" & near & "」の所: " & message
+    Err.Raise ERROR_TEMPLATE, , "リストかまとまりの「" & near & "」の所: " & message
 End Sub
 
 ' {{#if}} から {{/if}} までのうち、条件が最初に合ったところだけを出す
