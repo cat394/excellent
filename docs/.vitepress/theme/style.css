@@ -216,3 +216,16 @@ body {
 .vp-doc .custom-block-title {
   font-weight: 500;
 }
+
+/* グラフのページの最初に置く、コードとできる図。幅があれば左右に並べる */
+.vp-doc .sample {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 24px;
+  align-items: start;
+}
+
+.vp-doc .sample > * {
+  min-width: 0;
+  margin: 16px 0;
+}

@@ -1,4 +1,35 @@
-# YAML の書き方
+# YAMLファイル
+
+変わる値を YAML に、形や色を XML に分けて書きます。値を入れて使う XML を、テンプレートと呼びます。
+
+```yaml
+# 見積書_A社.yaml
+template: 見積書.xml
+customer: 株式会社A
+items:
+  - name: 部品A
+    price: 1200
+  - name: 部品B
+    price: 800
+```
+
+```xml
+<!-- 見積書.xml -->
+<book>
+  <sheet name="見積書">
+    <cell address="A1">{{ customer }} 御中</cell>
+    <table address="A3">
+      {{#each items as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
+```
+
+「ブックを作る」では、YAML のほうを選びます。ブックの名前は、YAML の名前と同じになります。
+
+## 書き方 {#syntax}
 
 ```yaml
 template: 見積書.xml      # 使うテンプレート
@@ -17,6 +48,7 @@ items:                    # リスト。{{#each items as item}}
 - 同じ並びのキーは、同じ深さに字下げします。字下げは半角スペースだけで、タブは使えません。
 - `#` の後ろはコメントです。値の後ろに書くときは、前に半角スペースを入れます。
 - 値は文字として読みます。数値にしたいセルには、`type="number"` を付けます。
+- 値の `&` や `<` は、そのまま書けます。
 
 書き方に誤りがあると、ログに行の番号を残して中止します。
 

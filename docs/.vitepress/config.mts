@@ -13,6 +13,8 @@ export default defineConfig({
   description: 'HTMLに似たXMLから、Excelのブックを作るVBA',
   base: '/excellent/',
   cleanUrls: true,
+  // ほかのページに取り込む部分
+  srcExclude: ['parts/**'],
   markdown: {
     // コードに色を付けない
     theme: 'none',
@@ -104,77 +106,92 @@ export default defineConfig({
             { text: '困ったとき', link: '/guide/troubleshooting' }
           ]
         },
+        // タグは、名前だけを並べる（text は HTML として読まれるので、< は &lt; と書く）
         {
-          text: 'セルと表',
+          text: 'ブックとシート',
           items: [
-            { text: 'セルと表', link: '/xml/cells' },
-            { text: 'シートの設定（sheet）', link: '/xml/sheet' },
-            { text: '値の種類と見せ方（type）', link: '/xml/type' },
-            { text: 'Excel の式（formula）', link: '/xml/formula' },
-            { text: 'セルの名前（name）', link: '/xml/name' },
-            { text: 'リンク（link）', link: '/xml/link' },
-            { text: '画像（img）', link: '/xml/img' },
-            { text: '表の下に置く（A+2）', link: '/xml/below' },
-            { text: 'フィルター（filter）', link: '/xml/filter' },
-            { text: '入力規則（rule）', link: '/xml/rule' }
+            { text: '&lt;book&gt;', link: '/tags/book' },
+            { text: '&lt;head&gt;', link: '/tags/head' },
+            { text: '&lt;sheet&gt;', link: '/tags/sheet' },
+            { text: '&lt;column&gt;', link: '/tags/column' },
+            { text: '&lt;row&gt;', link: '/tags/row' },
+            { text: '&lt;freeze&gt;', link: '/tags/freeze' },
+            { text: '&lt;print&gt;', link: '/tags/print' },
+            { text: '&lt;header&gt;、&lt;footer&gt;', link: '/tags/header' }
           ]
         },
         {
-          text: '見た目',
+          text: 'セルと表',
           items: [
-            { text: 'クラス', link: '/xml/class' },
-            { text: '文字の一部だけ変える（span）', link: '/xml/span' },
-            { text: 'クラスに名前を付ける（var）', link: '/xml/alias' },
-            { text: '条件付き書式（condition）', link: '/xml/condition' }
+            { text: '&lt;cell&gt;', link: '/tags/cell' },
+            { text: '&lt;table&gt;', link: '/tags/table' },
+            { text: '&lt;tr&gt;', link: '/tags/tr' },
+            { text: '&lt;th&gt;、&lt;td&gt;', link: '/tags/td' },
+            { text: '&lt;span&gt;', link: '/tags/span' },
+            { text: '&lt;br&gt;', link: '/tags/br' },
+            { text: '&lt;img&gt;', link: '/tags/img' }
+          ]
+        },
+        {
+          text: '見た目と規則',
+          items: [
+            { text: '&lt;class&gt;', link: '/tags/class' },
+            { text: '&lt;var&gt;', link: '/tags/var' },
+            { text: '&lt;rule&gt;', link: '/tags/rule' },
+            { text: '&lt;condition&gt;', link: '/tags/condition' }
           ]
         },
         {
           text: 'グラフ',
           items: [
-            { text: 'グラフ（chart）', link: '/chart/' },
-            { text: '棒と折れ線（bar、line）', link: '/chart/bar' },
-            { text: '円グラフ（pie）', link: '/chart/pie' },
-            { text: '数字を出す（label）', link: '/chart/label' },
-            { text: '目盛り（axis）', link: '/chart/axis' },
-            { text: '題名と凡例（title、legend）', link: '/chart/title' },
-            { text: '置く場所', link: '/chart/place' },
-            { text: '行と列を入れ替えて読む（transposed）', link: '/chart/transposed' }
-          ]
-        },
-        {
-          text: '印刷',
-          items: [
-            { text: '印刷の設定（print）', link: '/xml/print' },
-            { text: 'ヘッダーとフッター', link: '/xml/header' }
-          ]
-        },
-        {
-          text: 'テンプレート',
-          items: [
-            { text: 'テンプレートとYAML', link: '/template/' },
-            { text: 'くり返す（each）', link: '/template/each' },
-            { text: '切り替える（if）', link: '/template/if' },
-            { text: '名前を付ける（const）', link: '/template/const' },
-            { text: '式', link: '/template/expression' },
-            { text: 'YAML の書き方', link: '/template/yaml' },
-            { text: '値の宣言（param）', link: '/template/param' }
+            { text: '&lt;chart&gt;', link: '/tags/chart' },
+            { text: '&lt;bar&gt;', link: '/tags/bar' },
+            { text: '&lt;line&gt;', link: '/tags/line' },
+            { text: '&lt;pie&gt;', link: '/tags/pie' },
+            { text: '&lt;label&gt;', link: '/tags/label' },
+            { text: '&lt;axis&gt;', link: '/tags/axis' },
+            { text: '&lt;title&gt;', link: '/tags/title' },
+            { text: '&lt;legend&gt;', link: '/tags/legend' }
           ]
         },
         {
           text: 'コンポーネント',
           items: [
-            { text: 'コンポーネント（import）', link: '/components/' },
-            { text: '中身を渡す（slot）', link: '/components/slot' },
-            { text: '変えられる変数（var）', link: '/components/var' },
-            { text: 'パスの基準', link: '/components/paths' }
+            { text: '&lt;component&gt;', link: '/tags/component' },
+            { text: '&lt;import&gt;', link: '/tags/import' },
+            { text: '&lt;param&gt;', link: '/tags/param' },
+            { text: '&lt;slot&gt;', link: '/tags/slot' }
+          ]
+        },
+        {
+          text: '共通の属性',
+          items: [
+            { text: 'address', link: '/attributes/address' },
+            { text: 'class', link: '/attributes/class' },
+            { text: 'type', link: '/attributes/type' },
+            { text: 'format', link: '/attributes/format' },
+            { text: 'formula-r1c1', link: '/attributes/formula-r1c1' },
+            { text: 'colspan、rowspan', link: '/attributes/colspan' },
+            { text: 'name', link: '/attributes/name' },
+            { text: 'link', link: '/attributes/link' },
+            { text: 'src', link: '/attributes/src' }
+          ]
+        },
+        {
+          text: 'テンプレート',
+          items: [
+            { text: '式', link: '/template/expression' },
+            { text: '#if', link: '/template/if' },
+            { text: '#each', link: '/template/each' },
+            { text: 'const', link: '/template/const' },
+            { text: 'YAMLファイル', link: '/template/yaml' }
           ]
         },
         {
           text: '関数',
           items: [
-            { text: '関数の使い方', link: '/functions/' },
-            { text: '日付を並べる（dates）', link: '/functions/dates' },
-            { text: 'まとめる（group）', link: '/functions/group' }
+            { text: 'dates', link: '/functions/dates' },
+            { text: 'group', link: '/functions/group' }
           ]
         },
         {
