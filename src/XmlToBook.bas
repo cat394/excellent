@@ -2251,7 +2251,7 @@ End Sub
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim chartKind As Long
-    Dim titleText As String
+    Dim titleNode As Object
     Dim labelKind As String
     Dim source As Range
     Dim columnIndex As Long
@@ -2315,10 +2315,13 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         ApplyAxis newChart, axisNode
     Next
 
-    ' 系列が1つだと、Excelが系列の名前を題名にするので、titleがなければ消す
-    titleText = node.getAttribute("title") & ""
-    newChart.HasTitle = (titleText <> "")
-    If titleText <> "" Then newChart.ChartTitle.Text = titleText
+    ' 系列が1つだと、Excelが系列の名前を題名にするので、<title>がないか空なら消す
+    Set titleNode = node.selectSingleNode("title[normalize-space()]")
+    newChart.HasTitle = Not titleNode Is Nothing
+    If newChart.HasTitle Then
+        newChart.ChartTitle.Text = titleNode.Text
+        ApplyFontClass titleNode, newChart.ChartTitle.Font
+    End If
     newChart.HasLegend = True
     newChart.Legend.Position = xlLegendPositionBottom
     Exit Sub
@@ -2372,9 +2375,7 @@ End Sub
 ' <axis>の単位と、文字のクラスを、数字の目盛りに設定する。その目盛りがグラフになければ、何もしない
 Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object)
     Dim axisSide As Long
-    Dim className As Variant
-    Dim styleName As String
-    Dim styleValue As Variant
+    Dim titleFont As Object
 
     On Error GoTo Failed
     axisSide = IIf(node.getAttribute("side") & "" = "right", xlSecondary, xlPrimary)
@@ -2385,15 +2386,31 @@ Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object)
             .HasTitle = True
             .AxisTitle.Text = node.Text
         End If
-        For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
-            className = ExpandVariable(CStr(className), node)
-            ReadFontClass CStr(className), styleName, styleValue
-            If Not IsEmpty(styleValue) Then
-                CallByName .TickLabels.Font, Mid(styleName, 6), VbLet, styleValue
-                If .HasTitle Then CallByName .AxisTitle.Font, Mid(styleName, 6), VbLet, styleValue
-            End If
-        Next
+        If .HasTitle Then Set titleFont = .AxisTitle.Font
+        ApplyFontClass node, .TickLabels.Font, titleFont
     End With
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Sub
+
+' classの文字のクラスを、グラフの文字に設定する。目盛りは、数字と単位の2つに同じものを付ける
+Private Sub ApplyFontClass(ByVal node As Object, ByVal target As Object, Optional ByVal secondTarget As Object)
+    Dim className As Variant
+    Dim styleName As String
+    Dim styleValue As Variant
+
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
+        ReadFontClass CStr(className), styleName, styleValue
+        If Not IsEmpty(styleValue) Then
+            CallByName target, Mid(styleName, 6), VbLet, styleValue
+            If Not secondTarget Is Nothing Then CallByName secondTarget, Mid(styleName, 6), VbLet, styleValue
+        End If
+    Next
     Exit Sub
 
 Failed:
