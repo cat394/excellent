@@ -114,6 +114,7 @@ export default defineConfig({
             { text: 'セルの名前（name）', link: '/xml/name' },
             { text: 'リンク（link）', link: '/xml/link' },
             { text: '画像（img）', link: '/xml/img' },
+            { text: 'グラフ（chart）', link: '/xml/chart' },
             { text: '表の下に置く（A+2）', link: '/xml/below' },
             { text: 'フィルター（filter）', link: '/xml/filter' },
             { text: '入力規則（rule）', link: '/xml/rule' }

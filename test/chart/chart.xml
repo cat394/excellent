@@ -558,6 +558,7 @@
       <column address="AP" width="3"/>
       <column address="AQ:AU" width="14"/>
       <column address="AV" width="3"/>
+      <column address="AW:BA" width="14"/>
       <row address="1" height="40"/>
       <row address="2" height="152"/>
       <row address="3" height="80"/>
@@ -691,6 +692,23 @@
       <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
       <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
       <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
+    </table>
+
+    <cell address="AW1" colspan="5" type="text" class="t-head">8-9　横棒では、左の目盛りは下、右の目盛りは上に出る</cell>
+    <cell address="AW2" colspan="5" type="text" class="code">&lt;chart address="AW4" type="bar" data="AW6:AY9"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis&gt;人&lt;/axis&gt;<br/>  &lt;axis side="right" class="text-[#C00000]"&gt;満足度&lt;/axis&gt;<br/>  &lt;series header="人数"/&gt;<br/>  &lt;series header="満足度" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AW3" colspan="5" type="text" class="cell">期待する結果：下の目盛りに「人」、上の目盛りに赤い「満足度」が出る。目盛りを見るための項目なので、棒は重なっていてよい</cell>
+    <chart address="AW4" type="bar" data="AW6:AY9">
+      <title>企業を選ぶ基準</title>
+      <axis>人</axis>
+      <axis side="right" class="text-[#C00000]">満足度</axis>
+      <series header="人数"/>
+      <series header="満足度" axis="right"/>
+    </chart>
+    <table address="AW6" class="border">
+      <tr class="t-head"><th>理由</th><th>人数</th><th>満足度</th></tr>
+      <tr><td>福利厚生</td><td>28</td><td>3.2</td></tr>
+      <tr><td>仕事の内容</td><td>45</td><td>4.1</td></tr>
+      <tr><td>給料</td><td>62</td><td>3.6</td></tr>
     </table>
   </sheet>
 
