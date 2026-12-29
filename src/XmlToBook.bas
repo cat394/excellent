@@ -2261,6 +2261,7 @@ End Sub
 ' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
+    Dim typeNames() As String
     Dim chartKind As Long
     Dim titleText As String
     Dim labelKind As String
@@ -2274,28 +2275,18 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
 
     On Error GoTo Failed
 
-    Select Case node.getAttribute("type") & ""
-        Case "", "column"
-            chartKind = xlColumnClustered
-        Case "bar"
-            chartKind = xlBarClustered
-        Case "line"
-            chartKind = xlLine
-        Case "pie"
-            chartKind = xlPie
-        Case Else
-            Err.Raise ERROR_INVALID_INPUT, , "対応していないtypeです: " & node.getAttribute("type")
-    End Select
-    If node.getAttribute("stacked") & "" = "true" Then
-        If chartKind = xlColumnClustered Then chartKind = xlColumnStacked
-        If chartKind = xlBarClustered Then chartKind = xlBarStacked
-    End If
+    ' "column,line" のように、列ごとの種類を順に書ける
+    typeNames = Split(IIf(node.getAttribute("type") & "" = "", "column", node.getAttribute("type") & ""), ",")
 
     Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
     rowCount = source.Rows.Count - 1
     If rowCount < 1 Or source.Columns.Count < 2 Then
         Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
+    If UBound(typeNames) > 0 And UBound(typeNames) <> source.Columns.Count - 2 Then
+        Err.Raise ERROR_INVALID_INPUT, , "typeは、1つか、数字の列と同じ数だけ書いてください: " & node.getAttribute("type")
+    End If
+    chartKind = GetChartKind(typeNames(0), node)
 
     If node.getAttribute("width") & "" <> "" Then chartWidth = ReadNumber(node, "width") * POINTS_PER_CM
     If node.getAttribute("height") & "" <> "" Then chartHeight = ReadNumber(node, "height") * POINTS_PER_CM
@@ -2315,6 +2306,7 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
             .Name = "=" & source.Cells(1, columnIndex).Address(External:=True)
             .Values = source.Cells(2, columnIndex).Resize(rowCount)
             .XValues = source.Cells(2, 1).Resize(rowCount)
+            If UBound(typeNames) > 0 Then .ChartType = GetChartKind(typeNames(columnIndex - 2), node)
             If labelKind = "value" Or labelKind = "percent" Then .HasDataLabels = True
             If labelKind = "percent" Then
                 .DataLabels.ShowPercentage = True
@@ -2334,3 +2326,22 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
 Failed:
     Common.LogProblem Err.Description, node.xml
 End Sub
+
+' グラフの種類の名前を、Excelの値にする
+Private Function GetChartKind(typeName As String, ByVal node As Object) As Long
+    Dim isStacked As Boolean
+
+    isStacked = (node.getAttribute("stacked") & "" = "true")
+    Select Case Trim(typeName)
+        Case "column"
+            GetChartKind = IIf(isStacked, xlColumnStacked, xlColumnClustered)
+        Case "bar"
+            GetChartKind = IIf(isStacked, xlBarStacked, xlBarClustered)
+        Case "line"
+            GetChartKind = xlLine
+        Case "pie"
+            GetChartKind = xlPie
+        Case Else
+            Err.Raise ERROR_INVALID_INPUT, , "対応していないtypeです: " & typeName
+    End Select
+End Function

@@ -326,4 +326,42 @@
       {{/each}}
     </table>
   </sheet>
+
+  <sheet name="7.棒と折れ線">
+    <head>
+      <column address="A:D" width="17"/>
+      <column address="E" width="3"/>
+      <column address="F:I" width="17"/>
+      <row address="1" height="40"/>
+      <row address="2" height="40"/>
+      <row address="3" height="80"/>
+      <row address="4" height="230"/>
+    </head>
+
+    <cell address="A1" colspan="4" type="text" class="t-head">7-1　type に、列の順に column,line と書くと、棒と折れ線が重なる</cell>
+    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" type="column,line" data="A6:C12" title="売上と目標（万円）"/&gt;</cell>
+    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：「売上」が棒6本、「目標」が線1本。棒が線を越えた月（6月・8月・9月）が、目標に届いた月。目盛りは左に1つだけ</cell>
+    <chart address="A4" type="column,line" data="A6:C12" title="売上と目標（万円）"/>
+    <table address="A6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>目標</th></tr>
+      <tr><td type="text">4月</td><td>320</td><td>400</td></tr>
+      <tr><td type="text">5月</td><td>380</td><td>400</td></tr>
+      <tr><td type="text">6月</td><td>430</td><td>420</td></tr>
+      <tr><td type="text">7月</td><td>400</td><td>440</td></tr>
+      <tr><td type="text">8月</td><td>480</td><td>460</td></tr>
+      <tr><td type="text">9月</td><td>510</td><td>480</td></tr>
+    </table>
+
+    <cell address="F1" colspan="4" type="text" class="t-head">7-2　積み上げた棒にも、折れ線を重ねられる</cell>
+    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" type="column,column,line" stacked="true" data="F6:I10" title="2つの店の売上と目標（万円）"/&gt;</cell>
+    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：東京店と大阪店が1本の棒に重なり、その上に「目標」の線が1本。棒の高さ（2店の合計）が線を越えるのは 6月と7月。線は棒に積み上がらず、500 から 620 の間にある</cell>
+    <chart address="F4" type="column,column,line" stacked="true" data="F6:I10" title="2つの店の売上と目標（万円）"/>
+    <table address="F6" class="border">
+      <tr class="t-head"><th>月</th><th>東京店</th><th>大阪店</th><th>目標</th></tr>
+      <tr><td type="text">4月</td><td>300</td><td>150</td><td>500</td></tr>
+      <tr><td type="text">5月</td><td>320</td><td>180</td><td>540</td></tr>
+      <tr><td type="text">6月</td><td>380</td><td>220</td><td>580</td></tr>
+      <tr><td type="text">7月</td><td>400</td><td>250</td><td>620</td></tr>
+    </table>
+  </sheet>
 </book>

@@ -29,6 +29,7 @@
     <chart address="H1" type="bubbles" data="A1:B2" />
     <chart address="H1" data="A1:B2" width="広い" />
     <chart address="H1" data="A1:B2" height="高い" />
+    <chart address="H1" type="column,line" data="A1:B2" />
   </sheet>
   <sheet name="大きさ">
     <cell address="A1" class="h-500">高すぎる</cell>
