@@ -980,4 +980,47 @@
     <cell address="M4"><chart data="G7:H11" width="8" height="6"/></cell>
     <img address="M5" src="../book/images/logo.png" width="3"/>
   </sheet>
+
+  <sheet name="12.横の表">
+    <head>
+      <column address="A:G" width="11"/>
+      <column address="H" width="3"/>
+      <column address="I:M" width="14"/>
+      <row address="1" height="40"/>
+      <row address="2" height="114"/>
+      <row address="3" height="80"/>
+      <row address="4" height="230"/>
+    </head>
+
+    <cell address="A1" colspan="7" type="text" class="t-head">12-1　transposed="true" で、月が横に並ぶ表も使える</cell>
+    <cell address="A2" colspan="7" type="text" class="code">&lt;chart address="A4" type="line" transposed="true" data="A6:G9"&gt;<br/>  &lt;title&gt;店ごとの売上（万円）&lt;/title&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="7" type="text" class="cell">期待する結果：線が3本で、凡例は東京店・大阪店・福岡店。横軸が 4月 から 9月。東京店が一番上</cell>
+    <chart address="A4" type="line" transposed="true" data="A6:G9">
+      <title>店ごとの売上（万円）</title>
+    </chart>
+    <table address="A6" class="border">
+      <tr class="t-head"><th type="text">店</th><th type="text">4月</th><th type="text">5月</th><th type="text">6月</th><th type="text">7月</th><th type="text">8月</th><th type="text">9月</th></tr>
+      <tr><th>東京店</th><td>820</td><td>860</td><td>910</td><td>950</td><td>780</td><td>980</td></tr>
+      <tr><th>大阪店</th><td>510</td><td>530</td><td>560</td><td>600</td><td>480</td><td>590</td></tr>
+      <tr><th>福岡店</th><td>240</td><td>260</td><td>290</td><td>330</td><td>310</td><td>360</td></tr>
+    </table>
+
+    <cell address="I1" colspan="5" type="text" class="t-head">12-2　series の header には、行の見出しを書く</cell>
+    <cell address="I2" colspan="5" type="text" class="code">&lt;chart address="I4" transposed="true" data="I6:M10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="I3" colspan="5" type="text" class="cell">期待する結果：7-1 と同じグラフ。売上と経費が棒、利益率が右の目盛り（%）の折れ線で、横軸が 4月 から 7月。「利益」は出ない</cell>
+    <chart address="I4" transposed="true" data="I6:M10">
+      <title>売上・経費と利益率</title>
+      <axis>万円</axis>
+      <series header="売上"/>
+      <series header="経費"/>
+      <series header="利益率" type="line" axis="right"/>
+    </chart>
+    <table address="I6" class="border">
+      <tr class="t-head"><th type="text">項目</th><th type="text">4月</th><th type="text">5月</th><th type="text">6月</th><th type="text">7月</th></tr>
+      <tr><th>売上</th><td>400</td><td>420</td><td>450</td><td>500</td></tr>
+      <tr><th>経費</th><td>300</td><td>336</td><td>315</td><td>400</td></tr>
+      <tr><th>利益</th><td>100</td><td>84</td><td>135</td><td>100</td></tr>
+      <tr><th>利益率</th><td type="number" format="0%">0.25</td><td type="number" format="0%">0.2</td><td type="number" format="0%">0.3</td><td type="number" format="0%">0.2</td></tr>
+    </table>
+  </sheet>
 </book>

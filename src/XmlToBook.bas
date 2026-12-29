@@ -2253,7 +2253,7 @@ Private Sub InsertCharts()
     Next
 End Sub
 
-' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む。置けなければログに残して、Nothingを返す
+' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む（transposed="true" なら逆）。置けなければログに残して、Nothingを返す
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Shape
     Dim chartKind As Long
@@ -2261,7 +2261,8 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     Dim legendNode As Object
     Dim labelKind As String
     Dim source As Range
-    Dim columnIndex As Long
+    Dim lines As Range
+    Dim lineIndex As Long
     Dim chartWidth As Double
     Dim chartHeight As Double
     Dim chartShape As Shape
@@ -2282,6 +2283,9 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     If source.Rows.Count < 2 Or source.Columns.Count < 2 Then
         Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
+    ' 系列になる並び。lines(1)が横軸の名前、lines(2)からが系列で、どれも最初のセルが見出し
+    Set lines = source.Columns
+    If node.getAttribute("transposed") & "" = "true" Then Set lines = source.Rows
 
     If node.getAttribute("width") & "" <> "" Then chartWidth = ReadNumber(node, "width") * POINTS_PER_CM
     If node.getAttribute("height") & "" <> "" Then chartHeight = ReadNumber(node, "height") * POINTS_PER_CM
@@ -2298,8 +2302,8 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     labelKind = node.getAttribute("labels") & ""
     Set seriesNodes = node.selectNodes("series")
     If seriesNodes.Length = 0 Then
-        For columnIndex = 2 To source.Columns.Count
-            AddSeries newChart, source, columnIndex, labelKind
+        For lineIndex = 2 To lines.Count
+            AddSeries newChart, lines, lineIndex, labelKind
         Next
     End If
 
@@ -2308,7 +2312,7 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     For Each seriesNode In seriesNodes
         seriesLabel = seriesNode.getAttribute("labels") & ""
         If seriesLabel = "" Then seriesLabel = labelKind
-        Set newSeries = AddSeries(newChart, source, FindHeader(source, ReadAttribute(seriesNode, "header")), seriesLabel)
+        Set newSeries = AddSeries(newChart, lines, FindHeader(lines, ReadAttribute(seriesNode, "header")), seriesLabel)
         If seriesNode.getAttribute("type") & "" <> "" Then newSeries.ChartType = GetChartKind(seriesNode.getAttribute("type"), node)
         addedSeries.Add Array(newSeries, seriesNode)
     Next
@@ -2351,17 +2355,15 @@ Failed:
     If Not chartShape Is Nothing Then chartShape.Delete
 End Function
 
-' 表の1列を、グラフの系列として足す
-Private Function AddSeries(ByVal newChart As Chart, ByVal source As Range, ByVal columnIndex As Long, labelKind As String) As Series
-    Dim rowCount As Long
+' 表の1列（transposedなら1行）を、グラフの系列として足す
+Private Function AddSeries(ByVal newChart As Chart, ByVal lines As Range, ByVal lineIndex As Long, labelKind As String) As Series
     Dim newSeries As Series
 
-    rowCount = source.Rows.Count - 1
     Set newSeries = newChart.SeriesCollection.NewSeries
     With newSeries
-        .Name = "=" & source.Cells(1, columnIndex).Address(External:=True)
-        .Values = source.Cells(2, columnIndex).Resize(rowCount)
-        .XValues = source.Cells(2, 1).Resize(rowCount)
+        .Name = "=" & lines(lineIndex).Cells(1).Address(External:=True)
+        .Values = SkipHeader(lines(lineIndex))
+        .XValues = SkipHeader(lines(1))
         If labelKind = "value" Or labelKind = "percent" Then .HasDataLabels = True
         If labelKind = "percent" Then
             .DataLabels.ShowPercentage = True
@@ -2443,13 +2445,18 @@ Failed:
     Resume Next
 End Sub
 
-' 表の1行目から見出しを探し、何列目かを返す
-Private Function FindHeader(ByVal source As Range, headerText As String) As Long
-    Dim columnIndex As Long
+' 1列か1行の範囲から、最初の見出しを除く
+Private Function SkipHeader(ByVal target As Range) As Range
+    Set SkipHeader = target.Worksheet.Range(target.Cells(2), target.Cells(target.Cells.Count))
+End Function
 
-    For columnIndex = 2 To source.Columns.Count
-        If source.Cells(1, columnIndex).Value & "" = headerText Then
-            FindHeader = columnIndex
+' 見出しを探し、何番目の系列かを返す
+Private Function FindHeader(ByVal lines As Range, headerText As String) As Long
+    Dim lineIndex As Long
+
+    For lineIndex = 2 To lines.Count
+        If lines(lineIndex).Cells(1).Value & "" = headerText Then
+            FindHeader = lineIndex
             Exit Function
         End If
     Next

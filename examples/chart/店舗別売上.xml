@@ -15,8 +15,7 @@
       <column address="A" width="12"/>
       <column address="B:G" width="10"/>
       <column address="H" width="11"/>
-      <!-- 右の「グラフ用の表」は印刷しない。7 は、店の行のほかに使う行の数 -->
-      <print orientation="portrait" paper="a4" fit-width="1" center="horizontal" area="A1:H{{ stores.length + 7 }}"/>
+      <print orientation="portrait" paper="a4" fit-width="1" center="horizontal"/>
     </head>
 
     <cell address="A1" colspan="8" class="font-bold text-16 text-center h-30">{{ title }}</cell>
@@ -46,7 +45,8 @@
     <table address="A+2">
       <tr>
         <td colspan="4">
-          <chart type="line" data="by_month" width="9" height="7">
+          <!-- 合計の列をグラフに入れないように、番地で G列までにする -->
+          <chart type="line" transposed="true" data="A4:G{{ stores.length + 4 }}" width="9" height="7">
             <title class="text-12 font-bold">月ごとの推移</title>
             <axis>万円</axis>
             {{#each stores as store}}
@@ -63,23 +63,6 @@
           </chart>
         </td>
       </tr>
-    </table>
-
-    <!-- グラフは、月が縦に並ぶ表しか使えないので、折れ線のために同じ数字をもう一度書く -->
-    <cell address="J1" class="text-[#808080]">グラフ用の表（印刷しない）</cell>
-    <table address="J2" name="by_month" class="border">
-      <tr class="t-head">
-        <th>月</th>
-        {{#each stores as store}}<th>{{ store.name }}</th>{{/each}}
-      </tr>
-      {{#each months as month, i}}
-      <tr>
-        <td type="text">{{ month }}</td>
-        {{#each stores as store}}
-        {{#each store.sales as amount, k}}{{#if k == i}}<td type="number" format="#,##0">{{ amount }}</td>{{/if}}{{/each}}
-        {{/each}}
-      </tr>
-      {{/each}}
     </table>
   </sheet>
 </book>
