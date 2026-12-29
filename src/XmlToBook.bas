@@ -2317,6 +2317,17 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     If node.getAttribute("reversed") & "" = "true" And newChart.HasAxis(xlCategory) Then
         newChart.Axes(xlCategory).ReversePlotOrder = True
         newChart.Axes(xlCategory).Crosses = xlMaximum
+        ' 2つ目の目盛りを使う系列は、隠れている2つ目の項目の軸に並ぶ。その軸を出さないと逆にできないので、出してから見えなくする
+        If newChart.HasAxis(xlValue, xlSecondary) Then
+            newChart.HasAxis(xlCategory, xlSecondary) = True
+            With newChart.Axes(xlCategory, xlSecondary)
+                .ReversePlotOrder = True
+                .Crosses = xlAxisCrossesAutomatic
+                .TickLabelPosition = xlTickLabelPositionNone
+                .MajorTickMark = xlTickMarkNone
+                .Format.Line.Visible = msoFalse
+            End With
+        End If
     End If
     ' <axis>は、書いた順に1つ目（xlPrimary = 1）と2つ目（xlSecondary = 2）の目盛り
     Set axisNodes = node.selectNodes("axis")

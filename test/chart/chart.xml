@@ -1339,7 +1339,7 @@
 
     <cell address="P1" colspan="4" type="text" class="t-head">13-4　目盛りが2つあっても、左右は入れ替わらない</cell>
     <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:R10" reversed="true"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：左から 4月・5月・6月・7月 の順。左の目盛りが万円、右の目盛りが %。棒も線も、同じ月の所に重なる</cell>
+    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：左から 4月・5月・6月・7月 の順。左の目盛りが万円、右の目盛りが %。線は 25%・20%・30%・20% と上下し、6月が一番高い。月の名前は下だけで、上には出ない</cell>
     <chart address="P4" data="P6:R10" reversed="true">
       <axis>万円</axis>
       <axis>利益率</axis>
