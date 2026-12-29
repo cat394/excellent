@@ -387,6 +387,10 @@
       <column address="M:Q" width="14"/>
       <column address="R" width="3"/>
       <column address="S:W" width="14"/>
+      <column address="X" width="3"/>
+      <column address="Y:AC" width="14"/>
+      <column address="AD" width="3"/>
+      <column address="AE:AI" width="14"/>
       <row address="1" height="40"/>
       <row address="2" height="80"/>
       <row address="3" height="80"/>
@@ -438,7 +442,7 @@
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
-    <cell address="S1" colspan="5" type="text" class="t-head">8-4　同じ目盛りに違う単位を書くと、最後のものが出る</cell>
+    <cell address="S1" colspan="5" type="text" class="t-head">8-4　同じ目盛りに違う単位を書くと、最後のものが出る（左）</cell>
     <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:U10" title="売上と経費"&gt;<br/>  &lt;series header="売上" unit="万円"/&gt;<br/>  &lt;series header="経費" unit="千円"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="S3" colspan="5" type="text" class="cell">期待する結果：単位を書き間違えた例。左の目盛りの横に、あとに書いた「千円」だけが出る。「万円」は出ない</cell>
     <chart address="S4" data="S6:U10" title="売上と経費">
@@ -451,6 +455,37 @@
       <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
       <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
       <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
+    </table>
+
+    <cell address="Y1" colspan="5" type="text" class="t-head">8-5　8-4 と同じ決まりが、右の目盛りでも使われる</cell>
+    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" data="Y6:AB10" title="新潟の気温と、雨と雪の量"&gt;<br/>  &lt;series header="気温" type="line" unit="℃"/&gt;<br/>  &lt;series header="降水量" axis="right" unit="mm"/&gt;<br/>  &lt;series header="降雪量" axis="right" unit="cm"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="Y3" colspan="5" type="text" class="cell">期待する結果：右の目盛りの横に、あとに書いた「cm」だけが出る。「mm」は出ない。左は「℃」のまま</cell>
+    <chart address="Y4" data="Y6:AB10" title="新潟の気温と、雨と雪の量">
+      <series header="気温" type="line" unit="℃"/>
+      <series header="降水量" axis="right" unit="mm"/>
+      <series header="降雪量" axis="right" unit="cm"/>
+    </chart>
+    <table address="Y6" class="border">
+      <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th><th>降雪量</th></tr>
+      <tr><td type="text">1月</td><td>3</td><td>180</td><td>60</td></tr>
+      <tr><td type="text">4月</td><td>12</td><td>95</td><td>0</td></tr>
+      <tr><td type="text">7月</td><td>25</td><td>220</td><td>0</td></tr>
+      <tr><td type="text">12月</td><td>6</td><td>220</td><td>25</td></tr>
+    </table>
+
+    <cell address="AE1" colspan="5" type="text" class="t-head">8-6　8-4 と同じ決まりが、横棒の下の目盛りでも使われる</cell>
+    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" type="bar" data="AE6:AG10" title="図書館の本と貸出"&gt;<br/>  &lt;series header="冊数" unit="冊"/&gt;<br/>  &lt;series header="貸出" unit="回"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AE3" colspan="5" type="text" class="cell">期待する結果：下の目盛りの近くに、あとに書いた「回」だけが出る。「冊」は出ない</cell>
+    <chart address="AE4" type="bar" data="AE6:AG10" title="図書館の本と貸出">
+      <series header="冊数" unit="冊"/>
+      <series header="貸出" unit="回"/>
+    </chart>
+    <table address="AE6" class="border">
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th><th>貸出</th></tr>
+      <tr><td type="text">文学</td><td>4200</td><td>3100</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td><td>4600</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td><td>500</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td><td>700</td></tr>
     </table>
   </sheet>
 </book>
