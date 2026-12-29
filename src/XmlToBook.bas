@@ -2252,6 +2252,7 @@ End Sub
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim chartKind As Long
     Dim titleNode As Object
+    Dim legendNode As Object
     Dim labelKind As String
     Dim source As Range
     Dim columnIndex As Long
@@ -2322,8 +2323,21 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         newChart.ChartTitle.Text = titleNode.Text
         ApplyFontClass titleNode, newChart.ChartTitle.Font
     End If
-    newChart.HasLegend = True
-    newChart.Legend.Position = xlLegendPositionBottom
+    ' <legend>がなければ、Excelで作るときと同じように、系列が2つ以上か円のときだけ出す
+    Set legendNode = node.selectSingleNode("legend")
+    newChart.HasLegend = Not legendNode Is Nothing Or newChart.SeriesCollection.Count > 1 Or chartKind = xlPie
+    If newChart.HasLegend Then newChart.Legend.Position = xlLegendPositionBottom
+    If Not legendNode Is Nothing Then
+        Select Case legendNode.getAttribute("side") & ""
+            Case "top"
+                newChart.Legend.Position = xlLegendPositionTop
+            Case "left"
+                newChart.Legend.Position = xlLegendPositionLeft
+            Case "right"
+                newChart.Legend.Position = xlLegendPositionRight
+        End Select
+        ApplyFontClass legendNode, newChart.Legend.Font
+    End If
     Exit Sub
 
 Failed:
@@ -2351,9 +2365,11 @@ Private Function AddSeries(ByVal newChart As Chart, ByVal source As Range, ByVal
     Set AddSeries = newSeries
 End Function
 
-' <series>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…] だけ
+' <series>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…] と、labelsの数字に付ける文字のクラス
 Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
     Dim className As Variant
+    Dim styleName As String
+    Dim styleValue As Variant
 
     On Error GoTo Failed
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
@@ -2363,6 +2379,9 @@ Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
         ElseIf Left(className, 8) = "border-[" Then
             target.Format.Line.Visible = msoTrue
             target.Format.Line.ForeColor.RGB = ConvertColor(Mid(className, 8))
+        ElseIf target.HasDataLabels Then
+            ReadFontClass CStr(className), styleName, styleValue
+            If Not IsEmpty(styleValue) Then CallByName target.DataLabels.Font, Mid(styleName, 6), VbLet, styleValue
         End If
     Next
     Exit Sub
