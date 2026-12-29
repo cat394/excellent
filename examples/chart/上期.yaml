@@ -1,0 +1,33 @@
+template: 業績報告書.xml
+title: 2026年度 上期 業績報告
+summary: 8月は売上が落ち込みましたが、9月は過去最高の520万円になり、利益率も30%まで戻りました。
+months:
+  - name: 4月
+    sales: 400
+    cost: 300
+  - name: 5月
+    sales: 420
+    cost: 336
+  - name: 6月
+    sales: 450
+    cost: 315
+  - name: 7月
+    sales: 500
+    cost: 400
+  - name: 8月
+    sales: 380
+    cost: 323
+  - name: 9月
+    sales: 520
+    cost: 364
+costs:
+  - name: 人件費
+    price: 980
+  - name: 家賃
+    price: 540
+  - name: 広告費
+    price: 330
+  - name: 水道光熱費
+    price: 120
+  - name: 旅費
+    price: 68

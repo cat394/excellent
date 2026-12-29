@@ -569,6 +569,7 @@ Private Sub TestSpans()
     CheckSpans "文字の後ろの<img>は、文字に入れない", "AAA<img src=""a.png""/>", "AAA"
     CheckSpans "文字の前の<img>は、文字に入れない", "<img src=""a.png""/>AAA", "AAA"
     CheckSpans "文字の間の<img>は、文字に入れない", "AAA<img src=""a.png""/>BBB", "AAABBB"
+    CheckSpans "<chart>の中の文字は、文字に入れない", "AAA<chart data=""A1:B2""><title>題名</title><axis>円</axis></chart>", "AAA"
 End Sub
 
 Private Sub CheckSpans(testName As String, content As String, expected As String)

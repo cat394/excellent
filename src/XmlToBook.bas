@@ -48,7 +48,7 @@ Private m_lastRows As Object
 Private m_rowHeights As Object
 Private m_columnWidths As Object
 
-' 今のシートの、まだExcelに付けていないセルの名前（名前 → Array(セル, タグ)）。シートの最後に、そのシートの名前として付ける
+' 今のシートの、まだExcelに付けていないセルと表の名前（名前 → Array(範囲, タグ)）。シートの最後に、そのシートの名前として付ける
 Private m_names As Object
 
 ' 今のシートの、改ページを入れる行（行の番号 → True）。シートの最後に入れる
@@ -66,10 +66,13 @@ Private m_spans As Collection
 ' まだExcelに引いていない罫線: 線の場所 → Array(ブロック, 位置, "種類|太さ|色")
 Private m_borders As Object
 
-' 今のシートの、まだ置いていない画像: Array(セル, <img>)。行の高さと列の幅が決まってから置く
-' m_cellImagesは<cell>・<th>・<td>の中に書いたもの、m_imagesはシートに直接書いたもの
+' 今のシートの、まだ置いていない画像とグラフ: Array(セル, <img>か<chart>)。行の高さと列の幅が決まってから置く
+' m_cellImagesは<cell>・<th>・<td>の中に書いた画像とグラフ、m_imagesはシートに直接書いた画像
 Private m_cellImages As Collection
 Private m_images As Collection
+
+' 今のシートの、まだ置いていないグラフ: Array(セル, <chart>)。画像と同じく、行の高さと列の幅が決まってから置く
+Private m_charts As Collection
 
 ' このマクロで作ったブック: 保存先（小文字） → ブック。Excelを閉じると忘れる
 Private m_madeBooks As Object
@@ -163,13 +166,14 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         Set m_pageBreaks = CreateObject("Scripting.Dictionary")
         Set m_cellImages = New Collection
         Set m_images = New Collection
+        Set m_charts = New Collection
 
-        ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像を処理する
+        ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像とグラフを処理する
         For Each node In sheetNode.selectNodes("head/*")
             ProcessNode sheet, node, "column row freeze print"
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head)]")
-            ProcessNode sheet, node, "cell table img"
+            ProcessNode sheet, node, "cell table img chart"
         Next
         ApplyCells
         ApplyConditions sheet
@@ -177,6 +181,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         ApplySizes sheet
         ApplyPageBreaks sheet
         InsertImages imageFolder
+        InsertCharts
     Next
 
     On Error GoTo 0
@@ -386,6 +391,8 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             WriteTable sheet, node
         Case "img"
             m_images.Add Array(ReadBlockAddress(sheet, node, 1), node)
+        Case "chart"
+            m_charts.Add Array(ReadBlockAddress(sheet, node, 1), node)
     End Select
     Exit Sub
 
@@ -401,7 +408,7 @@ Private Function ReadCellAddress(sheet As Worksheet, node As Object) As Range
     End If
 End Function
 
-' <cell>と<table>と<img>のaddressのセルを返す
+' <cell>と<table>と<img>と<chart>のaddressのセルを返す
 ' A+2 は、columnCount列の中で一番下にある、先に書いた<cell>か<table>の2つ下の行にする。何もなければ2行目
 Private Function ReadBlockAddress(sheet As Worksheet, node As Object, columnCount As Long) As Range
     Dim text As String
@@ -481,19 +488,17 @@ Private Sub KeepLarger(sizes As Object, ByVal index As Long, ByVal sizeValue As 
     End If
 End Sub
 
-' セルのname属性を覚える。結合したセルは、値のある左上のセルに付ける
+' セルか表のname属性を覚える。結合したセルは、値のある左上のセルに、表は、表全体に付ける
 ' 名前はシートごとなので、同じシートで2回目の名前はログに残して付けない（同じ部品を2回置いたことに気付けるように）
-Private Sub KeepName(block As Variant)
-    Dim node As Object
+Private Sub KeepName(ByVal target As Range, ByVal node As Object)
     Dim nameText As String
 
-    Set node = block(1)
     nameText = node.getAttribute("name") & ""
     If nameText = "" Then Exit Sub
     If m_names.Exists(nameText) Then
         Common.LogProblem "名前「" & nameText & "」は、このシートですでに付けています。", node.xml
     Else
-        m_names.Add nameText, Array(block(0).Cells(1, 1), node)
+        m_names.Add nameText, Array(target, node)
     End If
 End Sub
 
@@ -511,9 +516,9 @@ Private Sub ApplyNames(sheet As Worksheet)
 End Sub
 
 ' 名前を付ける。セルの番地と同じ名前（tax1）や、- を含む名前のように、Excelが受け付けないときはFalseを返す
-Private Function TryAddName(sheet As Worksheet, nameText As String, ByVal cell As Range) As Boolean
+Private Function TryAddName(sheet As Worksheet, nameText As String, ByVal target As Range) As Boolean
     On Error GoTo Failed
-    sheet.Names.Add Name:=nameText, RefersTo:="='" & Replace(sheet.Name, "'", "''") & "'!" & cell.Address
+    sheet.Names.Add Name:=nameText, RefersTo:="='" & Replace(sheet.Name, "'", "''") & "'!" & target.Address
     TryAddName = True
 Failed:
 End Function
@@ -541,8 +546,6 @@ Private Sub ApplySheetClass(sheet As Worksheet, sheetNode As Object)
         className = ExpandVariable(CStr(className), sheetNode.cloneNode(False))
         If Left(className, 5) = "tab-[" Then
             sheet.Tab.Color = ConvertColor(Mid(className, 5))
-        ElseIf className <> "" Then
-            Common.LogProblem "<sheet>では使えないクラスです: " & className, "<sheet name='" & sheet.Name & "'>"
         End If
     Next
     Exit Sub
@@ -696,6 +699,7 @@ Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
     ' 表全体 → 行 → セルの順に適用し、内側の指定を優先する
     Set target = startCell.Resize(rowCount, columnCount)
     UpdateLastRows target
+    KeepName target, tableNode
     ApplyClass Array(target, tableNode, startCell.Row, startCell.Column, rowCount, columnCount)
     ApplyStyles
 
@@ -757,8 +761,8 @@ Private Sub ReadCell(block As Variant)
     On Error GoTo Failed
 
     Set node = block(1)
-    KeepName block
-    For Each imageNode In node.selectNodes("img")
+    KeepName block(0).Cells(1, 1), block(1)
+    For Each imageNode In node.selectNodes("img|chart")
         m_cellImages.Add Array(block(0), imageNode)
     Next
     Set spans = New Collection
@@ -1268,6 +1272,8 @@ Private Sub ReadTextNodes(ByVal node As Object, cellText As String, hasSpace As 
             Case "br"
                 cellText = cellText & vbLf
                 hasSpace = False
+            Case "chart"
+                ' 題名や単位の文字は、グラフのものなので読まない
             Case "span"
                 AddSpace cellText, hasSpace
                 first = Len(cellText) + 1
@@ -1366,11 +1372,7 @@ Private Sub ApplySpan(cell As Range, ByVal node As Object, first As Long, length
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
         className = ExpandVariable(CStr(className), node)
         ReadFontClass CStr(className), styleName, styleValue
-        If styleName <> "" Then
-            If Not IsEmpty(styleValue) Then CallByName cell.Characters(first, length).Font, Mid(styleName, 6), VbLet, styleValue
-        ElseIf className <> "" Then
-            Common.LogProblem "<span>では使えないクラスです: " & className, node.xml
-        End If
+        If Not IsEmpty(styleValue) Then CallByName cell.Characters(first, length).Font, Mid(styleName, 6), VbLet, styleValue
     Next
     Exit Sub
 
@@ -1996,15 +1998,10 @@ Private Function ReadHighlightStyles(node As Object) As Collection
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
         className = ExpandVariable(CStr(className), node)
         ReadFontClass CStr(className), styleName, styleValue
-        If styleName = "Font.Size" Or styleName = "Font.Name" Then
-            Common.LogProblem "<highlight>では使えないクラスです: " & className, node.xml
-        ElseIf styleName <> "" Then
-            ' 値が不正なときは、エラーをログに残してここに来るので、足さない
-            If Not IsEmpty(styleValue) Then styles.Add Array(styleName, styleValue)
-        ElseIf Left(className, 4) = "bg-[" Then
+        If Left(className, 4) = "bg-[" Then
             styles.Add Array("Interior.Color", ConvertColor(Mid(className, 4)))
-        ElseIf className <> "" Then
-            Common.LogProblem "<highlight>では使えないクラスです: " & className, node.xml
+        ElseIf Not IsEmpty(styleValue) And styleName <> "Font.Size" And styleName <> "Font.Name" Then
+            styles.Add Array(styleName, styleValue)
         End If
     Next
     Set ReadHighlightStyles = styles
@@ -2178,7 +2175,7 @@ Public Function ReadSizeText(className As String, prefix As String) As String
     ReadSizeText = sizeText
 End Function
 
-' 覚えておいた画像を置く。セルの中の画像は、行の高さを画像に合わせて広げる
+' 覚えておいた画像と、セルの中のグラフを置く。セルの中のものは、行の高さを合わせて広げる
 Private Sub InsertImages(imageFolder As String)
     Dim entry As Variant
     Dim cell As Range
@@ -2188,7 +2185,11 @@ Private Sub InsertImages(imageFolder As String)
     Set cellImages = New Collection
     For Each entry In m_cellImages
         Set cell = entry(0)
-        Set image = InsertImage(cell, entry(1), imageFolder)
+        If entry(1).nodeName = "chart" Then
+            Set image = InsertChart(cell, entry(1))
+        Else
+            Set image = InsertImage(cell, entry(1), imageFolder)
+        End If
         If Not image Is Nothing Then
             ' 行の高さを広げている間は、同じ行に先に置いた画像が伸びないようにする
             image.Placement = xlMove
@@ -2241,4 +2242,265 @@ Private Function InsertImage(ByVal target As Range, ByVal node As Object, imageF
 
 Failed:
     Common.LogProblem Err.Description, node.xml
+End Function
+
+' シートに直接書いたグラフを置く。セルの中のもので行の高さが広がるので、その後に置く
+Private Sub InsertCharts()
+    Dim entry As Variant
+
+    For Each entry In m_charts
+        InsertChart entry(0), entry(1)
+    Next
+End Sub
+
+' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む（transposed="true" なら逆）。置けなければログに残して、Nothingを返す
+' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
+Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Shape
+    Dim chartKind As Long
+    Dim titleNode As Object
+    Dim legendNode As Object
+    Dim source As Range
+    Dim lines As Range
+    Dim chartWidth As Double
+    Dim chartHeight As Double
+    Dim chartShape As Shape
+    Dim newChart As Chart
+    Dim seriesNodes As Object
+    Dim seriesNode As Object
+    Dim newSeries As Series
+    Dim addedSeries As Collection
+    Dim entry As Variant
+    Dim axisNodes As Object
+    Dim axisNumber As Long
+
+    On Error GoTo Failed
+
+    Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
+    If source.Rows.Count < 2 Or source.Columns.Count < 2 Then
+        Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
+    End If
+    Set seriesNodes = node.selectNodes("bar|line|pie")
+    If seriesNodes.Length = 0 Then Err.Raise ERROR_INVALID_INPUT, , "<bar>、<line>、<pie>がありません。グラフに出す列を書いてください。"
+    chartKind = GetChartKind(seriesNodes(0))
+    ' 系列になる並び。lines(1)が横軸の名前、lines(2)からが系列で、どれも最初のセルが見出し
+    Set lines = source.Columns
+    If node.getAttribute("transposed") & "" = "true" Then Set lines = source.Rows
+
+    If node.getAttribute("width") & "" <> "" Then chartWidth = ReadNumber(node, "width") * POINTS_PER_CM
+    If node.getAttribute("height") & "" <> "" Then chartHeight = ReadNumber(node, "height") * POINTS_PER_CM
+
+    ' -1 は、Excelの初めの見た目。選んでいるセルの表が自動で入ることがあるので、先に空にする
+    Set chartShape = target.Worksheet.Shapes.AddChart2(-1, chartKind, target.Left, target.Top)
+    If chartWidth > 0 Then chartShape.Width = chartWidth
+    If chartHeight > 0 Then chartShape.Height = chartHeight
+    Set newChart = chartShape.Chart
+    Do While newChart.SeriesCollection.Count > 0
+        newChart.SeriesCollection(1).Delete
+    Loop
+
+    ' 全部の系列を2つ目の目盛りにはできないので、目盛りと色は、全部を足した後に決める
+    Set addedSeries = New Collection
+    For Each seriesNode In seriesNodes
+        Set newSeries = AddSeries(newChart, lines, FindHeader(lines, ReadAttribute(seriesNode, "header")))
+        chartKind = GetChartKind(seriesNode)
+        If newSeries.ChartType <> chartKind Then newSeries.ChartType = chartKind
+        addedSeries.Add Array(newSeries, seriesNode)
+    Next
+    For Each entry In addedSeries
+        Set newSeries = entry(0)
+        Set seriesNode = entry(1)
+        If seriesNode.getAttribute("axis") & "" = "2" Then newSeries.AxisGroup = xlSecondary
+        ApplySeriesClass newSeries, seriesNode
+        ApplyLabel newSeries, seriesNode.selectSingleNode("label")
+    Next
+    ' 項目の並びを逆にする。数字の目盛りも一緒に反対側へ移るので、元の側に戻す
+    If node.getAttribute("reversed") & "" = "true" And newChart.HasAxis(xlCategory) Then
+        newChart.Axes(xlCategory).ReversePlotOrder = True
+        newChart.Axes(xlCategory).Crosses = xlMaximum
+        ' 2つ目の目盛りを使う系列は、隠れている2つ目の項目の軸に並ぶ。その軸を出さないと逆にできないので、出してから見えなくする
+        If newChart.HasAxis(xlValue, xlSecondary) Then
+            newChart.HasAxis(xlCategory, xlSecondary) = True
+            With newChart.Axes(xlCategory, xlSecondary)
+                .ReversePlotOrder = True
+                .Crosses = xlAxisCrossesAutomatic
+                .TickLabelPosition = xlTickLabelPositionNone
+                .MajorTickMark = xlTickMarkNone
+                .Format.Line.Visible = msoFalse
+            End With
+        End If
+    End If
+    ' <axis>は、書いた順に1つ目（xlPrimary = 1）と2つ目（xlSecondary = 2）の目盛り
+    Set axisNodes = node.selectNodes("axis")
+    For axisNumber = 1 To WorksheetFunction.Min(axisNodes.Length, 2)
+        ApplyAxis newChart, axisNodes(axisNumber - 1), axisNumber
+    Next
+
+    ' 系列が1つだと、Excelが系列の名前を題名にするので、<title>がないか空なら消す
+    Set titleNode = node.selectSingleNode("title[normalize-space()]")
+    newChart.HasTitle = Not titleNode Is Nothing
+    If newChart.HasTitle Then
+        newChart.ChartTitle.Text = titleNode.Text
+        ApplyFontClass titleNode, newChart.ChartTitle.Font
+    End If
+    Set legendNode = node.selectSingleNode("legend")
+    newChart.HasLegend = node.selectSingleNode("legend[@hidden='true']") Is Nothing
+    If newChart.HasLegend Then newChart.Legend.Position = xlLegendPositionBottom
+    If newChart.HasLegend And Not legendNode Is Nothing Then
+        Select Case legendNode.getAttribute("position") & ""
+            Case "top"
+                newChart.Legend.Position = xlLegendPositionTop
+            Case "left"
+                newChart.Legend.Position = xlLegendPositionLeft
+            Case "right"
+                newChart.Legend.Position = xlLegendPositionRight
+        End Select
+        ApplyFontClass legendNode, newChart.Legend.Font
+    End If
+    Set InsertChart = chartShape
+    Exit Function
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    If Not chartShape Is Nothing Then chartShape.Delete
+End Function
+
+' 表の1列（transposedなら1行）を、グラフの系列として足す
+Private Function AddSeries(ByVal newChart As Chart, ByVal lines As Range, ByVal lineIndex As Long) As Series
+    Dim newSeries As Series
+
+    Set newSeries = newChart.SeriesCollection.NewSeries
+    With newSeries
+        .Name = "=" & lines(lineIndex).Cells(1).Address(External:=True)
+        .Values = SkipHeader(lines(lineIndex))
+        .XValues = SkipHeader(lines(1))
+    End With
+    Set AddSeries = newSeries
+End Function
+
+' <bar>・<line>・<pie>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…]
+Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
+    Dim className As Variant
+
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
+        If Left(className, 4) = "bg-[" Then
+            target.Format.Fill.ForeColor.RGB = ConvertColor(Mid(className, 4))
+        ElseIf Left(className, 8) = "border-[" Then
+            target.Format.Line.Visible = msoTrue
+            target.Format.Line.ForeColor.RGB = ConvertColor(Mid(className, 8))
+        End If
+    Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Sub
+
+' <label>があれば、棒や線や扇に数字を出す
+Private Sub ApplyLabel(ByVal target As Series, ByVal node As Object)
+    If node Is Nothing Then Exit Sub
+
+    target.HasDataLabels = True
+    If node.getAttribute("type") & "" = "percent" Then
+        target.DataLabels.ShowPercentage = True
+        target.DataLabels.ShowValue = False
+    End If
+    ApplyFontClass node, target.DataLabels.Font
+
+    ' 折れ線や、積み上げた棒の外側のように、Excelが置けない場所は無視する
+    On Error Resume Next
+    If node.getAttribute("position") & "" = "inside" Then target.DataLabels.Position = xlLabelPositionInsideEnd
+    If node.getAttribute("position") & "" = "outside" Then target.DataLabels.Position = xlLabelPositionOutsideEnd
+End Sub
+
+' <axis>の単位と、文字のクラスと、出す場所を、数字の目盛りに設定する。その目盛りがグラフになければ、何もしない
+Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisNumber As Long)
+    Dim titleFont As Object
+
+    On Error GoTo Failed
+    If Not target.HasAxis(xlValue, axisNumber) Then Exit Sub
+
+    ' 数字の目盛りを、反対側に移す。目盛りが2つのときは、向かい合わせのままにする
+    If node.getAttribute("position") & "" = "right" Or node.getAttribute("position") & "" = "top" Then
+        If Not target.HasAxis(xlValue, xlSecondary) Then
+            With target.Axes(xlCategory)
+                .Crosses = IIf(.ReversePlotOrder, xlAxisCrossesAutomatic, xlMaximum)
+            End With
+        End If
+    End If
+
+    With target.Axes(xlValue, axisNumber)
+        If node.Text <> "" Then
+            .HasTitle = True
+            .AxisTitle.Text = node.Text
+        End If
+        If .HasTitle Then Set titleFont = .AxisTitle.Font
+        ApplyFontClass node, .TickLabels.Font, titleFont
+    End With
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Sub
+
+' classの文字のクラスを、グラフの文字に設定する。目盛りは、数字と単位の2つに同じものを付ける
+Private Sub ApplyFontClass(ByVal node As Object, ByVal target As Object, Optional ByVal secondTarget As Object)
+    Dim className As Variant
+    Dim styleName As String
+    Dim styleValue As Variant
+
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
+        ReadFontClass CStr(className), styleName, styleValue
+        If Not IsEmpty(styleValue) Then
+            CallByName target, Mid(styleName, 6), VbLet, styleValue
+            If Not secondTarget Is Nothing Then CallByName secondTarget, Mid(styleName, 6), VbLet, styleValue
+        End If
+    Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Sub
+
+' 1列か1行の範囲から、最初の見出しを除く
+Private Function SkipHeader(ByVal target As Range) As Range
+    Set SkipHeader = target.Worksheet.Range(target.Cells(2), target.Cells(target.Cells.Count))
+End Function
+
+' 見出しを探し、何番目の系列かを返す
+Private Function FindHeader(ByVal lines As Range, headerText As String) As Long
+    Dim lineIndex As Long
+
+    For lineIndex = 2 To lines.Count
+        If lines(lineIndex).Cells(1).Value & "" = headerText Then
+            FindHeader = lineIndex
+            Exit Function
+        End If
+    Next
+    Err.Raise ERROR_INVALID_INPUT, , "見出しが表にありません: " & headerText
+End Function
+
+' <bar>・<line>・<pie>と、<chart>のstackedとhorizontalから、Excelのグラフの種類を決める
+Private Function GetChartKind(ByVal node As Object) As Long
+    Dim isStacked As Boolean
+
+    isStacked = (node.parentNode.getAttribute("stacked") & "" = "true")
+    Select Case node.nodeName
+        Case "line"
+            GetChartKind = xlLine
+        Case "pie"
+            GetChartKind = xlPie
+        Case Else
+            If node.parentNode.getAttribute("horizontal") & "" = "true" Then
+                GetChartKind = IIf(isStacked, xlBarStacked, xlBarClustered)
+            Else
+                GetChartKind = IIf(isStacked, xlColumnStacked, xlColumnClustered)
+            End If
+    End Select
 End Function

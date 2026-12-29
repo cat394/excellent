@@ -6,9 +6,6 @@ matchの * は、前と後ろだけに書けます: A*B
 minは数値で書いてください: x
 minはmax以下にしてください。
 formula-r1c1には式を書いてください。
-<highlight>では使えないクラスです: text-12
-<highlight>では使えないクラスです: font-[Meiryo]
-<highlight>では使えないクラスです: wrap
 不正な値です: [red]
 変数「--none」は<var>で定義されていません: bg-[--none]
 条件付き書式「none」は<condition>で定義されていません。

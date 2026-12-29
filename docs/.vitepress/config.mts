@@ -129,6 +129,19 @@ export default defineConfig({
           ]
         },
         {
+          text: 'グラフ',
+          items: [
+            { text: 'グラフ（chart）', link: '/chart/' },
+            { text: '棒と折れ線（bar、line）', link: '/chart/bar' },
+            { text: '円グラフ（pie）', link: '/chart/pie' },
+            { text: '数字を出す（label）', link: '/chart/label' },
+            { text: '目盛り（axis）', link: '/chart/axis' },
+            { text: '題名と凡例（title、legend）', link: '/chart/title' },
+            { text: '置く場所', link: '/chart/place' },
+            { text: '行と列を入れ替えて読む（transposed）', link: '/chart/transposed' }
+          ]
+        },
+        {
           text: '印刷',
           items: [
             { text: '印刷の設定（print）', link: '/xml/print' },

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- セル、表、画像のわざと間違えた書き方で、ログを確かめる。RunTests では cell-problems.expected.txt と比べる -->
+<!-- セル、表、画像、グラフのわざと間違えた書き方で、ログを確かめる。RunTests では cell-problems.expected.txt と比べる -->
 <book>
   <sheet name="確認">
     <column address="A" width="10" />
@@ -24,6 +24,17 @@
     <img address="E1" />
     <img address="E1" src="../book/images/logo.png" width="3cm" />
     <img address="E1" src="../book/images/logo.png" height="高い" />
+    <chart address="H1" />
+    <chart address="H1" data="A1" />
+    <chart address="H1" data="A1:B2" />
+    <chart address="H1" data="A1:B2" width="広い"><bar header="冊数" /></chart>
+    <chart address="H1" data="A1:B2" height="高い"><bar header="冊数" /></chart>
+    <chart address="H1" data="A1:B2"><bar header="利率" /></chart>
+    <table address="J1">
+      <tr><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td>文学</td><td>4200</td></tr>
+    </table>
+    <chart address="H1" data="J1:K2"><bar header="冊数" class="text-12 bg-[red] bg-[--none]" /><axis class="text-[red]">冊</axis></chart>
   </sheet>
   <sheet name="大きさ">
     <cell address="A1" class="h-500">高すぎる</cell>

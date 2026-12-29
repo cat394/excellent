@@ -1,0 +1,20 @@
+template: 業績報告書.xml
+title: 2026年度 第1四半期 業績報告
+summary: 6月は広告費を減らしたため、売上が伸びたのに経費は下がり、利益率は30%になりました。
+months:
+  - name: 4月
+    sales: 400
+    cost: 300
+  - name: 5月
+    sales: 420
+    cost: 336
+  - name: 6月
+    sales: 450
+    cost: 315
+costs:
+  - name: 人件費
+    price: 480
+  - name: 家賃
+    price: 270
+  - name: 広告費
+    price: 201

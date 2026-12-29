@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 月が横に並ぶ表と、グラフ2つの報告書。月は6か月、店の数（stores）は YAML ごとに変わる -->
+<book>
+  <head>
+    <param name="title" />
+    <param name="months" type="list" />
+    <param name="stores" type="list" />
+
+    <class name="t-head" value="font-bold text-center bg-[#DDEBF7]" />
+    <class name="t-total" value="font-bold bg-[#F2F2F2]" />
+  </head>
+
+  <sheet name="店舗別売上">
+    <head>
+      <column address="A" width="12"/>
+      <column address="B:G" width="10"/>
+      <column address="H" width="11"/>
+      <print orientation="portrait" paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+
+    <cell address="A1" colspan="8" class="font-bold text-16 text-center h-30">{{ title }}</cell>
+    <cell address="F3" colspan="3" class="text-right">単位：万円</cell>
+
+    <table address="A4" name="sales" class="border">
+      <tr class="t-head">
+        <th>店</th>
+        {{#each months as month}}<th type="text">{{ month }}</th>{{/each}}
+        <th>合計</th>
+      </tr>
+      {{#each stores as store}}
+      <tr>
+        <td>{{ store.name }}</td>
+        {{#each store.sales as amount}}<td type="number" format="#,##0">{{ amount }}</td>{{/each}}
+        <td type="formula-r1c1" format="#,##0" class="font-bold">=SUM(RC[-{{ months.length }}]:RC[-1])</td>
+      </tr>
+      {{/each}}
+    </table>
+    <table address="A+1" class="border">
+      <tr class="t-total">
+        <td>全店</td>
+        {{#each months.length + 1 as n}}<td type="formula-r1c1" format="#,##0">=SUM(R[-{{ stores.length }}]C:R[-1]C)</td>{{/each}}
+      </tr>
+    </table>
+
+    <table address="A+2">
+      <tr>
+        <td colspan="4">
+          <!-- 合計の列をグラフに入れないように、番地で G列までにする -->
+          <chart transposed="true" data="A4:G{{ stores.length + 4 }}" width="9" height="7">
+            <title class="text-12 font-bold">月ごとの推移</title>
+            <axis>万円</axis>
+            {{#each stores as store}}
+            <line header="{{ store.name }}" class="border-[{{ store.color }}]"/>
+            {{/each}}
+          </chart>
+        </td>
+        <td colspan="4">
+          <!-- 上の表の「店」と「合計」の列だけを使う -->
+          <chart horizontal="true" reversed="true" data="sales" width="9" height="7">
+            <title class="text-12 font-bold">上期の合計（万円）</title>
+            <legend hidden="true"/>
+            <bar header="合計" class="bg-[#1F4E79]">
+              <label/>
+            </bar>
+          </chart>
+        </td>
+      </tr>
+    </table>
+  </sheet>
+</book>
