@@ -7,7 +7,7 @@ const rows = [
   { month: '3月', costs: [8, 6, 4] }
 ]
 const figures = [
-  { stacked: false, title: 'stacked="false"', note: '種類ごとに比べる' },
+  { stacked: false, title: 'stacked="false"（書かないとき）', note: '種類ごとに比べる' },
   { stacked: true, title: 'stacked="true"', note: '合計も比べる' }
 ]
 const width = 320
@@ -36,7 +36,7 @@ function drawBars(stacked: boolean) {
 <template>
   <div class="chart-figure">
     <figure v-for="figure in figures" :key="figure.title">
-      <figcaption>{{ figure.title }}：{{ figure.note }}</figcaption>
+      <figcaption>{{ figure.title }}<br />{{ figure.note }}</figcaption>
       <div class="grid">
         <span class="corner">月</span>
         <span v-for="(name, n) in names" :key="name" :class="['fill', 'name', `c${n}`]">{{ name }}</span>

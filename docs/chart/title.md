@@ -15,4 +15,4 @@
 | `<legend>` | 凡例。書かなくても、下に出ます | `position`（`top` / `left` / `right`）、`hidden`、`class` |
 
 - `class` には、[文字のクラス](/xml/class#text)を書きます。
-- 凡例を消すときは、`<legend hidden="true"/>` と書きます。
+- 凡例を消すときは、`<legend hidden="true"/>` と書きます。書かないときは `false` で、凡例が出ます。

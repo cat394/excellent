@@ -4,13 +4,13 @@ import ReadDirection from './ReadDirection.vue'
 
 # 行と列を入れ替えて読む（transposed）
 
-グラフは、ふつう表を列ごとに読みます。`transposed="true"` と書くと、行ごとに読みます。書かないときは、`false` と同じです。
+グラフは、ふつう表を列ごとに読みます。`transposed="true"` と書くと、行ごとに読みます。
 
 <ReadDirection />
 
 同じ色のセルが、同じ色の棒になります。下線の付いた見出しは、横軸に並びます。
 
-| `transposed` | `false` | `true` |
+| `transposed` | `false`（書かないとき） | `true` |
 |---|---|---|
 | 同じ色の棒になるもの | 1列（4月、5月、6月） | 1行（東京店、大阪店） |
 | 横軸に並ぶもの | 1列目（東京店、大阪店） | 1行目（4月、5月、6月） |

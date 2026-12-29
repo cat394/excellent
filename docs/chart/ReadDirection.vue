@@ -7,8 +7,8 @@ const sales = [
   [510, 530, 560]
 ]
 const figures = [
-  { byRow: false, title: 'transposed="false"（列ごと）', groups: stores, bars: months },
-  { byRow: true, title: 'transposed="true"（行ごと）', groups: months, bars: stores }
+  { byRow: false, title: 'transposed="false"（書かないとき）', note: '列ごとに読む', groups: stores, bars: months },
+  { byRow: true, title: 'transposed="true"', note: '行ごとに読む', groups: months, bars: stores }
 ]
 
 const width = 320
@@ -33,7 +33,7 @@ function drawBars(figure: (typeof figures)[number]) {
 <template>
   <div class="chart-figure">
     <figure v-for="figure in figures" :key="figure.title">
-      <figcaption>{{ figure.title }}</figcaption>
+      <figcaption>{{ figure.title }}<br />{{ figure.note }}</figcaption>
       <div class="grid">
         <span class="corner">店</span>
         <span v-for="(month, m) in months" :key="month" :class="figure.byRow ? 'axis' : ['fill', `c${m}`, 'name']">{{ month }}</span>

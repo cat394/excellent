@@ -7,7 +7,7 @@ const rows = [
   { name: '福利厚生', count: 28 }
 ]
 const figures = [
-  { title: 'reversed="false"', note: '表と上下が逆', bars: [...rows].reverse() },
+  { title: 'reversed="false"（書かないとき）', note: '表と上下が逆', bars: [...rows].reverse() },
   { title: 'reversed="true"', note: '表と同じ並び', bars: rows }
 ]
 const left = 84
@@ -16,7 +16,7 @@ const left = 84
 <template>
   <div class="chart-figure">
     <figure v-for="figure in figures" :key="figure.title">
-      <figcaption>{{ figure.title }}：{{ figure.note }}</figcaption>
+      <figcaption>{{ figure.title }}<br />{{ figure.note }}</figcaption>
       <div class="grid two">
         <span class="corner">理由</span><span class="corner">人数</span>
         <template v-for="(row, r) in rows" :key="row.name">
