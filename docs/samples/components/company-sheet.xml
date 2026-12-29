@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component>
+  <head>
+    <param name="title" />
+  </head>
+  <sheet name="{{ title }}">
+    <cell address="A1" class="font-bold">株式会社A　{{ title }}</cell>
+    <slot />
+  </sheet>
+</component>

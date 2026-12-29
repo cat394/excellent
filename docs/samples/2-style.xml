@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。シートの名前が、画像の名前 -->
+<book>
+  <head>
+    <var name="--main" value="#E2EEDA" />
+    <var name="--big" value="18" />
+    <class name="t-head" value="font-bold text-center border bg-[--main]" />
+
+    <rule name="status" type="list">
+      <option>未着手</option>
+      <option>完了</option>
+    </rule>
+    <rule name="percent-stop" type="number" min="0" max="100" />
+    <rule name="percent-warn" type="number" min="0" max="100" alert="warn" />
+    <rule name="percent-info" type="number" min="0" max="100" alert="info" />
+
+    <condition name="result">
+      <highlight match="OK" class="bg-[#C6EFCE]" />
+      <highlight match="NG*" class="bg-[#FFC7CE] font-bold" />
+    </condition>
+    <condition name="late">
+      <highlight formula-r1c1='=AND(TODAY()>RC2,NOT(RC3="完了"))' class="bg-[#FFC7CE]" />
+    </condition>
+  </head>
+
+  <sheet name="class-text">
+    <head><column address="A" width="22"/></head>
+    <cell address="A1" class="font-bold">font-bold</cell>
+    <cell address="A2" class="italic">italic</cell>
+    <cell address="A3" class="underline">underline</cell>
+    <cell address="A4" class="line-through">line-through</cell>
+    <cell address="A5" class="text-18">text-18</cell>
+    <cell address="A6" class="text-[#C00000]">text-[#C00000]</cell>
+    <cell address="A7" class="font-[HG丸ｺﾞｼｯｸM-PRO]">font-[HG丸ｺﾞｼｯｸM-PRO]</cell>
+  </sheet>
+
+  <sheet name="class-align">
+    <head><column address="A:C" width="18"/></head>
+    <table address="A1" class="border">
+      <tr class="h-40"><td class="text-left">text-left</td><td class="text-center">text-center</td><td class="text-right">text-right</td></tr>
+      <tr class="h-40"><td class="align-top">align-top</td><td class="align-middle">align-middle</td><td class="align-bottom">align-bottom</td></tr>
+      <tr class="h-40"><td class="wrap">wrap は長い文字を折り返して表示します</td><td class="shrink">shrink は長い文字を縮小して表示します</td><td class="bg-[#E2EEDA]">bg-[#E2EEDA]</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="class-border">
+    <head>
+      <column address="A" width="2"/><column address="B:C" width="10"/><column address="D" width="3"/><column address="E:F" width="10"/><column address="G" width="3"/><column address="H:I" width="10"/>
+    </head>
+    <cell address="B1">border</cell>
+    <table address="B2" class="border"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="E1">border-outer</cell>
+    <table address="E2" class="border-outer"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="H1">border-b</cell>
+    <table address="H2" class="border-b"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+
+    <cell address="B5">border border-medium</cell>
+    <table address="B6" class="border border-medium"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="E5">border border-thick</cell>
+    <table address="E6" class="border border-thick"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="H5">border border-[#C00000]</cell>
+    <table address="H6" class="border border-[#C00000]"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+
+    <cell address="B9">border border-dashed</cell>
+    <table address="B10" class="border border-dashed"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="E9">border border-dotted</cell>
+    <table address="E10" class="border border-dotted"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="H9">border border-double</cell>
+    <table address="H10" class="border border-double"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+
+    <cell address="B13">border border-outer border-medium</cell>
+    <table address="B14" class="border border-outer border-medium"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+  </sheet>
+
+  <sheet name="var">
+    <table address="A1">
+      <tr><th class="t-head">品名</th><th class="t-head">金額</th></tr>
+      <tr><td>部品A</td><td>1200</td></tr>
+    </table>
+    <cell address="A4" class="bg-[--main] text-[--big]">合計</cell>
+  </sheet>
+
+  <sheet name="rule">
+    <head><column address="A:B" width="14"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>作業</th><th>状態</th></tr>
+      <tr><td>設計</td><td rule="status">完了</td></tr>
+      <tr><td>実装</td><td rule="status">未着手</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="rule-alert">
+    <head><column address="A:B" width="14"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>alert</th><th>進み（%）</th></tr>
+      <tr><td>stop</td><td rule="percent-stop">50</td></tr>
+      <tr><td>warn</td><td rule="percent-warn">50</td></tr>
+      <tr><td>info</td><td rule="percent-info">50</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="condition">
+    <head><column address="A:B" width="14"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>検査</th><th>結果</th></tr>
+      <tr><td>外観</td><td condition="result">OK</td></tr>
+      <tr><td>寸法</td><td condition="result">NG（幅）</td></tr>
+      <tr><td>重さ</td><td condition="result">検査中</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="highlight">
+    <head><column address="A:C" width="14"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>作業</th><th>期限</th><th>状態</th></tr>
+      <tr><td condition="late">設計</td><td condition="late" type="date" format="yyyy/m/d">2026-12-01</td><td condition="late">完了</td></tr>
+      <tr><td condition="late">実装</td><td condition="late" type="date" format="yyyy/m/d">2026-12-10</td><td condition="late">対応中</td></tr>
+      <tr><td condition="late">試験</td><td condition="late" type="date" format="yyyy/m/d">2030-01-31</td><td condition="late">未着手</td></tr>
+    </table>
+  </sheet>
+</book>

@@ -1,0 +1,13 @@
+template: 5-template.xml
+items:
+  - name: 部品A
+    price: 1200
+  - name: 部品B
+    price: 800
+  - name: 部品C
+    price: 300
+costs:
+  - name: 交通費
+    price: 5000
+  - name: 送料
+    price: 1500

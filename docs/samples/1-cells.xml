@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。シートの名前が、画像の名前 -->
+<book>
+  <sheet name="cell">
+    <head><column address="A:B" width="16"/></head>
+    <cell address="A1" colspan="2" class="font-bold">御見積書</cell>
+    <cell address="A2" type="date" format="yyyy年m月d日">2027-01-31</cell>
+  </sheet>
+
+  <sheet name="table">
+    <table address="A3" class="border">
+      <tr class="font-bold"><th>品名</th><th>金額</th></tr>
+      <tr><td>部品A</td><td type="number" format="#,##0">1200</td></tr>
+      <tr><td>部品B</td><td type="number" format="#,##0">800</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="filter">
+    <head><column address="A:B" width="12"/></head>
+    <table address="A1">
+      <tr filter="true" class="font-bold"><th>課題</th><th>担当</th></tr>
+      <tr><td>設計</td><td>佐藤</td></tr>
+      <tr><td>実装</td><td>鈴木</td></tr>
+      <tr><td>試験</td><td>佐藤</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="span">
+    <head><column address="A" width="24"/></head>
+    <cell address="A1">締切は<span class="text-[#C00000] font-bold">12月25日</span>です</cell>
+  </sheet>
+
+  <sheet name="br">
+    <head><column address="A" width="20"/></head>
+    <cell address="A1" class="wrap">東京都千代田区<br/>1-2-3</cell>
+  </sheet>
+
+  <sheet name="img">
+    <head><column address="A:B" width="16"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>写真</th><th>料理</th></tr>
+      <tr><td><img src="../../examples/advanced/images/gohan.png" height="2"/></td><td class="align-middle">ごはん</td></tr>
+      <tr><td><img src="../../examples/advanced/images/misoshiru.png" height="2"/></td><td class="align-middle">みそ汁</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="colspan">
+    <table address="A1" class="border">
+      <tr><td colspan="2" class="bg-[#E2EEDA]">合計</td><td>1200</td></tr>
+      <tr><td>部品A</td><td>2個</td><td>1200</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="rowspan">
+    <table address="A1" class="border">
+      <tr><td rowspan="2" class="bg-[#E2EEDA]">佐藤</td><td>設計</td></tr>
+      <tr><td>試験</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="address">
+    <head><column address="A" width="14"/></head>
+    <cell address="A1">見積書</cell>
+    <table address="A3" class="border">
+      <tr><th>品名</th><th>金額</th></tr>
+      <tr><td>部品A</td><td>1200</td></tr>
+      <tr><td>部品B</td><td>800</td></tr>
+    </table>
+    <cell address="A+1" class="bg-[#E2EEDA]">A+1 で置いた</cell>
+    <cell address="A+2" class="bg-[#DDEBF7]">A+2 で置いた</cell>
+  </sheet>
+
+  <sheet name="type">
+    <head><column address="A:C" width="14"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>type</th><th>書いた値</th><th>セルの値</th></tr>
+      <tr><td>書かない</td><td type="text">0012</td><td>0012</td></tr>
+      <tr><td>text</td><td type="text">0012</td><td type="text">0012</td></tr>
+      <tr><td>書かない</td><td type="text">1-2</td><td>1-2</td></tr>
+      <tr><td>text</td><td type="text">1-2</td><td type="text">1-2</td></tr>
+      <tr><td>number</td><td type="text">1200</td><td type="number">1200</td></tr>
+      <tr><td>date</td><td type="text">2027-01-31</td><td type="date">2027-01-31</td></tr>
+      <tr><td>formula</td><td type="text">=C6*2</td><td type="formula">=C6*2</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="format">
+    <head><column address="A" width="18"/><column address="B:C" width="16"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>format</th><th>書いた値</th><th>表示</th></tr>
+      <tr><td type="text">#,##0</td><td type="text">1200</td><td type="number" format="#,##0">1200</td></tr>
+      <tr><td type="text">0.0%</td><td type="text">0.125</td><td type="number" format="0.0%">0.125</td></tr>
+      <tr><td type="text">yyyy年m月d日</td><td type="text">2027-01-31</td><td type="date" format="yyyy年m月d日">2027-01-31</td></tr>
+      <tr><td type="text">#,##0"円"</td><td type="text">1200</td><td type="number" format='#,##0"円"'>1200</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="formula-r1c1">
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>品名</th><th>単価</th><th>数量</th><th>金額</th></tr>
+      <tr><td>部品A</td><td type="number">1200</td><td type="number">2</td><td type="formula-r1c1" class="bg-[#E2EEDA]">=RC[-2]*RC[-1]</td></tr>
+      <tr><td>部品B</td><td type="number">800</td><td type="number">3</td><td type="formula-r1c1" class="bg-[#E2EEDA]">=RC[-2]*RC[-1]</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="name">
+    <cell address="A1">合計</cell>
+    <cell address="B1" type="formula">=total</cell>
+    <table address="A3" class="border">
+      <tr class="font-bold"><th>品名</th><th>金額</th></tr>
+      <tr><td>部品A</td><td type="number">1200</td></tr>
+      <tr><td>部品B</td><td type="number">800</td></tr>
+      <tr><td>合計</td><td type="formula-r1c1" name="total" class="bg-[#E2EEDA]">=SUM(R4C:R[-1]C)</td></tr>
+    </table>
+  </sheet>
+</book>

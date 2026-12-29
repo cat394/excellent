@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。5-template.yaml のほうを選んで作る -->
+<book>
+  <head>
+    <import name="price-sheet" src="components/price-sheet.xml" />
+    <import name="company-sheet" src="components/company-sheet.xml" />
+  </head>
+
+  <sheet name="each">
+    <table address="A1" class="border">
+      {{#each items as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+  </sheet>
+
+  <sheet name="if">
+    <table address="A1" class="border">
+      {{#each items as item}}
+      <tr>
+        <td>{{ item.name }}</td><td>{{ item.price }}</td>
+        {{#if item.price >= 1000}}<td>高い</td>
+        {{:else if item.price >= 500}}<td>ふつう</td>
+        {{:else}}<td>安い</td>
+        {{/if}}
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+
+  <price-sheet title="売上" items="{{ items }}" />
+  <price-sheet title="経費" items="{{ costs }}" />
+
+  <company-sheet title="作業報告">
+    <table address="A+2" class="border">
+      <tr><td>設計</td><td>完了</td></tr>
+      <tr><td>実装</td><td>対応中</td></tr>
+    </table>
+  </company-sheet>
+</book>

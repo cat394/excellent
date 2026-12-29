@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。シートの名前が、画像の名前 -->
+<book>
+  <sheet name="chart">
+    <table address="A3" name="sales" class="border">
+      <tr><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td>4月</td><td type="number">400</td><td type="number">300</td></tr>
+      <tr><td>5月</td><td type="number">420</td><td type="number">336</td></tr>
+      <tr><td>6月</td><td type="number">480</td><td type="number">350</td></tr>
+    </table>
+    <chart address="E3" data="sales">
+      <title>売上と経費</title>
+      <axis>万円</axis>
+      <bar header="売上"/>
+      <bar header="経費"/>
+    </chart>
+  </sheet>
+  <sheet name="bar">
+    <table address="A3" name="sales" class="border">
+      <tr><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td>4月</td><td type="number">400</td><td type="number">300</td></tr>
+      <tr><td>5月</td><td type="number">420</td><td type="number">336</td></tr>
+      <tr><td>6月</td><td type="number">480</td><td type="number">350</td></tr>
+    </table>
+    <chart address="E3" data="sales">
+      <bar header="売上" class="bg-[#1F4E79]"/>
+      <bar header="経費"/>
+    </chart>
+  </sheet>
+  <sheet name="line">
+    <table address="A3" name="weather" class="border">
+      <tr><th>時刻</th><th>気温</th></tr>
+      <tr><td>6時</td><td type="number">4</td></tr>
+      <tr><td>9時</td><td type="number">7</td></tr>
+      <tr><td>12時</td><td type="number">11</td></tr>
+      <tr><td>15時</td><td type="number">12</td></tr>
+      <tr><td>18時</td><td type="number">8</td></tr>
+    </table>
+    <chart address="D3" data="weather">
+      <line header="気温" class="border-[#C00000]"/>
+    </chart>
+  </sheet>
+  <sheet name="pie">
+    <table address="A3" name="costs" class="border">
+      <tr><th>費目</th><th>金額</th></tr>
+      <tr><td>人件費</td><td type="number">540</td></tr>
+      <tr><td>広告費</td><td type="number">180</td></tr>
+      <tr><td>家賃</td><td type="number">120</td></tr>
+    </table>
+    <chart address="D3" data="costs">
+      <title>経費の内訳</title>
+      <pie header="金額">
+        <label type="percent"/>
+      </pie>
+    </chart>
+  </sheet>
+  <sheet name="label">
+    <table address="A3" name="sales" class="border">
+      <tr><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td>4月</td><td type="number">400</td><td type="number">300</td></tr>
+      <tr><td>5月</td><td type="number">420</td><td type="number">336</td></tr>
+      <tr><td>6月</td><td type="number">480</td><td type="number">350</td></tr>
+    </table>
+    <chart address="E3" data="sales">
+      <bar header="売上">
+        <label position="outside" class="font-bold"/>
+      </bar>
+    </chart>
+  </sheet>
+  <sheet name="axis">
+    <table address="A3" name="sales" class="border">
+      <tr><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td>4月</td><td type="number">400</td><td type="number">300</td></tr>
+      <tr><td>5月</td><td type="number">420</td><td type="number">336</td></tr>
+      <tr><td>6月</td><td type="number">480</td><td type="number">350</td></tr>
+    </table>
+    <chart address="E3" data="sales">
+      <axis class="text-14 text-[#C00000]">万円</axis>
+      <bar header="売上"/>
+    </chart>
+  </sheet>
+  <sheet name="axis-second">
+    <table address="A3" name="performance" class="border">
+      <tr><th>月</th><th>売上</th><th>利益率</th></tr>
+      <tr><td>4月</td><td type="number">400</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td>5月</td><td type="number">420</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td>6月</td><td type="number">480</td><td type="number" format="0%">0.27</td></tr>
+    </table>
+    <chart address="E3" data="performance">
+      <axis>万円</axis>
+      <axis>利益率</axis>
+      <bar header="売上"/>
+      <line header="利益率" axis="2"/>
+    </chart>
+  </sheet>
+  <sheet name="title">
+    <table address="A3" name="sales" class="border">
+      <tr><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td>4月</td><td type="number">400</td><td type="number">300</td></tr>
+      <tr><td>5月</td><td type="number">420</td><td type="number">336</td></tr>
+      <tr><td>6月</td><td type="number">480</td><td type="number">350</td></tr>
+    </table>
+    <chart address="E3" data="sales">
+      <title class="text-14 font-bold">売上と経費</title>
+      <bar header="売上"/>
+    </chart>
+  </sheet>
+  <sheet name="legend">
+    <table address="A3" name="sales" class="border">
+      <tr><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td>4月</td><td type="number">400</td><td type="number">300</td></tr>
+      <tr><td>5月</td><td type="number">420</td><td type="number">336</td></tr>
+      <tr><td>6月</td><td type="number">480</td><td type="number">350</td></tr>
+    </table>
+    <chart address="E3" data="sales">
+      <legend position="top"/>
+      <bar header="売上"/>
+      <bar header="経費"/>
+    </chart>
+  </sheet>
+  <sheet name="horizontal">
+    <table address="A3" name="reasons" class="border">
+      <tr><th>きっかけ</th><th>人数</th></tr>
+      <tr><td>友だちの紹介</td><td type="number">42</td></tr>
+      <tr><td>店の前を通った</td><td type="number">28</td></tr>
+      <tr><td>ちらし</td><td type="number">15</td></tr>
+    </table>
+    <chart address="D3" data="reasons" horizontal="true" reversed="true">
+      <bar header="人数"/>
+    </chart>
+  </sheet>
+  <sheet name="stacked">
+    <table address="A3" name="utilities" class="border">
+      <tr><th>月</th><th>電気</th><th>ガス</th><th>水道</th></tr>
+      <tr><td>1月</td><td type="number">12</td><td type="number">9</td><td type="number">4</td></tr>
+      <tr><td>2月</td><td type="number">10</td><td type="number">8</td><td type="number">4</td></tr>
+      <tr><td>3月</td><td type="number">8</td><td type="number">6</td><td type="number">4</td></tr>
+    </table>
+    <chart address="F3" data="utilities" stacked="true">
+      <bar header="電気"/>
+      <bar header="ガス"/>
+      <bar header="水道"/>
+    </chart>
+  </sheet>
+  <sheet name="transposed">
+    <table address="A3" name="stores" class="border">
+      <tr><th>店</th><th>4月</th><th>5月</th><th>6月</th></tr>
+      <tr><td>東京店</td><td type="number">820</td><td type="number">860</td><td type="number">910</td></tr>
+      <tr><td>大阪店</td><td type="number">510</td><td type="number">530</td><td type="number">560</td></tr>
+    </table>
+    <chart address="F3" data="stores" transposed="true">
+      <bar header="東京店"/>
+      <bar header="大阪店"/>
+    </chart>
+  </sheet>
+</book>

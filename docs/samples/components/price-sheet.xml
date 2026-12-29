@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component>
+  <head>
+    <param name="title" />
+    <param name="items" type="list" />
+  </head>
+  <sheet name="{{ title }}">
+    <table address="A1" class="border">
+      {{#each items as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+  </sheet>
+</component>

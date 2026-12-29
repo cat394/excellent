@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。シートの名前が、画像の名前 -->
+<book>
+  <sheet name="sheet" class="tab-[#C00000]">
+    <cell address="A1">御見積書</cell>
+  </sheet>
+
+  <sheet name="column-row">
+    <head>
+      <column address="A" width="20"/>
+      <column address="B:D" width="6"/>
+      <row address="1" height="40"/>
+    </head>
+    <table address="A1" class="border">
+      <tr><th>幅 20、高さ 40</th><th>幅 6</th><th>幅 6</th><th>幅 6</th></tr>
+      <tr><td>2行目</td><td>1</td><td>2</td><td>3</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="freeze">
+    <head><freeze address="B2"/></head>
+    <table address="A1">
+      <tr class="font-bold bg-[#E2EEDA]"><th>日付</th>{{#each 20 as c}}<th>店{{ c }}</th>{{/each}}</tr>
+      {{#each 40 as r}}
+      <tr><td class="bg-[#E2EEDA]">{{ r }}日目</td>{{#each 20 as c}}<td>{{ r * c }}</td>{{/each}}</tr>
+      {{/each}}
+    </table>
+  </sheet>
+
+  <sheet name="break-before-page">
+    <head><print paper="a4"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>4月</th><th>金額</th></tr>
+      <tr><td>部品A</td><td>1200</td></tr>
+    </table>
+    <table address="A+2" class="border break-before-page">
+      <tr class="font-bold"><th>5月</th><th>金額</th></tr>
+      <tr><td>部品A</td><td>1500</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="print">
+    <head>
+      <column address="A" width="30"/><column address="B:C" width="20"/>
+      <print orientation="landscape" paper="a4" fit-width="1" title-rows="1:1">
+        <header>
+          <left>株式会社A</left>
+          <center><sheetname/></center>
+          <right><printdate/>&#160;<printtime/></right>
+        </header>
+        <footer>
+          <left><filename/></left>
+          <center><pagenumber/> / <pagecount/> ページ</center>
+          <right>社外秘</right>
+        </footer>
+      </print>
+    </head>
+    <table address="A1" class="border">
+      <tr class="font-bold bg-[#E2EEDA]"><th>品名</th><th>数量</th><th>金額</th></tr>
+      {{#each 60 as n}}
+      <tr><td>部品{{ n }}</td><td>{{ n }}</td><td>{{ n * 100 }}</td></tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
