@@ -377,4 +377,63 @@
       <tr><td type="text">12月</td><td>8</td><td>58</td></tr>
     </table>
   </sheet>
+
+  <sheet name="8.単位">
+    <head>
+      <column address="A:E" width="14"/>
+      <column address="F" width="3"/>
+      <column address="G:K" width="14"/>
+      <column address="L" width="3"/>
+      <column address="M:Q" width="14"/>
+      <row address="1" height="40"/>
+      <row address="2" height="80"/>
+      <row address="3" height="80"/>
+      <row address="4" height="230"/>
+    </head>
+
+    <cell address="A1" colspan="5" type="text" class="t-head">8-1　unit で、左右の目盛りに単位を付ける</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" type="line" data="A6:C10" title="東京の気温と降水量"&gt;<br/>  &lt;series header="気温" unit="℃"/&gt;<br/>  &lt;series header="降水量" axis="right" unit="mm"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの横に「℃」、右の目盛りの横に「mm」と出る</cell>
+    <chart address="A4" type="line" data="A6:C10" title="東京の気温と降水量">
+      <series header="気温" unit="℃"/>
+      <series header="降水量" axis="right" unit="mm"/>
+    </chart>
+    <table address="A6" class="border">
+      <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th></tr>
+      <tr><td type="text">1月</td><td>5</td><td>60</td></tr>
+      <tr><td type="text">4月</td><td>14</td><td>134</td></tr>
+      <tr><td type="text">7月</td><td>26</td><td>156</td></tr>
+      <tr><td type="text">10月</td><td>18</td><td>235</td></tr>
+    </table>
+
+    <cell address="G1" colspan="5" type="text" class="t-head">8-2　同じ目盛りの列は、同じ単位を書く。単位を書かない列があってもよい</cell>
+    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:J10" title="売上・経費と利益率"&gt;<br/>  &lt;series header="売上" unit="万円"/&gt;<br/>  &lt;series header="経費" unit="万円"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの横に「万円」が1つだけ出る。右は、目盛りの数字に % が付いているので、単位を書いていない。右には何も出ない</cell>
+    <chart address="G4" data="G6:J10" title="売上・経費と利益率">
+      <series header="売上" unit="万円"/>
+      <series header="経費" unit="万円"/>
+      <series header="利益率" type="line" axis="right"/>
+    </chart>
+    <table address="G6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
+    </table>
+
+    <cell address="M1" colspan="5" type="text" class="t-head">8-3　横棒では、下の目盛りに単位が付く</cell>
+    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" type="bar" data="M6:N10" title="図書館の本"&gt;<br/>  &lt;series header="冊数" unit="冊"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：下の数字の目盛りの近くに「冊」と出る。ジャンルの名前の側には出ない</cell>
+    <chart address="M4" type="bar" data="M6:N10" title="図書館の本">
+      <series header="冊数" unit="冊"/>
+    </chart>
+    <table address="M6" class="border">
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td type="text">文学</td><td>4200</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td></tr>
+    </table>
+  </sheet>
 </book>

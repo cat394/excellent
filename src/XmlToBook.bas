@@ -2315,6 +2315,16 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         newSeries.AxisGroup = xlSecondary
     Next
 
+    ' 同じ目盛りの系列に違う単位を書いたら、最後のものになる
+    For Each seriesNode In seriesNodes
+        If seriesNode.getAttribute("unit") & "" <> "" Then
+            With newChart.Axes(xlValue, IIf(seriesNode.getAttribute("axis") & "" = "right", xlSecondary, xlPrimary))
+                .HasTitle = True
+                .AxisTitle.Text = seriesNode.getAttribute("unit")
+            End With
+        End If
+    Next
+
     ' 系列が1つだと、Excelが系列の名前を題名にするので、titleがなければ消す
     titleText = node.getAttribute("title") & ""
     newChart.HasTitle = (titleText <> "")
