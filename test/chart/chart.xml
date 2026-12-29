@@ -327,41 +327,54 @@
     </table>
   </sheet>
 
-  <sheet name="7.棒と折れ線">
+  <sheet name="7.列ごとの設定">
     <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
+      <column address="A:E" width="14"/>
+      <column address="F" width="3"/>
+      <column address="G:K" width="14"/>
       <row address="1" height="40"/>
-      <row address="2" height="40"/>
+      <row address="2" height="80"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
 
-    <cell address="A1" colspan="4" type="text" class="t-head">7-1　type に、列の順に column,line と書くと、棒と折れ線が重なる</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" type="column,line" data="A6:C12" title="売上と目標（万円）"/&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：「売上」が棒6本、「目標」が線1本。棒が線を越えた月（6月・8月・9月）が、目標に届いた月。目盛りは左に1つだけ</cell>
-    <chart address="A4" type="column,line" data="A6:C12" title="売上と目標（万円）"/>
+    <cell address="A1" colspan="5" type="text" class="t-head">7-1　series で、列ごとに種類と目盛りを決める。書いた列だけを使う</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:E10" title="売上・経費（万円）と利益率"&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：売上と経費が棒、利益率が折れ線。左の目盛りが万円、右の目盛りが % で、線は 25%・20%・30%・20% と上下する。series に書いていない「利益」は、棒にも凡例にも出ない</cell>
+    <chart address="A4" data="A6:E10" title="売上・経費（万円）と利益率">
+      <series header="売上"/>
+      <series header="経費"/>
+      <series header="利益率" type="line" axis="right"/>
+    </chart>
     <table address="A6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>目標</th></tr>
-      <tr><td type="text">4月</td><td>320</td><td>400</td></tr>
-      <tr><td type="text">5月</td><td>380</td><td>400</td></tr>
-      <tr><td type="text">6月</td><td>430</td><td>420</td></tr>
-      <tr><td type="text">7月</td><td>400</td><td>440</td></tr>
-      <tr><td type="text">8月</td><td>480</td><td>460</td></tr>
-      <tr><td type="text">9月</td><td>510</td><td>480</td></tr>
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td><td>100</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>336</td><td>84</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>315</td><td>135</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td>400</td><td>100</td><td type="number" format="0%">0.2</td></tr>
     </table>
 
-    <cell address="F1" colspan="4" type="text" class="t-head">7-2　積み上げた棒にも、折れ線を重ねられる</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" type="column,column,line" stacked="true" data="F6:I10" title="2つの店の売上と目標（万円）"/&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：東京店と大阪店が1本の棒に重なり、その上に「目標」の線が1本。棒の高さ（2店の合計）が線を越えるのは 6月と7月。線は棒に積み上がらず、500 から 620 の間にある</cell>
-    <chart address="F4" type="column,column,line" stacked="true" data="F6:I10" title="2つの店の売上と目標（万円）"/>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>月</th><th>東京店</th><th>大阪店</th><th>目標</th></tr>
-      <tr><td type="text">4月</td><td>300</td><td>150</td><td>500</td></tr>
-      <tr><td type="text">5月</td><td>320</td><td>180</td><td>540</td></tr>
-      <tr><td type="text">6月</td><td>380</td><td>220</td><td>580</td></tr>
-      <tr><td type="text">7月</td><td>400</td><td>250</td><td>620</td></tr>
+    <cell address="G1" colspan="5" type="text" class="t-head">7-2　折れ線2本でも、片方だけを右の目盛りにできる</cell>
+    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" type="line" data="G6:I18" title="東京の気温（℃）と降水量（mm）"&gt;<br/>  &lt;series header="気温"/&gt;<br/>  &lt;series header="降水量" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：色の違う折れ線が2本。左の目盛りが気温（0〜30 くらい）、右の目盛りが降水量（0〜250 くらい）。気温の線は8月が一番高い山になり、平らにならない</cell>
+    <chart address="G4" type="line" data="G6:I18" title="東京の気温（℃）と降水量（mm）">
+      <series header="気温"/>
+      <series header="降水量" axis="right"/>
+    </chart>
+    <table address="G6" class="border">
+      <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th></tr>
+      <tr><td type="text">1月</td><td>5</td><td>60</td></tr>
+      <tr><td type="text">2月</td><td>6</td><td>57</td></tr>
+      <tr><td type="text">3月</td><td>9</td><td>116</td></tr>
+      <tr><td type="text">4月</td><td>14</td><td>134</td></tr>
+      <tr><td type="text">5月</td><td>19</td><td>140</td></tr>
+      <tr><td type="text">6月</td><td>22</td><td>168</td></tr>
+      <tr><td type="text">7月</td><td>26</td><td>156</td></tr>
+      <tr><td type="text">8月</td><td>27</td><td>155</td></tr>
+      <tr><td type="text">9月</td><td>23</td><td>225</td></tr>
+      <tr><td type="text">10月</td><td>18</td><td>235</td></tr>
+      <tr><td type="text">11月</td><td>13</td><td>96</td></tr>
+      <tr><td type="text">12月</td><td>8</td><td>58</td></tr>
     </table>
   </sheet>
 </book>

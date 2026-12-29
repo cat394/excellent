@@ -2261,32 +2261,28 @@ End Sub
 ' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
-    Dim typeNames() As String
     Dim chartKind As Long
     Dim titleText As String
     Dim labelKind As String
     Dim source As Range
-    Dim rowCount As Long
     Dim columnIndex As Long
     Dim chartWidth As Double
     Dim chartHeight As Double
     Dim chartShape As Shape
     Dim newChart As Chart
+    Dim seriesNodes As Object
+    Dim seriesNode As Object
+    Dim newSeries As Series
+    Dim rightSeries As Collection
 
     On Error GoTo Failed
 
-    ' "column,line" のように、列ごとの種類を順に書ける
-    typeNames = Split(IIf(node.getAttribute("type") & "" = "", "column", node.getAttribute("type") & ""), ",")
+    chartKind = GetChartKind(node.getAttribute("type") & "", node)
 
     Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
-    rowCount = source.Rows.Count - 1
-    If rowCount < 1 Or source.Columns.Count < 2 Then
+    If source.Rows.Count < 2 Or source.Columns.Count < 2 Then
         Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
-    If UBound(typeNames) > 0 And UBound(typeNames) <> source.Columns.Count - 2 Then
-        Err.Raise ERROR_INVALID_INPUT, , "typeは、1つか、数字の列と同じ数だけ書いてください: " & node.getAttribute("type")
-    End If
-    chartKind = GetChartKind(typeNames(0), node)
 
     If node.getAttribute("width") & "" <> "" Then chartWidth = ReadNumber(node, "width") * POINTS_PER_CM
     If node.getAttribute("height") & "" <> "" Then chartHeight = ReadNumber(node, "height") * POINTS_PER_CM
@@ -2301,18 +2297,22 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Loop
 
     labelKind = node.getAttribute("labels") & ""
-    For columnIndex = 2 To source.Columns.Count
-        With newChart.SeriesCollection.NewSeries
-            .Name = "=" & source.Cells(1, columnIndex).Address(External:=True)
-            .Values = source.Cells(2, columnIndex).Resize(rowCount)
-            .XValues = source.Cells(2, 1).Resize(rowCount)
-            If UBound(typeNames) > 0 Then .ChartType = GetChartKind(typeNames(columnIndex - 2), node)
-            If labelKind = "value" Or labelKind = "percent" Then .HasDataLabels = True
-            If labelKind = "percent" Then
-                .DataLabels.ShowPercentage = True
-                .DataLabels.ShowValue = False
-            End If
-        End With
+    Set seriesNodes = node.selectNodes("series")
+    If seriesNodes.Length = 0 Then
+        For columnIndex = 2 To source.Columns.Count
+            AddSeries newChart, source, columnIndex, labelKind
+        Next
+    End If
+
+    ' <series>があれば、書いた列だけを使う。全部の系列を右の目盛りにはできないので、右へは最後にまとめて移す
+    Set rightSeries = New Collection
+    For Each seriesNode In seriesNodes
+        Set newSeries = AddSeries(newChart, source, FindHeader(source, ReadAttribute(seriesNode, "header")), labelKind)
+        If seriesNode.getAttribute("type") & "" <> "" Then newSeries.ChartType = GetChartKind(seriesNode.getAttribute("type"), node)
+        If seriesNode.getAttribute("axis") & "" = "right" Then rightSeries.Add newSeries
+    Next
+    For Each newSeries In rightSeries
+        newSeries.AxisGroup = xlSecondary
     Next
 
     ' 系列が1つだと、Excelが系列の名前を題名にするので、titleがなければ消す
@@ -2325,15 +2325,49 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
 
 Failed:
     Common.LogProblem Err.Description, node.xml
+    If Not chartShape Is Nothing Then chartShape.Delete
 End Sub
 
+' 表の1列を、グラフの系列として足す
+Private Function AddSeries(ByVal newChart As Chart, ByVal source As Range, ByVal columnIndex As Long, labelKind As String) As Series
+    Dim rowCount As Long
+    Dim newSeries As Series
+
+    rowCount = source.Rows.Count - 1
+    Set newSeries = newChart.SeriesCollection.NewSeries
+    With newSeries
+        .Name = "=" & source.Cells(1, columnIndex).Address(External:=True)
+        .Values = source.Cells(2, columnIndex).Resize(rowCount)
+        .XValues = source.Cells(2, 1).Resize(rowCount)
+        If labelKind = "value" Or labelKind = "percent" Then .HasDataLabels = True
+        If labelKind = "percent" Then
+            .DataLabels.ShowPercentage = True
+            .DataLabels.ShowValue = False
+        End If
+    End With
+    Set AddSeries = newSeries
+End Function
+
+' 表の1行目から見出しを探し、何列目かを返す
+Private Function FindHeader(ByVal source As Range, headerText As String) As Long
+    Dim columnIndex As Long
+
+    For columnIndex = 2 To source.Columns.Count
+        If source.Cells(1, columnIndex).Value & "" = headerText Then
+            FindHeader = columnIndex
+            Exit Function
+        End If
+    Next
+    Err.Raise ERROR_INVALID_INPUT, , "見出しが表にありません: " & headerText
+End Function
+
 ' グラフの種類の名前を、Excelの値にする
-Private Function GetChartKind(typeName As String, ByVal node As Object) As Long
+Private Function GetChartKind(ByVal typeName As String, ByVal node As Object) As Long
     Dim isStacked As Boolean
 
     isStacked = (node.getAttribute("stacked") & "" = "true")
-    Select Case Trim(typeName)
-        Case "column"
+    Select Case typeName
+        Case "", "column"
             GetChartKind = IIf(isStacked, xlColumnStacked, xlColumnClustered)
         Case "bar"
             GetChartKind = IIf(isStacked, xlBarStacked, xlBarClustered)
