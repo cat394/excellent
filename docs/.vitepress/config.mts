@@ -114,7 +114,6 @@ export default defineConfig({
             { text: 'セルの名前（name）', link: '/xml/name' },
             { text: 'リンク（link）', link: '/xml/link' },
             { text: '画像（img）', link: '/xml/img' },
-            { text: 'グラフ（chart）', link: '/xml/chart' },
             { text: '表の下に置く（A+2）', link: '/xml/below' },
             { text: 'フィルター（filter）', link: '/xml/filter' },
             { text: '入力規則（rule）', link: '/xml/rule' }
@@ -127,6 +126,19 @@ export default defineConfig({
             { text: '文字の一部だけ変える（span）', link: '/xml/span' },
             { text: 'クラスに名前を付ける（var）', link: '/xml/alias' },
             { text: '条件付き書式（condition）', link: '/xml/condition' }
+          ]
+        },
+        {
+          text: 'グラフ',
+          items: [
+            { text: 'グラフ（chart）', link: '/chart/' },
+            { text: '棒と折れ線（bar、line）', link: '/chart/bar' },
+            { text: '円グラフ（pie）', link: '/chart/pie' },
+            { text: '数字を出す（label）', link: '/chart/label' },
+            { text: '目盛り（axis）', link: '/chart/axis' },
+            { text: '題名と凡例（title、legend）', link: '/chart/title' },
+            { text: '置く場所', link: '/chart/place' },
+            { text: '月が横に並ぶ表（transposed）', link: '/chart/transposed' }
           ]
         },
         {

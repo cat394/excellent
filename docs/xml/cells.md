@@ -21,7 +21,7 @@
 | `<tr>` | 表の行。`<table>` のすぐ下に書きます | `class`、[`filter`](/xml/filter) |
 | `<th>`、`<td>` | 表のセル | [セルの属性](#attributes) |
 | `<img>` | [画像](/xml/img)。`src` は省略できません | `address`、`src`、`width`、`height` |
-| `<chart>` | [グラフ](/xml/chart)。`data` は省略できません | `address`、`data` など |
+| `<chart>` | [グラフ](/chart/)。`data` は省略できません | `address`、`data` など |
 
 ## セルの属性 {#attributes}
 
