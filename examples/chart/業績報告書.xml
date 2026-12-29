@@ -48,25 +48,27 @@
       </tr>
     </table>
 
-    <chart address="A+2" data="performance" width="15" height="8">
-      <title class="text-12 font-bold">売上・経費と利益率</title>
-      <axis>万円</axis>
-      <axis side="right" class="text-[--accent]">利益率</axis>
-      <series header="売上" class="bg-[--main]"/>
-      <series header="経費" class="bg-[--sub]"/>
-      <series header="利益率" type="line" axis="right" labels="value" class="border-[--accent] text-[--accent] font-bold"/>
-    </chart>
-    <!-- グラフは A+2 の行数に数えないので、同じ場所の行を、グラフの高さ（8cm = 227ポイント）より高くして空けておく -->
-    <cell address="A+2" colspan="5" class="h-235"/>
+    <!-- セルの中に書くと、行の高さがグラフに合わせて広がるので、下に続けて書ける -->
+    <cell address="A+2" colspan="5">
+      <chart data="performance" width="15" height="8">
+        <title class="text-12 font-bold">売上・経費と利益率</title>
+        <axis>万円</axis>
+        <axis side="right" class="text-[--accent]">利益率</axis>
+        <series header="売上" class="bg-[--main]"/>
+        <series header="経費" class="bg-[--sub]"/>
+        <series header="利益率" type="line" axis="right" labels="value" class="border-[--accent] text-[--accent] font-bold"/>
+      </chart>
+    </cell>
 
-    <cell address="A+2" colspan="5" class="heading">経費の内訳</cell>
+    <cell address="A+2" colspan="5" class="heading">経費の内訳（単位：万円）</cell>
+    <!-- 表の横に置くグラフは、シートに直接書く。セルの中に書くと、表の行まで高くなるため -->
     <chart address="C+1" type="pie" data="costs" width="9" height="7">
       <title class="text-12 font-bold">経費の内訳</title>
       <legend position="right"/>
-      <series header="万円" labels="percent" class="text-[#FFFFFF] font-bold"/>
+      <series header="金額" labels="percent" class="text-[#FFFFFF] font-bold"/>
     </chart>
     <table address="A+1" name="costs" class="border">
-      <tr class="t-head"><th>費目</th><th>万円</th></tr>
+      <tr class="t-head"><th>費目</th><th>金額</th></tr>
       {{#each costs as item}}
       <tr><td>{{ item.name }}</td><td type="number" format="#,##0">{{ item.price }}</td></tr>
       {{/each}}

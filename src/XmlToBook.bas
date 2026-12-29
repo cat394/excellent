@@ -66,8 +66,8 @@ Private m_spans As Collection
 ' まだExcelに引いていない罫線: 線の場所 → Array(ブロック, 位置, "種類|太さ|色")
 Private m_borders As Object
 
-' 今のシートの、まだ置いていない画像: Array(セル, <img>)。行の高さと列の幅が決まってから置く
-' m_cellImagesは<cell>・<th>・<td>の中に書いたもの、m_imagesはシートに直接書いたもの
+' 今のシートの、まだ置いていない画像とグラフ: Array(セル, <img>か<chart>)。行の高さと列の幅が決まってから置く
+' m_cellImagesは<cell>・<th>・<td>の中に書いた画像とグラフ、m_imagesはシートに直接書いた画像
 Private m_cellImages As Collection
 Private m_images As Collection
 
@@ -762,7 +762,7 @@ Private Sub ReadCell(block As Variant)
 
     Set node = block(1)
     KeepName block(0).Cells(1, 1), block(1)
-    For Each imageNode In node.selectNodes("img")
+    For Each imageNode In node.selectNodes("img|chart")
         m_cellImages.Add Array(block(0), imageNode)
     Next
     Set spans = New Collection
@@ -1272,6 +1272,8 @@ Private Sub ReadTextNodes(ByVal node As Object, cellText As String, hasSpace As 
             Case "br"
                 cellText = cellText & vbLf
                 hasSpace = False
+            Case "chart"
+                ' 題名や単位の文字は、グラフのものなので読まない
             Case "span"
                 AddSpace cellText, hasSpace
                 first = Len(cellText) + 1
@@ -2173,7 +2175,7 @@ Public Function ReadSizeText(className As String, prefix As String) As String
     ReadSizeText = sizeText
 End Function
 
-' 覚えておいた画像を置く。セルの中の画像は、行の高さを画像に合わせて広げる
+' 覚えておいた画像と、セルの中のグラフを置く。セルの中のものは、行の高さを合わせて広げる
 Private Sub InsertImages(imageFolder As String)
     Dim entry As Variant
     Dim cell As Range
@@ -2183,7 +2185,11 @@ Private Sub InsertImages(imageFolder As String)
     Set cellImages = New Collection
     For Each entry In m_cellImages
         Set cell = entry(0)
-        Set image = InsertImage(cell, entry(1), imageFolder)
+        If entry(1).nodeName = "chart" Then
+            Set image = InsertChart(cell, entry(1))
+        Else
+            Set image = InsertImage(cell, entry(1), imageFolder)
+        End If
         If Not image Is Nothing Then
             ' 行の高さを広げている間は、同じ行に先に置いた画像が伸びないようにする
             image.Placement = xlMove
@@ -2238,7 +2244,7 @@ Failed:
     Common.LogProblem Err.Description, node.xml
 End Function
 
-' 覚えておいたグラフを置く。画像で行の高さが広がるので、画像の後に置く
+' シートに直接書いたグラフを置く。セルの中のもので行の高さが広がるので、その後に置く
 Private Sub InsertCharts()
     Dim entry As Variant
 
@@ -2247,9 +2253,9 @@ Private Sub InsertCharts()
     Next
 End Sub
 
-' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む
+' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む。置けなければログに残して、Nothingを返す
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
-Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
+Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Shape
     Dim chartKind As Long
     Dim titleNode As Object
     Dim legendNode As Object
@@ -2337,12 +2343,13 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         End Select
         ApplyFontClass legendNode, newChart.Legend.Font
     End If
-    Exit Sub
+    Set InsertChart = chartShape
+    Exit Function
 
 Failed:
     Common.LogProblem Err.Description, node.xml
     If Not chartShape Is Nothing Then chartShape.Delete
-End Sub
+End Function
 
 ' 表の1列を、グラフの系列として足す
 Private Function AddSeries(ByVal newChart As Chart, ByVal source As Range, ByVal columnIndex As Long, labelKind As String) As Series

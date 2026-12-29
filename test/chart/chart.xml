@@ -914,4 +914,70 @@
       <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
   </sheet>
+
+  <sheet name="11.セルの中">
+    <head>
+      <column address="A:E" width="14"/>
+      <column address="F" width="3"/>
+      <column address="G:H" width="45"/>
+      <column address="I" width="3"/>
+      <column address="J" width="25"/>
+      <column address="K" width="45"/>
+      <column address="L" width="3"/>
+      <column address="M" width="45"/>
+      <row address="1" height="40"/>
+      <row address="2" height="114"/>
+      <row address="3" height="80"/>
+    </head>
+
+    <cell address="A1" colspan="5" type="text" class="t-head">11-1　cell の中に書くと、行の高さがグラフに合わせて広がる</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;cell address="A4" colspan="5"&gt;<br/>  &lt;chart data="A7:B11" height="8"&gt;<br/>    &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;/chart&gt;<br/>&lt;/cell&gt;<br/>&lt;cell address="A+1" colspan="5" type="text"&gt;グラフのすぐ下&lt;/cell&gt;</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：グラフが4行目に収まり、「グラフのすぐ下」が、グラフに隠れずに5行目に出る。A4 を選ぶと数式バーは空で、「図書館の本」の文字は入っていない</cell>
+    <cell address="A4" colspan="5">
+      <chart data="A7:B11" height="8">
+        <title>図書館の本</title>
+      </chart>
+    </cell>
+    <cell address="A+1" colspan="5" type="text">グラフのすぐ下</cell>
+    <table address="A7" class="border">
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td type="text">文学</td><td>4200</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td></tr>
+    </table>
+
+    <cell address="G1" colspan="2" type="text" class="t-head">11-2　td の中に書くと、グラフを横に並べられる</cell>
+    <cell address="G2" colspan="2" type="text" class="code">&lt;table address="G4"&gt;<br/>  &lt;tr&gt;<br/>    &lt;td&gt;&lt;chart data="G7:H11" width="8" height="6"&gt;&lt;title&gt;棒&lt;/title&gt;&lt;/chart&gt;&lt;/td&gt;<br/>    &lt;td&gt;&lt;chart type="pie" data="G7:H11" width="8" height="6"&gt;&lt;title&gt;円&lt;/title&gt;&lt;/chart&gt;&lt;/td&gt;<br/>  &lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="G3" colspan="2" type="text" class="cell">期待する結果：棒グラフと円グラフが、左右に並ぶ。重ならない</cell>
+    <table address="G4">
+      <tr>
+        <td><chart data="G7:H11" width="8" height="6"><title>棒</title></chart></td>
+        <td><chart type="pie" data="G7:H11" width="8" height="6"><title>円</title></chart></td>
+      </tr>
+    </table>
+    <table address="G7" class="border">
+      <tr class="t-head"><th>給食</th><th>人数</th></tr>
+      <tr><td type="text">カレー</td><td>18</td></tr>
+      <tr><td type="text">からあげ</td><td>12</td></tr>
+      <tr><td type="text">ラーメン</td><td>6</td></tr>
+      <tr><td type="text">そのほか</td><td>4</td></tr>
+    </table>
+
+    <cell address="J1" colspan="2" type="text" class="t-head">11-3　同じ行の画像は、伸びない</cell>
+    <cell address="J2" colspan="2" type="text" class="code">&lt;table address="J4"&gt;<br/>  &lt;tr&gt;<br/>    &lt;td&gt;&lt;img src="../book/images/logo.png" width="3"/&gt;&lt;/td&gt;<br/>    &lt;td&gt;&lt;chart data="G7:H11" width="8" height="6"/&gt;&lt;/td&gt;<br/>  &lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="J3" colspan="2" type="text" class="cell">期待する結果：画像の縦横の比が、元のまま。縦に伸びていない</cell>
+    <table address="J4">
+      <tr>
+        <td><img src="../book/images/logo.png" width="3"/></td>
+        <td><chart data="G7:H11" width="8" height="6"/></td>
+      </tr>
+    </table>
+
+    <cell address="M1" colspan="1" type="text" class="t-head">11-4　行が広がっても、下の画像がずれない</cell>
+    <cell address="M2" colspan="1" type="text" class="code">&lt;cell address="M4"&gt;&lt;chart data="G7:H11" width="8" height="6"/&gt;&lt;/cell&gt;<br/>&lt;img address="M5" src="../book/images/logo.png" width="3"/&gt;</cell>
+    <cell address="M3" colspan="1" type="text" class="cell">期待する結果：画像が、グラフの下の5行目にある。グラフに重ならない</cell>
+    <cell address="M4"><chart data="G7:H11" width="8" height="6"/></cell>
+    <img address="M5" src="../book/images/logo.png" width="3"/>
+  </sheet>
 </book>
