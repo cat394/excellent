@@ -1369,4 +1369,29 @@
       <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
   </sheet>
+
+  <sheet name="14.false">
+    <head>
+      <column address="A:D" width="17"/>
+      <row address="1" height="40"/>
+      <row address="2" height="150"/>
+      <row address="3" height="80"/>
+      <row address="4" height="230"/>
+    </head>
+
+    <cell address="A1" colspan="4" type="text" class="t-head">14-1　false と書くと、書かないときと同じになる</cell>
+    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:C9" horizontal="false" stacked="false" reversed="false" transposed="false"&gt;<br/>  &lt;legend hidden="false"/&gt;<br/>  &lt;bar header="電気"/&gt;<br/>  &lt;bar header="ガス"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：縦棒が月ごとに2本ずつ並び（積み上がらない）、左から 1月・2月・3月 の順。凡例は下に「電気」「ガス」</cell>
+    <chart address="A4" data="A6:C9" horizontal="false" stacked="false" reversed="false" transposed="false">
+      <legend hidden="false"/>
+      <bar header="電気"/>
+      <bar header="ガス"/>
+    </chart>
+    <table address="A6" class="border">
+      <tr class="t-head"><th>月</th><th>電気</th><th>ガス</th></tr>
+      <tr><td type="text">1月</td><td>12000</td><td>9000</td></tr>
+      <tr><td type="text">2月</td><td>10000</td><td>8000</td></tr>
+      <tr><td type="text">3月</td><td>8000</td><td>6000</td></tr>
+    </table>
+  </sheet>
 </book>
