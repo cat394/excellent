@@ -254,4 +254,76 @@
       <tr><td>水</td><td>500</td><td>600</td><td>900</td></tr>
     </table>
   </sheet>
+
+  <sheet name="6.表の名前">
+    <head>
+      <column address="A:D" width="17"/>
+      <column address="E" width="3"/>
+      <column address="F:I" width="17"/>
+      <column address="J" width="3"/>
+      <column address="K:N" width="17"/>
+      <column address="O" width="3"/>
+      <row address="1" height="40"/>
+      <row address="2" height="40"/>
+      <row address="3" height="80"/>
+      <row address="4" height="230"/>
+    </head>
+
+    <!-- 6-1 と 6-2 は、件数だけが違う -->
+    {{const january = [
+      {name: '食費', price: 60},
+      {name: '家賃', price: 70},
+      {name: '光熱費', price: 25}
+    ]}}
+    {{const february = [
+      {name: '食費', price: 55},
+      {name: '家賃', price: 70},
+      {name: '光熱費', price: 22},
+      {name: '旅行', price: 40},
+      {name: '医療費', price: 8}
+    ]}}
+    {{const income = [
+      {name: '給料', price: 250},
+      {name: '副業', price: 30}
+    ]}}
+
+    <cell address="A1" colspan="4" type="text" class="t-head">6-1　表の name を data に書くと、表の全部がグラフになる</cell>
+    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" type="pie" labels="value" data="january_cost" title="1月の支出（千円）"/&gt;</cell>
+    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：扇が3つで、食費 60、家賃 70、光熱費 25</cell>
+    <chart address="A4" type="pie" labels="value" data="january_cost" title="1月の支出（千円）"/>
+    <table address="A6" name="january_cost" class="border">
+      <tr class="t-head"><th>費目</th><th>千円</th></tr>
+      {{#each january as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+
+    <cell address="F1" colspan="4" type="text" class="t-head">6-2　同じ書き方のまま、件数が増えても全部入る</cell>
+    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" type="pie" labels="value" data="february_cost" title="2月の支出（千円）"/&gt;</cell>
+    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：扇が5つで、食費 55、家賃 70、光熱費 22、旅行 40、医療費 8。最後の旅行と医療費も入っている</cell>
+    <chart address="F4" type="pie" labels="value" data="february_cost" title="2月の支出（千円）"/>
+    <table address="F6" name="february_cost" class="border">
+      <tr class="t-head"><th>費目</th><th>千円</th></tr>
+      {{#each february as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+
+    <cell address="K1" colspan="4" type="text" class="t-head">6-3　K+2 で置いて、番地が分からない表も指せる</cell>
+    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" type="pie" labels="value" data="march_cost" title="3月の支出（千円）"/&gt;</cell>
+    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：扇が3つで、食費 60、家賃 70、光熱費 25。上にある収入の表の、給料と副業は入っていない</cell>
+    <chart address="K4" type="pie" labels="value" data="march_cost" title="3月の支出（千円）"/>
+    <table address="K6" class="border">
+      <tr class="t-head"><th>収入</th><th>千円</th></tr>
+      {{#each income as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+    <table address="K+2" name="march_cost" class="border">
+      <tr class="t-head"><th>費目</th><th>千円</th></tr>
+      {{#each january as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+      {{/each}}
+    </table>
+  </sheet>
 </book>

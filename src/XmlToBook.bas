@@ -48,7 +48,7 @@ Private m_lastRows As Object
 Private m_rowHeights As Object
 Private m_columnWidths As Object
 
-' 今のシートの、まだExcelに付けていないセルの名前（名前 → Array(セル, タグ)）。シートの最後に、そのシートの名前として付ける
+' 今のシートの、まだExcelに付けていないセルと表の名前（名前 → Array(範囲, タグ)）。シートの最後に、そのシートの名前として付ける
 Private m_names As Object
 
 ' 今のシートの、改ページを入れる行（行の番号 → True）。シートの最後に入れる
@@ -488,19 +488,17 @@ Private Sub KeepLarger(sizes As Object, ByVal index As Long, ByVal sizeValue As 
     End If
 End Sub
 
-' セルのname属性を覚える。結合したセルは、値のある左上のセルに付ける
+' セルか表のname属性を覚える。結合したセルは、値のある左上のセルに、表は、表全体に付ける
 ' 名前はシートごとなので、同じシートで2回目の名前はログに残して付けない（同じ部品を2回置いたことに気付けるように）
-Private Sub KeepName(block As Variant)
-    Dim node As Object
+Private Sub KeepName(ByVal target As Range, ByVal node As Object)
     Dim nameText As String
 
-    Set node = block(1)
     nameText = node.getAttribute("name") & ""
     If nameText = "" Then Exit Sub
     If m_names.Exists(nameText) Then
         Common.LogProblem "名前「" & nameText & "」は、このシートですでに付けています。", node.xml
     Else
-        m_names.Add nameText, Array(block(0).Cells(1, 1), node)
+        m_names.Add nameText, Array(target, node)
     End If
 End Sub
 
@@ -518,9 +516,9 @@ Private Sub ApplyNames(sheet As Worksheet)
 End Sub
 
 ' 名前を付ける。セルの番地と同じ名前（tax1）や、- を含む名前のように、Excelが受け付けないときはFalseを返す
-Private Function TryAddName(sheet As Worksheet, nameText As String, ByVal cell As Range) As Boolean
+Private Function TryAddName(sheet As Worksheet, nameText As String, ByVal target As Range) As Boolean
     On Error GoTo Failed
-    sheet.Names.Add Name:=nameText, RefersTo:="='" & Replace(sheet.Name, "'", "''") & "'!" & cell.Address
+    sheet.Names.Add Name:=nameText, RefersTo:="='" & Replace(sheet.Name, "'", "''") & "'!" & target.Address
     TryAddName = True
 Failed:
 End Function
@@ -703,6 +701,7 @@ Private Sub WriteTable(sheet As Worksheet, tableNode As Object)
     ' 表全体 → 行 → セルの順に適用し、内側の指定を優先する
     Set target = startCell.Resize(rowCount, columnCount)
     UpdateLastRows target
+    KeepName target, tableNode
     ApplyClass Array(target, tableNode, startCell.Row, startCell.Column, rowCount, columnCount)
     ApplyStyles
 
@@ -764,7 +763,7 @@ Private Sub ReadCell(block As Variant)
     On Error GoTo Failed
 
     Set node = block(1)
-    KeepName block
+    KeepName block(0).Cells(1, 1), block(1)
     For Each imageNode In node.selectNodes("img")
         m_cellImages.Add Array(block(0), imageNode)
     Next
@@ -2259,7 +2258,7 @@ Private Sub InsertCharts()
     Next
 End Sub
 
-' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは、1行目を系列の名前、1列目を横軸の名前として読む
+' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す
 Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim chartKind As Long
