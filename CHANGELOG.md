@@ -14,17 +14,28 @@
 
 ## [未リリース]
 
-コンポーネントの `<var>` の `default` を、書き直す必要があります。
+コンポーネントの `<var>` の `default` と、カンマ区切りで書いたリストを、書き直す必要があります。
 
 ### 変更（書き直しが必要）
 
-- コンポーネントの `<var>` の `default` をなくしました。`<book>` で変えられる変数は、`value` に `var(--名前, 初めの値)` と書きます。中で使う名前と、`<book>` で使う名前を、別にできます。`<book>` の `<var>` は、今までと同じです。
+- コンポーネントの `<var>` の `default` をなくしました。`<book>` で変えられる変数は、`value` に `--名前, 値` と書きます。先頭から見て、最初に使えるものを使います。中で使う名前と、`<book>` で使う名前を、別にできます。`<book>` の `<var>` は、今までと同じです。
 
   ```xml
   <!-- 前 -->
   <var name="--accent" default="#DDEBF7" />
   <!-- 今 -->
-  <var name="--accent" value="var(--accent, #DDEBF7)" />
+  <var name="--accent" value="--accent, #DDEBF7" />
+  ```
+
+- カンマ区切りの文字を、リストとして読むのをやめました。コンポーネントの属性には `{{ [ ] }}` で、`<param type="list">` の `value` には `[ ]` で書きます。
+
+  ```xml
+  <!-- 前 -->
+  <status-table states="未着手, 完了" />
+  <param name="states" type="list" value="未着手, 完了" />
+  <!-- 今 -->
+  <status-table states="{{ ['未着手', '完了'] }}" />
+  <param name="states" type="list" value="['未着手', '完了']" />
   ```
 
 ### 変更

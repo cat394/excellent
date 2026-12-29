@@ -6,13 +6,13 @@
     <param name="yaml_tags" type="list" />
   </head>
 
-  <sheet name="文字で書いたリスト">
+  <sheet name="そのまま書いたリスト">
     <cell address="A1">4 件</cell>
     <cell address="B1">済, 未</cell>
     
     <cell address="A2">未着手</cell>
     
-    <cell address="A3">対応中</cell>
+    <cell address="A3">1,000円</cell>
     
     <cell address="A4">完了</cell>
     
