@@ -2313,6 +2313,11 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
         ApplySeriesClass newSeries, seriesNode
         ApplyLabel newSeries, seriesNode.selectSingleNode("label")
     Next
+    ' 項目の並びを逆にする。数字の目盛りも一緒に反対側へ移るので、元の側に戻す
+    If node.getAttribute("reversed") & "" = "true" And newChart.HasAxis(xlCategory) Then
+        newChart.Axes(xlCategory).ReversePlotOrder = True
+        newChart.Axes(xlCategory).Crosses = xlMaximum
+    End If
     ' <axis>は、書いた順に1つ目（xlPrimary = 1）と2つ目（xlSecondary = 2）の目盛り
     Set axisNodes = node.selectNodes("axis")
     For axisNumber = 1 To WorksheetFunction.Min(axisNodes.Length, 2)
@@ -2406,9 +2411,13 @@ Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisNum
     On Error GoTo Failed
     If Not target.HasAxis(xlValue, axisNumber) Then Exit Sub
 
-    ' 数字の目盛りを、項目が並ぶ軸の最後の側に移す。目盛りが2つのときは、向かい合わせのままにする
+    ' 数字の目盛りを、反対側に移す。目盛りが2つのときは、向かい合わせのままにする
     If node.getAttribute("position") & "" = "right" Or node.getAttribute("position") & "" = "top" Then
-        If Not target.HasAxis(xlValue, xlSecondary) Then target.Axes(xlCategory).Crosses = xlMaximum
+        If Not target.HasAxis(xlValue, xlSecondary) Then
+            With target.Axes(xlCategory)
+                .Crosses = IIf(.ReversePlotOrder, xlAxisCrossesAutomatic, xlMaximum)
+            End With
+        End If
     End If
 
     With target.Axes(xlValue, axisNumber)
