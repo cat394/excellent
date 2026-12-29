@@ -7,7 +7,7 @@ const rows = [
   { month: '3月', costs: [8, 6, 4] }
 ]
 const figures = [
-  { stacked: false, title: '書かない', note: '種類ごとに比べる' },
+  { stacked: false, title: 'stacked="false"', note: '種類ごとに比べる' },
   { stacked: true, title: 'stacked="true"', note: '合計も比べる' }
 ]
 const width = 320

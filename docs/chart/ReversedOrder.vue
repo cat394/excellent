@@ -7,8 +7,8 @@ const rows = [
   { name: '福利厚生', count: 28 }
 ]
 const figures = [
-  { title: 'horizontal だけ', note: '表と上下が逆', bars: [...rows].reverse() },
-  { title: 'horizontal と reversed', note: '表と同じ並び', bars: rows }
+  { title: 'reversed="false"', note: '表と上下が逆', bars: [...rows].reverse() },
+  { title: 'reversed="true"', note: '表と同じ並び', bars: rows }
 ]
 const left = 84
 </script>

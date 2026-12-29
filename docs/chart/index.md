@@ -24,10 +24,10 @@
 | `address` | グラフを[置く場所](/chart/place) |
 | `data` | 使う表の `name` か、`A3:C5` のような範囲。省略できません |
 | `width`、`height` | 幅と高さ（cm）。書かないほうは、Excel の初めの大きさ |
-| `horizontal` | `true` で、[棒を横に伸ばします](/chart/bar#horizontal) |
-| `stacked` | `true` で、[棒を積み上げます](/chart/bar#stacked) |
-| `reversed` | `true` で、項目の並びを逆にします |
-| `transposed` | `true` で、表の[行と列を入れ替えて読みます](/chart/transposed) |
+| `horizontal` | `true` / `false`。`true` で、[棒を横に伸ばします](/chart/bar#horizontal) |
+| `stacked` | `true` / `false`。`true` で、[棒を積み上げます](/chart/bar#stacked) |
+| `reversed` | `true` / `false`。`true` で、項目の並びを逆にします |
+| `transposed` | `true` / `false`。`true` で、表の[行と列を入れ替えて読みます](/chart/transposed) |
 
 | `<chart>` の中に書くタグ | 書くもの |
 |---|---|
@@ -37,6 +37,6 @@
 | [`<title>`、`<legend>`](/chart/title) | 題名と凡例 |
 
 - `<bar>`、`<line>`、`<pie>` のどれかは、必ず書きます。
-- `true` で働く属性に `false` と書くと、書かないときと同じになります。`stacked="{{ 積み上げる }}"` のように、データで切り替えられます。
+- `true` か `false` を書く属性は、書かないときは `false` です。`stacked="{{ 積み上げる }}"` のように、データで切り替えられます。
 - `data` の表は、グラフと同じシートに置きます。見出しの行と列も入れます。
 - 表の `name` を書くと、行数が変わる表でも、全部の行がグラフに入ります。合計の行は、[すぐ下（`A+1`）](/xml/below)に別の表で書けば、入りません。

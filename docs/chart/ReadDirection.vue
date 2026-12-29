@@ -7,7 +7,7 @@ const sales = [
   [510, 530, 560]
 ]
 const figures = [
-  { byRow: false, title: '書かない（列ごと）', groups: stores, bars: months },
+  { byRow: false, title: 'transposed="false"（列ごと）', groups: stores, bars: months },
   { byRow: true, title: 'transposed="true"（行ごと）', groups: months, bars: stores }
 ]
 
