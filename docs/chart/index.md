@@ -27,7 +27,7 @@
 | `horizontal` | `true` で、[棒を横に伸ばします](/chart/bar#horizontal) |
 | `stacked` | `true` で、[棒を積み上げます](/chart/bar#stacked) |
 | `reversed` | `true` で、項目の並びを逆にします |
-| `transposed` | `true` で、[月が横に並ぶ表](/chart/transposed)を使います |
+| `transposed` | `true` で、表の[行と列を入れ替えて読みます](/chart/transposed) |
 
 | `<chart>` の中に書くタグ | 書くもの |
 |---|---|

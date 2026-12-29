@@ -138,7 +138,7 @@ export default defineConfig({
             { text: '目盛り（axis）', link: '/chart/axis' },
             { text: '題名と凡例（title、legend）', link: '/chart/title' },
             { text: '置く場所', link: '/chart/place' },
-            { text: '月が横に並ぶ表（transposed）', link: '/chart/transposed' }
+            { text: '行と列を入れ替えて読む（transposed）', link: '/chart/transposed' }
           ]
         },
         {
