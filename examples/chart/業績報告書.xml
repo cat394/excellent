@@ -56,7 +56,9 @@
         <axis class="text-[--accent]">利益率</axis>
         <bar header="売上" class="bg-[--main]"/>
         <bar header="経費" class="bg-[--sub]"/>
-        <line header="利益率" axis="2" labels="value" class="border-[--accent] text-[--accent] font-bold"/>
+        <line header="利益率" axis="2" class="border-[--accent]">
+          <label class="text-[--accent] font-bold"/>
+        </line>
       </chart>
     </cell>
 
@@ -65,7 +67,9 @@
     <chart address="C+1" data="costs" width="9" height="7">
       <title class="text-12 font-bold">経費の内訳</title>
       <legend position="right"/>
-      <pie header="金額" labels="percent" class="text-[#FFFFFF] font-bold"/>
+      <pie header="金額">
+        <label type="percent" position="outside"/>
+      </pie>
     </chart>
     <table address="A+1" name="costs" class="border">
       <tr class="t-head"><th>費目</th><th>金額</th></tr>

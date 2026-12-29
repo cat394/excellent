@@ -39,7 +39,7 @@
   <axis>万円</axis>
   <axis>利益率</axis>
   <bar header="売上" class="bg-[#1F4E79]"/>
-  <line header="利益率" axis="2" labels="value" class="border-[#C00000]"/>
+  <line header="利益率" axis="2" class="border-[#C00000]"/>
 </chart>
 ```
 
@@ -54,9 +54,8 @@
 | 属性 | 決めること |
 |---|---|
 | `header` | 使う列の見出し。省略できません |
-| `labels` | グラフに出す数字。`value`（値） / `percent`（円グラフの割合） |
 | `axis` | `2` で、[2つ目の目盛り](#axis)を使います |
-| `class` | `bg-[…]` は棒の色、`border-[…]` は線の色。文字のクラスは、`labels` の数字に付きます |
+| `class` | `bg-[…]` は棒の色、`border-[…]` は線の色 |
 
 - 縦棒と折れ線は、1つのグラフに重ねられます。
 - 横棒は、表の上の行が、グラフの下に来ます。Excel と同じです。
@@ -68,6 +67,22 @@
 <th>{{ rate }}</th>
 <line header="{{ rate }}" axis="2"/>
 ```
+
+### 数字を出す（label） {#label}
+
+```xml
+<pie header="金額">
+  <label type="percent" position="outside" class="font-bold"/>
+</pie>
+```
+
+`<bar>`、`<line>`、`<pie>` の中に書くと、その数字がグラフに出ます。
+
+| 属性 | 決めること |
+|---|---|
+| `type` | `percent` で、円グラフの割合を出します。書かなければ、表の数字です |
+| `position` | `inside`（中） / `outside`（外）。棒と円で使えます。積み上げた棒では、`inside` だけです |
+| `class` | 数字の[文字のクラス](/xml/class#text) |
 
 ### 2つ目の目盛り {#axis}
 

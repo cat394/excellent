@@ -2301,7 +2301,7 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     ' 全部の系列を2つ目の目盛りにはできないので、目盛りと色は、全部を足した後に決める
     Set addedSeries = New Collection
     For Each seriesNode In seriesNodes
-        Set newSeries = AddSeries(newChart, lines, FindHeader(lines, ReadAttribute(seriesNode, "header")), seriesNode.getAttribute("labels") & "")
+        Set newSeries = AddSeries(newChart, lines, FindHeader(lines, ReadAttribute(seriesNode, "header")))
         chartKind = GetChartKind(seriesNode)
         If newSeries.ChartType <> chartKind Then newSeries.ChartType = chartKind
         addedSeries.Add Array(newSeries, seriesNode)
@@ -2311,6 +2311,7 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
         Set seriesNode = entry(1)
         If seriesNode.getAttribute("axis") & "" = "2" Then newSeries.AxisGroup = xlSecondary
         ApplySeriesClass newSeries, seriesNode
+        ApplyLabel newSeries, seriesNode.selectSingleNode("label")
     Next
     ' <axis>は、書いた順に1つ目（xlPrimary = 1）と2つ目（xlSecondary = 2）の目盛り
     Set axisNodes = node.selectNodes("axis")
@@ -2348,7 +2349,7 @@ Failed:
 End Function
 
 ' 表の1列（transposedなら1行）を、グラフの系列として足す
-Private Function AddSeries(ByVal newChart As Chart, ByVal lines As Range, ByVal lineIndex As Long, labelKind As String) As Series
+Private Function AddSeries(ByVal newChart As Chart, ByVal lines As Range, ByVal lineIndex As Long) As Series
     Dim newSeries As Series
 
     Set newSeries = newChart.SeriesCollection.NewSeries
@@ -2356,20 +2357,13 @@ Private Function AddSeries(ByVal newChart As Chart, ByVal lines As Range, ByVal 
         .Name = "=" & lines(lineIndex).Cells(1).Address(External:=True)
         .Values = SkipHeader(lines(lineIndex))
         .XValues = SkipHeader(lines(1))
-        If labelKind = "value" Or labelKind = "percent" Then .HasDataLabels = True
-        If labelKind = "percent" Then
-            .DataLabels.ShowPercentage = True
-            .DataLabels.ShowValue = False
-        End If
     End With
     Set AddSeries = newSeries
 End Function
 
-' <bar>・<line>・<pie>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…] と、labelsの数字に付ける文字のクラス
+' <bar>・<line>・<pie>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…]
 Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
     Dim className As Variant
-    Dim styleName As String
-    Dim styleValue As Variant
 
     On Error GoTo Failed
     For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
@@ -2379,9 +2373,6 @@ Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
         ElseIf Left(className, 8) = "border-[" Then
             target.Format.Line.Visible = msoTrue
             target.Format.Line.ForeColor.RGB = ConvertColor(Mid(className, 8))
-        ElseIf target.HasDataLabels Then
-            ReadFontClass CStr(className), styleName, styleValue
-            If Not IsEmpty(styleValue) Then CallByName target.DataLabels.Font, Mid(styleName, 6), VbLet, styleValue
         End If
     Next
     Exit Sub
@@ -2389,6 +2380,23 @@ Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
 Failed:
     Common.LogProblem Err.Description, node.xml
     Resume Next
+End Sub
+
+' <label>があれば、棒や線や扇に数字を出す
+Private Sub ApplyLabel(ByVal target As Series, ByVal node As Object)
+    If node Is Nothing Then Exit Sub
+
+    target.HasDataLabels = True
+    If node.getAttribute("type") & "" = "percent" Then
+        target.DataLabels.ShowPercentage = True
+        target.DataLabels.ShowValue = False
+    End If
+    ApplyFontClass node, target.DataLabels.Font
+
+    ' 折れ線や、積み上げた棒の外側のように、Excelが置けない場所は無視する
+    On Error Resume Next
+    If node.getAttribute("position") & "" = "inside" Then target.DataLabels.Position = xlLabelPositionInsideEnd
+    If node.getAttribute("position") & "" = "outside" Then target.DataLabels.Position = xlLabelPositionOutsideEnd
 End Sub
 
 ' <axis>の単位と、文字のクラスと、出す場所を、数字の目盛りに設定する。その目盛りがグラフになければ、何もしない

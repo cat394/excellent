@@ -285,18 +285,25 @@
       <column address="AN" width="3"/>
       <column address="AO:AR" width="17"/>
       <column address="AS" width="3"/>
+      <column address="AT:AW" width="17"/>
+      <column address="AX" width="3"/>
+      <column address="AY:BB" width="17"/>
+      <column address="BC" width="3"/>
+      <column address="BD:BG" width="17"/>
       <row address="1" height="40"/>
-      <row address="2" height="114"/>
+      <row address="2" height="228"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
 
-    <cell address="A1" colspan="4" type="text" class="t-head">5-1　labels="percent" で、円グラフに割合を出す</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:B10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数" labels="percent"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A1" colspan="4" type="text" class="t-head">5-1　label の type="percent" で、円グラフに割合を出す</cell>
+    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:B10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"&gt;<br/>    &lt;label type="percent"/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="A3" colspan="4" type="text" class="cell">期待する結果：扇の上に、カレー 45%、からあげ 30%、ラーメン 15%、そのほか 10% と出る</cell>
     <chart address="A4" data="A6:B10">
       <title>好きな給食（40人）</title>
-      <pie header="人数" labels="percent"/>
+      <pie header="人数">
+        <label type="percent"/>
+      </pie>
     </chart>
     <table address="A6" class="border">
       <tr class="t-head"><th>給食</th><th>人数</th></tr>
@@ -306,12 +313,14 @@
       <tr><td>そのほか</td><td>4</td></tr>
     </table>
 
-    <cell address="F1" colspan="4" type="text" class="t-head">5-2　labels="value" で、棒に値を出す</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G13"&gt;<br/>  &lt;title&gt;一週間の歩数&lt;/title&gt;<br/>  &lt;bar header="歩数" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="F1" colspan="4" type="text" class="t-head">5-2　label で、棒に値を出す</cell>
+    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G13"&gt;<br/>  &lt;title&gt;一週間の歩数&lt;/title&gt;<br/>  &lt;bar header="歩数"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="F3" colspan="4" type="text" class="cell">期待する結果：棒の上に、8,200 のように、表と同じカンマの付いた数字が出る</cell>
     <chart address="F4" data="F6:G13">
       <title>一週間の歩数</title>
-      <bar header="歩数" labels="value"/>
+      <bar header="歩数">
+        <label/>
+      </bar>
     </chart>
     <table address="F6" class="border">
       <tr class="t-head"><th>曜日</th><th>歩数</th></tr>
@@ -325,13 +334,19 @@
     </table>
 
     <cell address="K1" colspan="4" type="text" class="t-head">5-3　積み上げにも値を出せる</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" stacked="true" data="K6:N9"&gt;<br/>  &lt;title&gt;食事のカロリー（kcal）&lt;/title&gt;<br/>  &lt;bar header="朝" labels="value"/&gt;<br/>  &lt;bar header="昼" labels="value"/&gt;<br/>  &lt;bar header="夜" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" stacked="true" data="K6:N9"&gt;<br/>  &lt;title&gt;食事のカロリー（kcal）&lt;/title&gt;<br/>  &lt;bar header="朝"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="昼"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="夜"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="K3" colspan="4" type="text" class="cell">期待する結果：棒の中の、朝・昼・夜の色の所に、それぞれの数字が出る</cell>
     <chart address="K4" stacked="true" data="K6:N9">
       <title>食事のカロリー（kcal）</title>
-      <bar header="朝" labels="value"/>
-      <bar header="昼" labels="value"/>
-      <bar header="夜" labels="value"/>
+      <bar header="朝">
+        <label/>
+      </bar>
+      <bar header="昼">
+        <label/>
+      </bar>
+      <bar header="夜">
+        <label/>
+      </bar>
     </chart>
     <table address="K6" class="border">
       <tr class="t-head"><th>曜日</th><th>朝</th><th>昼</th><th>夜</th></tr>
@@ -340,14 +355,16 @@
       <tr><td>水</td><td>500</td><td>600</td><td>900</td></tr>
     </table>
 
-    <cell address="P1" colspan="4" type="text" class="t-head">5-4　line だけに labels を書くと、その列だけに数字が出る</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:S10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="P1" colspan="4" type="text" class="t-head">5-4　line だけに label を書くと、その列だけに数字が出る</cell>
+    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:S10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/line&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="P3" colspan="4" type="text" class="cell">期待する結果：利益率の線にだけ 25%・20%・30%・20% と出る。売上と経費の棒には、数字が出ない</cell>
     <chart address="P4" data="P6:S10">
       <title>売上・経費と利益率</title>
       <bar header="売上"/>
       <bar header="経費"/>
-      <line header="利益率" axis="2" labels="value"/>
+      <line header="利益率" axis="2">
+        <label/>
+      </line>
     </chart>
     <table address="P6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -357,14 +374,20 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
     </table>
 
-    <cell address="U1" colspan="4" type="text" class="t-head">5-5　bar と line の全部に labels を書くと、全部の列に数字が出る</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" data="U6:X10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上" labels="value"/&gt;<br/>  &lt;bar header="経費" labels="value"/&gt;<br/>  &lt;line header="利益率" axis="2" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="U1" colspan="4" type="text" class="t-head">5-5　bar と line の全部に label を書くと、全部の列に数字が出る</cell>
+    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" data="U6:X10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="経費"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;line header="利益率" axis="2"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/line&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="U3" colspan="4" type="text" class="cell">期待する結果：売上と経費の棒にも、利益率の線にも、数字が出る</cell>
     <chart address="U4" data="U6:X10">
       <title>売上・経費と利益率</title>
-      <bar header="売上" labels="value"/>
-      <bar header="経費" labels="value"/>
-      <line header="利益率" axis="2" labels="value"/>
+      <bar header="売上">
+        <label/>
+      </bar>
+      <bar header="経費">
+        <label/>
+      </bar>
+      <line header="利益率" axis="2">
+        <label/>
+      </line>
     </chart>
     <table address="U6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -374,12 +397,14 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
     </table>
 
-    <cell address="Z1" colspan="4" type="text" class="t-head">5-6　labels="value" で、円グラフに値を出す</cell>
-    <cell address="Z2" colspan="4" type="text" class="code">&lt;chart address="Z4" data="Z6:AA10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="Z1" colspan="4" type="text" class="t-head">5-6　label で、円グラフに値を出す</cell>
+    <cell address="Z2" colspan="4" type="text" class="code">&lt;chart address="Z4" data="Z6:AA10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="Z3" colspan="4" type="text" class="cell">期待する結果：扇の上に、カレー 18、からあげ 12、ラーメン 6、そのほか 4 と出る。% は出ない</cell>
     <chart address="Z4" data="Z6:AA10">
       <title>好きな給食（40人）</title>
-      <pie header="人数" labels="value"/>
+      <pie header="人数">
+        <label/>
+      </pie>
     </chart>
     <table address="Z6" class="border">
       <tr class="t-head"><th>給食</th><th>人数</th></tr>
@@ -389,12 +414,14 @@
       <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
 
-    <cell address="AE1" colspan="4" type="text" class="t-head">5-7　pie の文字のクラスで、数字の見た目を変える（円）</cell>
-    <cell address="AE2" colspan="4" type="text" class="code">&lt;chart address="AE4" data="AE6:AF10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数" labels="percent" class="text-[#FFFFFF] text-14 font-bold"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AE1" colspan="4" type="text" class="t-head">5-7　label の class で、数字の見た目を変える（円）</cell>
+    <cell address="AE2" colspan="4" type="text" class="code">&lt;chart address="AE4" data="AE6:AF10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"&gt;<br/>    &lt;label type="percent" class="text-[#FFFFFF] text-14 font-bold"/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AE3" colspan="4" type="text" class="cell">期待する結果：扇の上の 45%・30%・15%・10% が、大きめの白い太字</cell>
     <chart address="AE4" data="AE6:AF10">
       <title>好きな給食（40人）</title>
-      <pie header="人数" labels="percent" class="text-[#FFFFFF] text-14 font-bold"/>
+      <pie header="人数">
+        <label type="percent" class="text-[#FFFFFF] text-14 font-bold"/>
+      </pie>
     </chart>
     <table address="AE6" class="border">
       <tr class="t-head"><th>給食</th><th>人数</th></tr>
@@ -405,13 +432,17 @@
     </table>
 
     <cell address="AJ1" colspan="4" type="text" class="t-head">5-8　線と数字を同じ色にそろえる。ほかの列の数字は変わらない</cell>
-    <cell address="AJ2" colspan="4" type="text" class="code">&lt;chart address="AJ4" data="AJ6:AM10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上" labels="value"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2" labels="value" class="border-[#C00000] text-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AJ2" colspan="4" type="text" class="code">&lt;chart address="AJ4" data="AJ6:AM10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2" class="border-[#C00000]"&gt;<br/>    &lt;label class="text-[#C00000]"/&gt;<br/>  &lt;/line&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AJ3" colspan="4" type="text" class="cell">期待する結果：利益率の線と、線の上の % が赤。売上の棒の数字は、Excel の初めの色のまま。経費には数字が出ない</cell>
     <chart address="AJ4" data="AJ6:AM10">
       <title>売上・経費と利益率</title>
-      <bar header="売上" labels="value"/>
+      <bar header="売上">
+        <label/>
+      </bar>
       <bar header="経費"/>
-      <line header="利益率" axis="2" labels="value" class="border-[#C00000] text-[#C00000]"/>
+      <line header="利益率" axis="2" class="border-[#C00000]">
+        <label class="text-[#C00000]"/>
+      </line>
     </chart>
     <table address="AJ6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -421,7 +452,7 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
     </table>
 
-    <cell address="AO1" colspan="4" type="text" class="t-head">5-9　labels がなければ、文字のクラスは何もしない</cell>
+    <cell address="AO1" colspan="4" type="text" class="t-head">5-9　bar に文字のクラスを書いても、何もしない</cell>
     <cell address="AO2" colspan="4" type="text" class="code">&lt;chart address="AO4" data="AO6:AP10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数" class="text-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AO3" colspan="4" type="text" class="cell">期待する結果：棒に数字は出ない。棒の色も変わらない。ログにも残らない</cell>
     <chart address="AO4" data="AO6:AP10">
@@ -435,6 +466,59 @@
       <tr><td type="text">歴史</td><td>1200</td></tr>
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
+
+    <cell address="AT1" colspan="4" type="text" class="t-head">5-10　position="outside" で、円の数字を外に出す</cell>
+    <cell address="AT2" colspan="4" type="text" class="code">&lt;chart address="AT4" data="AT6:AU11"&gt;<br/>  &lt;title&gt;経費の内訳&lt;/title&gt;<br/>  &lt;pie header="万円"&gt;<br/>    &lt;label type="percent" position="outside"/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AT3" colspan="4" type="text" class="cell">期待する結果：数字が全部、円の外に出る。いちばん小さい旅費の 3% も、重ならずに読める</cell>
+    <chart address="AT4" data="AT6:AU11">
+      <title>経費の内訳</title>
+      <pie header="万円">
+        <label type="percent" position="outside"/>
+      </pie>
+    </chart>
+    <table address="AT6" class="border">
+      <tr class="t-head"><th>費目</th><th>万円</th></tr>
+      <tr><td type="text">人件費</td><td>540</td></tr>
+      <tr><td type="text">広告費</td><td>180</td></tr>
+      <tr><td type="text">家賃</td><td>150</td></tr>
+      <tr><td type="text">通信費</td><td>50</td></tr>
+      <tr><td type="text">旅費</td><td>31</td></tr>
+    </table>
+
+    <cell address="AY1" colspan="4" type="text" class="t-head">5-11　position="inside" で、棒の数字を中に入れる</cell>
+    <cell address="AY2" colspan="4" type="text" class="code">&lt;chart address="AY4" data="AY6:AZ10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数"&gt;<br/>    &lt;label position="inside" class="text-[#FFFFFF] font-bold"/&gt;<br/>  &lt;/bar&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AY3" colspan="4" type="text" class="cell">期待する結果：棒の中の上のほうに、白い太字の数字が出る。棒の上には出ない</cell>
+    <chart address="AY4" data="AY6:AZ10">
+      <title>図書館の本</title>
+      <bar header="冊数">
+        <label position="inside" class="text-[#FFFFFF] font-bold"/>
+      </bar>
+    </chart>
+    <table address="AY6" class="border">
+      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td type="text">文学</td><td>4200</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td></tr>
+    </table>
+
+    <cell address="BD1" colspan="4" type="text" class="t-head">5-12　置けない場所の position は無視される</cell>
+    <cell address="BD2" colspan="4" type="text" class="code">&lt;chart address="BD4" stacked="true" data="BD6:BG9"&gt;<br/>  &lt;title&gt;食事のカロリー（kcal）&lt;/title&gt;<br/>  &lt;bar header="たんぱく質"&gt;<br/>    &lt;label position="outside"/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="脂質"/&gt;<br/>  &lt;bar header="炭水化物"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="BD3" colspan="4" type="text" class="cell">期待する結果：積み上げた棒の外側には置けないので、「たんぱく質」の数字は、棒の中に出る。ログにも残らない</cell>
+    <chart address="BD4" stacked="true" data="BD6:BG9">
+      <title>食事のカロリー（kcal）</title>
+      <bar header="たんぱく質">
+        <label position="outside"/>
+      </bar>
+      <bar header="脂質"/>
+      <bar header="炭水化物"/>
+    </chart>
+    <table address="BD6" class="border">
+      <tr class="t-head"><th>食事</th><th>たんぱく質</th><th>脂質</th><th>炭水化物</th></tr>
+      <tr><td type="text">朝</td><td>80</td><td>120</td><td>300</td></tr>
+      <tr><td type="text">昼</td><td>100</td><td>200</td><td>400</td></tr>
+      <tr><td type="text">夜</td><td>150</td><td>250</td><td>350</td></tr>
+    </table>
   </sheet>
 
   <sheet name="6.表の名前">
@@ -446,7 +530,7 @@
       <column address="K:N" width="17"/>
       <column address="O" width="3"/>
       <row address="1" height="40"/>
-      <row address="2" height="76"/>
+      <row address="2" height="114"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
@@ -470,11 +554,13 @@
     ]}}
 
     <cell address="A1" colspan="4" type="text" class="t-head">6-1　表の name を data に書くと、表の全部がグラフになる</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="january_cost"&gt;<br/>  &lt;title&gt;1月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="january_cost"&gt;<br/>  &lt;title&gt;1月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="A3" colspan="4" type="text" class="cell">期待する結果：扇が3つで、食費 60、家賃 70、光熱費 25</cell>
     <chart address="A4" data="january_cost">
       <title>1月の支出（千円）</title>
-      <pie header="千円" labels="value"/>
+      <pie header="千円">
+        <label/>
+      </pie>
     </chart>
     <table address="A6" name="january_cost" class="border">
       <tr class="t-head"><th>費目</th><th>千円</th></tr>
@@ -484,11 +570,13 @@
     </table>
 
     <cell address="F1" colspan="4" type="text" class="t-head">6-2　同じ書き方のまま、件数が増えても全部入る</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="february_cost"&gt;<br/>  &lt;title&gt;2月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="february_cost"&gt;<br/>  &lt;title&gt;2月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="F3" colspan="4" type="text" class="cell">期待する結果：扇が5つで、食費 55、家賃 70、光熱費 22、旅行 40、医療費 8。最後の旅行と医療費も入っている</cell>
     <chart address="F4" data="february_cost">
       <title>2月の支出（千円）</title>
-      <pie header="千円" labels="value"/>
+      <pie header="千円">
+        <label/>
+      </pie>
     </chart>
     <table address="F6" name="february_cost" class="border">
       <tr class="t-head"><th>費目</th><th>千円</th></tr>
@@ -498,11 +586,13 @@
     </table>
 
     <cell address="K1" colspan="4" type="text" class="t-head">6-3　K+2 で置いて、番地が分からない表も指せる</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="march_cost"&gt;<br/>  &lt;title&gt;3月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="march_cost"&gt;<br/>  &lt;title&gt;3月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="K3" colspan="4" type="text" class="cell">期待する結果：扇が3つで、食費 60、家賃 70、光熱費 25。上にある収入の表の、給料と副業は入っていない</cell>
     <chart address="K4" data="march_cost">
       <title>3月の支出（千円）</title>
-      <pie header="千円" labels="value"/>
+      <pie header="千円">
+        <label/>
+      </pie>
     </chart>
     <table address="K6" class="border">
       <tr class="t-head"><th>収入</th><th>千円</th></tr>
@@ -526,7 +616,7 @@
       <column address="L" width="3"/>
       <column address="M:Q" width="14"/>
       <row address="1" height="40"/>
-      <row address="2" height="114"/>
+      <row address="2" height="133"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>

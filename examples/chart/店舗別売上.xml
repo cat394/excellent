@@ -59,7 +59,9 @@
           <chart horizontal="true" data="sales" width="9" height="7">
             <title class="text-12 font-bold">上期の合計（万円）</title>
             <legend hidden="true"/>
-            <bar header="合計" labels="value" class="bg-[#1F4E79]"/>
+            <bar header="合計" class="bg-[#1F4E79]">
+              <label/>
+            </bar>
           </chart>
         </td>
       </tr>
