@@ -2272,6 +2272,7 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim newChart As Chart
     Dim seriesNodes As Object
     Dim seriesNode As Object
+    Dim seriesLabel As String
     Dim newSeries As Series
     Dim rightSeries As Collection
 
@@ -2307,7 +2308,9 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     ' <series>があれば、書いた列だけを使う。全部の系列を右の目盛りにはできないので、右へは最後にまとめて移す
     Set rightSeries = New Collection
     For Each seriesNode In seriesNodes
-        Set newSeries = AddSeries(newChart, source, FindHeader(source, ReadAttribute(seriesNode, "header")), labelKind)
+        seriesLabel = seriesNode.getAttribute("labels") & ""
+        If seriesLabel = "" Then seriesLabel = labelKind
+        Set newSeries = AddSeries(newChart, source, FindHeader(source, ReadAttribute(seriesNode, "header")), seriesLabel)
         If seriesNode.getAttribute("type") & "" <> "" Then newSeries.ChartType = GetChartKind(seriesNode.getAttribute("type"), node)
         If seriesNode.getAttribute("axis") & "" = "right" Then rightSeries.Add newSeries
     Next

@@ -210,8 +210,13 @@
       <column address="J" width="3"/>
       <column address="K:N" width="17"/>
       <column address="O" width="3"/>
+      <column address="P:S" width="17"/>
+      <column address="T" width="3"/>
+      <column address="U:X" width="17"/>
+      <column address="Y" width="3"/>
+      <column address="Z:AC" width="17"/>
       <row address="1" height="40"/>
-      <row address="2" height="40"/>
+      <row address="2" height="80"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
@@ -252,6 +257,52 @@
       <tr><td>月</td><td>450</td><td>700</td><td>800</td></tr>
       <tr><td>火</td><td>300</td><td>850</td><td>650</td></tr>
       <tr><td>水</td><td>500</td><td>600</td><td>900</td></tr>
+    </table>
+
+    <cell address="P1" colspan="4" type="text" class="t-head">5-4　series に labels を書くと、その列だけに数字が出る</cell>
+    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:S10" title="売上・経費と利益率"&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：利益率の線にだけ 25%・20%・30%・20% と出る。売上と経費の棒には、数字が出ない</cell>
+    <chart address="P4" data="P6:S10" title="売上・経費と利益率">
+      <series header="売上"/>
+      <series header="経費"/>
+      <series header="利益率" type="line" axis="right" labels="value"/>
+    </chart>
+    <table address="P6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
+    </table>
+
+    <cell address="U1" colspan="4" type="text" class="t-head">5-5　chart に labels を書くと、series があっても全部の列に数字が出る</cell>
+    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" labels="value" data="U6:X10" title="売上・経費と利益率"&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：売上と経費の棒にも、利益率の線にも、数字が出る</cell>
+    <chart address="U4" labels="value" data="U6:X10" title="売上・経費と利益率">
+      <series header="売上"/>
+      <series header="経費"/>
+      <series header="利益率" type="line" axis="right"/>
+    </chart>
+    <table address="U6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
+    </table>
+
+    <cell address="Z1" colspan="4" type="text" class="t-head">5-6　両方に書くと、series の labels が使われる</cell>
+    <cell address="Z2" colspan="4" type="text" class="code">&lt;chart address="Z4" type="pie" labels="value" data="Z6:AA10" title="好きな給食（40人）"&gt;<br/>  &lt;series header="人数" labels="percent"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="Z3" colspan="4" type="text" class="cell">期待する結果：扇の上に、カレー 45%、からあげ 30%、ラーメン 15%、そのほか 10% と出る。18 や 12 の人数は出ない</cell>
+    <chart address="Z4" type="pie" labels="value" data="Z6:AA10" title="好きな給食（40人）">
+      <series header="人数" labels="percent"/>
+    </chart>
+    <table address="Z6" class="border">
+      <tr class="t-head"><th>給食</th><th>人数</th></tr>
+      <tr><td type="text">カレー</td><td>18</td></tr>
+      <tr><td type="text">からあげ</td><td>12</td></tr>
+      <tr><td type="text">ラーメン</td><td>6</td></tr>
+      <tr><td type="text">そのほか</td><td>4</td></tr>
     </table>
   </sheet>
 
