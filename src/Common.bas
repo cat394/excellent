@@ -199,13 +199,10 @@ End Sub
 
 ' <head>の<class>と<var>を、classes と variables に読み込む。rootName は book か component
 ' <book>の<head>はXmlToBookモジュールから、コンポーネントの<head>はYamlTemplateモジュールから読む
-' defaults を渡すと、<var default="値">の名前をそこに入れる（<book>に同じ名前があれば<book>の値を使うため）
-' 渡さないとき（<book>）は、default を value として使う。<book>に default を書いた誤りは、YamlTemplateモジュールが値を埋め込むときにログに残す
-Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes As Object, variables As Object, Optional defaults As Object)
+Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes As Object, variables As Object)
     Dim node As Object
     Dim definitionName As String
     Dim value As String
-    Dim defaultValue As String
 
     For Each node In headNodes
         definitionName = node.getAttribute("name") & ""
@@ -223,24 +220,12 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
                     classes.Add definitionName, value
                 End If
             Case "var"
-                defaultValue = Trim(node.getAttribute("default") & "")
-                If value <> "" Then
-                    ' value と default の両方を書いたときは、value を使う
-                    defaultValue = ""
-                ElseIf defaultValue <> "" And defaults Is Nothing Then
-                    value = defaultValue
-                    defaultValue = ""
-                End If
-
-                If definitionName = "" Or (value = "" And defaultValue = "") Then
-                    LogProblem "<var>にはnameと、valueかdefaultを書いてください。", node.xml
+                If definitionName = "" Or value = "" Then
+                    LogProblem "<var>にはnameとvalueを書いてください。", node.xml
                 ElseIf Left(definitionName, 2) <> "--" Or InStr(definitionName, " ") > 0 Then
                     LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
                 ElseIf variables.Exists(definitionName) Then
                     LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
-                ElseIf defaultValue <> "" Then
-                    variables.Add definitionName, defaultValue
-                    defaults.Add definitionName, True
                 Else
                     variables.Add definitionName, value
                 End If

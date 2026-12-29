@@ -446,14 +446,13 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim savedScope As Variant
     Dim classes As Object
     Dim variables As Object
-    Dim defaults As Object
     Dim rules As Object
     Dim conditions As Object
     Dim scopedNames As Object
     Dim ruleNodes As Object
     Dim hoisted As String
     Dim ruleName As String
-    Dim variableName As Variant
+    Dim variableName As String
     Dim hasScope As Boolean
     Dim definitions As Variant
     Dim rendered As String
@@ -487,11 +486,11 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
             Set classes = NewDictionary()
             Set variables = NewDictionary()
-            Set defaults = NewDictionary()
-            Common.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables, defaults
-            ' default で書いた<var>は、<book>に同じ名前があれば<book>の値を使うので、ここでは置き換えない
-            For Each variableName In defaults.Keys
-                If m_bookVariables.Exists(variableName) Then variables.Remove variableName
+            Common.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables
+            ' overridable="true" の<var>は、<book>に同じ名前があれば<book>の値を使うので、ここでは置き換えない
+            For Each node In xml.selectNodes("/component/head/var[@overridable='true']")
+                variableName = node.getAttribute("name") & ""
+                If m_bookVariables.Exists(variableName) And variables.Exists(variableName) Then variables.Remove variableName
             Next
             m_scopedDefinitions.Add LCase(path), Array(classes, variables)
         End If
@@ -620,18 +619,14 @@ Private Function RemoveComments(text As String) As String
     RemoveComments = result
 End Function
 
-' <book>の<head>の<var>の名前を読む
-' default を書いた誤りはここでログに残す（RunTests で確かめられるように）。ほかの書き方の誤りは、ブックを作るときにログに残す
+' <book>の<head>の<var>の名前を読む（書き方の誤りは、ブックを作るときにログに残す）
 Private Sub ReadBookVariables(variableNodes As Object)
     Dim node As Object
     Dim variableName As String
 
     For Each node In variableNodes
         variableName = node.getAttribute("name") & ""
-        If Trim(node.getAttribute("value") & "") = "" And Trim(node.getAttribute("default") & "") <> "" Then
-            Common.LogProblem "<book>の<var>はvalueで書いてください。", node.xml
-        End If
-        If variableName <> "" And Trim(node.getAttribute("value") & node.getAttribute("default") & "") <> "" Then
+        If variableName <> "" And Trim(node.getAttribute("value") & "") <> "" Then
             If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
         End If
     Next

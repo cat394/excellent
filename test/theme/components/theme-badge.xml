@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- theme-card の中で使うコンポーネント。accent の変数を default で持つので、book の1行でこちらの色も変わる -->
+<!-- theme-card の中で使うコンポーネント。accent の変数を overridable で持つので、book の1行でこちらの色も変わる -->
 <component>
   <head>
-    <var name="--accent" default="#70AD47" />
+    <var name="--accent" value="#70AD47" overridable="true" />
   </head>
-  <tr><td>5. 中で使ったコンポーネントの default の変数（--accent）</td><td class="bg-[--accent] text-[#FFFFFF]">背景</td><td>濃い青の背景（book の --accent。default の緑は使わない）</td></tr>
+  <tr><td>5. 中で使ったコンポーネントの overridable の変数（--accent）</td><td class="bg-[--accent] text-[#FFFFFF]">背景</td><td>濃い青の背景（book の --accent。コンポーネントの緑は使わない）</td></tr>
 </component>

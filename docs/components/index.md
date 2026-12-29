@@ -76,5 +76,5 @@
 | したいこと | ページ |
 |---|---|
 | タグの中に書いたものを、コンポーネントに入れる | [中身を渡す（slot）](/components/slot) |
-| 使う人が、色などを変えられるようにする | [変えられる変数（default）](/components/default) |
+| 使う人が、色などを変えられるようにする | [変えられる変数（overridable）](/components/overridable) |
 | 画像や部品の場所を書く | [パスの基準](/components/paths) |

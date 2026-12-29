@@ -14,7 +14,18 @@
 
 ## [未リリース]
 
-今までの XML は、書き直さずに使えます。
+コンポーネントの `<var>` の `default` を、書き直す必要があります。
+
+### 変更（書き直しが必要）
+
+- コンポーネントの `<var>` の `default` をなくしました。`<book>` で変えられる変数は、`value` と `overridable="true"` で書きます。`<book>` の `<var>` は、今までと同じです。
+
+  ```xml
+  <!-- 前 -->
+  <var name="--accent" default="#DDEBF7" />
+  <!-- 今 -->
+  <var name="--accent" value="#DDEBF7" overridable="true" />
+  ```
 
 ### 変更
 
