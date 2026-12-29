@@ -64,7 +64,8 @@
   max-width: 400px;
   margin: 0 auto;
 }
-.chart-figure path {
+.chart-figure path,
+.chart-figure rect {
   fill: var(--c);
 }
 .chart-figure line {
@@ -127,6 +128,18 @@
 }
 .chart-figure circle {
   fill: var(--c);
+  stroke: var(--vp-c-bg);
+  stroke-width: 2;
+}
+/* 棒や扇の中の文字。明るい表示でも暗い表示でも、同じ色で読める */
+.chart-figure text.inside {
+  fill: #1c1c1c;
+  font-weight: 500;
+}
+.chart-figure text.number {
+  font-size: 13px;
+}
+.chart-figure .slice {
   stroke: var(--vp-c-bg);
   stroke-width: 2;
 }

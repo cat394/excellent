@@ -1,5 +1,6 @@
 <script setup>
 import ReversedOrder from './ReversedOrder.vue'
+import StackedBars from './StackedBars.vue'
 </script>
 
 # 棒と折れ線（bar、line）
@@ -46,6 +47,8 @@ import ReversedOrder from './ReversedOrder.vue'
 ```
 
 書いた順に、下から積み上げます。横棒では、左からです。
+
+<StackedBars />
 
 ## 見出しが変わるとき {#const}
 
