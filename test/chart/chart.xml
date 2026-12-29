@@ -313,13 +313,13 @@
     </table>
 
     <cell address="P1" colspan="4" type="text" class="t-head">5-4　series に labels を書くと、その列だけに数字が出る</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:S10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:S10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2" labels="value"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="P3" colspan="4" type="text" class="cell">期待する結果：利益率の線にだけ 25%・20%・30%・20% と出る。売上と経費の棒には、数字が出ない</cell>
     <chart address="P4" data="P6:S10">
       <title>売上・経費と利益率</title>
       <series header="売上"/>
       <series header="経費"/>
-      <series header="利益率" type="line" axis="right" labels="value"/>
+      <series header="利益率" type="line" axis="2" labels="value"/>
     </chart>
     <table address="P6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -330,13 +330,13 @@
     </table>
 
     <cell address="U1" colspan="4" type="text" class="t-head">5-5　chart に labels を書くと、series があっても全部の列に数字が出る</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" labels="value" data="U6:X10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" labels="value" data="U6:X10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="U3" colspan="4" type="text" class="cell">期待する結果：売上と経費の棒にも、利益率の線にも、数字が出る</cell>
     <chart address="U4" labels="value" data="U6:X10">
       <title>売上・経費と利益率</title>
       <series header="売上"/>
       <series header="経費"/>
-      <series header="利益率" type="line" axis="right"/>
+      <series header="利益率" type="line" axis="2"/>
     </chart>
     <table address="U6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -377,13 +377,13 @@
     </table>
 
     <cell address="AJ1" colspan="4" type="text" class="t-head">5-8　線と数字を同じ色にそろえる。ほかの列の数字は変わらない</cell>
-    <cell address="AJ2" colspan="4" type="text" class="code">&lt;chart address="AJ4" data="AJ6:AM10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上" labels="value"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right" labels="value" class="border-[#C00000] text-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AJ2" colspan="4" type="text" class="code">&lt;chart address="AJ4" data="AJ6:AM10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上" labels="value"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2" labels="value" class="border-[#C00000] text-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AJ3" colspan="4" type="text" class="cell">期待する結果：利益率の線と、線の上の % が赤。売上の棒の数字は、Excel の初めの色のまま。経費には数字が出ない</cell>
     <chart address="AJ4" data="AJ6:AM10">
       <title>売上・経費と利益率</title>
       <series header="売上" labels="value"/>
       <series header="経費"/>
-      <series header="利益率" type="line" axis="right" labels="value" class="border-[#C00000] text-[#C00000]"/>
+      <series header="利益率" type="line" axis="2" labels="value" class="border-[#C00000] text-[#C00000]"/>
     </chart>
     <table address="AJ6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -499,13 +499,13 @@
     </head>
 
     <cell address="A1" colspan="5" type="text" class="t-head">7-1　series で、列ごとに種類と目盛りを決める。書いた列だけを使う</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:E10"&gt;<br/>  &lt;title&gt;売上・経費（万円）と利益率&lt;/title&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:E10"&gt;<br/>  &lt;title&gt;売上・経費（万円）と利益率&lt;/title&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="A3" colspan="5" type="text" class="cell">期待する結果：売上と経費が棒、利益率が折れ線。左の目盛りが万円、右の目盛りが % で、線は 25%・20%・30%・20% と上下する。series に書いていない「利益」は、棒にも凡例にも出ない</cell>
     <chart address="A4" data="A6:E10">
       <title>売上・経費（万円）と利益率</title>
       <series header="売上"/>
       <series header="経費"/>
-      <series header="利益率" type="line" axis="right"/>
+      <series header="利益率" type="line" axis="2"/>
     </chart>
     <table address="A6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益</th><th>利益率</th></tr>
@@ -515,13 +515,13 @@
       <tr><td type="text">7月</td><td>500</td><td>400</td><td>100</td><td type="number" format="0%">0.2</td></tr>
     </table>
 
-    <cell address="G1" colspan="5" type="text" class="t-head">7-2　折れ線2本でも、片方だけを右の目盛りにできる</cell>
-    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" type="line" data="G6:I18"&gt;<br/>  &lt;title&gt;東京の気温（℃）と降水量（mm）&lt;/title&gt;<br/>  &lt;series header="気温"/&gt;<br/>  &lt;series header="降水量" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="G1" colspan="5" type="text" class="t-head">7-2　折れ線2本でも、片方だけを2つ目の目盛りにできる</cell>
+    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" type="line" data="G6:I18"&gt;<br/>  &lt;title&gt;東京の気温（℃）と降水量（mm）&lt;/title&gt;<br/>  &lt;series header="気温"/&gt;<br/>  &lt;series header="降水量" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="G3" colspan="5" type="text" class="cell">期待する結果：色の違う折れ線が2本。左の目盛りが気温（0〜30 くらい）、右の目盛りが降水量（0〜250 くらい）。気温の線は8月が一番高い山になり、平らにならない</cell>
     <chart address="G4" type="line" data="G6:I18">
       <title>東京の気温（℃）と降水量（mm）</title>
       <series header="気温"/>
-      <series header="降水量" axis="right"/>
+      <series header="降水量" axis="2"/>
     </chart>
     <table address="G6" class="border">
       <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th></tr>
@@ -559,21 +559,27 @@
       <column address="AQ:AU" width="14"/>
       <column address="AV" width="3"/>
       <column address="AW:BA" width="14"/>
+      <column address="BB" width="3"/>
+      <column address="BC:BG" width="14"/>
+      <column address="BH" width="3"/>
+      <column address="BI:BM" width="14"/>
+      <column address="BN" width="3"/>
+      <column address="BO:BS" width="14"/>
       <row address="1" height="40"/>
       <row address="2" height="152"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
 
-    <cell address="A1" colspan="5" type="text" class="t-head">8-1　axis で、左右の目盛りに単位を付ける</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" type="line" data="A6:C10"&gt;<br/>  &lt;title&gt;東京の気温と降水量&lt;/title&gt;<br/>  &lt;axis&gt;℃&lt;/axis&gt;<br/>  &lt;axis side="right"&gt;mm&lt;/axis&gt;<br/>  &lt;series header="気温"/&gt;<br/>  &lt;series header="降水量" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A1" colspan="5" type="text" class="t-head">8-1　axis は、書いた順に1つ目と2つ目の目盛りになる</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" type="line" data="A6:C10"&gt;<br/>  &lt;title&gt;東京の気温と降水量&lt;/title&gt;<br/>  &lt;axis&gt;℃&lt;/axis&gt;<br/>  &lt;axis&gt;mm&lt;/axis&gt;<br/>  &lt;series header="気温"/&gt;<br/>  &lt;series header="降水量" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="A3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの横に「℃」、右の目盛りの横に「mm」と出る</cell>
     <chart address="A4" type="line" data="A6:C10">
       <title>東京の気温と降水量</title>
       <axis>℃</axis>
-      <axis side="right">mm</axis>
+      <axis>mm</axis>
       <series header="気温"/>
-      <series header="降水量" axis="right"/>
+      <series header="降水量" axis="2"/>
     </chart>
     <table address="A6" class="border">
       <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th></tr>
@@ -614,15 +620,15 @@
     </table>
 
     <cell address="S1" colspan="5" type="text" class="t-head">8-4　axis の class で、目盛りの文字の見た目を変える</cell>
-    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:V10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis side="right" class="text-[#C00000] font-bold"&gt;利益率&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:V10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis class="text-[#C00000] font-bold"&gt;利益率&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="S3" colspan="5" type="text" class="cell">期待する結果：右の目盛りの数字（%）と「利益率」が、線と同じ赤の太字。左の目盛りの数字と「万円」は、Excel の初めの見た目のまま</cell>
     <chart address="S4" data="S6:V10">
       <title>売上・経費と利益率</title>
       <axis>万円</axis>
-      <axis side="right" class="text-[#C00000] font-bold">利益率</axis>
+      <axis class="text-[#C00000] font-bold">利益率</axis>
       <series header="売上"/>
       <series header="経費"/>
-      <series header="利益率" type="line" axis="right" class="border-[#C00000]"/>
+      <series header="利益率" type="line" axis="2" class="border-[#C00000]"/>
     </chart>
     <table address="S6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -647,13 +653,13 @@
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
-    <cell address="AE1" colspan="5" type="text" class="t-head">8-6　右の目盛りを使う列がなければ、右の axis は無視される</cell>
-    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" data="AE6:AG10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis side="right"&gt;利益率&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AE1" colspan="5" type="text" class="t-head">8-6　2つ目の目盛りを使う列がなければ、2つ目の axis は無視される</cell>
+    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" data="AE6:AG10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AE3" colspan="5" type="text" class="cell">期待する結果：左に「万円」と出る。右には、目盛りも「利益率」も出ない。ログにも残らない</cell>
     <chart address="AE4" data="AE6:AG10">
       <title>売上と経費</title>
       <axis>万円</axis>
-      <axis side="right">利益率</axis>
+      <axis>利益率</axis>
     </chart>
     <table address="AE6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
@@ -678,37 +684,95 @@
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
 
-    <cell address="AQ1" colspan="5" type="text" class="t-head">8-8　同じ側の axis を2つ書くと、後の単位が使われる</cell>
-    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" data="AQ6:AS10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;千円&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AQ3" colspan="5" type="text" class="cell">期待する結果：左に「千円」だけが出る。「万円」は出ない</cell>
+    <cell address="AQ1" colspan="5" type="text" class="t-head">8-8　2つ目の目盛りだけを決めるときは、先に空の axis を書く</cell>
+    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" data="AQ6:AS10"&gt;<br/>  &lt;title&gt;売上と利益率&lt;/title&gt;<br/>  &lt;axis/&gt;<br/>  &lt;axis class="text-[#C00000]"&gt;利益率&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AQ3" colspan="5" type="text" class="cell">期待する結果：左の目盛りには単位が出ない。右の目盛りの数字（%）と「利益率」だけが赤い</cell>
     <chart address="AQ4" data="AQ6:AS10">
-      <title>売上と経費</title>
-      <axis>万円</axis>
-      <axis>千円</axis>
+      <title>売上と利益率</title>
+      <axis/>
+      <axis class="text-[#C00000]">利益率</axis>
+      <series header="売上"/>
+      <series header="利益率" type="line" axis="2"/>
     </chart>
     <table address="AQ6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
+      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
     </table>
 
-    <cell address="AW1" colspan="5" type="text" class="t-head">8-9　横棒では、左の目盛りは下、右の目盛りは上に出る</cell>
-    <cell address="AW2" colspan="5" type="text" class="code">&lt;chart address="AW4" type="bar" data="AW6:AY9"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis&gt;人&lt;/axis&gt;<br/>  &lt;axis side="right" class="text-[#C00000]"&gt;満足度&lt;/axis&gt;<br/>  &lt;series header="人数"/&gt;<br/>  &lt;series header="満足度" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="AW1" colspan="5" type="text" class="t-head">8-9　横棒では、1つ目の目盛りは下、2つ目の目盛りは上に出る</cell>
+    <cell address="AW2" colspan="5" type="text" class="code">&lt;chart address="AW4" type="bar" data="AW6:AY9"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis&gt;人&lt;/axis&gt;<br/>  &lt;axis class="text-[#C00000]"&gt;満足度&lt;/axis&gt;<br/>  &lt;series header="人数"/&gt;<br/>  &lt;series header="満足度" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="AW3" colspan="5" type="text" class="cell">期待する結果：下の目盛りに「人」、上の目盛りに赤い「満足度」が出る。目盛りを見るための項目なので、棒は重なっていてよい</cell>
     <chart address="AW4" type="bar" data="AW6:AY9">
       <title>企業を選ぶ基準</title>
       <axis>人</axis>
-      <axis side="right" class="text-[#C00000]">満足度</axis>
+      <axis class="text-[#C00000]">満足度</axis>
       <series header="人数"/>
-      <series header="満足度" axis="right"/>
+      <series header="満足度" axis="2"/>
     </chart>
     <table address="AW6" class="border">
       <tr class="t-head"><th>理由</th><th>人数</th><th>満足度</th></tr>
       <tr><td>福利厚生</td><td>28</td><td>3.2</td></tr>
       <tr><td>仕事の内容</td><td>45</td><td>4.1</td></tr>
       <tr><td>給料</td><td>62</td><td>3.6</td></tr>
+    </table>
+
+    <cell address="BC1" colspan="5" type="text" class="t-head">8-10　横棒では、position="top" で目盛りを上に出せる</cell>
+    <cell address="BC2" colspan="5" type="text" class="code">&lt;chart address="BC4" type="bar" data="BC6:BD10"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis position="top"&gt;人&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="BC3" colspan="5" type="text" class="cell">期待する結果：数字の目盛りと「人」が、上に出る。下には出ない。理由の名前は左のまま</cell>
+    <chart address="BC4" type="bar" data="BC6:BD10">
+      <title>企業を選ぶ基準</title>
+      <axis position="top">人</axis>
+    </chart>
+    <table address="BC6" class="border">
+      <tr class="t-head"><th>理由</th><th>人数</th></tr>
+      <tr><td type="text">福利厚生</td><td>28</td></tr>
+      <tr><td type="text">会社の場所</td><td>31</td></tr>
+      <tr><td type="text">仕事の内容</td><td>45</td></tr>
+      <tr><td type="text">給料</td><td>62</td></tr>
+    </table>
+
+    <cell address="BI1" colspan="5" type="text" class="t-head">8-11　折れ線と縦棒では、position="right" で目盛りを右に出せる</cell>
+    <cell address="BI2" colspan="5" type="text" class="code">&lt;chart address="BI4" type="line" data="BI6:BJ18"&gt;<br/>  &lt;title&gt;株価&lt;/title&gt;<br/>  &lt;axis position="right"&gt;円&lt;/axis&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="BI3" colspan="5" type="text" class="cell">期待する結果：数字の目盛りと「円」が、右に出る。左には出ない。いちばん新しい12月の値を、すぐ横の目盛りで読める</cell>
+    <chart address="BI4" type="line" data="BI6:BJ18">
+      <title>株価</title>
+      <axis position="right">円</axis>
+    </chart>
+    <table address="BI6" class="border">
+      <tr class="t-head"><th>月</th><th>終値</th></tr>
+      <tr><td type="text">1月</td><td>1820</td></tr>
+      <tr><td type="text">2月</td><td>1790</td></tr>
+      <tr><td type="text">3月</td><td>1880</td></tr>
+      <tr><td type="text">4月</td><td>1950</td></tr>
+      <tr><td type="text">5月</td><td>1900</td></tr>
+      <tr><td type="text">6月</td><td>2010</td></tr>
+      <tr><td type="text">7月</td><td>2080</td></tr>
+      <tr><td type="text">8月</td><td>2040</td></tr>
+      <tr><td type="text">9月</td><td>2150</td></tr>
+      <tr><td type="text">10月</td><td>2230</td></tr>
+      <tr><td type="text">11月</td><td>2190</td></tr>
+      <tr><td type="text">12月</td><td>2310</td></tr>
+    </table>
+
+    <cell address="BO1" colspan="5" type="text" class="t-head">8-12　目盛りが2つあるときは、position は無視される</cell>
+    <cell address="BO2" colspan="5" type="text" class="code">&lt;chart address="BO4" data="BO6:BQ10"&gt;<br/>  &lt;title&gt;売上と利益率&lt;/title&gt;<br/>  &lt;axis position="right"&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="BO3" colspan="5" type="text" class="cell">期待する結果：左が万円、右が %。position を書かないときと同じ</cell>
+    <chart address="BO4" data="BO6:BQ10">
+      <title>売上と利益率</title>
+      <axis position="right">万円</axis>
+      <axis>利益率</axis>
+      <series header="売上"/>
+      <series header="利益率" type="line" axis="2"/>
+    </chart>
+    <table address="BO6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
     </table>
   </sheet>
 
@@ -728,13 +792,13 @@
     </head>
 
     <cell address="A1" colspan="5" type="text" class="t-head">9-1　棒の色は bg-[…]、折れ線の色は border-[…] で決める</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:D10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上" class="bg-[#1F4E79]"/&gt;<br/>  &lt;series header="経費" class="bg-[#BFBFBF]"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:D10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;series header="売上" class="bg-[#1F4E79]"/&gt;<br/>  &lt;series header="経費" class="bg-[#BFBFBF]"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="A3" colspan="5" type="text" class="cell">期待する結果：売上の棒が紺、経費の棒が灰色、利益率の線が赤。凡例も同じ色</cell>
     <chart address="A4" data="A6:D10">
       <title>売上・経費と利益率</title>
       <series header="売上" class="bg-[#1F4E79]"/>
       <series header="経費" class="bg-[#BFBFBF]"/>
-      <series header="利益率" type="line" axis="right" class="border-[#C00000]"/>
+      <series header="利益率" type="line" axis="2" class="border-[#C00000]"/>
     </chart>
     <table address="A6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
@@ -1024,14 +1088,14 @@
     </table>
 
     <cell address="I1" colspan="5" type="text" class="t-head">12-2　series の header には、行の見出しを書く</cell>
-    <cell address="I2" colspan="5" type="text" class="code">&lt;chart address="I4" transposed="true" data="I6:M10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="I2" colspan="5" type="text" class="code">&lt;chart address="I4" transposed="true" data="I6:M10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;series header="売上"/&gt;<br/>  &lt;series header="経費"/&gt;<br/>  &lt;series header="利益率" type="line" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
     <cell address="I3" colspan="5" type="text" class="cell">期待する結果：7-1 と同じグラフ。売上と経費が棒、利益率が右の目盛り（%）の折れ線で、横軸が 4月 から 7月。「利益」は出ない</cell>
     <chart address="I4" transposed="true" data="I6:M10">
       <title>売上・経費と利益率</title>
       <axis>万円</axis>
       <series header="売上"/>
       <series header="経費"/>
-      <series header="利益率" type="line" axis="right"/>
+      <series header="利益率" type="line" axis="2"/>
     </chart>
     <table address="I6" class="border">
       <tr class="t-head"><th type="text">項目</th><th type="text">4月</th><th type="text">5月</th><th type="text">6月</th><th type="text">7月</th></tr>

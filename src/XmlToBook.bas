@@ -2273,7 +2273,8 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     Dim newSeries As Series
     Dim addedSeries As Collection
     Dim entry As Variant
-    Dim axisNode As Object
+    Dim axisNodes As Object
+    Dim axisNumber As Long
 
     On Error GoTo Failed
 
@@ -2307,7 +2308,7 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
         Next
     End If
 
-    ' <series>があれば、書いた列だけを使う。全部の系列を右の目盛りにはできないので、左右の目盛りと色は、全部を足した後に決める
+    ' <series>があれば、書いた列だけを使う。全部の系列を2つ目の目盛りにはできないので、目盛りと色は、全部を足した後に決める
     Set addedSeries = New Collection
     For Each seriesNode In seriesNodes
         seriesLabel = seriesNode.getAttribute("labels") & ""
@@ -2319,11 +2320,13 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     For Each entry In addedSeries
         Set newSeries = entry(0)
         Set seriesNode = entry(1)
-        If seriesNode.getAttribute("axis") & "" = "right" Then newSeries.AxisGroup = xlSecondary
+        If seriesNode.getAttribute("axis") & "" = "2" Then newSeries.AxisGroup = xlSecondary
         ApplySeriesClass newSeries, seriesNode
     Next
-    For Each axisNode In node.selectNodes("axis")
-        ApplyAxis newChart, axisNode
+    ' <axis>は、書いた順に1つ目（xlPrimary = 1）と2つ目（xlSecondary = 2）の目盛り
+    Set axisNodes = node.selectNodes("axis")
+    For axisNumber = 1 To WorksheetFunction.Min(axisNodes.Length, 2)
+        ApplyAxis newChart, axisNodes(axisNumber - 1), axisNumber
     Next
 
     ' 系列が1つだと、Excelが系列の名前を題名にするので、<title>がないか空なら消す
@@ -2399,16 +2402,19 @@ Failed:
     Resume Next
 End Sub
 
-' <axis>の単位と、文字のクラスを、数字の目盛りに設定する。その目盛りがグラフになければ、何もしない
-Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object)
-    Dim axisSide As Long
+' <axis>の単位と、文字のクラスと、出す場所を、数字の目盛りに設定する。その目盛りがグラフになければ、何もしない
+Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisNumber As Long)
     Dim titleFont As Object
 
     On Error GoTo Failed
-    axisSide = IIf(node.getAttribute("side") & "" = "right", xlSecondary, xlPrimary)
-    If Not target.HasAxis(xlValue, axisSide) Then Exit Sub
+    If Not target.HasAxis(xlValue, axisNumber) Then Exit Sub
 
-    With target.Axes(xlValue, axisSide)
+    ' 数字の目盛りを、項目が並ぶ軸の最後の側に移す。目盛りが2つのときは、向かい合わせのままにする
+    If node.getAttribute("position") & "" = "right" Or node.getAttribute("position") & "" = "top" Then
+        If Not target.HasAxis(xlValue, xlSecondary) Then target.Axes(xlCategory).Crosses = xlMaximum
+    End If
+
+    With target.Axes(xlValue, axisNumber)
         If node.Text <> "" Then
             .HasTitle = True
             .AxisTitle.Text = node.Text

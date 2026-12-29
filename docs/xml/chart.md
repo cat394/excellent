@@ -60,10 +60,11 @@
 | タグ | 書くもの | 属性 |
 |---|---|---|
 | `<title>` | 題名。書かなければ、出ません | `class` |
-| `<axis>` | 数字の目盛りの単位 | `side`、`class` |
+| `<axis>` | 数字の目盛りの単位 | `position`（`right` / `top`）、`class` |
 | `<legend>` | 凡例。書かなくても、下に出ます | `position`（`top` / `left` / `right`）、`hidden`、`class` |
 
 - `class` には、[文字のクラス](/xml/class#text)を書きます。`<axis>` では、単位と目盛りの数字に付きます。
+- 目盛りを反対側に出すときは、縦棒と折れ線では `<axis position="right">`、横棒では `<axis position="top">` と書きます。
 - 凡例を消すときは、`<legend hidden="true"/>` と書きます。
 
 ## 列ごとに変える（series） {#series}
@@ -73,9 +74,9 @@
 ```xml
 <chart address="G3" data="performance">
   <axis>万円</axis>
-  <axis side="right">利益率</axis>
+  <axis>利益率</axis>
   <series header="売上" class="bg-[#1F4E79]"/>
-  <series header="利益率" type="line" axis="right" labels="value" class="border-[#C00000]"/>
+  <series header="利益率" type="line" axis="2" labels="value" class="border-[#C00000]"/>
 </chart>
 ```
 
@@ -83,19 +84,25 @@
 |---|---|
 | `header` | 使う列の見出し。省略できません |
 | `type`、`labels` | その列だけの種類と数字。書かなければ、`<chart>` と同じ |
-| `axis` | `right` で、2つ目の目盛りを使います |
+| `axis` | `2` で、[2つ目の目盛り](#axis)を使います |
 | `class` | `bg-[…]` は棒の色、`border-[…]` は線の色。文字のクラスは、`labels` の数字に付きます |
 
-- `<series>` を1つでも書くと、書いた列だけがグラフに出ます。
-- 万円と % のように、単位の違う数字を重ねるときは、片方の `<series>` に `axis="right"`、その単位の `<axis>` に `side="right"` と書きます。横棒では、右ではなく上に出ます。
+`<series>` を1つでも書くと、書いた列だけがグラフに出ます。
 
 よく変わる見出しは、[`{{const}}`](/template/const) で名前を付けると、1か所を直すだけで済みます。
 
 ```xml
 {{const rate = '利益率'}}
 <th>{{ rate }}</th>
-<series header="{{ rate }}" type="line" axis="right"/>
+<series header="{{ rate }}" type="line" axis="2"/>
 ```
+
+### 2つ目の目盛り {#axis}
+
+万円と % のように、単位の違う数字を重ねるときに使います。上の例では、売上が1つ目、利益率が2つ目の目盛りです。
+
+- `<axis>` は、書いた順に1つ目、2つ目の目盛りになります。2つ目だけを決めるときは、先に空の `<axis/>` を書きます。
+- 1つ目は左、2つ目は右に出ます。横棒では、下と上です。目盛りが2つあるときは、`position` は使えません。
 
 ## 月が横に並ぶ表 {#transposed}
 

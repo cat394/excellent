@@ -53,10 +53,10 @@
       <chart data="performance" width="15" height="8">
         <title class="text-12 font-bold">売上・経費と利益率</title>
         <axis>万円</axis>
-        <axis side="right" class="text-[--accent]">利益率</axis>
+        <axis class="text-[--accent]">利益率</axis>
         <series header="売上" class="bg-[--main]"/>
         <series header="経費" class="bg-[--sub]"/>
-        <series header="利益率" type="line" axis="right" labels="value" class="border-[--accent] text-[--accent] font-bold"/>
+        <series header="利益率" type="line" axis="2" labels="value" class="border-[--accent] text-[--accent] font-bold"/>
       </chart>
     </cell>
 
