@@ -12,46 +12,53 @@
 <chart address="E3" data="sales">
   <title>売上と経費</title>
   <axis>万円</axis>
-  <series header="売上"/>
-  <series header="経費"/>
+  <bar header="売上"/>
+  <bar header="経費"/>
 </chart>
 ```
 
-表の1列目が横軸に並び、`<series>` に書いた列が、それぞれ1組の棒になります。
+表の1列目が横軸に並び、`<bar>` に書いた列が棒になります。
 
 | `<chart>` の属性 | 決めること |
 |---|---|
 | `data` | 使う表の `name` か、`A3:C5` のような範囲。省略できません |
-| `stacked` | `true` で、縦棒と横棒を積み上げます |
+| `horizontal` | `true` で、棒を横に伸ばします |
+| `stacked` | `true` で、棒を積み上げます |
 | `transposed` | `true` で、[1行を1組にします](#transposed) |
 | `width`、`height` | 幅と高さ（cm）。書かないほうは、Excel の初めの大きさ |
 
 - `data` の表は、グラフと同じシートに置きます。見出しの行と列も入れます。
 - 表の `name` を書くと、行数が変わる表でも、全部の行がグラフに入ります。合計の行は、[すぐ下（`A+1`）](/xml/below)に別の表で書けば、入りません。
 
-## グラフに出す列（series） {#series}
+## 棒、折れ線、円 {#columns}
 
-出す列と、その種類や色を決めます。1つは必ず書きます。書いていない列は、グラフに出ません。
+グラフに出す列を、1つずつ書きます。書いていない列は、グラフに出ません。
 
 ```xml
 <chart address="G3" data="performance">
   <axis>万円</axis>
   <axis>利益率</axis>
-  <series header="売上" class="bg-[#1F4E79]"/>
-  <series header="利益率" type="line" axis="2" labels="value" class="border-[#C00000]"/>
+  <bar header="売上" class="bg-[#1F4E79]"/>
+  <line header="利益率" axis="2" labels="value" class="border-[#C00000]"/>
 </chart>
 ```
+
+| タグ | 描くもの |
+|---|---|
+| `<bar>` | 棒 |
+| `<line>` | 折れ線 |
+| `<pie>` | 円。1つのグラフに1つだけ書きます |
+
+属性は、どのタグでも同じです。
 
 | 属性 | 決めること |
 |---|---|
 | `header` | 使う列の見出し。省略できません |
-| `type` | `column`（縦棒） / `bar`（横棒） / `line`（折れ線） / `pie`（円）。書かなければ `column` |
 | `labels` | グラフに出す数字。`value`（値） / `percent`（円グラフの割合） |
 | `axis` | `2` で、[2つ目の目盛り](#axis)を使います |
 | `class` | `bg-[…]` は棒の色、`border-[…]` は線の色。文字のクラスは、`labels` の数字に付きます |
 
 - 縦棒と折れ線は、1つのグラフに重ねられます。
-- 円グラフでは、`<series>` を1つだけ書きます。
 - 横棒は、表の上の行が、グラフの下に来ます。Excel と同じです。
 
 よく変わる見出しは、[`{{const}}`](/template/const) で名前を付けると、1か所を直すだけで済みます。
@@ -59,7 +66,7 @@
 ```xml
 {{const rate = '利益率'}}
 <th>{{ rate }}</th>
-<series header="{{ rate }}" type="line" axis="2"/>
+<line header="{{ rate }}" axis="2"/>
 ```
 
 ### 2つ目の目盛り {#axis}
@@ -92,7 +99,7 @@
   <title class="text-14 font-bold">売上と経費</title>
   <axis class="text-10">万円</axis>
   <legend position="top"/>
-  <series header="売上"/>
+  <bar header="売上"/>
 </chart>
 ```
 
@@ -108,7 +115,7 @@
 
 ## 月が横に並ぶ表 {#transposed}
 
-`transposed="true"` と書くと、1列ではなく、1行が1組になります。`<series>` の `header` には、行の見出しを書きます。
+`transposed="true"` と書くと、1列ではなく、1行が1組になります。`header` には、行の見出しを書きます。
 
 ```xml
 <table address="A3" name="stores">
@@ -117,8 +124,8 @@
   <tr><td>大阪店</td><td>510</td><td>530</td></tr>
 </table>
 <chart address="E3" transposed="true" data="stores">
-  <series header="東京店" type="line"/>
-  <series header="大阪店" type="line"/>
+  <line header="東京店"/>
+  <line header="大阪店"/>
 </chart>
 ```
 

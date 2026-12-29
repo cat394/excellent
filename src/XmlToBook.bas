@@ -2279,9 +2279,9 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     If source.Rows.Count < 2 Or source.Columns.Count < 2 Then
         Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
-    Set seriesNodes = node.selectNodes("series")
-    If seriesNodes.Length = 0 Then Err.Raise ERROR_INVALID_INPUT, , "<series>がありません。グラフに出す列を書いてください。"
-    chartKind = GetChartKind(seriesNodes(0).getAttribute("type") & "", node)
+    Set seriesNodes = node.selectNodes("bar|line|pie")
+    If seriesNodes.Length = 0 Then Err.Raise ERROR_INVALID_INPUT, , "<bar>、<line>、<pie>がありません。グラフに出す列を書いてください。"
+    chartKind = GetChartKind(seriesNodes(0))
     ' 系列になる並び。lines(1)が横軸の名前、lines(2)からが系列で、どれも最初のセルが見出し
     Set lines = source.Columns
     If node.getAttribute("transposed") & "" = "true" Then Set lines = source.Rows
@@ -2302,7 +2302,7 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     Set addedSeries = New Collection
     For Each seriesNode In seriesNodes
         Set newSeries = AddSeries(newChart, lines, FindHeader(lines, ReadAttribute(seriesNode, "header")), seriesNode.getAttribute("labels") & "")
-        chartKind = GetChartKind(seriesNode.getAttribute("type") & "", node)
+        chartKind = GetChartKind(seriesNode)
         If newSeries.ChartType <> chartKind Then newSeries.ChartType = chartKind
         addedSeries.Add Array(newSeries, seriesNode)
     Next
@@ -2365,7 +2365,7 @@ Private Function AddSeries(ByVal newChart As Chart, ByVal lines As Range, ByVal 
     Set AddSeries = newSeries
 End Function
 
-' <series>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…] と、labelsの数字に付ける文字のクラス
+' <bar>・<line>・<pie>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…] と、labelsの数字に付ける文字のクラス
 Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
     Dim className As Variant
     Dim styleName As String
@@ -2458,21 +2458,21 @@ Private Function FindHeader(ByVal lines As Range, headerText As String) As Long
     Err.Raise ERROR_INVALID_INPUT, , "見出しが表にありません: " & headerText
 End Function
 
-' グラフの種類の名前を、Excelの値にする
-Private Function GetChartKind(ByVal typeName As String, ByVal node As Object) As Long
+' <bar>・<line>・<pie>と、<chart>のstackedとhorizontalから、Excelのグラフの種類を決める
+Private Function GetChartKind(ByVal node As Object) As Long
     Dim isStacked As Boolean
 
-    isStacked = (node.getAttribute("stacked") & "" = "true")
-    Select Case typeName
-        Case "", "column"
-            GetChartKind = IIf(isStacked, xlColumnStacked, xlColumnClustered)
-        Case "bar"
-            GetChartKind = IIf(isStacked, xlBarStacked, xlBarClustered)
+    isStacked = (node.parentNode.getAttribute("stacked") & "" = "true")
+    Select Case node.nodeName
         Case "line"
             GetChartKind = xlLine
         Case "pie"
             GetChartKind = xlPie
         Case Else
-            Err.Raise ERROR_INVALID_INPUT, , "対応していないtypeです: " & typeName
+            If node.parentNode.getAttribute("horizontal") & "" = "true" Then
+                GetChartKind = IIf(isStacked, xlBarStacked, xlBarClustered)
+            Else
+                GetChartKind = IIf(isStacked, xlColumnStacked, xlColumnClustered)
+            End If
     End Select
 End Function

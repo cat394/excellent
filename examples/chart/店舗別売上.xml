@@ -50,16 +50,16 @@
             <title class="text-12 font-bold">月ごとの推移</title>
             <axis>万円</axis>
             {{#each stores as store}}
-            <series header="{{ store.name }}" type="line" class="border-[{{ store.color }}]"/>
+            <line header="{{ store.name }}" class="border-[{{ store.color }}]"/>
             {{/each}}
           </chart>
         </td>
         <td colspan="4">
           <!-- 上の表の「店」と「合計」の列だけを使う -->
-          <chart data="sales" width="9" height="7">
+          <chart horizontal="true" data="sales" width="9" height="7">
             <title class="text-12 font-bold">上期の合計（万円）</title>
             <legend hidden="true"/>
-            <series header="合計" type="bar" labels="value" class="bg-[#1F4E79]"/>
+            <bar header="合計" labels="value" class="bg-[#1F4E79]"/>
           </chart>
         </td>
       </tr>
