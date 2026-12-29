@@ -30,6 +30,11 @@
     <chart address="H1" data="A1:B2" width="広い" />
     <chart address="H1" data="A1:B2" height="高い" />
     <chart address="H1" data="A1:B2"><series header="利率" /></chart>
+    <table address="J1">
+      <tr><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td>文学</td><td>4200</td></tr>
+    </table>
+    <chart address="H1" data="J1:K2"><series header="冊数" class="text-12 bg-[red] bg-[--none]" /></chart>
   </sheet>
   <sheet name="大きさ">
     <cell address="A1" class="h-500">高すぎる</cell>

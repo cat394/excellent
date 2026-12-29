@@ -3,6 +3,7 @@
 <!-- 確かめることごとにシートを分け、シートの中は横に並べる。1つの項目は4列（と、間の1列）で、上から、確かめること、書き方、期待する結果、グラフ、元の表。項目を足すときは、右の5列に書く -->
 <book>
   <head>
+    <var name="--main" value="#1F4E79" />
     <class name="cell" value="border wrap align-top" />
     <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
     <class name="t-head" value="font-bold border wrap align-top bg-[#DDEBF7] text-[#1F4E79]" />
@@ -537,6 +538,82 @@
       <tr><td type="text">児童書</td><td>3400</td><td>4600</td></tr>
       <tr><td type="text">歴史</td><td>1200</td><td>500</td></tr>
       <tr><td type="text">自然科学</td><td>1500</td><td>700</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="9.色">
+    <head>
+      <column address="A:E" width="14"/>
+      <column address="F" width="3"/>
+      <column address="G:K" width="14"/>
+      <column address="L" width="3"/>
+      <column address="M:Q" width="14"/>
+      <column address="R" width="3"/>
+      <column address="S:W" width="14"/>
+      <row address="1" height="40"/>
+      <row address="2" height="80"/>
+      <row address="3" height="80"/>
+      <row address="4" height="230"/>
+    </head>
+
+    <cell address="A1" colspan="5" type="text" class="t-head">9-1　棒の色は bg-[…]、折れ線の色は border-[…] で決める</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:D10" title="売上・経費と利益率"&gt;<br/>  &lt;series header="売上" class="bg-[#1F4E79]"/&gt;<br/>  &lt;series header="経費" class="bg-[#BFBFBF]"/&gt;<br/>  &lt;series header="利益率" type="line" axis="right" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：売上の棒が紺、経費の棒が灰色、利益率の線が赤。凡例も同じ色</cell>
+    <chart address="A4" data="A6:D10" title="売上・経費と利益率">
+      <series header="売上" class="bg-[#1F4E79]"/>
+      <series header="経費" class="bg-[#BFBFBF]"/>
+      <series header="利益率" type="line" axis="right" class="border-[#C00000]"/>
+    </chart>
+    <table address="A6" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
+    </table>
+
+    <cell address="G1" colspan="5" type="text" class="t-head">9-2　var の名前で、表の見出しとグラフを同じ色にそろえる</cell>
+    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:H10" title="図書館の本"&gt;<br/>  &lt;series header="冊数" class="bg-[--main]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：棒の色が、下の表の見出しの背景と同じ紺</cell>
+    <chart address="G4" data="G6:H10" title="図書館の本">
+      <series header="冊数" class="bg-[--main]"/>
+    </chart>
+    <table address="G6" class="border">
+      <tr class="font-bold border bg-[--main] text-[#FFFFFF]"><th>ジャンル</th><th>冊数</th></tr>
+      <tr><td type="text">文学</td><td>4200</td></tr>
+      <tr><td type="text">児童書</td><td>3400</td></tr>
+      <tr><td type="text">歴史</td><td>1200</td></tr>
+      <tr><td type="text">自然科学</td><td>1500</td></tr>
+    </table>
+
+    <cell address="M1" colspan="5" type="text" class="t-head">9-3　棒に border-[…] を書くと、棒の枠の色になる。class のない列は、Excel の初めの色</cell>
+    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" stacked="true" data="M6:O10" title="2つの店の売上（万円）"&gt;<br/>  &lt;series header="東京店" class="bg-[#DDEBF7] border-[#1F4E79]"/&gt;<br/>  &lt;series header="大阪店"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：東京店は、薄い水色の棒に紺の枠。大阪店は枠がなく、Excel の初めの色</cell>
+    <chart address="M4" stacked="true" data="M6:O10" title="2つの店の売上（万円）">
+      <series header="東京店" class="bg-[#DDEBF7] border-[#1F4E79]"/>
+      <series header="大阪店"/>
+    </chart>
+    <table address="M6" class="border">
+      <tr class="t-head"><th>月</th><th>東京店</th><th>大阪店</th></tr>
+      <tr><td type="text">4月</td><td>300</td><td>150</td></tr>
+      <tr><td type="text">5月</td><td>320</td><td>180</td></tr>
+      <tr><td type="text">6月</td><td>380</td><td>220</td></tr>
+      <tr><td type="text">7月</td><td>400</td><td>250</td></tr>
+    </table>
+
+    <cell address="S1" colspan="5" type="text" class="t-head">9-4　折れ線には bg-[…] が効かない</cell>
+    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" type="line" data="S6:U10" title="2つの店の売上（万円）"&gt;<br/>  &lt;series header="東京店" class="bg-[#C00000]"/&gt;<br/>  &lt;series header="大阪店" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：赤い線は大阪店だけ。東京店は bg- と書き間違えた例で、Excel の初めの色のまま</cell>
+    <chart address="S4" type="line" data="S6:U10" title="2つの店の売上（万円）">
+      <series header="東京店" class="bg-[#C00000]"/>
+      <series header="大阪店" class="border-[#C00000]"/>
+    </chart>
+    <table address="S6" class="border">
+      <tr class="t-head"><th>月</th><th>東京店</th><th>大阪店</th></tr>
+      <tr><td type="text">4月</td><td>300</td><td>150</td></tr>
+      <tr><td type="text">5月</td><td>320</td><td>180</td></tr>
+      <tr><td type="text">6月</td><td>380</td><td>220</td></tr>
+      <tr><td type="text">7月</td><td>400</td><td>250</td></tr>
     </table>
   </sheet>
 </book>

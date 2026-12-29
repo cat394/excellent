@@ -2274,7 +2274,8 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
     Dim seriesNode As Object
     Dim seriesLabel As String
     Dim newSeries As Series
-    Dim rightSeries As Collection
+    Dim addedSeries As Collection
+    Dim entry As Variant
 
     On Error GoTo Failed
 
@@ -2305,27 +2306,27 @@ Private Sub InsertChart(ByVal target As Range, ByVal node As Object)
         Next
     End If
 
-    ' <series>があれば、書いた列だけを使う。全部の系列を右の目盛りにはできないので、右へは最後にまとめて移す
-    Set rightSeries = New Collection
+    ' <series>があれば、書いた列だけを使う。全部の系列を右の目盛りにはできないので、目盛りと色は、全部を足した後に決める
+    Set addedSeries = New Collection
     For Each seriesNode In seriesNodes
         seriesLabel = seriesNode.getAttribute("labels") & ""
         If seriesLabel = "" Then seriesLabel = labelKind
         Set newSeries = AddSeries(newChart, source, FindHeader(source, ReadAttribute(seriesNode, "header")), seriesLabel)
         If seriesNode.getAttribute("type") & "" <> "" Then newSeries.ChartType = GetChartKind(seriesNode.getAttribute("type"), node)
-        If seriesNode.getAttribute("axis") & "" = "right" Then rightSeries.Add newSeries
+        addedSeries.Add Array(newSeries, seriesNode)
     Next
-    For Each newSeries In rightSeries
-        newSeries.AxisGroup = xlSecondary
-    Next
-
-    ' 同じ目盛りの系列に違う単位を書いたら、最後のものになる
-    For Each seriesNode In seriesNodes
+    For Each entry In addedSeries
+        Set newSeries = entry(0)
+        Set seriesNode = entry(1)
+        If seriesNode.getAttribute("axis") & "" = "right" Then newSeries.AxisGroup = xlSecondary
+        ' 同じ目盛りの系列に違う単位を書いたら、最後のものになる
         If seriesNode.getAttribute("unit") & "" <> "" Then
-            With newChart.Axes(xlValue, IIf(seriesNode.getAttribute("axis") & "" = "right", xlSecondary, xlPrimary))
+            With newChart.Axes(xlValue, newSeries.AxisGroup)
                 .HasTitle = True
                 .AxisTitle.Text = seriesNode.getAttribute("unit")
             End With
         End If
+        ApplySeriesClass newSeries, seriesNode
     Next
 
     ' 系列が1つだと、Excelが系列の名前を題名にするので、titleがなければ消す
@@ -2360,6 +2361,29 @@ Private Function AddSeries(ByVal newChart As Chart, ByVal source As Range, ByVal
     End With
     Set AddSeries = newSeries
 End Function
+
+' <series>のclassを設定する。使えるのは、塗る色の bg-[…] と、線の色の border-[…] だけ
+Private Sub ApplySeriesClass(ByVal target As Series, ByVal node As Object)
+    Dim className As Variant
+
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
+        If Left(className, 4) = "bg-[" Then
+            target.Format.Fill.ForeColor.RGB = ConvertColor(Mid(className, 4))
+        ElseIf Left(className, 8) = "border-[" Then
+            target.Format.Line.Visible = msoTrue
+            target.Format.Line.ForeColor.RGB = ConvertColor(Mid(className, 8))
+        ElseIf className <> "" Then
+            Common.LogProblem "<series>では使えないクラスです: " & className, node.xml
+        End If
+    Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
+End Sub
 
 ' 表の1行目から見出しを探し、何列目かを返す
 Private Function FindHeader(ByVal source As Range, headerText As String) As Long
