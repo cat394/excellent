@@ -8,11 +8,11 @@
 | 2つ目 | 今までの書き方はそのまま使えて、できることが増えたとき |
 | 3つ目 | 不具合を直しただけのとき |
 
-使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 5.2.0）`）。
+使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 6.0.0）`）。
 
 ---
 
-## [未リリース]
+## [6.0.0] - 2026-12-29
 
 コンポーネントの `<var>` の `default` と、カンマ区切りで書いたリストを、書き直す必要があります。
 
@@ -316,6 +316,7 @@
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 
+[6.0.0]: https://github.com/cat394/excellent/releases/tag/v6.0.0
 [5.2.0]: https://github.com/cat394/excellent/releases/tag/v5.2.0
 [5.1.0]: https://github.com/cat394/excellent/releases/tag/v5.1.0
 [5.0.0]: https://github.com/cat394/excellent/releases/tag/v5.0.0
