@@ -1,0 +1,132 @@
+/* グラフの説明の図（ReadDirection.vue など）で使う見た目。色は、色の見え方が違う人にも見分けられる組み合わせ */
+.chart-figure {
+  --c0: #2a78d6;
+  --c1: #eb6834;
+  --c2: #1baf7a;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 32px;
+  margin: 24px 0;
+}
+.dark .chart-figure {
+  --c0: #3987e5;
+  --c1: #d95926;
+  --c2: #199e70;
+}
+.chart-figure .c0 { --c: var(--c0); }
+.chart-figure .c1 { --c: var(--c1); }
+.chart-figure .c2 { --c: var(--c2); }
+.chart-figure figure {
+  margin: 0;
+  font-size: 14px;
+}
+.chart-figure figcaption {
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.chart-figure .grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: 1px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-divider);
+}
+.chart-figure .grid span {
+  padding: 4px 8px;
+  background: var(--vp-c-bg);
+  text-align: center;
+}
+.chart-figure .grid .fill {
+  background: color-mix(in srgb, var(--c) 28%, var(--vp-c-bg));
+}
+.chart-figure .grid .name {
+  box-shadow: inset 0 3px var(--c);
+  font-weight: 500;
+}
+.chart-figure .grid .row {
+  box-shadow: inset 3px 0 var(--c);
+}
+.chart-figure .grid .axis {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.chart-figure .corner {
+  color: var(--vp-c-text-3);
+}
+.chart-figure .arrow {
+  margin: 8px 0;
+  color: var(--vp-c-text-3);
+  text-align: center;
+}
+.chart-figure svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.chart-figure path {
+  fill: var(--c);
+}
+.chart-figure line {
+  stroke: var(--vp-c-text-3);
+}
+.chart-figure text {
+  fill: var(--vp-c-text-2);
+  font-size: 11px;
+  text-anchor: middle;
+}
+.chart-figure text.group {
+  fill: var(--vp-c-text-1);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.chart-figure .legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+.chart-figure .legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--c);
+}
+/* 目立たせない行と棒 */
+.chart-figure .rest {
+  --c: color-mix(in srgb, var(--vp-c-text-3) 55%, var(--vp-c-bg));
+}
+.chart-figure .two {
+  grid-template-columns: 1.6fr 1fr;
+}
+.chart-figure .three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.chart-figure text.left {
+  text-anchor: start;
+}
+.chart-figure text.right {
+  text-anchor: end;
+}
+.chart-figure text.unit {
+  fill: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 500;
+}
+.chart-figure line.axis-line {
+  stroke: var(--c);
+  stroke-width: 3;
+}
+.chart-figure polyline {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.5;
+}
+.chart-figure circle {
+  fill: var(--c);
+  stroke: var(--vp-c-bg);
+  stroke-width: 2;
+}

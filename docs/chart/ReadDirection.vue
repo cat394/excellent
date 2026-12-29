@@ -31,7 +31,7 @@ function drawBars(figure: (typeof figures)[number]) {
 </script>
 
 <template>
-  <div class="read-direction">
+  <div class="chart-figure">
     <figure v-for="figure in figures" :key="figure.title">
       <figcaption>{{ figure.title }}</figcaption>
       <div class="grid">
@@ -58,101 +58,4 @@ function drawBars(figure: (typeof figures)[number]) {
   </div>
 </template>
 
-<style scoped>
-.read-direction {
-  --c0: #2a78d6;
-  --c1: #eb6834;
-  --c2: #1baf7a;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 32px;
-  margin: 24px 0;
-}
-.dark .read-direction {
-  --c0: #3987e5;
-  --c1: #d95926;
-  --c2: #199e70;
-}
-.c0 { --c: var(--c0); }
-.c1 { --c: var(--c1); }
-.c2 { --c: var(--c2); }
-figure {
-  margin: 0;
-  font-size: 14px;
-}
-figcaption {
-  margin-bottom: 12px;
-  font-weight: 500;
-}
-.grid {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr 1fr;
-  gap: 1px;
-  border: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-divider);
-}
-.grid span {
-  padding: 4px 8px;
-  background: var(--vp-c-bg);
-  text-align: center;
-}
-.grid .fill {
-  background: color-mix(in srgb, var(--c) 28%, var(--vp-c-bg));
-}
-.grid .name {
-  box-shadow: inset 0 3px var(--c);
-  font-weight: 500;
-}
-.grid .row {
-  box-shadow: inset 3px 0 var(--c);
-}
-.grid .axis {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.corner {
-  color: var(--vp-c-text-3);
-}
-.arrow {
-  margin: 8px 0;
-  color: var(--vp-c-text-3);
-  text-align: center;
-}
-svg {
-  display: block;
-  width: 100%;
-  max-width: 400px;
-  margin: 0 auto;
-}
-path {
-  fill: var(--c);
-}
-line {
-  stroke: var(--vp-c-text-3);
-}
-text {
-  fill: var(--vp-c-text-2);
-  font-size: 11px;
-  text-anchor: middle;
-}
-text.group {
-  fill: var(--vp-c-text-1);
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.legend {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 8px;
-}
-.legend i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-radius: 2px;
-  background: var(--c);
-}
-</style>
+<style src="./figure.css"></style>

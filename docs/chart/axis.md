@@ -1,3 +1,7 @@
+<script setup>
+import SecondAxis from './SecondAxis.vue'
+</script>
+
 # 目盛り（axis）
 
 数字の目盛りに、単位を付けます。
@@ -28,6 +32,10 @@
   <line header="利益率" axis="2"/>
 </chart>
 ```
+
+<SecondAxis />
+
+同じ色の列、棒や線、目盛りが、1組です。
 
 - `<axis>` は、書いた順に1つ目、2つ目の目盛りになります。
 - 2つ目を使う列には、`axis="2"` と書きます。全部の列を2つ目にはできません。

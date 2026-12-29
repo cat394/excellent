@@ -1,3 +1,7 @@
+<script setup>
+import ReversedOrder from './ReversedOrder.vue'
+</script>
+
 # 棒と折れ線（bar、line）
 
 グラフに出す列を、1つずつ書きます。棒は `<bar>`、折れ線は `<line>` です。
@@ -28,6 +32,8 @@
 ```
 
 `horizontal` だけだと、表の上の行が、グラフの下に来ます。`reversed` も書くと、表と同じ並びになります。
+
+<ReversedOrder />
 
 ## 積み上げ {#stacked}
 
