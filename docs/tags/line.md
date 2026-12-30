@@ -14,11 +14,11 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| [`header`](/tags/chart#header) | 使う列の見出し | [文字](/attributes/values#text) | はい | `header2` |
-| `axis` | [2つ目の目盛り](/tags/axis#second)を使う | `2` | いいえ | |
-| `class` | 線の色 | `border-[…]`（中は[色](/attributes/values#color)） | いいえ | `border-[#C00000]` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`header`](/tags/chart#header) | 使う列の見出し | [文字](/attributes/values#text) | はい |
+| `axis` | [2つ目の目盛り](/tags/axis#second)を使う | `2` | いいえ |
+| `class` | 線の色 | `border-[…]`（中は[色](/attributes/values#color)） | いいえ |
 
 ## 許可する内容
 

@@ -13,12 +13,12 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| [`src`](/attributes/src) | 画像のファイル | [パス](/attributes/src) | はい | `images/logo.png` |
-| [`address`](/attributes/address#place) | 左上を合わせるセル | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | 場合による | `A1`、`A+2` |
-| `width` | 幅 | [数](/attributes/values#number)（cm） | いいえ | `3` |
-| `height` | 高さ | [数](/attributes/values#number)（cm） | いいえ | `1.5` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`src`](/attributes/src) | 画像のファイル | [パス](/attributes/src) | はい |
+| [`address`](/attributes/address#place) | 左上を合わせるセル | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | 場合による |
+| `width` | 幅 | [数](/attributes/values#number)（cm） | いいえ |
+| `height` | 高さ | [数](/attributes/values#number)（cm） | いいえ |
 
 `address` は、シートに直接書くときに必須です。
 

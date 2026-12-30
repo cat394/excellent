@@ -15,10 +15,10 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| `name` | 名前。スペースは入れられない | [文字](/attributes/values#text) | はい | `t-head` |
-| `value` | スペースで区切って並べる | [クラス](/attributes/class) | はい | `font-bold border` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| `name` | 名前。スペースは入れられない | [文字](/attributes/values#text) | はい |
+| `value` | スペースで区切って並べる | [クラス](/attributes/class) | はい |
 
 ## メモ
 

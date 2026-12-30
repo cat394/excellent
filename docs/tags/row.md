@@ -13,10 +13,10 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| [`address`](/attributes/address) | 高さを決める行 | [行の番地](/attributes/values#row) | はい | `1`、`3:5` |
-| `height` | 高さ（ポイント）。`0` は、行を隠す | 0から409の[数](/attributes/values#number) | はい | `24` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`address`](/attributes/address) | 高さを決める行 | [行の番地](/attributes/values#row) | はい |
+| `height` | 高さ（ポイント）。`0` は、行を隠す | 0から409の[数](/attributes/values#number) | はい |
 
 ## メモ
 

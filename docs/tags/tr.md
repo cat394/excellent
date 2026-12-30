@@ -13,10 +13,10 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| [`class`](/attributes/class) | 行の全部のセルの見た目 | [クラス](/attributes/class) | いいえ | `font-bold` |
-| [`filter`](#filter) | この行に ▼ を付け、下の行を絞り込めるようにする（Excel の「フィルター」） | `true` | いいえ | |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`class`](/attributes/class) | 行の全部のセルの見た目 | [クラス](/attributes/class) | いいえ |
+| [`filter`](#filter) | この行に ▼ を付け、下の行を絞り込めるようにする（Excel の「フィルター」） | `true` | いいえ |
 
 ## 許可する内容
 

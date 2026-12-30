@@ -25,11 +25,11 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| `name` | キー | [文字](/attributes/values#text) | はい | `title` |
-| [`type`](#type) | 値の種類。省略すると `string` | [型](#type) | いいえ | `number` |
-| [`value`](#value) | 値を省略したときに使う値 | [文字](/attributes/values#text) | いいえ | `item1` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| `name` | キー | [文字](/attributes/values#text) | はい |
+| [`type`](#type) | 値の種類。省略すると `string` | [型](#type) | いいえ |
+| [`value`](#value) | 値を省略したときに使う値 | [文字](/attributes/values#text) | いいえ |
 
 ### type {#type}
 

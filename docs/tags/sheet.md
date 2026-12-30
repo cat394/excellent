@@ -14,10 +14,10 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| `name` | シートの名前 | [文字](/attributes/values#text) | はい | `sheet1` |
-| `class` | シート見出しの色 | `tab-[…]`（中は[色](/attributes/values#color)） | いいえ | `tab-[#C00000]` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| `name` | シートの名前 | [文字](/attributes/values#text) | はい |
+| `class` | シート見出しの色 | `tab-[…]`（中は[色](/attributes/values#color)） | いいえ |
 
 ## 許可する内容
 

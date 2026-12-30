@@ -13,10 +13,10 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| [`src`](/attributes/src) | コンポーネントのファイルの場所。書いたファイルのフォルダーから見る | [パス](/attributes/src) | はい | `components/list-sheet.xml` |
-| `name` | タグの名前。省略すると、ファイルの名前（`list-sheet.xml` なら `list-sheet`） | [文字](/attributes/values#text) | いいえ | `other-sheet` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`src`](/attributes/src) | コンポーネントのファイルの場所。書いたファイルのフォルダーから見る | [パス](/attributes/src) | はい |
+| `name` | タグの名前。省略すると、ファイルの名前（`list-sheet.xml` なら `list-sheet`） | [文字](/attributes/values#text) | いいえ |
 
 ## メモ
 

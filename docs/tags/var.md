@@ -16,10 +16,10 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| `name` | 名前。スペースは入れられない | `--` で始まる[文字](/attributes/values#text) | はい | `--main` |
-| `value` | 値。色は `#E2EEDA`、大きさは単位のない数 | [文字](/attributes/values#text) | はい | `#E2EEDA`、`12` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| `name` | 名前。スペースは入れられない | `--` で始まる[文字](/attributes/values#text) | はい |
+| `value` | 値。色は `#E2EEDA`、大きさは単位のない数 | [文字](/attributes/values#text) | はい |
 
 ## メモ
 

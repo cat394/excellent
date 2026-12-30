@@ -10,9 +10,9 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| [`address`](/attributes/address) | 値を入れるセル | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | はい | `A1`、`A+2` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`address`](/attributes/address) | 値を入れるセル | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | はい |
 <!--@include: ../parts/cell-attributes.md-->
 
 ## 許可する内容

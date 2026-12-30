@@ -17,13 +17,13 @@
 
 ## 属性
 
-| 属性 | 内容 | 値 | 必須 | 例 |
-|---|---|---|---|---|
-| [`match`](#match) | この値のとき | [文字](/attributes/values#text)、[数](/attributes/values#number) | 場合による | `item1`、`100` |
-| `min` | この値以上のとき | [数](/attributes/values#number) | 場合による | `0` |
-| `max` | この値以下のとき。`min` と両方書くと、その間 | [数](/attributes/values#number) | 場合による | `100` |
-| [`formula-r1c1`](#formula) | 式が TRUE のとき | [R1C1 形式の式](/attributes/formula-r1c1) | 場合による | `=RC>100` |
-| [`class`](#class) | 見た目 | [クラス](#class) | いいえ | `bg-[#FFE699]` |
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`match`](#match) | この値のとき | [文字](/attributes/values#text)、[数](/attributes/values#number) | 場合による |
+| `min` | この値以上のとき | [数](/attributes/values#number) | 場合による |
+| `max` | この値以下のとき。`min` と両方書くと、その間 | [数](/attributes/values#number) | 場合による |
+| [`formula-r1c1`](#formula) | 式が TRUE のとき | [R1C1 形式の式](/attributes/formula-r1c1) | 場合による |
+| [`class`](#class) | 見た目 | [クラス](#class) | いいえ |
 
 `match`、`min` と `max`、`formula-r1c1` のうち、どれか1種類は必須です。
 
