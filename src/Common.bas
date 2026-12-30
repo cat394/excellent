@@ -198,6 +198,7 @@ Failed:
 End Sub
 
 ' <head>の<class>と<var>を、classes と variables に読み込む。rootName は book か component
+' 同じ名前が2つあるときは、後に書いたほうを使う
 ' <book>の<head>はXmlToBookモジュールから、コンポーネントの<head>はYamlTemplateモジュールから読む
 Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes As Object, variables As Object)
     Dim node As Object
@@ -214,20 +215,18 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
             Case "class"
                 If definitionName = "" Or value = "" Then
                     LogProblem "<class>にはnameとvalueを書いてください。", node.xml
-                ElseIf classes.Exists(definitionName) Then
-                    LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
                 Else
-                    classes.Add definitionName, value
+                    If classes.Exists(definitionName) Then LogProblem "<class>の「" & definitionName & "」が2回定義されています。後の定義を使います。", node.xml
+                    classes(definitionName) = value
                 End If
             Case "var"
                 If definitionName = "" Or value = "" Then
                     LogProblem "<var>にはnameとvalueを書いてください。", node.xml
                 ElseIf Left(definitionName, 2) <> "--" Or InStr(definitionName, " ") > 0 Then
                     LogProblem "<var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: " & definitionName, node.xml
-                ElseIf variables.Exists(definitionName) Then
-                    LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義は使いません。", node.xml
                 Else
-                    variables.Add definitionName, value
+                    If variables.Exists(definitionName) Then LogProblem "<var>の「" & definitionName & "」が2回定義されています。後の定義を使います。", node.xml
+                    variables(definitionName) = value
                 End If
             Case Else
                 LogProblem "<" & rootName & ">の<head>には書けないタグです。", node.xml
