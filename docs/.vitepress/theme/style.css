@@ -255,7 +255,7 @@ body {
   }
 }
 
-/* 表に足す行。コードで足す行と同じ色にする（行のどこかに <i class="added"></i> と書く） */
+/* 表の中で、足す行や、色が付く行。コードで足す行と同じ色にする（行のどこかに <i class="added"></i> と書く） */
 .vp-doc tr:has(.added) td {
   background-color: var(--vp-code-line-diff-add-color);
 }

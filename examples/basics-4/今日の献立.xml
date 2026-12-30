@@ -13,8 +13,8 @@
     <condition name="done">
       <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
     </condition>
-    <condition name="today">
-      <highlight formula-r1c1="=RC1=TODAY()" class="bg-[--main]"/>
+    <condition name="weekend">
+      <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">
@@ -101,8 +101,8 @@
       </tr>
       {{#each dates(start, end) as day}}
       <tr class="h-24 text-center">
-        <td type="date" format="m/d([$-411]aaa)" condition="today">{{ day }}</td>
-        <td condition="today">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
+        <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
+        <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
       </tr>
       {{/each}}
     </table>

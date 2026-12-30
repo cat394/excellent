@@ -4,11 +4,23 @@ outline: 2
 
 # 11. 自分の一週間に変える
 
-ここまでに覚えたことを使って、仕上げます。
+一週間の予定表で、土曜と日曜の行に色を付けます。
 
-## 今日の行に色を付ける {#step1}
+| 日付 | おかず |
+|---|---|
+| 4/5(月) | 焼き鮭 |
+| 4/6(火) | 菜の花のおひたし |
+| 4/7(水) | だし巻き卵 |
+| 4/8(木) |  |
+| 4/9(金) | 菜の花のおひたし |
+| <i class="added"></i>4/10(土) | 焼き鮭 |
+| <i class="added"></i>4/11(日) |  |
 
-「一週間の予定」で、今日の行だけ、背景に色を付けます。使うのは、[基礎③の9章](/courses/basics-3/09-done)で買った物に線を引いた、`<condition>` です。
+これで、基礎④のブックは完成です。そのあと、YAML をもう1つ作って、自分の家の一週間の献立を作ります。
+
+## 土曜と日曜に色を付ける {#step1}
+
+使うのは、[基礎③の9章](/courses/basics-3/09-done)で買った物に線を引いた、`<condition>` です。今度は、「日付が土曜か日曜のとき、背景に色を付ける」と書きます。
 
 ブック全体の `<head>` に、もう1つ足します。
 
@@ -17,28 +29,36 @@ outline: 2
 <condition name="done">
   <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
 </condition>
-<condition name="today"> // [!code ++]
-  <highlight formula-r1c1="=RC1=TODAY()" class="bg-[--main]"/> // [!code ++]
+<condition name="weekend"> // [!code ++]
+  <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/> // [!code ++]
 </condition> // [!code ++]
 ```
 
-`TODAY()` は、今日の日付を出す、Excel の関数です。`RC1` は「同じ行の、1列目」、つまり日付のセルです。日付が今日と同じなら、背景に `--main` の色が付きます。
+式を、内側から順に読みます。
 
-行の2つのセルで使います。
+| 書いたもの | 意味 |
+|---|---|
+| `RC1` | 同じ行の、1列目。日付のセル |
+| `WEEKDAY(RC1,2)` | 日付の曜日を、月曜の1から日曜の7までの番号にする、Excel の関数 |
+| `>5` | 5より大きいとき。土曜の6と、日曜の7 |
+
+`class` には、7章で名前を付けた `--main` の色を使いました。
+
+次に、行の2つのセルで使います。
 
 ```xml
   {{#each dates(start, end) as day}}
   <tr class="h-24 text-center">
     <td type="date" format="m/d([$-411]aaa)">{{ day }}</td> // [!code --]
     <td>{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td> // [!code --]
-    <td type="date" format="m/d([$-411]aaa)" condition="today">{{ day }}</td> // [!code ++]
-    <td condition="today">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td> // [!code ++]
+    <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td> // [!code ++]
+    <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td> // [!code ++]
   </tr>
   {{/each}}
 </table>
 ```
 
-今日が 4/5 から 4/11 の間でなければ、まだ色は付きません。次で、自分の一週間に変えると、色が付きます。
+作ってみると、4/10(土) と 4/11(日) の行に、色が付きます。
 
 ## 自分の一週間を作る {#mine}
 
@@ -58,7 +78,7 @@ start: 2027-05-10
 end: 2027-05-16
 ```
 
-`template` は、変えません。「ブックを作る」で `今週の献立.yaml` を選ぶと、`今週の献立.xlsx` ができます。「一週間の予定」では、今日の行に色が付いています。
+`template` は、変えません。「ブックを作る」で `今週の献立.yaml` を選ぶと、`今週の献立.xlsx` ができます。「一週間の予定」には、5/10(月) から 5/16(日) までが並び、5/15(土) と 5/16(日) に色が付いています。
 
 ```text
 練習4
@@ -173,8 +193,8 @@ items:
     <condition name="done">
       <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
     </condition>
-    <condition name="today">
-      <highlight formula-r1c1="=RC1=TODAY()" class="bg-[--main]"/>
+    <condition name="weekend">
+      <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">
@@ -261,8 +281,8 @@ items:
       </tr>
       {{#each dates(start, end) as day}}
       <tr class="h-24 text-center">
-        <td type="date" format="m/d([$-411]aaa)" condition="today">{{ day }}</td>
-        <td condition="today">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
+        <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
+        <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
       </tr>
       {{/each}}
     </table>
