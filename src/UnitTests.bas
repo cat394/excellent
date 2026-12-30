@@ -70,7 +70,7 @@ Private Sub TestExpression()
     CheckRenderError ") がないとエラー", "{{ (1 + 2 }}", "", "「)」が足りません"
     CheckRenderError "文字を閉じないとエラー", "{{ a == ""x }}", "a: 1", "文字を閉じる"
     CheckRenderError "読めない記号はエラー", "{{ 1 + * 2 }}", "", "書き方が分かりません"
-    CheckRenderProblem "式の中のリストは空にする", "{{ items == """" }}", "items:" & vbLf & "  - a", "true", "リストか項目"
+    CheckRenderProblem "式の中のリストは空にする", "{{ items == """" }}", "items:" & vbLf & "  - a", "true", "リストかオブジェクト"
 End Sub
 
 Private Sub TestCompare()
