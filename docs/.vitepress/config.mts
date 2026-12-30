@@ -105,8 +105,8 @@ export default defineConfig({
             { text: '4. 色と見た目に名前を付ける', link: '/courses/advanced/04-style' },
             { text: '5. 一週間の日付を並べる', link: '/courses/advanced/05-dates' },
             { text: '6. 日ごとのおかずを入れる', link: '/courses/advanced/06-plan' },
-            { text: '7. 題名を部品にする', link: '/courses/advanced/07-title' },
-            { text: '8. シートの形を部品にする', link: '/courses/advanced/08-sheet' },
+            { text: '7. 題名をコンポーネントにする', link: '/courses/advanced/07-title' },
+            { text: '8. シートの形をコンポーネントにする', link: '/courses/advanced/08-sheet' },
             { text: '9. 1品ずつの作り方を作る', link: '/courses/advanced/09-recipe' },
             { text: '10. 渡す値を決めておく', link: '/courses/advanced/10-param' }
           ]
