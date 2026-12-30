@@ -79,7 +79,7 @@ import ReadDirection from '../figures/ReadDirection.vue'
 ## 許可する内容
 
 - 1つ以上の [`<bar>`](/tags/bar)、[`<line>`](/tags/line)、[`<pie>`](/tags/pie)
-- 2つまでの [`<axis>`](/tags/axis)（省略可）
+- 3つまでの [`<axis>`](/tags/axis)（数字の目盛りが2つ、項目の軸が1つまで。省略可）
 - 1つの [`<title>`](/tags/title)（省略可）
 - 1つの [`<legend>`](/tags/legend)（省略可）
 
