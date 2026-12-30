@@ -14,11 +14,13 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| [`header`](/tags/chart#header) | [文字](/attributes/values#text) | `header2` | はい | 使う列の見出し |
-| `axis` | `2` | | | [2つ目の目盛り](/tags/axis#second)を使う |
-| `class` | `border-[…]`（中は[色](/attributes/values#color)） | `border-[#C00000]` | | 線の色 |
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| [`header`](/tags/chart#header) | [文字](/attributes/values#text) | `header2` | 使う列の見出し |
+| `axis` | `2` | | [2つ目の目盛り](/tags/axis#second)を使う |
+| `class` | `border-[…]`（中は[色](/attributes/values#color)） | `border-[#C00000]` | 線の色 |
+
+`header` は必須です。
 
 ## 許可する内容
 
@@ -27,8 +29,9 @@
 ## メモ
 
 - [`<bar>`](/tags/bar) と、1つのグラフに重ねられます。
+- 2つ目の目盛りについては、[`<axis>`](/tags/axis#second) を参照してください。
+- `class` を書かないときは、Excel の初めの色です。ほかのクラスは無視します。
 - 折れ線は、`<chart>` に `stacked="true"` と書いても積み上がりません。
-- `class` を書かないときは、Excel の初めの色です。
 
 ## 例
 

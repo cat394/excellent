@@ -14,11 +14,13 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| [`header`](/tags/chart#header) | [文字](/attributes/values#text) | `header2` | はい | 使う列の見出し |
-| `axis` | `2` | | | [2つ目の目盛り](/tags/axis#second)を使う |
-| `class` | `bg-[…]`、`border-[…]`（中は[色](/attributes/values#color)） | `bg-[#DDEBF7]` | | 棒の色、枠の色 |
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| [`header`](/tags/chart#header) | [文字](/attributes/values#text) | `header2` | 使う列の見出し |
+| `axis` | `2` | | [2つ目の目盛り](/tags/axis#second)を使う |
+| `class` | `bg-[…]`、`border-[…]`（中は[色](/attributes/values#color)） | `bg-[#DDEBF7]` | 棒の色、枠の色 |
+
+`header` は必須です。
 
 ## 許可する内容
 
@@ -29,6 +31,7 @@
 - 書いた順に、左から並びます。
 - 横に伸ばす [`horizontal`](/tags/chart#horizontal) と、積み上げる [`stacked`](/tags/chart#stacked) は、`<chart>` に書きます。
 - [`<line>`](/tags/line) と、1つのグラフに重ねられます。
+- 2つ目の目盛りについては、[`<axis>`](/tags/axis#second) を参照してください。
 - `class` を書かないときは、Excel の初めの色です。ほかのクラスは無視します。
 
 ## 例

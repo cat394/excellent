@@ -4,7 +4,7 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 # \<axis>
 
-数字の目盛りに、単位を付けます。単位の違う2つの目盛りを使うときにも書きます。`<chart>` の中に書きます。
+数字の目盛りに、単位を付けます。単位の違う2つの目盛りを使うときにも書きます。`<chart>` の中に書きます。中の文字が、単位になります。
 
 ```xml
 <sheet name="sheet1">
@@ -16,14 +16,14 @@ import SecondAxis from '../figures/SecondAxis.vue'
 </sheet>
 ```
 
-中の文字が、単位になります。
-
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| `position` | `right`、`top` | | | 目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` |
-| `class` | [文字のクラス](/attributes/class#text) | `text-9` | | 単位と、目盛りの数字の見た目 |
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| `position` | `right`、`top` | | 目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` |
+| `class` | [文字のクラス](/attributes/class#text) | `text-9` | 単位と、目盛りの数字の見た目 |
+
+どちらも省略できます。
 
 ## 許可する内容
 
@@ -43,15 +43,15 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 ## 例
 
-単位の違う数字を重ねます。同じ色の列、棒や線、目盛りが、1組です。
-
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="E3" data="table1">
     <axis>unit1</axis>
     <axis>unit2</axis>
+    <!-- 1つ目の目盛りを使う -->
     <bar header="data1"/>
+    <!-- 2つ目の目盛りを使う -->
     <line header="data2" axis="2"/>
   </chart>
 </sheet>
