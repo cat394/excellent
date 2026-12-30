@@ -29,6 +29,7 @@ Public Sub RunUnitTests()
     TestLogic
     TestIf
     TestEach
+    TestIndex
     TestDates
     TestGroup
     TestConst
@@ -159,6 +160,30 @@ Private Sub TestEach()
     CheckRenderError "「,」の後ろに名前がないとエラー", "{{#each items as item, }}x{{/each}}", items, "番号の名前"
     CheckRenderError "外側と同じ名前はエラー", "{{#each items as a}}{{#each items as a}}x{{/each}}{{/each}}", items, "重なっています"
     CheckRenderError "each の中の {{:else}} はエラー", "{{#each items as a}}x{{:else}}y{{/each}}", items, "書けません"
+End Sub
+
+Private Sub TestIndex()
+    Const MEMBERS As String = "{{const a = ['佐藤', '鈴木', '高橋']}}"
+    Dim items As String
+
+    m_group = "リストの番号"
+    items = "items:" & vbLf & "  - name: A" & vbLf & "    price: 100" & vbLf & "  - name: B" & vbLf & "    price: 200"
+    CheckRender "0から数えた番号で取り出す", MEMBERS & "{{ a[0] }}{{ a[2] }}", "", "佐藤高橋"
+    CheckRender "まとまりのリストから、中の値を取り出す", "{{ items[1].name }}", items, "B"
+    CheckRender "each の番号で、別のリストから取り出す", MEMBERS & "{{#each items as item, i}}{{ item.name }}{{ a[i] }},{{/each}}", items, "A佐藤,B鈴木,"
+    CheckRender "const で計算した番号で、順番にくり返す", MEMBERS & "{{#each 5 as n, i}}{{const k = i % a.length}}{{ a[k] }}{{/each}}", "", "佐藤鈴木高橋佐藤鈴木"
+    CheckRender "まとまりの中の値を、番号に使う", MEMBERS & "{{const b = {no: 1}}}{{ a[b.no] }}", "", "鈴木"
+    CheckRender "番号の中の番号", MEMBERS & "{{const b = [2, 1]}}{{ a[b[0]] }}", "", "高橋"
+    CheckRender "リストの中のリスト", "{{const a = [['x', 'y'], ['z']]}}{{ a[0][1] }}{{ a[1].length }}{{#each a[0] as v}}{{ v }}{{/each}}", "", "y1xy"
+    CheckRender "式の中で使う", "{{ items[0].price + items[1].price }}{{#if items[0].name == 'A'}}y{{/if}}", items, "300y"
+    CheckRender "取り出した値の計算に、名前を付ける", "{{const a = [3, 4]}}{{const b = a[0] + 1}}{{const c = a[0] * a[1]}}{{ b }},{{ c }}", "", "4,12"
+    CheckRender "取り出したまとまりに、名前を付ける", "{{const x = items[1]}}{{ x.name }}{{ x.price }}", items, "B200"
+    CheckRenderProblem "ない番号は空にする", MEMBERS & "[{{ a[3] }}]", "", "[]", "「a[3]」の値がない"
+    CheckRenderProblem "マイナスの番号は空にする", MEMBERS & "{{const k = 0 - 1}}[{{ a[k] }}]", "", "[]", "「a[k]」の値がない"
+    CheckRenderProblem "番号でない値は空にする", MEMBERS & "{{const k = 'x'}}[{{ a[k] }}]", "", "[]", "「a[k]」の値がない"
+    CheckRenderProblem "まとまりは、番号で取り出せない", "{{const a = {b: 1}}}[{{ a[0] }}]", "", "[]", "「a[0]」の値がない"
+    CheckRenderProblem "a.0 とは書けない", MEMBERS & "[{{ a.0 }}]", "", "[]", "「a.0」の値がない"
+    CheckRenderError "[ ] の中に計算を書くとエラー", MEMBERS & "{{const i = 0}}{{ a[i + 1] }}", "", "書き方が分かりません"
 End Sub
 
 Private Sub TestDates()

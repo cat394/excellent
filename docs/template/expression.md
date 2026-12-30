@@ -15,6 +15,7 @@
 |---|---|
 | `{{ name1 }}` | YAML の `name1` の値 |
 | `{{ item.name }}` | まとまりの中の値。`.` はいくつでもつなげる |
+| `{{ items[0] }}` `{{ items[i] }}` | リストから、[番号](#index)で取り出した値 |
 | `{{ items.length }}` | リストの件数 |
 
 | 記号 | すること |
@@ -34,10 +35,29 @@
 
 答えは、ブックを作るときに決まります。できたブックで計算し直すには、[Excel の式](/attributes/type#formula)を使います。
 
+## リストの番号 {#index}
+
+```xml
+<sheet name="sheet1">
+  {{const items = [{name: 'item1'}, {name: 'item2'}]}}
+  <cell address="A1">{{ items[0].name }}</cell>
+  {{#each 4 as n, i}}
+  <!-- 0、1、0、1 と、順番にくり返す -->
+  {{const k = i % items.length}}
+  <cell address="B{{ n }}">{{ items[k].name }}</cell>
+  {{/each}}
+</sheet>
+```
+
+- 番号は、0から数えます。`{{#each}}` の[番号](/template/each)も同じです。
+- `[ ]` の中には、数か名前を書きます。計算は書けません。`{{const}}` で名前を付けてから使います。
+- 取り出した値がまとまりなら `items[0].name`、リストなら `items[0][1]` と続けられます。
+- ない番号は、[値がないとき](#missing)と同じです。
+
 ## 計算 {#calculate}
 
 - 割り切れないときは、そのままの桁で入ります。見せる桁は [`format`](/attributes/format) で決めます。
-- キーに `-`、`?`、`:` は使えません（`unit-price` ではなく `unit_price`）。引き算や `? :` と見分けられないためです。
+- キーに `-`、`?`、`:`、`[`、`]` は使えません（`unit-price` ではなく `unit_price`）。引き算、`? :`、リストの番号と見分けられないためです。
 - 数字でない値の計算と、0で割ったときは、空にしてログに残します。
 
 ## 比べ方 {#compare}

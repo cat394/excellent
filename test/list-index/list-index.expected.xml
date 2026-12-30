@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book>
+  
+  
+  <sheet name="当番表">
+    <head>
+      <column address="A:D" width="14"/>
+      <column address="F" width="60"/>
+    </head>
+    <cell address="A1" class="font-bold">家の当番表（最初は 父）</cell>
+    <table address="A3" class="border text-center">
+      <tr class="font-bold"><th>日付</th><th>曜日</th><th>台所</th><th>お風呂</th></tr>
+      
+      
+      
+      <tr>
+        <td type="date">2027-04-05</td>
+        <td>月</td>
+        <td class="bg-[#DDEBF7]">父</td>
+        <td class="bg-[#FCE4D6]">母</td>
+      </tr>
+      
+      
+      
+      <tr>
+        <td type="date">2027-04-06</td>
+        <td>火</td>
+        <td class="bg-[#FCE4D6]">母</td>
+        <td class="bg-[#E2EEDA]">子</td>
+      </tr>
+      
+      
+      
+      <tr>
+        <td type="date">2027-04-07</td>
+        <td>水</td>
+        <td class="bg-[#E2EEDA]">子</td>
+        <td class="bg-[#DDEBF7]">父</td>
+      </tr>
+      
+      
+      
+      <tr>
+        <td type="date">2027-04-08</td>
+        <td>木</td>
+        <td class="bg-[#DDEBF7]">父</td>
+        <td class="bg-[#FCE4D6]">母</td>
+      </tr>
+      
+      
+      
+      <tr>
+        <td type="date">2027-04-09</td>
+        <td>金</td>
+        <td class="bg-[#FCE4D6]">母</td>
+        <td class="bg-[#E2EEDA]">子</td>
+      </tr>
+      
+      
+      
+      <tr>
+        <td type="date">2027-04-10</td>
+        <td>土</td>
+        <td class="bg-[#E2EEDA]">子</td>
+        <td class="bg-[#DDEBF7]">父</td>
+      </tr>
+      
+      
+      
+      <tr>
+        <td type="date">2027-04-11</td>
+        <td>日</td>
+        <td class="bg-[#DDEBF7]">父</td>
+        <td class="bg-[#FCE4D6]">母</td>
+      </tr>
+      
+    </table>
+
+    <cell address="F3">期待する結果:</cell>
+    <cell address="F4">・題名が「家の当番表（最初は 父）」になっている</cell>
+    <cell address="F5">・曜日が、月から日まで並んでいる</cell>
+    <cell address="F6">・台所が、父、母、子、父、母、子、父 の順になっている</cell>
+    <cell address="F7">・お風呂が、母、子、父、母、子、父、母 の順になっている</cell>
+    <cell address="F8">・背景が、父は青、母はオレンジ、子は緑になっている</cell>
+  </sheet>
+</book>

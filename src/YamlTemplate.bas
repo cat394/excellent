@@ -1884,13 +1884,35 @@ End Function
 Private Function ResolveValue(path As String, data As Object, scope As Object, value As Variant) As Boolean
     Dim names As Variant
 
-    If path = "" Then Exit Function
-    names = Split(path, ".")
+    names = Split(ReplaceIndexes(path, data, scope), ".")
+    If UBound(names) < 0 Then Exit Function
     If scope.Exists(names(0)) Then
         ResolveValue = FollowKeys(scope(names(0)), names, 1, value)
     ElseIf data.Exists(names(0)) Then
         ResolveValue = FollowKeys(data(names(0)), names, 1, value)
     End If
+End Function
+
+' items[0] や items[i] の [ ] を、「.」と番号に直す。番号の前にタブを付けて、キーと区別する。直せないときは、空の文字を返す
+' いちばん後ろの [ から直すので、a[b[0]] のように入れ子でもよい
+Private Function ReplaceIndexes(path As String, data As Object, scope As Object) As String
+    Dim result As String
+    Dim openPosition As Long
+    Dim closePosition As Long
+    Dim value As Variant
+
+    result = path
+    openPosition = InStrRev(result, "[")
+    Do While openPosition > 0
+        closePosition = InStr(openPosition, result, "]")
+        If closePosition = 0 Then Exit Function
+        value = Mid(result, openPosition + 1, closePosition - openPosition - 1)
+        If Not IsWholeNumber(value) Then ResolveValue CStr(value), data, scope, value
+        If Not IsWholeNumber(value) Then Exit Function
+        result = Left(result, openPosition - 1) & "." & vbTab & CDbl(value) & Mid(result, closePosition + 1)
+        openPosition = InStrRev(result, "[")
+    Loop
+    ReplaceIndexes = result
 End Function
 
 ' source から、names の index 番目からのキーを1つずつたどり、値を value に入れる。最後の .length はリストの件数
@@ -1904,6 +1926,9 @@ Private Function FollowKeys(source As Variant, names As Variant, index As Long, 
     ElseIf TypeName(source) = "Collection" And names(index) = "length" And index = UBound(names) Then
         value = CStr(source.Count)
         FollowKeys = True
+    ElseIf TypeName(source) = "Collection" And names(index) Like vbTab & "#*" And Not names(index) Like "?*[!0-9]*" Then
+        ' リストの番号は0から、Collection の番号は1から
+        If Val(Mid(names(index), 2)) < source.Count Then FollowKeys = FollowKeys(source(CLng(Mid(names(index), 2)) + 1), names, index + 1, value)
     End If
 End Function
 
@@ -1912,7 +1937,7 @@ End Function
 '   計算: + - * / %（% は余り。* / % を先に計算する）
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
-'   数字、"文字"、'文字'、名前、( )、dates(…).length、group(…).length
+'   数字、"文字"、'文字'、名前、名前[番号]、( )、dates(…).length、group(…).length
 ' 名前だけのときは、値をそのまま返す
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
     If IsPlainName(expression) Then
