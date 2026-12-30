@@ -105,6 +105,12 @@ body {
   background: none;
 }
 
+@media (max-width: 1055px) {
+  .VPNavBarMenu .nav-wide {
+    display: none;
+  }
+}
+
 /* トップページ */
 .VPHero .name,
 .VPHero .text {
