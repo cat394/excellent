@@ -18,7 +18,7 @@
 | `{{#each 10 - items.length as n}}` | [式](/template/expression)の数だけ。0以下なら何も出しません |
 | `{{#each dates(start, end) as day}}` | [関数](/template/expression#function)が返すリスト |
 
-- `as` の後ろの名前は、自由に付けます。
+- `as` の後ろの名前は、自由に付けます。[スコープ](/scope)は、`{{/each}}` までです。
 - 1から始まる番号は、`{{ i + 1 }}` と書きます。
 - 値だけのリスト（`- 赤`）では、`{{ item }}` がその値です。
 - 入れ子にするときは、外側と別の名前を付けます。

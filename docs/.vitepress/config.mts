@@ -218,6 +218,7 @@ export default defineConfig({
         {
           text: 'そのほか',
           items: [
+            { text: 'スコープ', link: '/scope' },
             { text: '注意点', link: '/caveats' },
             { text: '開発', link: '/development' },
             { text: '謝辞', link: '/acknowledgements' }
