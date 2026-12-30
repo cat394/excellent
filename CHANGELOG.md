@@ -25,6 +25,19 @@
   <import name="other-note-box" src="other/note-box.xml" />
   ```
 
+- コンポーネントが `value="--名前, #E2EEDA"` の形で公開した `<var>` を、`<book>` だけでなく、外側のコンポーネントの `<var>` でも変えられるようにしました。同じ名前がいくつもあるときは、いちばん近い外側の値を使い、最後に `<book>` を見ます。
+
+  ```xml
+  <!-- title-cell.xml: title-bg という名前で、色を公開する -->
+  <var name="--bg" value="--title-bg, #E2EEDA" />
+
+  <!-- title-cell を使う、外側のコンポーネント。どちらかを書く -->
+  <var name="--title-bg" value="#DDEBF7" />              <!-- 色を決める。book からは変えられない -->
+  <var name="--title-bg" value="--title-bg, #DDEBF7" />  <!-- book からも変えられるようにする -->
+  ```
+
+  外側と中のコンポーネントが、同じ名前で違う値を書いているときは、中のコンポーネントの色が変わります。
+
 ### 変更
 
 - 同じ名前の `<class>`、`<var>`、`<rule>`、`<condition>` を2回書いたときは、後に書いたほうを使うようにしました。今までは、先に書いたほうを使っていました。ログには、今までどおり残します。

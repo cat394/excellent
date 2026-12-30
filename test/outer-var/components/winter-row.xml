@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- menu-label の色を、別の名前で book に公開する。book に winter-bg はない -->
+<component>
+  <head>
+    <import src="menu-label.xml" />
+    <var name="--label-bg" value="--winter-bg, #BDD7EE" />
+  </head>
+  <tr><td>3. 外側のコンポーネントが、別の名前で公開する。book にその名前はない</td><menu-label name="おしるこ" /><td>青の背景（winter-row の最後の候補）、灰色の文字</td></tr>
+</component>

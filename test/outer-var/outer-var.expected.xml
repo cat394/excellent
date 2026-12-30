@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book>
+  <head>
+    <import src="components/menu-label.xml" />
+    <import src="components/spring-row.xml" />
+    <import src="components/summer-row.xml" />
+    <import src="components/autumn-row.xml" />
+    <import src="components/winter-row.xml" />
+    <import src="components/set-rows.xml" />
+    <import src="components/slot-rows.xml" />
+
+    <var name="--label-bg" value="#C6E0B4" />
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+  </head>
+
+  <sheet name="季節のメニュー">
+    <head>
+      <column address="A" width="60"/>
+      <column address="B" width="14"/>
+      <column address="C" width="70"/>
+    </head>
+
+    <table address="A1" class="border">
+      <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+      <tr><td>1. 外側のコンポーネントが決めた色</td><td class="bg-[#F8CBAD] text-[#7F7F7F]">桜もち</td><td>オレンジの背景（spring-row の色。book の緑は使わない）、灰色の文字</td></tr>
+      <tr><td>2. 外側のコンポーネントが、book の色を先の候補にする</td><td class="bg-[--label-bg] text-[#7F7F7F]">かき氷</td><td>緑の背景（book の色。summer-row の青は使わない）、灰色の文字</td></tr>
+      <tr><td>3. 外側のコンポーネントが、別の名前で公開する。book にその名前はない</td><td class="bg-[#BDD7EE] text-[#7F7F7F]">おしるこ</td><td>青の背景（winter-row の最後の候補）、灰色の文字</td></tr>
+      <tr><td>4. 外側のコンポーネントが何も書かない</td><td class="bg-[--label-bg] text-[#7F7F7F]">栗ようかん</td><td>緑の背景（book の色）、灰色の文字</td></tr>
+      <tr><td>5. 2段外側のコンポーネントが決めた色</td><td class="bg-[#FFE699] text-[#7F7F7F]">栗ようかん</td><td>黄色の背景（set-rows の色。間の autumn-row は何も書いていない）、灰色の文字</td></tr>
+  <tr><td>6. いくつも重なったときは、近い外側の色</td><td class="bg-[#F8CBAD] text-[#7F7F7F]">桜もち</td><td>オレンジの背景（spring-row の色。set-rows の黄色は使わない）、灰色の文字</td></tr>
+      
+        <tr><td>7. slot に入れる中身の中</td><td class="bg-[--label-bg] text-[#7F7F7F]">大福</td><td>緑の背景（中身を書いた book の色。slot-rows の黄色は使わない）、灰色の文字</td></tr>
+      
+      <tr><td>8. ほかのコンポーネントの後に、book で使う</td><td class="bg-[--label-bg] text-[#7F7F7F]">団子</td><td>緑の背景（book の色）、灰色の文字</td></tr>
+    </table>
+  </sheet>
+</book>

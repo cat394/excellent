@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- menu-label の色を、book からも変えられるようにする。book に同じ名前がある -->
+<component>
+  <head>
+    <import src="menu-label.xml" />
+    <var name="--label-bg" value="--label-bg, #BDD7EE" />
+  </head>
+  <tr><td>2. 外側のコンポーネントが、book の色を先の候補にする</td><menu-label name="かき氷" /><td>緑の背景（book の色。summer-row の青は使わない）、灰色の文字</td></tr>
+</component>

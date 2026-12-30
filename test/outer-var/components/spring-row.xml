@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- menu-label の色を決めて、book からは変えられないようにする。text は公開されていないので、変わらない -->
+<component>
+  <head>
+    <import src="menu-label.xml" />
+    <var name="--label-bg" value="#F8CBAD" />
+    <var name="--text" value="#FF0000" />
+  </head>
+  <tr><td>{{ check }}</td><menu-label name="桜もち" /><td>{{ expected }}</td></tr>
+</component>
