@@ -7,7 +7,7 @@ XML から、Excel のブックを作る VBA マクロです。
 [ドキュメントのサイト](https://cat394.github.io/excellent/)
 
 - [使い方](https://cat394.github.io/excellent/guide/getting-started)：ダウンロードと準備
-- [初心者向けチュートリアル](https://cat394.github.io/excellent/guide/tutorial)：作りながら覚える
+- [学習コース](https://cat394.github.io/excellent/guide/tutorial)：作りながら覚える
 - [変更履歴](CHANGELOG.md)
 
 ## 動作環境

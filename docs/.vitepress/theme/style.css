@@ -105,12 +105,6 @@ body {
   background: none;
 }
 
-@media (max-width: 1055px) {
-  .VPNavBarMenu .nav-wide {
-    display: none;
-  }
-}
-
 /* トップページ */
 .VPHero .name,
 .VPHero .text {
@@ -184,7 +178,7 @@ body {
   opacity: 1;
 }
 
-/* チュートリアルのコース一覧。枠のどこを押しても開く */
+/* 学習コースの一覧。枠のどこを押しても開く */
 .vp-doc .course {
   display: block;
   margin: 16px 0;

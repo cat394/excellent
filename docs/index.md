@@ -10,7 +10,7 @@ hero:
       text: 使い方
       link: /guide/getting-started
     - theme: alt
-      text: 初心者向けチュートリアル
+      text: 学習コース
       link: /guide/tutorial
     - theme: alt
       text: リファレンス

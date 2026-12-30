@@ -43,8 +43,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '使い方', link: '/guide/getting-started' },
-      // 狭い画面では、メニューが右にはみ出すので、「初心者向け」を隠す（theme/style.css）
-      { text: '<span class="nav-wide">初心者向け</span>チュートリアル', link: '/guide/tutorial' },
+      { text: '学習コース', link: '/guide/tutorial' },
       { text: 'リファレンス', link: '/reference' },
       { text: '変更履歴', link: 'https://github.com/cat394/excellent/blob/main/CHANGELOG.md' },
       { text: 'ダウンロード', link: 'https://github.com/cat394/excellent/releases/latest' }
@@ -104,7 +103,7 @@ export default defineConfig({
           text: 'はじめに',
           items: [
             { text: '使い方', link: '/guide/getting-started' },
-            { text: '初心者向けチュートリアル', link: '/guide/tutorial' },
+            { text: '学習コース', link: '/guide/tutorial' },
             { text: '困ったとき', link: '/guide/troubleshooting' }
           ]
         }
