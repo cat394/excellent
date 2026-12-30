@@ -44,6 +44,7 @@ export default defineConfig({
     nav: [
       { text: '使い方', link: '/guide/getting-started' },
       { text: 'チュートリアル', link: '/guide/tutorial' },
+      { text: 'リファレンス', link: '/reference' },
       { text: '変更履歴', link: 'https://github.com/cat394/excellent/blob/main/CHANGELOG.md' },
       { text: 'ダウンロード', link: 'https://github.com/cat394/excellent/releases/latest' }
     ],
@@ -97,17 +98,19 @@ export default defineConfig({
           ]
         }
       ],
-      // collapsed は、見出しの折りたたみ（true は、初めは閉じておく）。見ているページの見出しは、自動で開く
-      '/': [
+      '/guide/': [
         {
           text: 'はじめに',
-          collapsed: false,
           items: [
             { text: '使い方', link: '/guide/getting-started' },
             { text: 'チュートリアル', link: '/guide/tutorial' },
             { text: '困ったとき', link: '/guide/troubleshooting' }
           ]
-        },
+        }
+      ],
+      // ほかは、リファレンス。/reference の一覧と、同じ並びにする
+      // collapsed: true の見出しは、初めは閉じておく。見ているページの見出しは、自動で開く
+      '/': [
         // タグは、名前だけを並べる（text は HTML として読まれるので、< は &lt; と書く）
         {
           text: 'ブックとシート',

@@ -13,6 +13,9 @@ hero:
       text: チュートリアル
       link: /guide/tutorial
     - theme: alt
+      text: リファレンス
+      link: /reference
+    - theme: alt
       text: ダウンロード
       link: https://github.com/cat394/excellent/releases/latest
 
