@@ -69,15 +69,15 @@ dishes:
 
 ## 1品分のシートを部品にする {#step2}
 
-`components` フォルダーに、`recipe.xml` を作ります。
+`components` フォルダーに、`recipe-sheet.xml` を作ります。
 
 ```xml
-<!-- components/recipe.xml -->
+<!-- components/recipe-sheet.xml -->
 <component>
   <head>
-    <import name="page" src="page.xml" />
+    <import src="page-sheet.xml" />
   </head>
-  <page name="{{ name }}" title="{{ name }}" columns="2">
+  <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
@@ -91,11 +91,11 @@ dishes:
       </tr>
       {{/each}}
     </table>
-  </page>
+  </page-sheet>
 </component>
 ```
 
-前の章の `<page>` を使っているので、題名の形は、ほかのシートとそろいます。
+前の章の `<page-sheet>` を使っているので、題名の形は、ほかのシートとそろいます。
 
 `{{#each steps as step, i}}` の `i` には、何回目かが入ります。数え始めは 0 なので、`{{ i + 1 }}` で、1、2、3 と番号を付けています。
 
@@ -107,15 +107,15 @@ dishes:
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page" src="components/page.xml" />
-    <import name="recipe" src="components/recipe.xml" /> // [!code ++]
+    <import src="components/page-sheet.xml" />
+    <import src="components/recipe-sheet.xml" /> // [!code ++]
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <!-- … -->
     </table>
-  </page>
+  </page-sheet>
   {{#each dishes as dish}} // [!code ++]
-  <recipe name="{{ dish.name }}" steps="{{ dish.steps }}" /> // [!code ++]
+  <recipe-sheet name="{{ dish.name }}" steps="{{ dish.steps }}" /> // [!code ++]
   {{/each}} // [!code ++]
 </book>
 ```
@@ -137,8 +137,8 @@ YAML の `dishes` に、好きな料理を1つ足してみてください。料�
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page" src="components/page.xml" />
-    <import name="recipe" src="components/recipe.xml" />
+    <import src="components/page-sheet.xml" />
+    <import src="components/recipe-sheet.xml" />
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <var name="--line" value="#CFCCC2" />
@@ -146,7 +146,7 @@ YAML の `dishes` に、好きな料理を1つ足してみてください。料�
     <class name="t-table" value="align-middle border border-[--line]" />
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]" />
   </head>
-  <page name="料理" title="{{ title }}" columns="3">
+  <page-sheet name="料理" title="{{ title }}" columns="3">
     <head>
       <column address="A:B" width="24"/>
       <column address="C" width="12"/>
@@ -163,8 +163,8 @@ YAML の `dishes` に、好きな料理を1つ足してみてください。料�
       </tr>
       {{/each}}
     </table>
-  </page>
-  <page name="予定" title="一週間の予定" columns="2">
+  </page-sheet>
+  <page-sheet name="予定" title="一週間の予定" columns="2">
     <head>
       <column address="A" width="16"/>
       <column address="B" width="30"/>
@@ -178,9 +178,9 @@ YAML の `dishes` に、好きな料理を1つ足してみてください。料�
       </tr>
       {{/each}}
     </table>
-  </page>
+  </page-sheet>
   {{#each dishes as dish}}
-  <recipe name="{{ dish.name }}" steps="{{ dish.steps }}" />
+  <recipe-sheet name="{{ dish.name }}" steps="{{ dish.steps }}" />
   {{/each}}
 </book>
 ```
@@ -193,10 +193,10 @@ YAML の `dishes` に、好きな料理を1つ足してみてください。料�
 ```
 
 ```xml
-<!-- components/page.xml -->
+<!-- components/page-sheet.xml -->
 <component>
   <head>
-    <import name="page-title" src="page-title.xml" />
+    <import src="page-title.xml" />
   </head>
   <sheet name="{{ name }}">
     <page-title text="{{ title }}" columns="{{ columns }}" />
@@ -206,12 +206,12 @@ YAML の `dishes` に、好きな料理を1つ足してみてください。料�
 ```
 
 ```xml
-<!-- components/recipe.xml -->
+<!-- components/recipe-sheet.xml -->
 <component>
   <head>
-    <import name="page" src="page.xml" />
+    <import src="page-sheet.xml" />
   </head>
-  <page name="{{ name }}" title="{{ name }}" columns="2">
+  <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
@@ -225,7 +225,7 @@ YAML の `dishes` に、好きな料理を1つ足してみてください。料�
       </tr>
       {{/each}}
     </table>
-  </page>
+  </page-sheet>
 </component>
 ```
 :::

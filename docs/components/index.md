@@ -23,14 +23,16 @@
 <!-- 使う側 -->
 <book>
   <head>
-    <import name="price-sheet" src="components/price-sheet.xml" />
+    <import src="components/price-sheet.xml" />
   </head>
   <price-sheet title="売上" items="{{ sales }}" />
   <price-sheet title="経費" items="{{ costs }}" />
 </book>
 ```
 
-- `<import>` の `name` には、`-` を入れます。`<table>` のような、もとからあるタグと見分けるためです。
+- ファイルの名前が、タグの名前になります。`price-sheet.xml` なら `<price-sheet>` です。
+- 名前には、`-` を入れます。`<table>` のような、もとからあるタグと見分けるためです。
+- 同じ名前のファイルを2つ使うときは、`<import name="other-sheet" src="other/price-sheet.xml" />` のように、`name` で片方の名前を変えます。
 - `<import>` は、`<book>` と `<component>` の `<head>` に書けます。コンポーネントの中で、別のコンポーネントも使えます。
 
 ## 値を渡す {#attributes}

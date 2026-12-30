@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book>
+  <head>
+    <import src="components/menu-cell.xml" />
+    <import name="other-menu-cell" src="other/menu-cell.xml" />
+    <import src="./components/menu-sheet.xml" />
+  </head>
+
+  <sheet name="名前">
+    <cell address="A1">麦茶</cell>
+    <cell address="A2">別のフォルダーの麦茶</cell>
+  </sheet>
+  <sheet name="中で使う">
+    <cell address="B1">麦茶</cell>
+  </sheet>
+</book>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- components/menu-cell.xml と同じ名前のファイル -->
+<component>
+  <cell address="{{ address }}">別のフォルダーの{{ text }}</cell>
+</component>
