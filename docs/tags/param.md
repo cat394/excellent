@@ -27,7 +27,7 @@
 
 | 属性 | 内容 | 値 | 必須 |
 |---|---|---|---|
-| `name` | キー | [文字](/attributes/values#text) | はい |
+| `name` | キー | [文字](/attributes/values#text) | はい。[配列の値](#array)を表すときは書かない |
 | [`type`](#type) | 値の種類。省略すると `string` | [型](#type) | いいえ |
 | [`value`](#value) | 値を省略したときに使う値 | [文字](/attributes/values#text) | いいえ |
 
@@ -39,9 +39,35 @@
 | `number` | 数値 |
 | `date` | 日付 |
 | `boolean` | `true` か `false` |
-| `array` | 配列。中に `<param>` を書くと、項目のキーも調べる |
+| `array` | 配列。中に `<param>` を書くと、[中身](#array)も調べる |
 | `object` | オブジェクト。中に `<param>` を書くと、中のキーも調べる |
 | `path` | ファイルの場所（[`src`](/attributes/src#path)） |
+
+### 配列の中身 {#array}
+
+配列の中身は、`type="array"` の中に書きます。
+
+```xml
+<!-- オブジェクトの配列。[{name: 'item1', value: 10}] -->
+<param name="items" type="array">
+  <param name="name" />
+  <param name="value" type="number" />
+</param>
+
+<!-- 値だけの配列。[10, 20] -->
+<param name="values" type="array">
+  <param type="number" />
+</param>
+```
+
+| 中の `<param>` | 表すもの | 書ける数 |
+|---|---|---|
+| `name` がある | 項目のキー | 1つ以上 |
+| `name` がない | 項目の値 | 1つ |
+
+- `name` のある `<param>` と、ない `<param>` は、一緒に書けません。
+- `name` のない `<param>` の `value` は使いません。
+- 中に何も書かなければ、中身は調べません。
 
 ### value {#value}
 
@@ -59,7 +85,7 @@
 
 ## 許可する内容
 
-- `type` が `array` か `object` のとき：0個以上の `<param>`（項目や、中のキー）
+- `type` が `array` か `object` のとき：0個以上の `<param>`（[配列の中身](#array)や、オブジェクトのキー）
 - ほかの `type` のとき：なし
 
 ## メモ
@@ -68,13 +94,14 @@
 - `<param>` に書いていないキーが渡されたときも、ログに残します。YAML の `template` は、書かなくてもかまいません。
 - `<param>` を1つも書かなければ、何も調べません。値はそのまま使えます。
 - 空の文字（`""`）は、`array` と `object` のほかの `type` では、そのまま受け取ります。
-- `name` がないとき、同じ `name` が2つあるとき、`type` が表にないときは、ログに残します。
+- 配列の中のほかで `name` がないとき、同じ `name` が2つあるとき、`type` が表にないときは、ログに残します。
 
 | ログ | 原因 |
 |---|---|
 | `「name1」がYAMLにありません。` | YAML に書いていない |
 | `<list-sheet>の「title」が渡されていません。` | 使う側のタグに、属性を書いていない |
 | `「date1」は日付で書いてください: abc` | `type` と合わない |
+| `「values」の2番目は数値で書いてください: abc` | 配列の2つ目の値が、`type` と合わない |
 | `「name2」は、テンプレートの<param>にありません。` | キーの書き間違いか、`<param>` の書き忘れ |
 
 ## 例

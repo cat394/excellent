@@ -163,6 +163,7 @@ End Function
 '   <param name="名前" type="string|number|date|boolean|array|object|path" value="省略したときの値"/>
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
 '   配列の項目のキーは、<param type="array">の中に<param>で書く
+'   値だけの配列は、中に name のない<param>を1つ書き、その type で値の種類を決める
 '   array の value は ['文字', 10] の形で書く。value="" は空の配列
 '   object の value は "" だけ使える。省略すると空になる（{{#if}}で「ない」とみなす）
 '   value="" がなく、中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
@@ -191,15 +192,11 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Common.LogProblem "<param>にはnameを書いてください。", paramNode.xml
         ElseIf names.Exists(paramName) Then
             Common.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
-        ElseIf InStr(" string number date boolean array object path ", " " & paramType & " ") = 0 Then
+        ElseIf Not IsParamType(paramNode, paramType) Then
             names.Add paramName, True
-            Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
-            ' 省略した値を足したり、パスを直したりしても、渡した元の配列やまとまりが変わらないように、写しを使う
-            If IsObject(values(paramName)) And paramNode.selectNodes("param").Length > 0 Then Set values(paramName) = CopyValue(values(paramName))
-            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
-            If paramType = "path" And Not IsObject(values(paramName)) Then values(paramName) = ResolvePathValue(valuesFolder, CStr(values(paramName)))
+            StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, valuesFolder, paramFolder)
         ElseIf paramType = "object" And HasEmptyValue(paramNode) Then
             names.Add paramName, True
             values.Add paramName, ""
@@ -219,7 +216,8 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Else
                 values.Add paramName, CStr(paramNode.getAttribute("value"))
             End If
-            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
+            ' value に書いたパスは、<param>を書いたファイルが基準
+            StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, paramFolder, paramFolder)
         ElseIf paramType <> "object" And Not IsNull(paramNode.getAttribute("value")) Then
             names.Add paramName, True
             values.Add paramName, CStr(paramNode.getAttribute("value"))
@@ -238,8 +236,20 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
     Next
 End Sub
 
+' まとまりのキーの値を、入れ直す
+Private Sub StoreValue(values As Object, key As String, value As Variant)
+    If values.Exists(key) Then values.Remove key
+    values.Add key, value
+End Sub
+
+' <param>の type が対応しているか。対応していなければ、ログに残す
+Private Function IsParamType(paramNode As Object, paramType As String) As Boolean
+    IsParamType = InStr(" string number date boolean array object path ", " " & paramType & " ") > 0
+    If Not IsParamType Then Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
+End Function
+
 ' まとまりの写し、または配列と、その項目の写しを作る
-' もっと中の配列やまとまりは、CheckValuesが中の<param>を調べるときに写しを作る
+' もっと中の配列やまとまりは、CheckValueが中の<param>を調べるときに写しを作る
 Private Function CopyValue(source As Variant) As Object
     Dim result As Object
     Dim item As Variant
@@ -263,8 +273,21 @@ Private Function HasEmptyValue(paramNode As Object) As Boolean
     If Not IsNull(paramNode.getAttribute("value")) Then HasEmptyValue = (paramNode.getAttribute("value") = "")
 End Function
 
+' source を<param>と照らし合わせ、直した値を返す（source は変えない）
+Private Function CheckedValue(paramNode As Object, paramType As String, source As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String) As Variant
+    Dim value As Variant
+
+    AssignValue value, source
+    CheckValue paramNode, paramType, value, label, missingMessage, valuesFolder, paramFolder
+    If IsObject(value) Then Set CheckedValue = value Else CheckedValue = value
+End Function
+
 ' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
-Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+' path の値は場所を決め、中に<param>がある配列とまとまりは写しにして、value に入れ直す（渡した元の値は変えない）
+' label は、ログで値を示す文字（例: 「items」の1番目の「price」）
+Private Sub CheckValue(paramNode As Object, paramType As String, value As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+    Dim keyNodes As Object
+    Dim itemNode As Object
     Dim item As Variant
     Dim itemNumber As Long
     Dim map As Object
@@ -274,46 +297,80 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
     ' 省略したまとまりは、空の文字のままコンポーネントに渡せるようにする
     If paramType = "object" And isEmptyText And HasEmptyValue(paramNode) Then Exit Sub
 
+    Set keyNodes = paramNode.selectNodes("param")
+    If IsObject(value) And keyNodes.Length > 0 Then Set value = CopyValue(value)
+
     If paramType = "array" Then
-        If TypeName(value) <> "Collection" Then
-            Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」の配列で書いてください。", ""
-        ElseIf paramNode.selectNodes("param").Length > 0 Then
+        Set itemNode = paramNode.selectSingleNode("param[not(@name)]")
+        If Not itemNode Is Nothing Then
+            If keyNodes.Length > 1 Then
+                Common.LogProblem "nameのない<param>は、<param type=""array"">の中に1つだけ書いてください。", paramNode.xml
+            ElseIf TypeName(value) <> "Collection" Then
+                Common.LogProblem label & "は、「- 値」の配列で書いてください。", ""
+            Else
+                Set value = CheckItems(itemNode, value, label, missingMessage, valuesFolder, paramFolder)
+            End If
+        ElseIf TypeName(value) <> "Collection" Then
+            Common.LogProblem label & "は、「- キー: 値」の配列で書いてください。", ""
+        ElseIf keyNodes.Length > 0 Then
             ' 中に<param>がない配列は、項目のキーを照らし合わせない
             ' キーのない項目（- 値）があれば、配列の書き方の誤りとしてログに残し、項目は照らし合わせない
             For Each item In value
                 itemNumber = itemNumber + 1
                 If TypeName(item) <> "Dictionary" Then
-                    Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」の配列で書いてください。", ""
+                    Common.LogProblem label & "は、「- キー: 値」の配列で書いてください。", ""
                     Exit For
                 End If
                 Set map = item
-                CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
+                CheckValues keyNodes, map, label & "の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
             Next
         End If
     ElseIf paramType = "object" Then
         ' 中に<param>がないまとまりは、キーを照らし合わせない
         If TypeName(value) <> "Dictionary" Then
-            Common.LogProblem where & "「" & paramName & "」は、下の行に字下げして「キー: 値」で書いてください。", ""
-        ElseIf paramNode.selectNodes("param").Length > 0 Then
+            Common.LogProblem label & "は、下の行に字下げして「キー: 値」で書いてください。", ""
+        ElseIf keyNodes.Length > 0 Then
             ' CheckValues は Object で受け取るので、Object の変数に入れて渡す
             Set map = value
-            CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
+            CheckValues keyNodes, map, label & "の", missingMessage, valuesFolder, paramFolder
         End If
     ElseIf IsObject(value) Then
-        Common.LogProblem where & "「" & paramName & "」は配列ではなく、「" & paramName & ": 値」と書いてください。", ""
+        Common.LogProblem label & "には、配列やオブジェクトではなく、値を1つ書いてください。", ""
     ElseIf value <> "" Then
         Select Case paramType
             Case "number"
-                If Not IsNumeric(value) Then Common.LogProblem where & "「" & paramName & "」は数値で書いてください: " & value, ""
+                If Not IsNumeric(value) Then Common.LogProblem label & "は数値で書いてください: " & value, ""
             Case "date"
-                If Not IsDate(value) Then Common.LogProblem where & "「" & paramName & "」は日付で書いてください: " & value, ""
+                If Not IsDate(value) Then Common.LogProblem label & "は日付で書いてください: " & value, ""
             Case "boolean"
                 If InStr(" true false ", " " & LCase(value) & " ") = 0 Then
-                    Common.LogProblem where & "「" & paramName & "」は true か false で書いてください: " & value, ""
+                    Common.LogProblem label & "は true か false で書いてください: " & value, ""
                 End If
+            Case "path"
+                value = ResolvePathValue(valuesFolder, CStr(value))
         End Select
     End If
 End Sub
+
+' 値だけの配列の項目を、name のない<param>と照らし合わせ、直した値を並べた配列を返す
+Private Function CheckItems(itemNode As Object, items As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String) As Collection
+    Dim itemType As String
+    Dim item As Variant
+    Dim itemNumber As Long
+
+    Set CheckItems = New Collection
+    itemType = itemNode.getAttribute("type") & ""
+    If itemType = "" Then itemType = "string"
+    If Not IsParamType(itemNode, itemType) Then
+        Set CheckItems = items
+        Exit Function
+    End If
+
+    For Each item In items
+        itemNumber = itemNumber + 1
+        CheckItems.Add CheckedValue(itemNode, itemType, item, label & "の" & itemNumber & "番目", missingMessage, valuesFolder, paramFolder)
+    Next
+End Function
 
 ' <param type="path">の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
 ' すでに場所が決まっている値（C:\… などの絶対パス）は、そのまま使う

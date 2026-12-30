@@ -26,6 +26,9 @@
       <row address="11" height="18"/>
       <row address="12" height="45"/>
       <row address="13" height="45"/>
+      <row address="14" height="18"/>
+      <row address="15" height="74"/>
+      <row address="16" height="47"/>
     </head>
     <cell address="A1" colspan="4" class="font-bold text-12">パス</cell>
     <cell address="A2" colspan="4" class="wrap">&lt;img src&gt; と &lt;param type="path"&gt; のパスが、それを書いたファイルを基準に読まれるかを確かめる。ファイルの置き場所は次のとおり</cell>
@@ -55,8 +58,13 @@
     <cell address="A13" type="text" class="code">path-badge.xml:<br/>  &lt;img src="mark.png" /&gt;</cell>
     <cell address="B13" type="text" class="cell">1-6　中のコンポーネントに書いたパスも、そのファイル（path-badge.xml）が基準</cell>
     <cell address="D13" type="text" class="cell">C13にオレンジの丸が表示される</cell>
+    <cell address="A14" colspan="4" class="section">配列で渡したパス</cell>
+    <cell address="A15" rowspan="2" type="text" class="code">path.xml:<br/>  &lt;path-block logos="&#123;&#123; ['images/logo.png', 'components/parts/mark.png'] &#125;&#125;" /&gt;<br/>path-block.xml:<br/>  &lt;param name="logos" type="array"&gt;<br/>    &lt;param type="path" /&gt;<br/>  &lt;/param&gt;</cell>
+    <cell address="B15" rowspan="2" type="text" class="cell">1-7　配列の項目のパスも、渡した側（path.xml）が基準</cell>
+    <cell address="D15" type="text" class="cell">C15に青い長方形が表示される</cell>
+    <cell address="D16" type="text" class="cell">C16にオレンジの丸が表示される</cell>
 
     <!-- 結果の列の画像は、ここから下のコンポーネントが置く -->
-    <path-block logo="images/logo.png" />
+    <path-block logo="images/logo.png" logos="{{ ['images/logo.png', 'components/parts/mark.png'] }}" />
   </sheet>
 </book>
