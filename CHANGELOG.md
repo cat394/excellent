@@ -25,6 +25,10 @@
   <import name="other-note-box" src="other/note-box.xml" />
   ```
 
+### 変更
+
+- 同じ名前の `<class>`、`<var>`、`<rule>`、`<condition>` を2回書いたときは、後に書いたほうを使うようにしました。今までは、先に書いたほうを使っていました。ログには、今までどおり残します。
+
 ### 修正
 
 - `examples/advanced` とチュートリアル上級編のコンポーネントの名前に `-` がなく、ブックを作れなかったのを直しました（`page` → `page-sheet`、`recipe` → `recipe-sheet`）。

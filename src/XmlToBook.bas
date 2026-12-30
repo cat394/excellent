@@ -1733,6 +1733,7 @@ Private Function HasBorderSide(block As Variant, side As Variant) As Boolean
 End Function
 
 ' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>と<rule name="名前" …>と<condition name="名前">を読む
+' 同じ名前が2つあるときは、後に書いたほうを使う
 ' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
 Private Sub LoadHeadDefinitions(rootNode As Object)
     Dim node As Object
@@ -1754,15 +1755,16 @@ End Sub
 ' <rule>を1つ読んで、m_rulesに入れる。書き方の誤りはログに残し、その<rule>は使わない
 Private Sub LoadRule(node As Object)
     Dim ruleName As String
+    Dim settings As Variant
 
     On Error GoTo Failed
     ruleName = node.getAttribute("name") & ""
     If ruleName = "" Then
         Common.LogProblem "<rule>にはnameを書いてください。", node.xml
-    ElseIf m_rules.Exists(ruleName) Then
-        Common.LogProblem "<rule>の「" & ruleName & "」が2回定義されています。後の定義は使いません。", node.xml
     Else
-        m_rules.Add ruleName, ReadRule(node)
+        settings = ReadRule(node)
+        If m_rules.Exists(ruleName) Then Common.LogProblem "<rule>の「" & ruleName & "」が2回定義されています。後の定義を使います。", node.xml
+        m_rules(ruleName) = settings
     End If
     Exit Sub
 
@@ -1888,16 +1890,14 @@ Private Sub LoadCondition(node As Object)
     If conditionName = "" Then
         Common.LogProblem "<condition>にはnameを書いてください。", node.xml
         Exit Sub
-    ElseIf m_conditions.Exists(conditionName) Then
-        Common.LogProblem "<condition>の「" & conditionName & "」が2回定義されています。後の定義は使いません。", node.xml
-        Exit Sub
     End If
+    If m_conditions.Exists(conditionName) Then Common.LogProblem "<condition>の「" & conditionName & "」が2回定義されています。後の定義を使います。", node.xml
 
     Set highlights = New Collection
     For Each childNode In node.selectNodes("highlight")
         AddHighlight highlights, childNode
     Next
-    m_conditions.Add conditionName, highlights
+    Set m_conditions(conditionName) = highlights
 End Sub
 
 ' <highlight>を1つ読んで、highlightsに足す。書き方に誤りがあればログに残し、足さない

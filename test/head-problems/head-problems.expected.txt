@@ -1,11 +1,11 @@
 <class>にはnameとvalueを書いてください。
-<class>の「twice」が2回定義されています。後の定義は使いません。
+<class>の「twice」が2回定義されています。後の定義を使います。
 <var>にはnameとvalueを書いてください。
 <var>のnameは、--brand のように -- で始め、スペースを入れずに書いてください: brand
-<var>の「--twice」が2回定義されています。後の定義は使いません。
+<var>の「--twice」が2回定義されています。後の定義を使います。
 <book>の<head>には書けないタグです。
 <rule>にはnameを書いてください。
-<rule>の「twice」が2回定義されています。後の定義は使いません。
+<rule>の「twice」が2回定義されています。後の定義を使います。
 <rule>の対応していないtypeです: text
 addressがありません。
 widthがありません。
