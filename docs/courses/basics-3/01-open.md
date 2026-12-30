@@ -52,7 +52,7 @@ outline: 2
 | [4. 買う物を並べる](/courses/basics-3/04-items) | （配列とくり返しの復習） |
 | [5. 1行ずつ金額を計算する](/courses/basics-3/05-formula) | どの行でも同じ式 |
 | [6. 合計を出す](/courses/basics-3/06-total) | （合計の復習） |
-| [7. 旬の物に印を付ける](/courses/basics-3/07-if) | 条件 |
+| [7. 旬の物に印を付ける](/courses/basics-3/07-if) | 真偽値と、条件 |
 | [8. 「済」を選べるようにする](/courses/basics-3/08-rule) | ▼ から選べるセル |
 | [9. 買った物に線を引く](/courses/basics-3/09-done) | 値によって変わる見た目 |
 | [10. 自分の買う物に変える](/courses/basics-3/10-yours) | （まとめ） |

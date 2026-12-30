@@ -67,7 +67,7 @@ outline: 2
 |---|---|---|
 | 2枚目のシート | `<sheet>` をもう1つ書く | [3章](/courses/basics-3/03-sheet) |
 | どの行でも同じ式 | `=RC[-2]*RC[-1]` | [5章](/courses/basics-3/05-formula) |
-| 条件 | `{{#if item.season}}` … `{{/if}}` | [7章](/courses/basics-3/07-if) |
+| 真偽値と条件 | `season: true` と、`{{#if item.season}}` … `{{/if}}` | [7章](/courses/basics-3/07-if) |
 | 選べるセル | `<rule>` と、セルの `rule` | [8章](/courses/basics-3/08-rule) |
 | 変わる見た目 | `<condition>` と、セルの `condition` | [9章](/courses/basics-3/09-done) |
 
