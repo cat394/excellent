@@ -13,17 +13,20 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| [`class`](/attributes/class) | [クラス](/attributes/class) | `font-bold` | | 行の全部のセルの見た目 |
-| [`filter`](#filter) | `true` | | | この行に ▼ を付け、下の行を絞り込めるようにする（Excel の「フィルター」） |
+どれも省略できます。
+
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| [`class`](/attributes/class) | [クラス](/attributes/class) | `font-bold` | 行の全部のセルの見た目 |
+| [`filter`](#filter) | `true` | | この行に ▼ を付け、下の行を絞り込めるようにする（Excel の「フィルター」） |
 
 ## 許可する内容
 
-- 1つ以上の [`<th>`](/tags/th)、[`<td>`](/tags/td)
+- 0個以上の [`<th>`](/tags/th)、[`<td>`](/tags/td)
 
 ## メモ
 
+- `<th>` と `<td>` が1つもないと、空の行になります。
 - `<th>` と `<td>` のほかは、ログに残さずに読み飛ばします。
 - 行の高さは、`class="h-24"` で決めます。書かなければ、Excel が文字に合わせます。
 
@@ -37,16 +40,16 @@
 
 ## 例
 
-絞り込める表と、見えている行だけの合計です。
-
 ```xml
 <sheet name="sheet1">
-  <cell address="B1" type="formula">=SUBTOTAL(109,B4:B6)</cell>
-  <table address="A3">
-    <tr filter="true"><th>header1</th><th>header2</th></tr>
-    <tr><td>cell1</td><td type="number">10</td></tr>
-    <tr><td>cell2</td><td type="number">20</td></tr>
-    <tr><td>cell1</td><td type="number">30</td></tr>
+  <table address="A1">
+    <!-- header1 と header2 に ▼ を付ける -->
+    <tr class="font-bold" filter="true">
+      <th>header1</th>
+      <th>header2</th>
+    </tr>
+    <tr><td>cell1</td><td>cell2</td></tr>
+    <tr><td>cell3</td><td>cell4</td></tr>
   </table>
 </sheet>
 ```
