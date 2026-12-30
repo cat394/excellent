@@ -1,10 +1,10 @@
 # \<br>
 
-セルの中で改行します。`<cell>`、`<th>`、`<td>` の中に書きます。
+セルの中で改行します。`<cell>`、`<th>`、`<td>` と、その中の `<span>` に書きます。
 
 ```xml
 <sheet name="sheet1">
-  <cell address="A1">cell1<br/>cell1</cell>
+  <cell address="A1">line1<br/>line2</cell>
 </sheet>
 ```
 

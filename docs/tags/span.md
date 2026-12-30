@@ -4,7 +4,9 @@
 
 ```xml
 <sheet name="sheet1">
-  <cell address="A1">cell1 <span class="text-[#C00000]">red</span></cell>
+  <cell address="A1">
+    cell1 <span class="font-bold">bold</span>
+  </cell>
 </sheet>
 ```
 
@@ -33,9 +35,13 @@
   <table address="A1">
     <tr>
       <!-- 太字の中の red だけ、赤くする -->
-      <td><span class="font-bold">bold <span class="text-[#C00000]">red</span></span> cell1</td>
+      <td>
+        <span class="font-bold">
+          bold <span class="text-[#C00000]">red</span>
+        </span>
+      </td>
       <!-- 数字だけの文字 -->
-      <td type="text">10<span class="text-[#C00000]">20</span></td>
+      <td type="text">10<span class="font-bold">20</span></td>
     </tr>
   </table>
 </sheet>
