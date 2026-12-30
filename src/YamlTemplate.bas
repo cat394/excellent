@@ -1673,7 +1673,7 @@ Private Sub RaiseLiteralError(message As String)
 
     near = Mid(m_expression, m_position, 20)
     If near = "" Then near = Right(m_expression, 20)
-    Err.Raise ERROR_TEMPLATE, , "リストかまとまりの「" & near & "」の所: " & message
+    Err.Raise ERROR_TEMPLATE, , "リストかオブジェクトの「" & near & "」の所: " & message
 End Sub
 
 ' {{#if}} から {{/if}} までのうち、条件が最初に合ったところだけを出す
@@ -1852,7 +1852,7 @@ Private Function LookupText(path As String, data As Object, scope As Object) As 
     If Not EvaluateExpression(path, data, scope, value) Then
         Common.LogProblem "「" & path & "」の値がないため、空にしました。", ""
     ElseIf IsObject(value) Then
-        Common.LogProblem "「" & path & "」はリストか項目なので、そのままは書けません。", ""
+        Common.LogProblem "「" & path & "」はリストかオブジェクトなので、そのままは書けません。", ""
     Else
         LookupText = ToText(value)
     End If
@@ -2273,7 +2273,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         ' 値がない名前は空として扱う
         If ResolveValue(path, data, scope, value) Then
             If IsObject(value) Then
-                If m_skipDepth = 0 Then Common.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストか項目なので、空として扱いました。", ""
+                If m_skipDepth = 0 Then Common.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストかオブジェクトなので、空として扱いました。", ""
             Else
                 ParseTerm = value
             End If
