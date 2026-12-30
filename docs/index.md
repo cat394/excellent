@@ -8,10 +8,13 @@ hero:
   actions:
     - theme: brand
       text: 使い方
-      link: /guide/getting-started
+      link: /usage
     - theme: alt
-      text: チュートリアル
-      link: /guide/tutorial
+      text: 学習コース
+      link: /courses/
+    - theme: alt
+      text: リファレンス
+      link: /reference
     - theme: alt
       text: ダウンロード
       link: https://github.com/cat394/excellent/releases/latest

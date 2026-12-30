@@ -6,8 +6,8 @@ XML から、Excel のブックを作る VBA マクロです。
 
 [ドキュメントのサイト](https://cat394.github.io/excellent/)
 
-- [使い方](https://cat394.github.io/excellent/guide/getting-started)：ダウンロードと準備
-- [チュートリアル](https://cat394.github.io/excellent/guide/tutorial)：作りながら覚える
+- [使い方](https://cat394.github.io/excellent/usage)：ダウンロードと準備
+- [学習コース](https://cat394.github.io/excellent/courses/)：作りながら覚える
 - [変更履歴](CHANGELOG.md)
 
 ## 動作環境
@@ -27,7 +27,7 @@ Windows の Excel で動きます。Mac の Excel と、ブラウザーの Excel
 3. 下の「概要」にあるような XML ファイルを作成し、UTF-8 で保存します。
 4. `excellent.xlsm` の「ブックを作る」を押して、保存したファイルを選びます。同じフォルダーに `.xlsx` ができます。
 
-マクロが止められたときなど、詳しくは[使い方](https://cat394.github.io/excellent/guide/getting-started)を見てください。
+マクロが止められたときなど、詳しくは[使い方](https://cat394.github.io/excellent/usage)を見てください。
 
 > [!WARNING]
 > 「Source code」や、緑の「Code」ボタンの「Download ZIP」は使わないでください。マクロが文字化けします。

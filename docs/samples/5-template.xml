@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。5-template.yaml のほうを選んで作る -->
+<book>
+  <head>
+    <import name="list-sheet" src="components/list-sheet.xml" />
+    <import name="slot-sheet" src="components/slot-sheet.xml" />
+  </head>
+
+  <sheet name="each">
+    <table address="A1" class="border">
+      {{#each list1 as item}}
+      <tr><td>{{ item.name }}</td><td>{{ item.value }}</td></tr>
+      {{/each}}
+    </table>
+  </sheet>
+
+  <sheet name="if">
+    <table address="A1" class="border">
+      {{#each list1 as item}}
+      <tr>
+        <td>{{ item.value }}</td>
+        {{#if item.value >= 100}}<td>if</td>
+        {{:else if item.value >= 50}}<td>else if</td>
+        {{:else}}<td>else</td>
+        {{/if}}
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+
+  <list-sheet title="sheet1" items="{{ list1 }}" />
+  <list-sheet title="sheet2" items="{{ list2 }}" />
+
+  <slot-sheet title="slot">
+    <cell address="A2" class="bg-[#E2EEDA]">cell2</cell>
+  </slot-sheet>
+</book>

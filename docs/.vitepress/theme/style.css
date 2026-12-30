@@ -95,6 +95,12 @@ body {
   border: 0 !important;
 }
 
+.VPSidebarItem .link:hover .text {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
 .VPNavBarSearch .DocSearch-Button {
   background: none;
 }
@@ -172,7 +178,7 @@ body {
   opacity: 1;
 }
 
-/* チュートリアルのコース一覧。枠のどこを押しても開く */
+/* 学習コースの一覧。枠のどこを押しても開く */
 .vp-doc .course {
   display: block;
   margin: 16px 0;
@@ -215,4 +221,36 @@ body {
 
 .vp-doc .custom-block-title {
   font-weight: 500;
+}
+
+/* グラフのページの最初に置く、コードとできる図。幅があれば左右に並べる */
+.vp-doc .sample {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 24px;
+  align-items: start;
+}
+
+.vp-doc .sample > * {
+  min-width: 0;
+  margin: 16px 0;
+}
+
+/* 「必須」のような短い見出しを、途中で折り返さない */
+.vp-doc th {
+  word-break: keep-all;
+}
+
+/* 「属性」の表の、「必須」の列は折り返さない */
+.vp-doc [id='属性'] ~ table tr > :nth-child(4):last-child {
+  white-space: nowrap;
+}
+
+/* 表の中の、コードとリンクは、言葉の途中で改行しない。狭い画面では、表が横に長くなるので改行する */
+@media (min-width: 960px) {
+  /* wrap-code は、ログの文のような長いコードがあるページに付ける */
+  .Layout:not(.wrap-code) .vp-doc td code,
+  .Layout:not(.wrap-code) .vp-doc td a {
+    white-space: nowrap;
+  }
 }

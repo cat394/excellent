@@ -1,0 +1,38 @@
+# \<cell>
+
+1つのセルを表します。表にしない題名や日付などに使います。`<sheet>` の中に書きます。
+
+```xml
+<sheet name="sheet1">
+  <cell address="A1" class="font-bold">cell1</cell>
+</sheet>
+```
+
+## 属性
+
+| 属性 | 内容 | 値 | 必須 |
+|---|---|---|---|
+| [`address`](/attributes/address) | 値を入れるセル | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | はい |
+<!--@include: ../parts/cell-attributes.md-->
+
+## 許可する内容
+
+<!--@include: ../parts/cell-children.md-->
+
+## メモ
+
+- `address` に範囲（`A1:B2`）は書けません。結合するときは、`colspan` と `rowspan` を使います。
+<!--@include: ../parts/cell-memo.md-->
+
+## 例
+
+```xml
+<sheet name="sheet1">
+  <!-- A1:C1 を結合する -->
+  <cell address="A1" colspan="3" class="text-center">cell1</cell>
+  <!-- 1月31日 と表示する -->
+  <cell address="A2" type="date" format="m月d日">2027-01-31</cell>
+  <!-- cell1 と 2027-01-31 の下に、1行空けて置く -->
+  <cell address="A+2">cell2</cell>
+</sheet>
+```

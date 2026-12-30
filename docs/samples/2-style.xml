@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。シートの名前が、画像の名前 -->
+<book>
+  <head>
+    <var name="--color" value="#E2EEDA" />
+    <var name="--size" value="18" />
+    <class name="class1" value="font-bold text-center border bg-[--color]" />
+
+    <rule name="rule1" type="list">
+      <option>option1</option>
+      <option>option2</option>
+    </rule>
+    <rule name="rule-stop" type="number" min="0" max="100" />
+    <rule name="rule-warn" type="number" min="0" max="100" alert="warn" />
+    <rule name="rule-info" type="number" min="0" max="100" alert="info" />
+
+    <condition name="condition1">
+      <highlight match="OK" class="bg-[#C6EFCE]" />
+      <highlight match="NG*" class="bg-[#FFC7CE] font-bold" />
+    </condition>
+    <condition name="condition2">
+      <highlight formula-r1c1="=RC2>100" class="bg-[#FFC7CE]" />
+    </condition>
+  </head>
+
+  <sheet name="class-text">
+    <head><column address="A" width="22"/></head>
+    <cell address="A1" class="font-bold">font-bold</cell>
+    <cell address="A2" class="italic">italic</cell>
+    <cell address="A3" class="underline">underline</cell>
+    <cell address="A4" class="line-through">line-through</cell>
+    <cell address="A5" class="text-18">text-18</cell>
+    <cell address="A6" class="text-[#C00000]">text-[#C00000]</cell>
+    <cell address="A7" class="font-[HG丸ｺﾞｼｯｸM-PRO]">font-[HG丸ｺﾞｼｯｸM-PRO]</cell>
+  </sheet>
+
+  <sheet name="class-align">
+    <head><column address="A:C" width="18"/></head>
+    <table address="A1" class="border">
+      <tr class="h-40"><td class="text-left">text-left</td><td class="text-center">text-center</td><td class="text-right">text-right</td></tr>
+      <tr class="h-40"><td class="align-top">align-top</td><td class="align-middle">align-middle</td><td class="align-bottom">align-bottom</td></tr>
+      <tr class="h-40"><td class="wrap">wrap wrap wrap wrap wrap wrap</td><td class="shrink">shrink shrink shrink shrink shrink</td><td class="bg-[#E2EEDA]">bg-[#E2EEDA]</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="class-border">
+    <head>
+      <column address="A" width="2"/><column address="B:C" width="10"/><column address="D" width="3"/><column address="E:F" width="10"/><column address="G" width="3"/><column address="H:I" width="10"/>
+    </head>
+    <cell address="B1">border</cell>
+    <table address="B2" class="border"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="E1">border-outer</cell>
+    <table address="E2" class="border-outer"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="H1">border-b</cell>
+    <table address="H2" class="border-b"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+
+    <cell address="B5">border border-medium</cell>
+    <table address="B6" class="border border-medium"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="E5">border border-thick</cell>
+    <table address="E6" class="border border-thick"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="H5">border border-[#C00000]</cell>
+    <table address="H6" class="border border-[#C00000]"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+
+    <cell address="B9">border border-dashed</cell>
+    <table address="B10" class="border border-dashed"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="E9">border border-dotted</cell>
+    <table address="E10" class="border border-dotted"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+    <cell address="H9">border border-double</cell>
+    <table address="H10" class="border border-double"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+
+    <cell address="B13">border border-outer border-medium</cell>
+    <table address="B14" class="border border-outer border-medium"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>
+  </sheet>
+
+  <sheet name="var">
+    <table address="A1">
+      <tr><td class="class1">class1</td><td class="class1">class1</td></tr>
+      <tr><td>cell1</td><td>cell2</td></tr>
+    </table>
+    <cell address="A4" class="bg-[--color] text-[--size]">cell3</cell>
+  </sheet>
+
+  <sheet name="rule">
+    <head><column address="A:B" width="14"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>header1</th><th>header2</th></tr>
+      <tr><td>cell1</td><td rule="rule1">option1</td></tr>
+      <tr><td>cell2</td><td rule="rule1">option2</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="rule-alert">
+    <head><column address="A:B" width="14"/></head>
+    <table address="A1" class="border">
+      <tr class="font-bold"><th>alert</th><th>0 ～ 100</th></tr>
+      <tr><td>stop</td><td rule="rule-stop">50</td></tr>
+      <tr><td>warn</td><td rule="rule-warn">50</td></tr>
+      <tr><td>info</td><td rule="rule-info">50</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="condition">
+    <table address="A1" class="border">
+      <tr><td condition="condition1">OK</td></tr>
+      <tr><td condition="condition1">NG</td></tr>
+      <tr><td condition="condition1">NG1</td></tr>
+      <tr><td condition="condition1">cell1</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="highlight">
+    <table address="A1" class="border">
+      <tr><td condition="condition2">cell1</td><td condition="condition2" type="number">50</td></tr>
+      <tr><td condition="condition2">cell2</td><td condition="condition2" type="number">150</td></tr>
+      <tr><td condition="condition2">cell3</td><td condition="condition2" type="number">200</td></tr>
+    </table>
+  </sheet>
+</book>

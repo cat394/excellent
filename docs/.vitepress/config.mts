@@ -7,12 +7,26 @@ function tokenize(text: string): string[] {
   return [...segmenter.segment(text)].filter((s) => s.isWordLike).map((s) => s.segment)
 }
 
+// 「はじめに」の目次。使い方、学習コースの一覧、困ったときの3つのページに出す
+const start = [
+  {
+    text: 'はじめに',
+    items: [
+      { text: '使い方', link: '/usage' },
+      { text: '学習コース', link: '/courses/' },
+      { text: '困ったとき', link: '/troubleshooting' }
+    ]
+  }
+]
+
 export default defineConfig({
   lang: 'ja',
   title: 'excellent',
   description: 'HTMLに似たXMLから、Excelのブックを作るVBA',
   base: '/excellent/',
   cleanUrls: true,
+  // ほかのページに取り込む部分
+  srcExclude: ['parts/**'],
   markdown: {
     // コードに色を付けない
     theme: 'none',
@@ -40,146 +54,191 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [
-      { text: '使い方', link: '/guide/getting-started' },
-      { text: 'チュートリアル', link: '/guide/tutorial' },
+      { text: '使い方', link: '/usage' },
+      { text: '学習コース', link: '/courses/' },
+      { text: 'リファレンス', link: '/reference' },
       { text: '変更履歴', link: 'https://github.com/cat394/excellent/blob/main/CHANGELOG.md' },
       { text: 'ダウンロード', link: 'https://github.com/cat394/excellent/releases/latest' }
     ],
     // 初級・中級・上級のページでは、そのコースの章だけを出す
     sidebar: {
-      '/guide/beginner/': [
+      '/courses/beginner/': [
         {
           text: '初級：料理の表',
           items: [
-            { text: '1. できあがりを見る', link: '/guide/beginner/01-open' },
-            { text: '2. 題名を書く', link: '/guide/beginner/02-title' },
-            { text: '3. 表を作る', link: '/guide/beginner/03-table' },
-            { text: '4. 列の幅を決める', link: '/guide/beginner/04-width' },
-            { text: '5. 絵を入れる', link: '/guide/beginner/05-picture' },
-            { text: '6. 合計の時間を計算する', link: '/guide/beginner/06-total' },
-            { text: '7. 題名と見出しに色を付ける', link: '/guide/beginner/07-color' },
-            { text: '8. 線を引いて整える', link: '/guide/beginner/08-line' },
-            { text: '9. 印刷する', link: '/guide/beginner/09-print' }
+            { text: '1. できあがりを見る', link: '/courses/beginner/01-open' },
+            { text: '2. 題名を書く', link: '/courses/beginner/02-title' },
+            { text: '3. 表を作る', link: '/courses/beginner/03-table' },
+            { text: '4. 列の幅を決める', link: '/courses/beginner/04-width' },
+            { text: '5. 絵を入れる', link: '/courses/beginner/05-picture' },
+            { text: '6. 合計の時間を計算する', link: '/courses/beginner/06-total' },
+            { text: '7. 題名と見出しに色を付ける', link: '/courses/beginner/07-color' },
+            { text: '8. 線を引いて整える', link: '/courses/beginner/08-line' },
+            { text: '9. 印刷する', link: '/courses/beginner/09-print' }
           ]
         }
       ],
-      '/guide/intermediate/': [
+      '/courses/intermediate/': [
         {
           text: '中級：買い物帖',
           items: [
-            { text: '1. できあがりを見る', link: '/guide/intermediate/01-open' },
-            { text: '2. もとになる表を用意する', link: '/guide/intermediate/02-base' },
-            { text: '3. 値を YAML に分ける', link: '/guide/intermediate/03-yaml' },
-            { text: '4. 買う物をくり返す', link: '/guide/intermediate/04-each' },
-            { text: '5. 1行ずつ金額を計算する', link: '/guide/intermediate/05-formula' },
-            { text: '6. 合計を出す', link: '/guide/intermediate/06-total' },
-            { text: '7. 旬の物だけに印を付ける', link: '/guide/intermediate/07-if' },
-            { text: '8. 買った物に線を引く', link: '/guide/intermediate/08-done' },
-            { text: '9. 来週の買い物帖を作る', link: '/guide/intermediate/09-next' }
+            { text: '1. できあがりを見る', link: '/courses/intermediate/01-open' },
+            { text: '2. もとになる表を用意する', link: '/courses/intermediate/02-base' },
+            { text: '3. 値を YAML に分ける', link: '/courses/intermediate/03-yaml' },
+            { text: '4. 買う物をくり返す', link: '/courses/intermediate/04-each' },
+            { text: '5. 1行ずつ金額を計算する', link: '/courses/intermediate/05-formula' },
+            { text: '6. 合計を出す', link: '/courses/intermediate/06-total' },
+            { text: '7. 旬の物だけに印を付ける', link: '/courses/intermediate/07-if' },
+            { text: '8. 買った物に線を引く', link: '/courses/intermediate/08-done' },
+            { text: '9. 来週の買い物帖を作る', link: '/courses/intermediate/09-next' }
           ]
         }
       ],
-      '/guide/advanced/': [
+      '/courses/advanced/': [
         {
           text: '上級：一週間の献立帖',
           items: [
-            { text: '1. できあがりを見る', link: '/guide/advanced/01-open' },
-            { text: '2. もとになるブックを用意する', link: '/guide/advanced/02-base' },
-            { text: '3. 色と見た目に名前を付ける', link: '/guide/advanced/03-style' },
-            { text: '4. 一週間の日付を並べる', link: '/guide/advanced/04-dates' },
-            { text: '5. 日ごとのおかずを入れる', link: '/guide/advanced/05-plan' },
-            { text: '6. 題名を部品にする', link: '/guide/advanced/06-title' },
-            { text: '7. シートの形を部品にする', link: '/guide/advanced/07-page' },
-            { text: '8. 1品ずつの作り方を作る', link: '/guide/advanced/08-recipe' },
-            { text: '9. 渡す値を決めておく', link: '/guide/advanced/09-param' }
+            { text: '1. できあがりを見る', link: '/courses/advanced/01-open' },
+            { text: '2. もとになるブックを用意する', link: '/courses/advanced/02-base' },
+            { text: '3. 色と見た目に名前を付ける', link: '/courses/advanced/03-style' },
+            { text: '4. 一週間の日付を並べる', link: '/courses/advanced/04-dates' },
+            { text: '5. 日ごとのおかずを入れる', link: '/courses/advanced/05-plan' },
+            { text: '6. 題名を部品にする', link: '/courses/advanced/06-title' },
+            { text: '7. シートの形を部品にする', link: '/courses/advanced/07-sheet' },
+            { text: '8. 1品ずつの作り方を作る', link: '/courses/advanced/08-recipe' },
+            { text: '9. 渡す値を決めておく', link: '/courses/advanced/09-param' }
           ]
         }
       ],
+      '/usage': start,
+      '/troubleshooting': start,
+      '/courses/': start,
+      // ほかは、リファレンス。/reference の一覧と、同じ並びにする
+      // collapsed: true の見出しは、初めは閉じておく。見ているページの見出しは、自動で開く
       '/': [
+        // タグは、名前だけを並べる（text は HTML として読まれるので、< は &lt; と書く）
         {
-          text: 'はじめに',
+          text: 'ブックとシート',
+          collapsed: true,
           items: [
-            { text: '使い方', link: '/guide/getting-started' },
-            { text: 'チュートリアル', link: '/guide/tutorial' },
-            { text: '困ったとき', link: '/guide/troubleshooting' }
+            { text: '&lt;book&gt;', link: '/tags/book' },
+            { text: '&lt;head&gt;', link: '/tags/head' },
+            { text: '&lt;sheet&gt;', link: '/tags/sheet' },
+            { text: '&lt;column&gt;', link: '/tags/column' },
+            { text: '&lt;row&gt;', link: '/tags/row' },
+            { text: '&lt;freeze&gt;', link: '/tags/freeze' }
           ]
         },
         {
           text: 'セルと表',
+          collapsed: true,
           items: [
-            { text: 'セルと表', link: '/xml/cells' },
-            { text: 'シートの設定（sheet）', link: '/xml/sheet' },
-            { text: '値の種類と見せ方（type）', link: '/xml/type' },
-            { text: 'Excel の式（formula）', link: '/xml/formula' },
-            { text: 'セルの名前（name）', link: '/xml/name' },
-            { text: 'リンク（link）', link: '/xml/link' },
-            { text: '画像（img）', link: '/xml/img' },
-            { text: '表の下に置く（A+2）', link: '/xml/below' },
-            { text: 'フィルター（filter）', link: '/xml/filter' },
-            { text: '入力規則（rule）', link: '/xml/rule' }
+            { text: '&lt;cell&gt;', link: '/tags/cell' },
+            { text: '&lt;table&gt;', link: '/tags/table' },
+            { text: '&lt;tr&gt;', link: '/tags/tr' },
+            { text: '&lt;th&gt;', link: '/tags/th' },
+            { text: '&lt;td&gt;', link: '/tags/td' },
+            { text: '&lt;span&gt;', link: '/tags/span' },
+            { text: '&lt;br&gt;', link: '/tags/br' },
+            { text: '&lt;img&gt;', link: '/tags/img' }
           ]
         },
         {
-          text: '見た目',
+          text: '見た目と規則',
+          collapsed: true,
           items: [
-            { text: 'クラス', link: '/xml/class' },
-            { text: '文字の一部だけ変える（span）', link: '/xml/span' },
-            { text: 'クラスに名前を付ける（var）', link: '/xml/alias' },
-            { text: '条件付き書式（condition）', link: '/xml/condition' }
+            { text: '&lt;class&gt;', link: '/tags/class' },
+            { text: '&lt;var&gt;', link: '/tags/var' },
+            { text: '&lt;rule&gt;', link: '/tags/rule' },
+            { text: '&lt;option&gt;', link: '/tags/option' },
+            { text: '&lt;condition&gt;', link: '/tags/condition' },
+            { text: '&lt;highlight&gt;', link: '/tags/highlight' }
           ]
         },
         {
           text: 'グラフ',
+          collapsed: true,
           items: [
-            { text: 'グラフ（chart）', link: '/chart/' },
-            { text: '棒と折れ線（bar、line）', link: '/chart/bar' },
-            { text: '円グラフ（pie）', link: '/chart/pie' },
-            { text: '数字を出す（label）', link: '/chart/label' },
-            { text: '目盛り（axis）', link: '/chart/axis' },
-            { text: '題名と凡例（title、legend）', link: '/chart/title' },
-            { text: '置く場所', link: '/chart/place' },
-            { text: '行と列を入れ替えて読む（transposed）', link: '/chart/transposed' }
+            { text: '&lt;chart&gt;', link: '/tags/chart' },
+            { text: '&lt;bar&gt;', link: '/tags/bar' },
+            { text: '&lt;line&gt;', link: '/tags/line' },
+            { text: '&lt;pie&gt;', link: '/tags/pie' },
+            { text: '&lt;label&gt;', link: '/tags/label' },
+            { text: '&lt;axis&gt;', link: '/tags/axis' },
+            { text: '&lt;title&gt;', link: '/tags/title' },
+            { text: '&lt;legend&gt;', link: '/tags/legend' }
           ]
         },
         {
-          text: '印刷',
+          text: '印刷設定',
+          collapsed: true,
           items: [
-            { text: '印刷の設定（print）', link: '/xml/print' },
-            { text: 'ヘッダーとフッター', link: '/xml/header' }
-          ]
-        },
-        {
-          text: 'テンプレート',
-          items: [
-            { text: 'テンプレートとYAML', link: '/template/' },
-            { text: 'くり返す（each）', link: '/template/each' },
-            { text: '切り替える（if）', link: '/template/if' },
-            { text: '名前を付ける（const）', link: '/template/const' },
-            { text: '式', link: '/template/expression' },
-            { text: 'YAML の書き方', link: '/template/yaml' },
-            { text: '値の宣言（param）', link: '/template/param' }
+            { text: '&lt;print&gt;', link: '/tags/print' },
+            { text: '&lt;header&gt;', link: '/tags/header' },
+            { text: '&lt;footer&gt;', link: '/tags/footer' },
+            { text: '&lt;left&gt;', link: '/tags/left' },
+            { text: '&lt;center&gt;', link: '/tags/center' },
+            { text: '&lt;right&gt;', link: '/tags/right' },
+            { text: '&lt;pagenumber&gt;', link: '/tags/pagenumber' },
+            { text: '&lt;pagecount&gt;', link: '/tags/pagecount' },
+            { text: '&lt;printdate&gt;', link: '/tags/printdate' },
+            { text: '&lt;printtime&gt;', link: '/tags/printtime' },
+            { text: '&lt;filename&gt;', link: '/tags/filename' },
+            { text: '&lt;filepath&gt;', link: '/tags/filepath' },
+            { text: '&lt;sheetname&gt;', link: '/tags/sheetname' }
           ]
         },
         {
           text: 'コンポーネント',
+          collapsed: true,
           items: [
-            { text: 'コンポーネント（import）', link: '/components/' },
-            { text: '中身を渡す（slot）', link: '/components/slot' },
-            { text: '変えられる変数（var）', link: '/components/var' },
-            { text: 'パスの基準', link: '/components/paths' }
+            { text: '&lt;component&gt;', link: '/tags/component' },
+            { text: '&lt;import&gt;', link: '/tags/import' },
+            { text: '&lt;param&gt;', link: '/tags/param' },
+            { text: '&lt;slot&gt;', link: '/tags/slot' }
+          ]
+        },
+        {
+          text: '共通の属性',
+          collapsed: true,
+          items: [
+            { text: '値の種類', link: '/attributes/values' },
+            { text: 'address', link: '/attributes/address' },
+            { text: 'class', link: '/attributes/class' },
+            { text: 'type', link: '/attributes/type' },
+            { text: 'format', link: '/attributes/format' },
+            { text: 'formula-r1c1', link: '/attributes/formula-r1c1' },
+            { text: 'colspan', link: '/attributes/colspan' },
+            { text: 'rowspan', link: '/attributes/rowspan' },
+            { text: 'name', link: '/attributes/name' },
+            { text: 'link', link: '/attributes/link' },
+            { text: 'src', link: '/attributes/src' }
+          ]
+        },
+        {
+          text: 'テンプレート',
+          collapsed: true,
+          items: [
+            { text: '式', link: '/template/expression' },
+            { text: '#if', link: '/template/if' },
+            { text: '#each', link: '/template/each' },
+            { text: 'const', link: '/template/const' },
+            { text: 'YAMLファイル', link: '/template/yaml' }
           ]
         },
         {
           text: '関数',
+          collapsed: true,
           items: [
-            { text: '関数の使い方', link: '/functions/' },
-            { text: '日付を並べる（dates）', link: '/functions/dates' },
-            { text: 'まとめる（group）', link: '/functions/group' }
+            { text: 'dates', link: '/functions/dates' },
+            { text: 'group', link: '/functions/group' }
           ]
         },
         {
           text: 'そのほか',
+          collapsed: true,
           items: [
+            { text: 'スコープ', link: '/scope' },
             { text: '注意点', link: '/caveats' },
             { text: '開発', link: '/development' },
             { text: '謝辞', link: '/acknowledgements' }

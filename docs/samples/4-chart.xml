@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドキュメントに載せる画像のもと。シートの名前が、画像の名前 -->
+<book>
+  <sheet name="chart">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <title>title1</title>
+      <axis>unit1</axis>
+      <bar header="data1"/>
+      <bar header="data2"/>
+    </chart>
+  </sheet>
+
+  <sheet name="bar">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <bar header="data1" class="bg-[#1F4E79]"/>
+      <bar header="data2"/>
+    </chart>
+  </sheet>
+
+  <sheet name="line">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <line header="data1" class="border-[#C00000]"/>
+      <line header="data2"/>
+    </chart>
+  </sheet>
+
+  <sheet name="pie">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th></tr>
+      <tr><td>item1</td><td type="number">50</td></tr>
+      <tr><td>item2</td><td type="number">30</td></tr>
+      <tr><td>item3</td><td type="number">20</td></tr>
+    </table>
+    <chart address="D3" data="table1">
+      <title>title1</title>
+      <pie header="data1">
+        <label type="percent"/>
+      </pie>
+    </chart>
+  </sheet>
+
+  <sheet name="label">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <bar header="data1">
+        <label position="outside" class="font-bold"/>
+      </bar>
+    </chart>
+  </sheet>
+
+  <sheet name="axis">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <axis class="text-14 text-[#C00000]">unit1</axis>
+      <bar header="data1"/>
+    </chart>
+  </sheet>
+
+  <sheet name="axis-second">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">100</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td>item2</td><td type="number">200</td><td type="number" format="0%">0.1</td></tr>
+      <tr><td>item3</td><td type="number">300</td><td type="number" format="0%">0.3</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <axis>unit1</axis>
+      <axis>unit2</axis>
+      <bar header="data1"/>
+      <line header="data2" axis="2"/>
+    </chart>
+  </sheet>
+
+  <sheet name="title">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <title class="text-20 text-[#C00000]">title1</title>
+      <bar header="data1"/>
+    </chart>
+  </sheet>
+
+  <sheet name="legend">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td></tr>
+    </table>
+    <chart address="E3" data="table1">
+      <legend position="top"/>
+      <bar header="data1"/>
+      <bar header="data2"/>
+    </chart>
+  </sheet>
+
+  <sheet name="horizontal">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th></tr>
+      <tr><td>item1</td><td type="number">50</td></tr>
+      <tr><td>item2</td><td type="number">30</td></tr>
+      <tr><td>item3</td><td type="number">20</td></tr>
+    </table>
+    <chart address="D3" data="table1" horizontal="true" reversed="true">
+      <bar header="data1"/>
+    </chart>
+  </sheet>
+
+  <sheet name="stacked">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>data1</th><th>data2</th><th>data3</th></tr>
+      <tr><td>item1</td><td type="number">10</td><td type="number">20</td><td type="number">5</td></tr>
+      <tr><td>item2</td><td type="number">20</td><td type="number">10</td><td type="number">10</td></tr>
+      <tr><td>item3</td><td type="number">30</td><td type="number">15</td><td type="number">5</td></tr>
+    </table>
+    <chart address="F3" data="table1" stacked="true">
+      <bar header="data1"/>
+      <bar header="data2"/>
+      <bar header="data3"/>
+    </chart>
+  </sheet>
+
+  <sheet name="transposed">
+    <table address="A3" name="table1" class="border">
+      <tr><th>item</th><th>item1</th><th>item2</th><th>item3</th></tr>
+      <tr><td>data1</td><td type="number">10</td><td type="number">20</td><td type="number">30</td></tr>
+      <tr><td>data2</td><td type="number">20</td><td type="number">10</td><td type="number">15</td></tr>
+    </table>
+    <chart address="F3" data="table1" transposed="true">
+      <bar header="data1"/>
+      <bar header="data2"/>
+    </chart>
+  </sheet>
+</book>

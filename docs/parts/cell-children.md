@@ -1,0 +1,2 @@
+- 文字
+- 0個以上の [`<br>`](/tags/br)、[`<span>`](/tags/span)、[`<img>`](/tags/img)、[`<chart>`](/tags/chart)

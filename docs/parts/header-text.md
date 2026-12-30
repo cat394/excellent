@@ -1,0 +1,2 @@
+- 文字
+- 0個以上の [`<pagenumber/>`](/tags/pagenumber)、[`<pagecount/>`](/tags/pagecount)、[`<printdate/>`](/tags/printdate)、[`<printtime/>`](/tags/printtime)、[`<filename/>`](/tags/filename)、[`<filepath/>`](/tags/filepath)、[`<sheetname/>`](/tags/sheetname)
