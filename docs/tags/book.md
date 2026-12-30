@@ -1,6 +1,6 @@
 # \<book>
 
-ブックを表します。テンプレートのいちばん外側に、1つだけ書きます。
+ブックを表すルート要素です。1つのブックに、1つだけ必要です。
 
 ```xml
 <book>
@@ -13,35 +13,27 @@
 
 ありません。
 
-## 中に書くタグ
-
-| タグ | 内容 |
-|---|---|
-| [`<head>`](/tags/head) | ブック全体で使う設定 |
-| [`<sheet>`](/tags/sheet) | シート。1つ以上書く |
-| `<list-sheet>` など | [`<import>`](/tags/import) で名前を付けた[コンポーネント](/tags/component) |
-
 ## メモ
 
+- [`<sheet>`](/tags/sheet) は、1つ以上必要です。[`<head>`](/tags/head) は省略できます。
 - シートは、書いた順に並びます。
-- いちばん外側が `<book>` でないとき、`<sheet>` が1つもないときは、ブックを作らずに中止します。
-- `<head>` と `<sheet>` のほかのタグは、ログに残さずに読み飛ばします。
+- ルート要素が `<book>` でないとき、`<sheet>` が1つもないときは、ブックを作らずに中止します。
 - ブックのファイル名は、「ブックを作る」で選んだファイルの名前と同じです。
 
 ## 例
 
-シートが2枚のブックです。`--main` は、どちらのシートでも使えます。
+シートが2枚のブックです。
 
 ```xml
 <book>
   <head>
-    <var name="--main" value="#E2EEDA" />
+    <!-- ブック全体で使う設定 -->
   </head>
   <sheet name="sheet1">
-    <cell address="A1" class="bg-[--main]">cell1</cell>
+    <cell address="A1">cell1</cell>
   </sheet>
   <sheet name="sheet2">
-    <cell address="A1" class="bg-[--main]">cell2</cell>
+    <cell address="A1">cell2</cell>
   </sheet>
 </book>
 ```
