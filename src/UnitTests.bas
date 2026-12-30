@@ -72,6 +72,16 @@ Public Sub RunUnitTests()
     TestFilter
     TestCellImages
     TestDateCells
+    TestChartData
+    TestChartOtherSheet
+    TestChartKinds
+    TestChartTitleAndLegend
+    TestChartLabels
+    TestChartColors
+    TestChartAxes
+    TestChartAxisPosition
+    TestChartInCell
+    TestChartSheets
     Exit Sub
 
 Failed:
@@ -1507,18 +1517,395 @@ Private Function DescribeColors(target As Range) As String
     Next
 End Function
 
+' グラフのテストで使う表。A1:E4 は店ごと、A6:B9 は1列目が数値、G1:J4 は横の表
+Private Function ChartTables() As String
+    ChartTables = _
+        "<table address='A1' name='stores'><tr><th>店</th><th>売上</th><th>経費</th><th>利益</th><th>利益率</th></tr>" & _
+        "<tr><td>駅前</td><td format='#,##0'>4000</td><td>3000</td><td>1000</td><td format='0%'>0.25</td></tr>" & _
+        "<tr><td>中央</td><td format='#,##0'>4200</td><td>3360</td><td>840</td><td format='0%'>0.2</td></tr>" & _
+        "<tr><td>港</td><td format='#,##0'>4500</td><td>3150</td><td>1350</td><td format='0%'>0.3</td></tr></table>" & _
+        "<table address='A6'><tr><th>年</th><th>件数</th></tr><tr><td>2024</td><td>12</td></tr><tr><td>2025</td><td>18</td></tr><tr><td>2026</td><td>25</td></tr></table>" & _
+        "<table address='G1'><tr><th>項目</th><th>駅前</th><th>中央</th><th>港</th></tr><tr><th>売上</th><td>4000</td><td>4200</td><td>4500</td></tr>" & _
+        "<tr><th>経費</th><td>3000</td><td>3360</td><td>3150</td></tr><tr><th>利益率</th><td>0.25</td><td>0.2</td><td>0.3</td></tr></table>"
+End Function
+
+' 店ごとの表のグラフのXML
+Private Function StoreChart(contentXml As String, Optional attributesXml As String) As String
+    StoreChart = "<chart address='L1' data='A1:E4' " & attributesXml & ">" & contentXml & "</chart>"
+End Function
+
+' 系列が使う範囲を、"見出し,項目の名前,値" の形で返す（例: B1,A2:A4,B2:B4）。シート a の名前は省く
+Private Function DescribeSeries(target As Series) As String
+    Dim formulaText As String
+
+    formulaText = Replace(Replace(Replace(target.Formula, "=SERIES(", ""), "$", ""), "a!", "")
+    DescribeSeries = Left(formulaText, InStrRev(formulaText, ",") - 1)
+End Function
+
+Private Sub TestChartData()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの表"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>") & _
+        "<chart address='L1' data='A6:B9'><bar header='件数'/></chart>" & _
+        "<chart address='L1' data='stores'><pie header='売上'/></chart>" & _
+        "<table address='A+2' name='late'><tr><th>店</th><th>人数</th></tr><tr><td>駅前</td><td>5</td></tr></table>" & _
+        "<chart address='L1' data='late'><bar header='人数'/></chart>" & _
+        "<chart address='L1' data='G1:J4' transposed='true'><bar header='売上'/><line header='利益率' axis='2'/></chart>")
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "書いた列だけを使う", .SeriesCollection.Count, 2
+        CheckEqual "見出しが系列の名前、1列目が項目の名前", DescribeSeries(.SeriesCollection("売上")), "B1,A2:A4,B2:B4"
+        CheckEqual "2つ目の列", DescribeSeries(.SeriesCollection("経費")), "C1,A2:A4,C2:C4"
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "1列目が数値でも、系列にしない", .SeriesCollection.Count, 1
+        CheckEqual "1列目が数値でも、項目の名前になる", DescribeSeries(.SeriesCollection(1)), "B6,A7:A9,B7:B9"
+    End With
+    CheckEqual "表の名前で、表の全部を使う", DescribeSeries(sheet.ChartObjects(3).Chart.SeriesCollection(1)), "B1,A2:A4,B2:B4"
+    CheckEqual "番地が分からない表も、名前で使う", DescribeSeries(sheet.ChartObjects(4).Chart.SeriesCollection(1)), "B11,A12,B12"
+    With sheet.ChartObjects(5).Chart
+        CheckEqual "transposed は、行を系列にする", DescribeSeries(.SeriesCollection("売上")), "G2,H1:J1,H2:J2"
+        CheckEqual "transposed でも、線と2つ目の目盛りを使える", .SeriesCollection("利益率").ChartType & " " & .SeriesCollection("利益率").AxisGroup, xlLine & " " & xlSecondary
+        CheckEqual "transposed でも、書いた行だけを使う", .SeriesCollection.Count, 2
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartOtherSheet()
+    Dim sheet As Worksheet
+
+    m_group = "別のシートの表のグラフ"
+    Set sheet = BuildSheet( _
+        "<table address='D1'><tr><th>月</th><th>数</th></tr><tr><td>a</td><td>1</td></tr></table>" & _
+        "<chart address='L1' data='データ!sales'><bar header='売上'/></chart>" & _
+        "<chart address='L1' data='データ!A1:B3'><bar header='売上'/></chart>" & _
+        "<chart address='L1' data=""'データ 2'!visitors""><line header='人数'/></chart>" & _
+        "</sheet><sheet name='データ'><table address='A1' name='sales'><tr><th>店</th><th>売上</th></tr>" & _
+        "<tr><td>駅前</td><td>400</td></tr><tr><td>中央</td><td>420</td></tr><tr><td>港</td><td>450</td></tr></table>" & _
+        "</sheet><sheet name='データ 2'><table address='A1' name='visitors'><tr><th>店</th><th>人数</th></tr><tr><td>駅前</td><td>120</td></tr></table>" & _
+        "<chart address='L1' data='a!D1:E2'><bar header='数'/></chart><cell address='G1'><chart data='データ!sales'><bar header='売上'/></chart></cell>")
+    With sheet
+        CheckEqual "後ろのシートの表を、名前で使う", DescribeSeries(.ChartObjects(1).Chart.SeriesCollection(1)), "データ!B1,データ!A2:A4,データ!B2:B4"
+        CheckEqual "範囲でも書ける", DescribeSeries(.ChartObjects(2).Chart.SeriesCollection(1)), "データ!B1,データ!A2:A3,データ!B2:B3"
+        CheckEqual "空白のあるシートの名前は、' で囲む", DescribeSeries(.ChartObjects(3).Chart.SeriesCollection(1)), "'データ 2'!B1,'データ 2'!A2,'データ 2'!B2"
+    End With
+    ' セルの中のグラフを、先に置く
+    With sheet.Parent.Worksheets("データ 2")
+        CheckEqual "セルの中のグラフでも使える", DescribeSeries(.ChartObjects(1).Chart.SeriesCollection(1)), "データ!B1,データ!A2:A4,データ!B2:B4"
+        CheckEqual "前のシートの表も使える", DescribeSeries(.ChartObjects(2).Chart.SeriesCollection(1)), "E1,D2,E2"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartKinds()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの種類"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>") & _
+        StoreChart("<line header='売上'/>") & _
+        StoreChart("<pie header='売上'/>") & _
+        StoreChart("<bar header='売上'/>", "horizontal='true'") & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>", "stacked='true'") & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>", "stacked='true' horizontal='true'") & _
+        StoreChart("<bar header='売上'/><bar header='経費'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<line header='利益率' axis='2'/><bar header='売上'/>") & _
+        StoreChart("<line header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<legend hidden='false'/><bar header='売上'/><bar header='経費'/>", "horizontal='false' stacked='false' reversed='false' transposed='false'"))
+    CheckEqual "bar は縦棒", sheet.ChartObjects(1).Chart.SeriesCollection(1).ChartType, xlColumnClustered
+    CheckEqual "line は折れ線", sheet.ChartObjects(2).Chart.SeriesCollection(1).ChartType, xlLine
+    CheckEqual "pie は円", sheet.ChartObjects(3).Chart.SeriesCollection(1).ChartType, xlPie
+    CheckEqual "horizontal は横棒", sheet.ChartObjects(4).Chart.SeriesCollection(1).ChartType, xlBarClustered
+    CheckEqual "stacked は積み上げ", sheet.ChartObjects(5).Chart.SeriesCollection("経費").ChartType, xlColumnStacked
+    CheckEqual "積み上げた棒は、ずれずに重なる", sheet.ChartObjects(5).Chart.ChartGroups(1).Overlap, 100
+    CheckEqual "横棒の積み上げ", sheet.ChartObjects(6).Chart.SeriesCollection("経費").ChartType, xlBarStacked
+    CheckEqual "横棒の積み上げも、ずれずに重なる", sheet.ChartObjects(6).Chart.ChartGroups(1).Overlap, 100
+    With sheet.ChartObjects(7).Chart
+        CheckEqual "棒と折れ線を重ねる", .SeriesCollection("売上").ChartType & " " & .SeriesCollection("経費").ChartType & " " & .SeriesCollection("利益率").ChartType, xlColumnClustered & " " & xlColumnClustered & " " & xlLine
+        CheckEqual "axis=2 の列だけが、2つ目の目盛り", .SeriesCollection("売上").AxisGroup & " " & .SeriesCollection("経費").AxisGroup & " " & .SeriesCollection("利益率").AxisGroup, "1 1 2"
+    End With
+    With sheet.ChartObjects(8).Chart
+        CheckEqual "line を先に書いても重ねられる", .SeriesCollection("利益率").ChartType & " " & .SeriesCollection("売上").ChartType, xlLine & " " & xlColumnClustered
+        CheckEqual "line を先に書いても、目盛りは同じ", .SeriesCollection("利益率").AxisGroup & " " & .SeriesCollection("売上").AxisGroup, "2 1"
+    End With
+    With sheet.ChartObjects(9).Chart
+        CheckEqual "折れ線の片方だけを、2つ目の目盛りにする", .SeriesCollection("売上").AxisGroup & " " & .SeriesCollection("利益率").AxisGroup, "1 2"
+    End With
+    With sheet.ChartObjects(10).Chart
+        CheckEqual "false は、書かないときと同じ（種類）", .SeriesCollection(1).ChartType, xlColumnClustered
+        CheckEqual "false は、書かないときと同じ（表の向き）", DescribeSeries(.SeriesCollection("売上")), "B1,A2:A4,B2:B4"
+        CheckEqual "false は、書かないときと同じ（並び）", .Axes(xlCategory).ReversePlotOrder, False
+        CheckEqual "false は、書かないときと同じ（凡例）", .HasLegend, True
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartTitleAndLegend()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの題名・凡例・大きさ"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/>") & _
+        StoreChart("<title class='text-20 font-bold text-[#C00000]'>店の売上</title><legend position='right' class='text-14 font-bold'/><pie header='売上'/>", "width='14' height='10'") & _
+        StoreChart("<title></title><legend position='left'/><bar header='売上'/>", "width='18'") & _
+        StoreChart("<legend position='top'/><bar header='売上'/>") & _
+        StoreChart("<legend hidden='true'/><bar header='売上'/>") & _
+        StoreChart("<legend hidden='true'/><pie header='売上'/>") & _
+        StoreChart("<pie header='売上'/>"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "title がなければ、題名は出ない", .HasTitle, False
+        CheckEqual "legend がなければ、凡例は下", .HasLegend & " " & .Legend.Position, "True " & xlLegendPositionBottom
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "題名の文字", .ChartTitle.Text, "店の売上"
+        CheckEqual "題名の大きさと太字", .ChartTitle.Font.Size & " " & .ChartTitle.Font.Bold, "20 True"
+        CheckEqual "題名の色", .ChartTitle.Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "凡例を右に出す", .Legend.Position, xlLegendPositionRight
+        CheckEqual "凡例の大きさと太字", .Legend.Font.Size & " " & .Legend.Font.Bold, "14 True"
+    End With
+    CheckEqual "width と height は cm", ToCentimeters(sheet.ChartObjects(2).Width) & " " & ToCentimeters(sheet.ChartObjects(2).Height), "14 10"
+    CheckEqual "width だけなら、高さは Excel の初めのまま", ToCentimeters(sheet.ChartObjects(3).Width) & " " & ToCentimeters(sheet.ChartObjects(3).Height), "18 " & ToCentimeters(sheet.ChartObjects(1).Height)
+    CheckEqual "空の title では、題名は出ない", sheet.ChartObjects(3).Chart.HasTitle, False
+    CheckEqual "凡例を左に出す", sheet.ChartObjects(3).Chart.Legend.Position, xlLegendPositionLeft
+    CheckEqual "凡例を上に出す", sheet.ChartObjects(4).Chart.Legend.Position, xlLegendPositionTop
+    CheckEqual "hidden で、凡例を消す", sheet.ChartObjects(5).Chart.HasLegend, False
+    CheckEqual "hidden で、円の凡例も消す", sheet.ChartObjects(6).Chart.HasLegend, False
+    CheckEqual "円でも、凡例は下", sheet.ChartObjects(7).Chart.Legend.Position, xlLegendPositionBottom
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartLabels()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの数字"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'><label/></bar><bar header='経費'/><line header='利益率' axis='2' class='border-[#C00000]'><label class='text-[#C00000]'/></line>") & _
+        StoreChart("<pie header='売上'><label type='percent' position='outside' class='text-14 font-bold'/></pie>") & _
+        StoreChart("<pie header='売上'><label/></pie>") & _
+        StoreChart("<bar header='売上'><label position='inside'/></bar>") & _
+        StoreChart("<bar header='売上'><label position='outside'/></bar><bar header='経費'><label/></bar>", "stacked='true'") & _
+        StoreChart("<bar header='売上' class='text-[#C00000]'/>"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "label で値を出す", .SeriesCollection("売上").HasDataLabels, True
+        CheckEqual "値は、表と同じ表示形式", .SeriesCollection("売上").Points(1).DataLabel.Text, "4,000"
+        CheckEqual "label を書かない列には、出ない", .SeriesCollection("経費").HasDataLabels, False
+        CheckEqual "折れ線の値も、表と同じ表示形式", .SeriesCollection("利益率").Points(1).DataLabel.Text, "25%"
+        CheckEqual "数字の色", .SeriesCollection("利益率").DataLabels.Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "ほかの列の数字の色は、変わらない", (.SeriesCollection("売上").DataLabels.Font.Color = RGB(&HC0, 0, 0)), False
+    End With
+    With sheet.ChartObjects(2).Chart.SeriesCollection(1).DataLabels
+        CheckEqual "percent は、割合だけを出す", .ShowPercentage & " " & .ShowValue, "True False"
+        CheckEqual "円の外に出す", .Position, xlLabelPositionOutsideEnd
+        CheckEqual "数字の大きさと太字", .Font.Size & " " & .Font.Bold, "14 True"
+    End With
+    With sheet.ChartObjects(3).Chart.SeriesCollection(1).DataLabels
+        CheckEqual "円でも、type がなければ値を出す", .ShowPercentage & " " & .ShowValue, "False True"
+    End With
+    CheckEqual "棒の中に出す", sheet.ChartObjects(4).Chart.SeriesCollection(1).DataLabels.Position, xlLabelPositionInsideEnd
+    With sheet.ChartObjects(5).Chart
+        CheckEqual "積み上げにも値を出す", .SeriesCollection("売上").HasDataLabels & " " & .SeriesCollection("経費").HasDataLabels, "True True"
+        CheckEqual "置けない場所の position は、無視する", (.SeriesCollection("売上").DataLabels.Position = xlLabelPositionOutsideEnd), False
+    End With
+    CheckEqual "bar に文字のクラスを書いても、数字は出ない", sheet.ChartObjects(6).Chart.SeriesCollection(1).HasDataLabels, False
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartColors()
+    Dim sheet As Worksheet
+    Dim navy As Long
+    Dim red As Long
+
+    navy = RGB(&H1F, &H4E, &H79)
+    red = RGB(&HC0, 0, 0)
+
+    m_group = "グラフの色"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上' class='bg-[--main]'/><bar header='経費' class='bg-[#DDEBF7] border-[#1F4E79]'/><line header='利益率' axis='2' class='border-[#C00000]'/>") & _
+        StoreChart("<line header='売上' class='bg-[#C00000]'/><line header='経費' class='border-[#C00000]'/>") & _
+        StoreChart("<bar header='売上'/>"), , "<var name='--main' value='#1F4E79'/>")
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "棒の色を、変数で書く", .SeriesCollection("売上").Format.Fill.ForeColor.RGB, navy
+        CheckEqual "棒の色を、直接書く", .SeriesCollection("経費").Format.Fill.ForeColor.RGB, RGB(&HDD, &HEB, &HF7)
+        CheckEqual "棒の枠の色", .SeriesCollection("経費").Format.Line.ForeColor.RGB, navy
+        CheckEqual "折れ線の色", .SeriesCollection("利益率").Format.Line.ForeColor.RGB, red
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "折れ線には、bg- が効かない", (.SeriesCollection("売上").Format.Line.ForeColor.RGB = red), False
+        CheckEqual "もう1本の折れ線だけに、色が付く", .SeriesCollection("経費").Format.Line.ForeColor.RGB, red
+    End With
+    CheckEqual "border- を書かない棒には、枠がない", sheet.ChartObjects(3).Chart.SeriesCollection(1).Format.Line.Visible, msoFalse
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartAxes()
+    Dim sheet As Worksheet
+    Dim red As Long
+
+    red = RGB(&HC0, 0, 0)
+
+    m_group = "グラフの軸"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<axis>万円</axis><axis type='category' class='font-bold'>店</axis><axis class='text-[#C00000] font-bold'>利益率</axis><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<axis class='text-14'/><axis>利益率</axis><bar header='売上'/>") & _
+        StoreChart("<axis/><axis class='text-[#C00000]'>利益率</axis><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<axis>万円</axis><axis type='category' class='text-20'>店</axis><pie header='売上'/>") & _
+        StoreChart("<axis>万円</axis><axis type='category' class='font-bold'>店</axis><bar header='売上'/>", "horizontal='true'") & _
+        StoreChart("<axis type='category' class='text-8 text-[#C00000]'/><bar header='売上'/>"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "1つ目の axis は、1つ目の目盛りの単位", .Axes(xlValue, xlPrimary).AxisTitle.Text, "万円"
+        CheckEqual "項目の軸を間に書いても、2つ目の目盛りの単位は変わらない", .Axes(xlValue, xlSecondary).AxisTitle.Text, "利益率"
+        CheckEqual "目盛りの数字の見た目", .Axes(xlValue, xlSecondary).TickLabels.Font.Color & " " & .Axes(xlValue, xlSecondary).TickLabels.Font.Bold, red & " True"
+        CheckEqual "単位の見た目も同じ", .Axes(xlValue, xlSecondary).AxisTitle.Font.Color & " " & .Axes(xlValue, xlSecondary).AxisTitle.Font.Bold, red & " True"
+        CheckEqual "もう片方の目盛りは、変わらない", .Axes(xlValue, xlPrimary).TickLabels.Font.Bold, False
+        CheckEqual "項目の軸の題名", .Axes(xlCategory).AxisTitle.Text, "店"
+        CheckEqual "項目の名前の見た目", .Axes(xlCategory).TickLabels.Font.Bold, True
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "単位を書かずに、class だけを書く", .Axes(xlValue).TickLabels.Font.Size & " " & .Axes(xlValue).HasTitle, "14 False"
+        CheckEqual "項目の名前の大きさは、変わらない", (.Axes(xlCategory).TickLabels.Font.Size = 14), False
+        CheckEqual "2つ目の目盛りを使う列がなければ、無視する", .HasAxis(xlValue, xlSecondary), False
+    End With
+    With sheet.ChartObjects(3).Chart
+        CheckEqual "空の axis には、単位が出ない", .Axes(xlValue, xlPrimary).HasTitle, False
+        CheckEqual "空の axis の後ろが、2つ目の目盛り", .Axes(xlValue, xlSecondary).AxisTitle.Text, "利益率"
+    End With
+    CheckEqual "円グラフでは、axis を無視する", sheet.ChartObjects(4).Chart.HasAxis(xlValue) & " " & sheet.ChartObjects(4).Chart.HasAxis(xlCategory), "False False"
+    With sheet.ChartObjects(5).Chart
+        CheckEqual "横棒でも、単位は数字の目盛りに付く", .Axes(xlValue).AxisTitle.Text, "万円"
+        CheckEqual "横棒でも、項目の軸は名前の側", .Axes(xlCategory).AxisTitle.Text, "店"
+        CheckEqual "横棒でも、項目の名前だけの見た目を変える", .Axes(xlCategory).TickLabels.Font.Bold & " " & .Axes(xlValue).TickLabels.Font.Bold, "True False"
+    End With
+    With sheet.ChartObjects(6).Chart
+        CheckEqual "項目の名前だけを小さくする", .Axes(xlCategory).TickLabels.Font.Size & " " & .Axes(xlCategory).TickLabels.Font.Color, "8 " & red
+        CheckEqual "題名を書かなければ、項目の軸の題名は出ない", .Axes(xlCategory).HasTitle, False
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' 数字の目盛りの場所は、項目の軸の Crosses（どこで交わるか）で決まる
+Private Sub TestChartAxisPosition()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの軸の場所と範囲"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/>") & _
+        StoreChart("<axis position='right'>万円</axis><line header='売上'/>") & _
+        StoreChart("<axis position='top'>万円</axis><bar header='売上'/>", "horizontal='true'") & _
+        StoreChart("<axis position='right'>万円</axis><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<bar header='売上'/>", "horizontal='true' reversed='true'") & _
+        StoreChart("<axis position='top'>万円</axis><bar header='売上'/>", "horizontal='true' reversed='true'") & _
+        StoreChart("<bar header='売上'/><line header='利益率' axis='2'/>", "reversed='true'") & _
+        StoreChart("<pie header='売上'/>", "reversed='true'") & _
+        StoreChart("<axis min='0' max='6000'/><bar header='売上'/>") & _
+        StoreChart("<axis max='1'/><bar header='利益率'/>") & _
+        StoreChart("<axis min='0'/><line header='売上'/>") & _
+        StoreChart("<axis/><axis min='0' max='1'/><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<axis min='0' max='3000'/><bar header='売上'/>", "horizontal='true'"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "書かなければ、目盛りは初めの側", .Axes(xlCategory).Crosses, xlAxisCrossesAutomatic
+        CheckEqual "書かなければ、範囲は Excel が決める", .Axes(xlValue).MinimumScaleIsAuto & " " & .Axes(xlValue).MaximumScaleIsAuto, "True True"
+    End With
+    CheckEqual "目盛りを右に出す", sheet.ChartObjects(2).Chart.Axes(xlCategory).Crosses, xlMaximum
+    CheckEqual "横棒の目盛りを上に出す", sheet.ChartObjects(3).Chart.Axes(xlCategory).Crosses, xlMaximum
+    CheckEqual "目盛りが2つなら、position を無視する", sheet.ChartObjects(4).Chart.Axes(xlCategory).Crosses, xlAxisCrossesAutomatic
+    With sheet.ChartObjects(5).Chart.Axes(xlCategory)
+        CheckEqual "reversed は、並びを逆にする", .ReversePlotOrder, True
+        CheckEqual "reversed でも、目盛りは元の側", .Crosses, xlMaximum
+    End With
+    With sheet.ChartObjects(6).Chart.Axes(xlCategory)
+        CheckEqual "reversed と position を一緒に書く", .ReversePlotOrder & " " & .Crosses, "True " & xlAxisCrossesAutomatic
+    End With
+    With sheet.ChartObjects(7).Chart
+        CheckEqual "目盛りが2つなら、両方の並びを逆にする", .Axes(xlCategory, xlPrimary).ReversePlotOrder & " " & .Axes(xlCategory, xlSecondary).ReversePlotOrder, "True True"
+        CheckEqual "項目の名前は、片方だけに出す", .Axes(xlCategory, xlSecondary).TickLabelPosition, xlTickLabelPositionNone
+    End With
+    CheckEqual "円グラフでは、reversed を無視する", sheet.ChartObjects(8).Chart.SeriesCollection(1).ChartType, xlPie
+    With sheet.ChartObjects(9).Chart.Axes(xlValue)
+        CheckEqual "min と max", .MinimumScale & " " & .MaximumScale, "0 6000"
+    End With
+    With sheet.ChartObjects(10).Chart.Axes(xlValue)
+        CheckEqual "max だけなら、min は Excel が決める", .MaximumScale & " " & .MinimumScaleIsAuto, "1 True"
+    End With
+    With sheet.ChartObjects(11).Chart.Axes(xlValue)
+        CheckEqual "min だけなら、max は Excel が決める", .MinimumScale & " " & .MaximumScaleIsAuto, "0 True"
+    End With
+    With sheet.ChartObjects(12).Chart
+        CheckEqual "2つ目の目盛りだけに書く", .Axes(xlValue, xlSecondary).MinimumScale & " " & .Axes(xlValue, xlSecondary).MaximumScale, "0 1"
+        CheckEqual "1つ目の目盛りは、Excel が決める", .Axes(xlValue, xlPrimary).MaximumScaleIsAuto, True
+    End With
+    CheckEqual "横棒でも書ける。棒より小さい max も使う", sheet.ChartObjects(13).Chart.Axes(xlValue).MaximumScale, 3000
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartInCell()
+    Dim sheet As Worksheet
+
+    m_group = "セルの中のグラフ"
+    Set sheet = BuildSheet( _
+        "<table address='E10'><tr><th>店</th><th>売上</th></tr><tr><td>駅前</td><td>400</td></tr></table>" & _
+        "<cell address='A1'><chart data='E10:F11'><title>店の売上</title><bar header='売上'/></chart></cell><cell address='A+1'>すぐ下</cell>" & _
+        "<table address='A4'><tr><td><img src='images/photo.png' width='3' height='1'/></td><td><chart data='E10:F11'><bar header='売上'/></chart></td><td><chart data='E10:F11'><pie header='売上'/></chart></td></tr></table>" & _
+        "<img address='A5' src='images/photo.png' width='2'/>")
+    With sheet
+        CheckEqual "書いたセルに置き、行の高さが広がる", .Shapes(1).TopLeftCell.Address & " " & .Shapes(1).BottomRightCell.Row, "$A$1 1"
+        CheckEqual "グラフの中の文字は、セルに入らない", .Range("A1").Value & "", ""
+        CheckEqual "グラフのすぐ下に置ける", .Range("A2").Value, "すぐ下"
+        CheckEqual "表のセルに、グラフを並べる", .Shapes(3).TopLeftCell.Address & " " & .Shapes(4).TopLeftCell.Address, "$B$4 $C$4"
+        CheckEqual "同じ行の画像は、伸びない", ToCentimeters(.Shapes(2).Height), 1
+        CheckEqual "行が広がっても、下の画像はずれない", .Shapes(5).TopLeftCell.Address, "$A$5"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartSheets()
+    Dim book As Workbook
+    Dim sheet As Object
+    Dim names As String
+    Dim chartCount As Long
+
+    m_group = "グラフシート"
+    Set book = BuildTestBook("<book><sheet name='売上' type='chart' class='tab-[#C00000]'><chart data='データ!sales'><title class='text-20'>店の売上</title>" & _
+        "<bar header='売上'/><line header='利益率' axis='2'/></chart></sheet>" & _
+        "<sheet name='データ'><table address='A1' name='sales'><tr><th>店</th><th>売上</th><th>利益率</th></tr>" & _
+        "<tr><td>駅前</td><td>400</td><td>0.25</td></tr><tr><td>中央</td><td>420</td><td>0.2</td></tr></table></sheet>" & _
+        "<sheet name='店 比較' type='chart'><chart data='データ!sales' horizontal='true'><legend hidden='true'/><bar header='売上'/></chart></sheet></book>")
+    For Each sheet In book.Sheets
+        names = names & "/" & sheet.Name
+    Next
+    CheckEqual "書いた順に並び、余計なシートが残らない", names, "/売上/データ/店 比較"
+    CheckEqual "グラフシートを2枚作る", book.Charts.Count, 2
+    CheckEqual "1枚目に書くと、開いたときに出る", book.ActiveSheet.Name, "売上"
+    chartCount = book.Worksheets("データ").ChartObjects.Count
+    CheckEqual "ほかのシートに、グラフが残らない", chartCount, 0
+    With book.Charts("売上")
+        CheckEqual "シート見出しの色", .Tab.Color, RGB(&HC0, 0, 0)
+        CheckEqual "後ろのシートの表を使う", DescribeSeries(.SeriesCollection("売上")), "データ!B1,データ!A2:A3,データ!B2:B3"
+        CheckEqual "棒と折れ線を重ねる", .SeriesCollection("利益率").ChartType & " " & .SeriesCollection("利益率").AxisGroup, xlLine & " " & xlSecondary
+        CheckEqual "題名", .ChartTitle.Text & " " & .ChartTitle.Font.Size, "店の売上 20"
+        book.Worksheets("データ").Range("B2").Value = 800
+        CheckEqual "表を直すと、グラフも変わる", WorksheetFunction.Index(.SeriesCollection("売上").Values, 1), 800
+    End With
+    With book.Charts("店 比較")
+        CheckEqual "横棒のグラフシート", .SeriesCollection(1).ChartType, xlBarClustered
+        CheckEqual "凡例を消す", .HasLegend, False
+    End With
+    book.Close SaveChanges:=False
+End Sub
+
 ' <sheet>に書くXMLからブックを作り、その1枚目のシートを返す。ログに問題が出ないことも確かめる
 ' headXmlは<sheet>の<head>、bookHeadXmlは<book>の<head>に書くXML。使い終わったら、呼んだ側でブックを閉じる
 Private Function BuildSheet(sheetXml As String, Optional headXml As String, Optional bookHeadXml As String) As Worksheet
-    Dim book As Workbook
+    Set BuildSheet = BuildTestBook("<book><head>" & bookHeadXml & "</head><sheet name='a'><head>" & headXml & "</head>" & sheetXml & "</sheet></book>").Worksheets(1)
+End Function
+
+Private Function BuildTestBook(bookXml As String) As Workbook
     Dim problemCount As Long
 
     problemCount = Common.ProblemCount()
-    Set book = XmlToBook.BuildBook("<book><head>" & bookHeadXml & "</head><sheet name='a'><head>" & headXml & "</head>" & sheetXml & "</sheet></book>", _
-                                   Environ("TEMP") & "\excellent単体テスト.xlsx", ThisWorkbook.Path & "\test\book\", True)
+    Set BuildTestBook = XmlToBook.BuildBook(bookXml, Environ("TEMP") & "\excellent単体テスト.xlsx", ThisWorkbook.Path & "\test\book\", True)
     CheckEqual "ログに問題が出ない", Common.ProblemCount() - problemCount, 0
-    If book Is Nothing Then Err.Raise vbObjectError + 1, , m_group & " のブックを作れません。"
-    Set BuildSheet = book.Worksheets(1)
+    If BuildTestBook Is Nothing Then Err.Raise vbObjectError + 1, , m_group & " のブックを作れません。"
 End Function
 
 ' 範囲の上、下、左、右と、内側（縦と横）の線を比べる。線は LineText の形で、線がなければ空にする

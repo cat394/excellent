@@ -3,7 +3,6 @@
 <book>
   <head>
     <import name="look-sheet" src="sheets/look-sheet.xml" />
-    <import name="filter-sheet" src="sheets/filter-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
@@ -11,9 +10,7 @@
     <class name="cell" value="border wrap align-top" />
     <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
     <class name="t-head" value="font-bold border bg-[--brand-light] text-[--brand]" />
-    <class name="section" value="font-bold align-middle bg-[--brand] text-[#FFFFFF]" />
   </head>
 
   <look-sheet />
-  <filter-sheet />
 </book>
