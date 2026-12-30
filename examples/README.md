@@ -4,7 +4,8 @@
 
 | フォルダー | 選ぶファイル | できるもの |
 |---|---|---|
-| `beginner` | `今日の献立.xml` | 絵と時間の入った、1枚の献立。[初級](https://cat394.github.io/excellent/courses/beginner/01-open)で作ります |
+| `basics-1` | `今日の献立.xml` | 絵と時間の入った、1枚の献立。[基礎①](https://cat394.github.io/excellent/courses/basics-1/01-open)で作ります |
+| `basics-2` | `今日の献立.xml` | 日にちと作る順番も入った献立。料理を1行書くだけで、表と合計が増えます。[基礎②](https://cat394.github.io/excellent/courses/basics-2/01-open)で作ります |
 | `intermediate` | `買い物帖.xml` | 買う物と合計の入った、一週間の買い物帖。買った物に線を引けます。[中級](https://cat394.github.io/excellent/courses/intermediate/01-open)で作ります |
 | `advanced` | `春の献立.yaml` | 料理の一覧、一週間の予定と、1品ずつの作り方。[上級](https://cat394.github.io/excellent/courses/advanced/01-open)で作ります |
 | `household` | `4月の家計.yaml` | 分類ごとの合計と、3つのグラフの入った家計簿。[グラフ](https://cat394.github.io/excellent/courses/chart/01-open)で作ります |

@@ -37,7 +37,7 @@ outline: 2
 
 ## 始める前に {#before}
 
-このコースは、[初級](/courses/beginner/01-open)と[中級](/courses/intermediate/01-open)の内容と、[上級の3章](/courses/advanced/03-yaml)の YAML を、説明なしで使います。まだのときは、先に読んでください。上級の4章からは、読んでいなくても大丈夫です。
+このコースは、[基礎①](/courses/basics-1/01-open)と[中級](/courses/intermediate/01-open)の内容と、[上級の3章](/courses/advanced/03-yaml)の YAML を、説明なしで使います。まだのときは、先に読んでください。上級の4章からは、読んでいなくても大丈夫です。
 
 前のコースで作ったファイルは使いません。
 

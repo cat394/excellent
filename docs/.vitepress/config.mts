@@ -67,21 +67,39 @@ export default defineConfig({
       { text: '変更履歴', link: 'https://github.com/cat394/excellent/blob/main/CHANGELOG.md' },
       { text: 'ダウンロード', link: 'https://github.com/cat394/excellent/releases/latest' }
     ],
-    // 初級・中級・上級のページでは、そのコースの章だけを出す
+    // 基礎①などのページでは、そのコースの章だけを出す
     sidebar: {
-      '/courses/beginner/': [
+      '/courses/basics-1/': [
         {
-          text: '初級：料理の表',
+          text: '基礎①：今日の献立',
           items: [
-            { text: '1. できあがりを見る', link: '/courses/beginner/01-open' },
-            { text: '2. 題名を書く', link: '/courses/beginner/02-title' },
-            { text: '3. 表を作る', link: '/courses/beginner/03-table' },
-            { text: '4. 列の幅を決める', link: '/courses/beginner/04-width' },
-            { text: '5. 絵を入れる', link: '/courses/beginner/05-picture' },
-            { text: '6. 合計の時間を計算する', link: '/courses/beginner/06-total' },
-            { text: '7. 題名と見出しに色を付ける', link: '/courses/beginner/07-color' },
-            { text: '8. 線を引いて整える', link: '/courses/beginner/08-line' },
-            { text: '9. 印刷する', link: '/courses/beginner/09-print' }
+            { text: '1. できあがりを見る', link: '/courses/basics-1/01-open' },
+            { text: '2. 題名を書く', link: '/courses/basics-1/02-title' },
+            { text: '3. 表を作る', link: '/courses/basics-1/03-table' },
+            { text: '4. 列の幅を決める', link: '/courses/basics-1/04-width' },
+            { text: '5. 絵を入れる', link: '/courses/basics-1/05-picture' },
+            { text: '6. 合計の時間を計算する', link: '/courses/basics-1/06-total' },
+            { text: '7. 題名と見出しに色を付ける', link: '/courses/basics-1/07-color' },
+            { text: '8. 線を引いて整える', link: '/courses/basics-1/08-line' },
+            { text: '9. 印刷する', link: '/courses/basics-1/09-print' },
+            { text: '10. 自分の献立に変える', link: '/courses/basics-1/10-yours' }
+          ]
+        }
+      ],
+      '/courses/basics-2/': [
+        {
+          text: '基礎②：献立をくり返しで書く',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/basics-2/01-open' },
+            { text: '2. 基礎①の献立を用意する', link: '/courses/basics-2/02-base' },
+            { text: '3. 共有する文字に名前を付ける', link: '/courses/basics-2/03-const' },
+            { text: '4. 作る順番を並べる', link: '/courses/basics-2/04-array' },
+            { text: '5. 作る順番をくり返しで書く', link: '/courses/basics-2/05-each' },
+            { text: '6. 日にちと人数をまとめる', link: '/courses/basics-2/06-object' },
+            { text: '7. 料理を並べる', link: '/courses/basics-2/07-dishes' },
+            { text: '8. 料理の表をくり返しで書く', link: '/courses/basics-2/08-rows' },
+            { text: '9. 料理が増えても直さない合計にする', link: '/courses/basics-2/09-total' },
+            { text: '10. 料理を増やす', link: '/courses/basics-2/10-add' }
           ]
         }
       ],

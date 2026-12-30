@@ -24,7 +24,7 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 
 1つの行には、名前、値段、数の3つの値があります。それぞれの列にキーを付けて、1つのオブジェクトにまとめます。
 
-<RowsAndObjects kind="object" />
+<RowsAndObjects subject="items" kind="object" />
 
 `90` や `3` のような数は、`' '` で囲まずに、そのまま書きます。
 
@@ -32,7 +32,7 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 
 ほかの行も、同じ形のオブジェクトにします。それを上から順に並べると、配列になります。左の数字は、配列の番号です。
 
-<RowsAndObjects kind="array" />
+<RowsAndObjects subject="items" kind="array" />
 
 `items` を、この配列に書き換えます。
 

@@ -1,22 +1,37 @@
 <!-- 表の1行がオブジェクト、行の並びが配列になる図。表のセルと、そのセルになる値を、同じ色にする -->
 <script setup lang="ts">
-const props = defineProps<{ kind: 'object' | 'array' }>()
-const headers = ['買う物', '値段', '数']
-const items = [
-  { name: '豆腐', price: 90, amount: 3 },
-  { name: '鮭（1切れ）', price: 220, amount: 5 },
-  { name: '菜の花', price: 180, amount: 2 },
-  { name: '卵（10個）', price: 280, amount: 1 },
-  { name: 'ねぎ', price: 120, amount: 1 }
-]
+const props = defineProps<{ subject: 'dishes' | 'items'; kind: 'object' | 'array' }>()
+// 1列は、[見出し, キー, 表での見せ方, 配列に並べる値] の順
+const subjects = {
+  dishes: {
+    first: 'ごはん',
+    columns: [
+      ['絵', 'picture', (v: string) => ({ gohan: 'ごはん', misoshiru: '味噌汁', yakizake: '焼き鮭' })[v.slice(7, -4)] + 'の絵', ['images/gohan.png', 'images/misoshiru.png', 'images/yakizake.png']],
+      ['料理', 'name', (v: string) => v, ['ごはん', '豆腐の味噌汁', '焼き鮭']],
+      ['時間', 'minutes', (v: number) => `${v}分`, [60, 15, 20]]
+    ]
+  },
+  items: {
+    first: '豆腐',
+    columns: [
+      ['買う物', 'name', (v: string) => v, ['豆腐', '鮭（1切れ）', '菜の花', '卵（10個）', 'ねぎ']],
+      ['値段', 'price', (v: number) => `${v}円`, [90, 220, 180, 280, 120]],
+      ['数', 'amount', (v: number) => v, [3, 5, 2, 1, 1]]
+    ]
+  }
+}
+const { first, columns } = subjects[props.subject]
+const headers = columns.map(([header]) => header)
+const keys = columns.map(([, key]) => key)
 const isArray = props.kind === 'array'
-const rows = (isArray ? items : items.slice(0, 1)).map((item) => ({
-  cells: [item.name, `${item.price}円`, item.amount],
-  pairs: [`name: '${item.name}'`, `price: ${item.price}`, `amount: ${item.amount}`]
+const all = columns[0][3].map((_, r) => ({
+  cells: columns.map(([, , show, values]) => show(values[r])),
+  pairs: columns.map(([, key, , values]) => `${key}: ${typeof values[r] === 'string' ? `'${values[r]}'` : values[r]}`)
 }))
+const rows = isArray ? all : all.slice(0, 1)
 const label = isArray
-  ? '表の5つの行が、0番から4番までの5つのオブジェクトになり、配列に同じ順に並ぶ図'
-  : "表の豆腐の行の、買う物、値段、数のセルが、オブジェクトの name、price、amount の値になる図"
+  ? `表の${rows.length}つの行が、0番から${rows.length - 1}番までの${rows.length}つのオブジェクトになり、配列に同じ順に並ぶ図`
+  : `表の${first}の行の、${headers.join('、')}のセルが、オブジェクトの ${keys.join('、')} の値になる図`
 </script>
 
 <template>
@@ -47,15 +62,15 @@ const label = isArray
 <style src="./figure.css"></style>
 <style scoped>
 .rows-figure figure {
-  max-width: 460px;
+  max-width: 620px;
 }
 .cells {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 3fr 3fr 2fr;
   gap: 2px;
 }
 .cells.numbered {
-  grid-template-columns: 28px 2fr 1fr 1fr;
+  grid-template-columns: 28px 3fr 3fr 2fr;
 }
 .cells span {
   padding: 4px 8px;
