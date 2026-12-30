@@ -43,7 +43,7 @@ outline: 2
 | 章 | 使えるようになるもの |
 |---|---|
 | [2. もとになるメモを用意する](/courses/intermediate/02-base) | （準備） |
-| [3. 同じ値に名前を付ける](/courses/intermediate/03-const) | 変数 |
+| [3. 共有する文字や数字に名前を付ける](/courses/intermediate/03-const) | 変数 |
 | [4. 買う物をくり返す](/courses/intermediate/04-list) | リストと、くり返し |
 | [5. 日にちと店をまとめる](/courses/intermediate/05-object) | オブジェクト |
 | [6. 値段と数を付ける](/courses/intermediate/06-items) | オブジェクトのリスト |

@@ -40,4 +40,4 @@ outline: 2
 
 この小さなメモに、少しずつ書き足して、買い物帖にしていきます。
 
-次は、[同じ値に名前を付けます](/courses/intermediate/03-const)。
+次は、[共有する文字に名前を付けます](/courses/intermediate/03-const)。

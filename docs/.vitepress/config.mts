@@ -84,7 +84,7 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/intermediate/01-open' },
             { text: '2. もとになるメモを用意する', link: '/courses/intermediate/02-base' },
-            { text: '3. 同じ値に名前を付ける', link: '/courses/intermediate/03-const' },
+            { text: '3. 共有する文字や数字に名前を付ける', link: '/courses/intermediate/03-const' },
             { text: '4. 買う物をくり返す', link: '/courses/intermediate/04-list' },
             { text: '5. 日にちと店をまとめる', link: '/courses/intermediate/05-object' },
             { text: '6. 値段と数を付ける', link: '/courses/intermediate/06-items' },
