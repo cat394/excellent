@@ -35,7 +35,7 @@ import ReadDirection from '../figures/ReadDirection.vue'
 
 | 属性 | 内容 | 値 | 必須 |
 |---|---|---|---|
-| `data` | グラフにする表。範囲で書くときは、見出しの行と列も入れる | 表の [`name`](/attributes/name)、[範囲](/attributes/values#range) | はい |
+| [`data`](#data) | グラフにする表。範囲で書くときは、見出しの行と列も入れる | 表の [`name`](/attributes/name)、[範囲](/attributes/values#range) | はい |
 | [`address`](/attributes/address#place) | 左上を合わせるセル | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | 場合による |
 | `width` | 幅。省略すると、Excel の初めの大きさ | [数](/attributes/values#number)（cm） | いいえ |
 | `height` | 高さ。省略すると、Excel の初めの大きさ | [数](/attributes/values#number)（cm） | いいえ |
@@ -45,6 +45,17 @@ import ReadDirection from '../figures/ReadDirection.vue'
 | [`transposed`](#transposed) | 表の行と列を入れ替えて読む | `true` | いいえ |
 
 `address` は、シートに直接書くときに必須です。
+
+### data {#data}
+
+| 書き方 | 使う表 |
+|---|---|
+| `data="table1"` | 同じシートの、`name` が table1 の表 |
+| `data="A3:D5"` | 同じシートの範囲 |
+| `data="sheet2!table1"` | sheet2 の、`name` が table1 の表 |
+| `data="sheet2!A3:D5"` | sheet2 の範囲 |
+
+シートの名前に空白や記号があるときは、Excel の式と同じく `'` で囲みます（`data="'sheet 2'!table1"`）。後ろに書いたシートの表も使えます。
 
 ### horizontal {#horizontal}
 
@@ -87,11 +98,11 @@ import ReadDirection from '../figures/ReadDirection.vue'
 
 - 表の1列目が横軸に並びます。`<bar>` などに書いていない列は、グラフに出ません。
 - 1列目が `type="date"` だと、日付の間の長さのとおりに並びます。週ごとの日付では、間の日が空いて、棒が細くなります。同じ間隔で並べるときは、`type="text"` で書きます。
-- `data` の表は、グラフと同じシートに置きます。
+- 別のシートの表は、[`シートの名前!` を前に付けて](#data)書きます。
 - 表の `name` を書くと、行数が変わる表でも、全部の行がグラフに入ります。合計の行は、[すぐ下（`A+1`）](/attributes/address#below)に別の表で書けば、入りません。
 - セルの中に書くと、行の高さがグラフに合わせて広がります（409ポイントまで）。`rowspan` のセルでは広がりません。
 - 横棒と縦棒は、1つのグラフに混ぜられません。`horizontal` と `stacked` は、全部の `<bar>` に付きます。
-- `data` の表がないとき、`<bar>`、`<line>`、`<pie>` が1つもないとき、`header` の見出しが表にないときは、グラフを置かずにログに残します。
+- `data` のシートや表がないとき、`<bar>`、`<line>`、`<pie>` が1つもないとき、`header` の見出しが表にないときは、グラフを置かずにログに残します。
 
 ### header {#header}
 

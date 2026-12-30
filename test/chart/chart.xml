@@ -1611,4 +1611,86 @@
       <tr><td type="text">電車</td><td>60</td></tr>
     </table>
   </sheet>
+
+  <sheet name="17.別のシートの表">
+    <head>
+      <column address="A:D" width="17"/>
+      <column address="E" width="3"/>
+      <column address="F:I" width="17"/>
+      <column address="J" width="3"/>
+      <column address="K:N" width="17"/>
+      <column address="O" width="3"/>
+      <column address="P:S" width="17"/>
+      <column address="T" width="3"/>
+      <column address="U:X" width="17"/>
+      <row address="1" height="40"/>
+      <row address="2" height="133"/>
+      <row address="3" height="80"/>
+      <row address="4" height="230"/>
+    </head>
+
+    <cell address="A1" colspan="4" type="text" class="t-head">17-1　後ろのシートの表を、名前で使える</cell>
+    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="データ!sales"&gt;<br/>  &lt;title&gt;お店の売上&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：左から 4月・5月・6月 の棒が3本で、400・420・450。このシートには、表がない</cell>
+    <chart address="A4" data="データ!sales">
+      <title>お店の売上</title>
+      <axis>万円</axis>
+      <bar header="売上"/>
+    </chart>
+
+    <cell address="F1" colspan="4" type="text" class="t-head">17-2　範囲でも書ける</cell>
+    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="データ!A1:C3"&gt;<br/>  &lt;title&gt;4月と5月&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：4月と5月だけに、売上と経費の棒が並ぶ。6月は出ない</cell>
+    <chart address="F4" data="データ!A1:C3">
+      <title>4月と5月</title>
+      <bar header="売上"/>
+      <bar header="経費"/>
+    </chart>
+
+    <cell address="K1" colspan="4" type="text" class="t-head">17-3　空白のあるシートの名前は、' で囲む</cell>
+    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="'データ 2027年'!visitors"&gt;<br/>  &lt;title&gt;お客さんの数&lt;/title&gt;<br/>  &lt;line header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：左から 4月・5月・6月 の順で、120・150・180 と右上がりの線</cell>
+    <chart address="K4" data="'データ 2027年'!visitors">
+      <title>お客さんの数</title>
+      <line header="人数"/>
+    </chart>
+
+    <cell address="P1" colspan="4" type="text" class="t-head">17-4　前のシートの表も使える</cell>
+    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="'16.最小と最大'!A6:B9"&gt;<br/>  &lt;title&gt;期末テスト&lt;/title&gt;<br/>  &lt;axis min="0" max="100"&gt;点&lt;/axis&gt;<br/>  &lt;bar header="点数"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：16-2 と同じグラフが出る</cell>
+    <chart address="P4" data="'16.最小と最大'!A6:B9">
+      <title>期末テスト</title>
+      <axis min="0" max="100">点</axis>
+      <bar header="点数"/>
+    </chart>
+
+    <cell address="U1" colspan="4" type="text" class="t-head">17-5　セルの中のグラフでも使える</cell>
+    <cell address="U2" colspan="4" type="text" class="code">&lt;cell address="U4" colspan="4"&gt;<br/>&lt;chart data="データ!sales" height="9"&gt;<br/>  &lt;title&gt;お店の売上&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>&lt;/chart&gt;<br/>&lt;/cell&gt;</cell>
+    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：17-1 と同じ棒が出る。この行は、グラフの高さまで広がっている</cell>
+    <cell address="U4" colspan="4">
+    <chart data="データ!sales" height="9">
+      <title>お店の売上</title>
+      <bar header="売上"/>
+    </chart>
+    </cell>
+  </sheet>
+
+  <!-- 17 のグラフの元の表 -->
+  <sheet name="データ">
+    <table address="A1" name="sales" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
+      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
+      <tr><td type="text">5月</td><td>420</td><td>310</td></tr>
+      <tr><td type="text">6月</td><td>450</td><td>320</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="データ 2027年">
+    <table address="A1" name="visitors" class="border">
+      <tr class="t-head"><th>月</th><th>人数</th></tr>
+      <tr><td type="text">4月</td><td>120</td></tr>
+      <tr><td type="text">5月</td><td>150</td></tr>
+      <tr><td type="text">6月</td><td>180</td></tr>
+    </table>
+  </sheet>
 </book>
