@@ -13,10 +13,10 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
+| 属性 | 内容 | 値 | 必須 | 例 |
 |---|---|---|---|---|
-| [`address`](/attributes/address) | [列の番地](/attributes/values#column) | `A`、`B:D` | はい | 幅を決める列 |
-| `width` | 0から255の[数](/attributes/values#number) | `14` | はい | 幅（標準の文字の数字が、何文字入るか）。`0` は、列を隠す |
+| [`address`](/attributes/address) | 幅を決める列 | [列の番地](/attributes/values#column) | はい | `A`、`B:D` |
+| `width` | 幅（標準の文字の数字が、何文字入るか）。`0` は、列を隠す | 0から255の[数](/attributes/values#number) | はい | `14` |
 
 ## メモ
 

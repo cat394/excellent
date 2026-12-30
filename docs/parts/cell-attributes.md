@@ -1,9 +1,9 @@
-| [`colspan`](/attributes/colspan) | 1以上の[整数](/attributes/values#number) | `2` | いいえ | つなげる列の数 |
-| [`rowspan`](/attributes/rowspan) | 1以上の[整数](/attributes/values#number) | `2` | いいえ | つなげる行の数 |
-| [`type`](/attributes/type) | `text`、`number`、`date`、`formula`、`formula-r1c1` | | いいえ | 値の種類 |
-| [`format`](/attributes/format) | [書式の記号](/attributes/format) | `#,##0` | いいえ | 表示形式 |
-| [`class`](/attributes/class) | [クラス](/attributes/class) | `font-bold` | いいえ | 見た目 |
-| [`rule`](/tags/rule) | `<rule>` の `name` | `rule1` | いいえ | 入力規則 |
-| [`condition`](/tags/condition) | `<condition>` の `name` | `condition1` | いいえ | 条件付き書式 |
-| [`link`](/attributes/link) | [行き先](/attributes/link) | `#'sheet1'!A1` | いいえ | リンク |
-| [`name`](/attributes/name) | [文字](/attributes/values#text) | `total` | いいえ | セルの名前 |
+| [`colspan`](/attributes/colspan) | つなげる列の数 | 1以上の[整数](/attributes/values#number) | いいえ | `2` |
+| [`rowspan`](/attributes/rowspan) | つなげる行の数 | 1以上の[整数](/attributes/values#number) | いいえ | `2` |
+| [`type`](/attributes/type) | 値の種類 | `text`、`number`、`date`、`formula`、`formula-r1c1` | いいえ | |
+| [`format`](/attributes/format) | 表示形式 | [書式の記号](/attributes/format) | いいえ | `#,##0` |
+| [`class`](/attributes/class) | 見た目 | [クラス](/attributes/class) | いいえ | `font-bold` |
+| [`rule`](/tags/rule) | 入力規則 | `<rule>` の `name` | いいえ | `rule1` |
+| [`condition`](/tags/condition) | 条件付き書式 | `<condition>` の `name` | いいえ | `condition1` |
+| [`link`](/attributes/link) | リンク | [行き先](/attributes/link) | いいえ | `#'sheet1'!A1` |
+| [`name`](/attributes/name) | セルの名前 | [文字](/attributes/values#text) | いいえ | `total` |

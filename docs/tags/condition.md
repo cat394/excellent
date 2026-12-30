@@ -18,9 +18,9 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
+| 属性 | 内容 | 値 | 必須 | 例 |
 |---|---|---|---|---|
-| `name` | [文字](/attributes/values#text) | `condition1` | はい | 名前。セルの `condition` に書く |
+| `name` | 名前。セルの `condition` に書く | [文字](/attributes/values#text) | はい | `condition1` |
 
 ## 許可する内容
 

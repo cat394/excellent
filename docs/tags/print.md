@@ -17,21 +17,21 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
+| 属性 | 内容 | 値 | 必須 | 例 |
 |---|---|---|---|---|
-| `orientation` | `portrait`、`landscape` | | いいえ | 縦、横 |
-| `paper` | `a3`、`a4`、`a5`、`b4`、`b5`、`letter`、`legal` | | いいえ | 用紙。`b4` と `b5` は JIS |
-| `fit-width` | 1以上の[整数](/attributes/values#number) | `1` | いいえ | 横を、何ページに収めるか |
-| `fit-height` | 1以上の[整数](/attributes/values#number) | `1` | いいえ | 縦を、何ページに収めるか |
-| `scale` | 10から400の[整数](/attributes/values#number) | `80` | いいえ | 拡大・縮小（%） |
-| `area` | [範囲](/attributes/values#range) | `A1:F40` | いいえ | 印刷する範囲 |
-| `title-rows` | [行の番地](/attributes/values#row) | `1:3` | いいえ | どのページにも出す行 |
-| `title-columns` | [列の番地](/attributes/values#column) | `A:B` | いいえ | どのページにも出す列 |
-| `center` | `horizontal`、`vertical` | | いいえ | ページの中央に置く。両方はスペースで区切る |
-| `margin-top`、`margin-bottom` | 0以上の[数](/attributes/values#number)（cm） | `1.5` | いいえ | 上、下の余白 |
-| `margin-left`、`margin-right` | 0以上の[数](/attributes/values#number)（cm） | `1` | いいえ | 左、右の余白 |
-| `margin-header` | 0以上の[数](/attributes/values#number)（cm） | `0.8` | いいえ | 紙の上の端から、ヘッダーまで |
-| `margin-footer` | 0以上の[数](/attributes/values#number)（cm） | `0.8` | いいえ | 紙の下の端から、フッターまで |
+| `orientation` | 縦、横 | `portrait`、`landscape` | いいえ | |
+| `paper` | 用紙。`b4` と `b5` は JIS | `a3`、`a4`、`a5`、`b4`、`b5`、`letter`、`legal` | いいえ | |
+| `fit-width` | 横を、何ページに収めるか | 1以上の[整数](/attributes/values#number) | いいえ | `1` |
+| `fit-height` | 縦を、何ページに収めるか | 1以上の[整数](/attributes/values#number) | いいえ | `1` |
+| `scale` | 拡大・縮小（%） | 10から400の[整数](/attributes/values#number) | いいえ | `80` |
+| `area` | 印刷する範囲 | [範囲](/attributes/values#range) | いいえ | `A1:F40` |
+| `title-rows` | どのページにも出す行 | [行の番地](/attributes/values#row) | いいえ | `1:3` |
+| `title-columns` | どのページにも出す列 | [列の番地](/attributes/values#column) | いいえ | `A:B` |
+| `center` | ページの中央に置く。両方はスペースで区切る | `horizontal`、`vertical` | いいえ | |
+| `margin-top`、`margin-bottom` | 上、下の余白 | 0以上の[数](/attributes/values#number)（cm） | いいえ | `1.5` |
+| `margin-left`、`margin-right` | 左、右の余白 | 0以上の[数](/attributes/values#number)（cm） | いいえ | `1` |
+| `margin-header` | 紙の上の端から、ヘッダーまで | 0以上の[数](/attributes/values#number)（cm） | いいえ | `0.8` |
+| `margin-footer` | 紙の下の端から、フッターまで | 0以上の[数](/attributes/values#number)（cm） | いいえ | `0.8` |
 
 書かないものは、Excel の初めの設定のままです。
 

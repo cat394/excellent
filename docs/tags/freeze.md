@@ -13,9 +13,9 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
+| 属性 | 内容 | 値 | 必須 | 例 |
 |---|---|---|---|---|
-| [`address`](/attributes/address) | [セルの番地](/attributes/values#cell) | `B2` | はい | このセルより上の行と、左の列を固定する |
+| [`address`](/attributes/address) | このセルより上の行と、左の列を固定する | [セルの番地](/attributes/values#cell) | はい | `B2` |
 
 ## メモ
 

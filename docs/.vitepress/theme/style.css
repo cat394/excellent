@@ -252,7 +252,7 @@ body {
 }
 
 @media (min-width: 960px) {
-  .vp-doc tr > :nth-child(5):last-child {
+  .vp-doc tr > :nth-child(2):nth-last-child(4) {
     min-width: 11em;
   }
 }
