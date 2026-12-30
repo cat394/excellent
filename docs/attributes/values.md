@@ -50,7 +50,7 @@
 |---|---|
 | `B2` | B 列の2行目 |
 
-`A1:B2` のような範囲は書けません。`<cell>` などでは、[`A+2` の形](/attributes/address#below)も書けます。
+`A1:B2` のような範囲は書けません。`<cell>` などでは、[最終行からの番地](/attributes/address#below)も書けます。
 
 ## 列の番地 {#column}
 

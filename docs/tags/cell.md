@@ -14,7 +14,7 @@
 
 | 属性 | 値 | 例 | 内容 |
 |---|---|---|---|
-| [`address`](/attributes/address) | [セルの番地](/attributes/values#cell)、[`A+2` の形](/attributes/address#below) | `A1`、`A+2` | 値を入れるセル |
+| [`address`](/attributes/address) | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | `A1`、`A+2` | 値を入れるセル |
 <!--@include: ../parts/cell-attributes.md-->
 
 ## 許可する内容

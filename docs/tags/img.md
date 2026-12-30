@@ -16,7 +16,7 @@
 | 属性 | 値 | 例 | 必須 | 内容 |
 |---|---|---|---|---|
 | [`src`](/attributes/src) | [パス](/attributes/src) | `images/logo.png` | はい | 画像のファイルの場所。書いたファイルのフォルダーから見る |
-| [`address`](/attributes/address#place) | [セルの番地](/attributes/values#cell)、[`A+2` の形](/attributes/address#below) | `A1`、`A+2` | シートに直接書くとき | 左上を合わせるセル |
+| [`address`](/attributes/address#place) | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | `A1`、`A+2` | シートに直接書くとき | 左上を合わせるセル |
 | `width` | [数](/attributes/values#number)（cm） | `3` | | 幅 |
 | `height` | [数](/attributes/values#number)（cm） | `1.5` | | 高さ |
 

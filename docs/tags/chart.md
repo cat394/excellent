@@ -34,7 +34,7 @@ import ReadDirection from '../figures/ReadDirection.vue'
 | 属性 | 値 | 例 | 必須 | 内容 |
 |---|---|---|---|---|
 | `data` | 表の [`name`](/attributes/name)、[範囲](/attributes/values#range) | `table1`、`A3:C6` | はい | グラフにする表。範囲で書くときは、見出しの行と列も入れる |
-| [`address`](/attributes/address#place) | [セルの番地](/attributes/values#cell)、[`A+2` の形](/attributes/address#below) | `E3`、`A+2` | シートに直接書くとき | 左上を合わせるセル |
+| [`address`](/attributes/address#place) | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | `E3`、`A+2` | シートに直接書くとき | 左上を合わせるセル |
 | `width` | [数](/attributes/values#number)（cm） | `12` | | 幅。省略すると、Excel の初めの大きさ |
 | `height` | [数](/attributes/values#number)（cm） | `7.5` | | 高さ。省略すると、Excel の初めの大きさ |
 | [`horizontal`](#horizontal) | `true` | | | 棒を横に伸ばす |
