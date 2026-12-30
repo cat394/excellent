@@ -7,6 +7,3 @@ examples/**/*.xlsx
 examples/**/*.rendered.xml
 # VS Code の拡張機能を作ったときにできるファイル
 *.vsix
-# ドキュメントの画像のもとから作ったブック
-docs/samples/**/*.xlsx
-docs/samples/**/*.rendered.xml
