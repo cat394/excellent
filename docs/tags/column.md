@@ -36,7 +36,13 @@
     <column address="E" width="0"/>
   </head>
   <table address="A1">
-    <tr><td>cell1</td><td>cell2</td><td>cell3</td><td>cell4</td><td>cell5</td></tr>
+    <tr>
+      <td>cell1</td>
+      <td>cell2</td>
+      <td>cell3</td>
+      <td>cell4</td>
+      <td>cell5</td>
+    </tr>
   </table>
 </sheet>
 ```
