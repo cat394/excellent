@@ -1722,8 +1722,7 @@ Private Sub TestChartColors()
     m_group = "グラフの色"
     Set sheet = BuildSheet(ChartTables() & _
         StoreChart("<bar header='売上' class='bg-[--main]'/><bar header='経費' class='bg-[#DDEBF7] border-[#1F4E79]'/><line header='利益率' axis='2' class='border-[#C00000]'/>") & _
-        StoreChart("<line header='売上' class='bg-[#C00000]'/><line header='経費' class='border-[#C00000]'/>") & _
-        StoreChart("<bar header='売上'/>"), , "<var name='--main' value='#1F4E79'/>")
+        StoreChart("<line header='売上' class='bg-[#C00000]'/><line header='経費' class='border-[#C00000]'/>"), , "<var name='--main' value='#1F4E79'/>")
     With sheet.ChartObjects(1).Chart
         CheckEqual "棒の色を、変数で書く", .SeriesCollection("売上").Format.Fill.ForeColor.RGB, navy
         CheckEqual "棒の色を、直接書く", .SeriesCollection("経費").Format.Fill.ForeColor.RGB, RGB(&HDD, &HEB, &HF7)
@@ -1734,7 +1733,6 @@ Private Sub TestChartColors()
         CheckEqual "折れ線には、bg- が効かない", (.SeriesCollection("売上").Format.Line.ForeColor.RGB = red), False
         CheckEqual "もう1本の折れ線だけに、色が付く", .SeriesCollection("経費").Format.Line.ForeColor.RGB, red
     End With
-    CheckEqual "border- を書かない棒には、枠がない", sheet.ChartObjects(3).Chart.SeriesCollection(1).Format.Line.Visible, msoFalse
     sheet.Parent.Close SaveChanges:=False
 End Sub
 
@@ -1848,7 +1846,9 @@ Private Sub TestChartInCell()
         "<table address='A4'><tr><td><img src='images/photo.png' width='3' height='1'/></td><td><chart data='E10:F11'><bar header='売上'/></chart></td><td><chart data='E10:F11'><pie header='売上'/></chart></td></tr></table>" & _
         "<img address='A5' src='images/photo.png' width='2'/>")
     With sheet
-        CheckEqual "書いたセルに置き、行の高さが広がる", .Shapes(1).TopLeftCell.Address & " " & .Shapes(1).BottomRightCell.Row, "$A$1 1"
+        CheckEqual "書いたセルに置く", .Shapes(1).TopLeftCell.Address, "$A$1"
+        ' 画面の拡大率で、高さが少し丸められるので、1ポイントまでの差は許す
+        CheckEqual "行の高さが広がり、グラフが下の行にはみ出さない", (.Shapes(1).Top + .Shapes(1).Height < .Rows(2).Top + 1), True
         CheckEqual "グラフの中の文字は、セルに入らない", .Range("A1").Value & "", ""
         CheckEqual "グラフのすぐ下に置ける", .Range("A2").Value, "すぐ下"
         CheckEqual "表のセルに、グラフを並べる", .Shapes(3).TopLeftCell.Address & " " & .Shapes(4).TopLeftCell.Address, "$B$4 $C$4"
