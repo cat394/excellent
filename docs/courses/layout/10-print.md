@@ -121,37 +121,43 @@ outline: 2
   </sheet>
   <sheet name="宿" class="tab-[#B8860B]">
     <head>
-      <column address="A" width="14"/>
-      <column address="B" width="40"/>
+      <column address="A" width="24"/>
+      <column address="B" width="20"/>
+      <column address="C" width="30"/>
     </head>
-    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">宿</cell>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">宿</cell>
     <cell address="A2" link="#'予定'!A1">予定へ</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
-      <tr class="h-30"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">名前</th><td>{{ inn.name }}</td></tr>
-      <tr class="h-30"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">電話</th><td class="text-14 font-bold">{{ inn.phone }}</td></tr>
-      <tr class="h-48"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">時間</th><td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td></tr>
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>名前</th><th>電話</th><th>時間</th>
+      </tr>
+      <tr class="h-48">
+        <td>{{ inn.name }}</td>
+        <td class="text-center">{{ inn.phone }}</td>
+        <td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td>
+      </tr>
     </table>
   </sheet>
-  <sheet name="持ち物" class="tab-[#2F6690]">
+  <sheet name="持ち物" class="tab-[#8C8C8C]">
     <head>
-      <column address="A" width="14"/>
+      <column address="A" width="18"/>
       <column address="B" width="40"/>
       <column address="C" width="10"/>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">持ち物</cell>
     <cell address="A2" link="#'予定'!A1">予定へ</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
-      <tr class="text-center h-24 text-[#2F6690] bg-[#DEEAF3]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>種類</th><th>持ち物</th><th>確認</th>
       </tr>
       {{#each bags as bag}}
       {{#each bag.items as item, i}}
       <tr class="h-24">
         {{#if i == 0}}
-        <th rowspan="{{ bag.items.length }}" class="text-center text-[#2F6690] bg-[#F3F7FA]">{{ bag.name }}</th>
+        <td rowspan="{{ bag.items.length }}" class="text-center">{{ bag.name }}</td>
         {{/if}}
         <td>{{ item }}</td>
-        <td class="text-14 text-center">□</td>
+        <td class="text-center">□</td>
       </tr>
       {{/each}}
       {{/each}}

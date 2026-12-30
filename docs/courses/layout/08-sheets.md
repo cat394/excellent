@@ -42,30 +42,41 @@ bags:
   </sheet>
   <sheet name="宿"> // [!code ++]
     <head> // [!code ++]
-      <column address="A" width="14"/> // [!code ++]
-      <column address="B" width="40"/> // [!code ++]
+      <column address="A" width="24"/> // [!code ++]
+      <column address="B" width="20"/> // [!code ++]
+      <column address="C" width="30"/> // [!code ++]
     </head> // [!code ++]
-    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">宿</cell> // [!code ++]
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">宿</cell> // [!code ++]
     <table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code ++]
-      <tr><th>名前</th><td>{{ inn.name }}</td></tr> // [!code ++]
-      <tr><th>電話</th><td>{{ inn.phone }}</td></tr> // [!code ++]
-      <tr><th>時間</th><td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td></tr> // [!code ++]
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code ++]
+        <th>名前</th><th>電話</th><th>時間</th> // [!code ++]
+      </tr> // [!code ++]
+      <tr class="h-48"> // [!code ++]
+        <td>{{ inn.name }}</td> // [!code ++]
+        <td class="text-center">{{ inn.phone }}</td> // [!code ++]
+        <td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td> // [!code ++]
+      </tr> // [!code ++]
     </table> // [!code ++]
   </sheet> // [!code ++]
   <sheet name="持ち物"> // [!code ++]
     <head> // [!code ++]
-      <column address="A" width="14"/> // [!code ++]
+      <column address="A" width="18"/> // [!code ++]
       <column address="B" width="40"/> // [!code ++]
+      <column address="C" width="10"/> // [!code ++]
     </head> // [!code ++]
-    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">持ち物</cell> // [!code ++]
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">持ち物</cell> // [!code ++]
     <table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code ++]
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code ++]
+        <th>種類</th><th>持ち物</th><th>確認</th> // [!code ++]
+      </tr> // [!code ++]
       {{#each bags as bag}} // [!code ++]
       {{#each bag.items as item, i}} // [!code ++]
-      <tr> // [!code ++]
+      <tr class="h-24"> // [!code ++]
         {{#if i == 0}} // [!code ++]
-        <th rowspan="{{ bag.items.length }}">{{ bag.name }}</th> // [!code ++]
+        <td rowspan="{{ bag.items.length }}" class="text-center">{{ bag.name }}</td> // [!code ++]
         {{/if}} // [!code ++]
         <td>{{ item }}</td> // [!code ++]
+        <td class="text-center">□</td> // [!code ++]
       </tr> // [!code ++]
       {{/each}} // [!code ++]
       {{/each}} // [!code ++]
@@ -74,64 +85,17 @@ bags:
 </book>
 ```
 
+題名と、表の見出しの行には、「予定」と同じ `class` を書いています。3枚とも、同じ見た目になります。
+
 「宿」の時間のセルでは、`<br/>` で、入れる時間と出る時間を2行に分けています。
 
-「持ち物」では、「予定」と同じく、くり返しを2つ重ね、最初の行にだけ `rowspan` の付いた `<th>` を書いています。`items` には名前だけが並んでいるので、`item.name` ではなく、`{{ item }}` と書きます。
+「持ち物」では、「予定」と同じく、くり返しを2つ重ね、最初の行にだけ `rowspan` の付いたセルを書いています。`items` には名前だけが並んでいるので、`item.name` ではなく、`{{ item }}` と書きます。
 
-## 表を見やすくする {#step3}
+右の「確認」の列には、`□` を並べます。印刷したときに、入れた物から印を付けられます。
 
-このままだと、2枚とも白い表です。見出しに色を付け、行を高くします。
+## シート見出しに色を付ける {#step3}
 
-「宿」は、黄土色にします。急いでいるときに見る電話番号は、大きな太字にします。
-
-```xml
-<!-- 旅のしおり.xml -->
-<table address="A3" class="align-middle border border-[#CFCCC2]">
-  <tr><th>名前</th><td>{{ inn.name }}</td></tr> // [!code --]
-  <tr><th>電話</th><td>{{ inn.phone }}</td></tr> // [!code --]
-  <tr><th>時間</th><td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td></tr> // [!code --]
-  <tr class="h-30"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">名前</th><td>{{ inn.name }}</td></tr> // [!code ++]
-  <tr class="h-30"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">電話</th><td class="text-14 font-bold">{{ inn.phone }}</td></tr> // [!code ++]
-  <tr class="h-48"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">時間</th><td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td></tr> // [!code ++]
-</table>
-```
-
-「持ち物」は、青にします。いちばん上に見出しの行を、右に「確認」の列を足します。`□` を並べておくと、印刷したときに、入れた物から印を付けられます。
-
-```xml
-<!-- 旅のしおり.xml -->
-<head>
-  <column address="A" width="14"/>
-  <column address="B" width="40"/>
-  <column address="C" width="10"/> // [!code ++]
-</head>
-<cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">持ち物</cell> // [!code --]
-<cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">持ち物</cell> // [!code ++]
-<table address="A3" class="align-middle border border-[#CFCCC2]">
-  <tr class="text-center h-24 text-[#2F6690] bg-[#DEEAF3]"> // [!code ++]
-    <th>種類</th><th>持ち物</th><th>確認</th> // [!code ++]
-  </tr> // [!code ++]
-  {{#each bags as bag}}
-  {{#each bag.items as item, i}}
-  <tr> // [!code --]
-  <tr class="h-24"> // [!code ++]
-    {{#if i == 0}}
-    <th rowspan="{{ bag.items.length }}">{{ bag.name }}</th> // [!code --]
-    <th rowspan="{{ bag.items.length }}" class="text-center text-[#2F6690] bg-[#F3F7FA]">{{ bag.name }}</th> // [!code ++]
-    {{/if}}
-    <td>{{ item }}</td>
-    <td class="text-14 text-center">□</td> // [!code ++]
-  </tr>
-  {{/each}}
-  {{/each}}
-</table>
-```
-
-題名の `colspan` も、列に合わせて3にします。
-
-## シート見出しに色を付ける {#step4}
-
-画面の下の、シートの名前が出ている所にも、色を付けられます。`<sheet>` の `class` に、`tab-[ ]` で書きます。それぞれの表の見出しと、同じ色合いにします。
+画面の下の、シートの名前が出ている所にも、色を付けられます。`<sheet>` の `class` に、`tab-[ ]` で書きます。
 
 ```xml
 <!-- 旅のしおり.xml -->
@@ -142,10 +106,10 @@ bags:
 <sheet name="宿" class="tab-[#B8860B]"> // [!code ++]
 <!-- … -->
 <sheet name="持ち物"> // [!code --]
-<sheet name="持ち物" class="tab-[#2F6690]"> // [!code ++]
+<sheet name="持ち物" class="tab-[#8C8C8C]"> // [!code ++]
 ```
 
-作ってみると、緑、黄土色、青の見出しが並びます。
+作ってみると、緑、黄土色、灰色の見出しが並びます。
 
 次は、[シートの間を行き来できるようにします](/courses/layout/09-link)。
 
@@ -194,35 +158,41 @@ bags:
   </sheet>
   <sheet name="宿" class="tab-[#B8860B]">
     <head>
-      <column address="A" width="14"/>
-      <column address="B" width="40"/>
+      <column address="A" width="24"/>
+      <column address="B" width="20"/>
+      <column address="C" width="30"/>
     </head>
-    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">宿</cell>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">宿</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
-      <tr class="h-30"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">名前</th><td>{{ inn.name }}</td></tr>
-      <tr class="h-30"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">電話</th><td class="text-14 font-bold">{{ inn.phone }}</td></tr>
-      <tr class="h-48"><th class="text-center text-[#7A5A00] bg-[#F8EFD4]">時間</th><td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td></tr>
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>名前</th><th>電話</th><th>時間</th>
+      </tr>
+      <tr class="h-48">
+        <td>{{ inn.name }}</td>
+        <td class="text-center">{{ inn.phone }}</td>
+        <td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td>
+      </tr>
     </table>
   </sheet>
-  <sheet name="持ち物" class="tab-[#2F6690]">
+  <sheet name="持ち物" class="tab-[#8C8C8C]">
     <head>
-      <column address="A" width="14"/>
+      <column address="A" width="18"/>
       <column address="B" width="40"/>
       <column address="C" width="10"/>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">持ち物</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
-      <tr class="text-center h-24 text-[#2F6690] bg-[#DEEAF3]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>種類</th><th>持ち物</th><th>確認</th>
       </tr>
       {{#each bags as bag}}
       {{#each bag.items as item, i}}
       <tr class="h-24">
         {{#if i == 0}}
-        <th rowspan="{{ bag.items.length }}" class="text-center text-[#2F6690] bg-[#F3F7FA]">{{ bag.name }}</th>
+        <td rowspan="{{ bag.items.length }}" class="text-center">{{ bag.name }}</td>
         {{/if}}
         <td>{{ item }}</td>
-        <td class="text-14 text-center">□</td>
+        <td class="text-center">□</td>
       </tr>
       {{/each}}
       {{/each}}
