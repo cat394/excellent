@@ -33,6 +33,7 @@
       <tr><td type="text">1-6</td><td type="text" class="code">&lt;chart data="データ!stores" horizontal="true"&gt;</td><td type="text">空白のあるシートの名前と、最後のシート</td><td type="text">「支店 比較」が一番右にあり、横棒が3本出る</td></tr>
       <tr><td type="text">1-7</td><td type="text" class="code"></td><td type="text">表を直すと、グラフも変わる</td><td type="text">「データ」の4月の売上を 800 に直すと、「売上グラフ」の4月の棒が伸びる。確かめたら、保存せずに閉じる</td></tr>
       <tr><td type="text">1-8</td><td type="text" class="code"></td><td type="text">文字の大きさ</td><td type="text">「売上グラフ」の題名（text-20）と、月や目盛りの文字（書いていない）が読める大きさか</td></tr>
+      <tr><td type="text">1-9</td><td type="text" class="code"></td><td type="text">余計なグラフとシートが残らない</td><td type="text">「確かめること」と「データ」には、グラフが1つもない。シートは、1-1 の5枚だけ</td></tr>
     </table>
   </sheet>
 
@@ -48,9 +49,9 @@
   <sheet name="データ">
     <table address="A1" name="sales" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
+      <tr><td type="text">4月</td><td type="number" format="#,##0">400</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td type="number" format="#,##0">420</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td type="number" format="#,##0">450</td><td type="number" format="0%">0.3</td></tr>
     </table>
     <table address="E1" name="costs" class="border">
       <tr class="t-head"><th>費目</th><th>金額</th></tr>

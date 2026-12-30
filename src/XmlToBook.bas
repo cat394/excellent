@@ -2276,11 +2276,14 @@ Private Sub InsertCharts()
     Next
 End Sub
 
-' グラフシートを作って返す。中の<chart>を1枚目のシートの上に作り、Excelの「グラフの移動」と同じように、新しいシートへ移す。作れなければログに残して、Nothingを返す
+' グラフシートを作って返す。中の<chart>を仮のシートの上に作り、Excelの「グラフの移動」と同じように、新しいシートへ移す。作れなければログに残して、Nothingを返す
+' 移した後も、元の場所にグラフが残ることがあるので、仮のシートごと消す
 Private Function InsertChartSheet(book As Workbook, sheetNode As Object) As Object
     Dim node As Object
     Dim chartNode As Object
     Dim chartShape As Shape
+    Dim host As Worksheet
+    Dim previousAlerts As Boolean
 
     On Error GoTo Failed
     For Each node In sheetNode.selectNodes("*[not(self::chart)]")
@@ -2292,12 +2295,22 @@ Private Function InsertChartSheet(book As Workbook, sheetNode As Object) As Obje
         Err.Raise ERROR_INVALID_INPUT, , "<sheet type=""chart"">のdataは、データ!sales のように、シートの名前を付けて書いてください: " & chartNode.getAttribute("data")
     End If
 
-    Set chartShape = InsertChart(book.Worksheets(1).Range("A1"), chartNode)
+    Set host = book.Worksheets.Add
+    Set chartShape = InsertChart(host.Range("A1"), chartNode)
     If Not chartShape Is Nothing Then Set InsertChartSheet = chartShape.Chart.Location(xlLocationAsNewSheet)
+
+RemoveHost:
+    If Not host Is Nothing Then
+        previousAlerts = Application.DisplayAlerts
+        Application.DisplayAlerts = False
+        host.Delete
+        Application.DisplayAlerts = previousAlerts
+    End If
     Exit Function
 
 Failed:
     Common.LogProblem Err.Description, sheetNode.xml
+    Resume RemoveHost
 End Function
 
 ' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む（transposed="true" なら逆）。置けなければログに残して、Nothingを返す
