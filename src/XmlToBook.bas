@@ -66,12 +66,12 @@ Private m_spans As Collection
 ' まだExcelに引いていない罫線: 線の場所 → Array(ブロック, 位置, "種類|太さ|色")
 Private m_borders As Object
 
-' 今のシートの、まだ置いていない画像とグラフ: Array(セル, <img>か<chart>)。行の高さと列の幅が決まってから置く
+' まだ置いていない画像とグラフ: Array(セル, <img>か<chart>)。全部のシートの、行の高さと列の幅が決まってから置く
 ' m_cellImagesは<cell>・<th>・<td>の中に書いた画像とグラフ、m_imagesはシートに直接書いた画像
 Private m_cellImages As Collection
 Private m_images As Collection
 
-' 今のシートの、まだ置いていないグラフ: Array(セル, <chart>)。画像と同じく、行の高さと列の幅が決まってから置く
+' まだ置いていないグラフ: Array(セル, <chart>)。画像と同じく、後で置く
 Private m_charts As Collection
 
 ' このマクロで作ったブック: 保存先（小文字） → ブック。Excelを閉じると忘れる
@@ -141,6 +141,10 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     ' 個々のタグのエラーはProcessNodeで記録して先へ進む。ここで拾うのは想定外のエラーだけ
     On Error GoTo Fatal
 
+    Set m_cellImages = New Collection
+    Set m_images = New Collection
+    Set m_charts = New Collection
+
     For Each sheetNode In sheetNodes
         ' 1枚目は最初からあるシートを使い、2枚目からは追加する
         If sheet Is Nothing Then
@@ -164,11 +168,8 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         Set m_columnWidths = CreateObject("Scripting.Dictionary")
         Set m_names = CreateObject("Scripting.Dictionary")
         Set m_pageBreaks = CreateObject("Scripting.Dictionary")
-        Set m_cellImages = New Collection
-        Set m_images = New Collection
-        Set m_charts = New Collection
 
-        ' 値を入れる前に<head>の設定を、行の高さと列の幅が決まってから画像とグラフを処理する
+        ' 値を入れる前に、<head>の設定を処理する
         For Each node In sheetNode.selectNodes("head/*")
             ProcessNode sheet, node, "column row freeze print"
         Next
@@ -180,9 +181,11 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         ApplyNames sheet
         ApplySizes sheet
         ApplyPageBreaks sheet
-        InsertImages imageFolder
-        InsertCharts
     Next
+
+    ' 画像とグラフは、行の高さと列の幅が決まってから置く。グラフは後ろのシートの表も使えるので、全部のシートを作った後にする
+    InsertImages imageFolder
+    InsertCharts
 
     On Error GoTo 0
 
@@ -2276,7 +2279,7 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
 
     On Error GoTo Failed
 
-    Set source = target.Worksheet.Range(ReadAttribute(node, "data"))
+    Set source = FindChartData(target.Worksheet, ReadAttribute(node, "data"))
     If source.Rows.Count < 2 Or source.Columns.Count < 2 Then
         Err.Raise ERROR_INVALID_INPUT, , "dataは、見出しの行と列を入れて、A3:C8 の形で書いてください: " & node.getAttribute("data")
     End If
@@ -2365,6 +2368,26 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
 Failed:
     Common.LogProblem Err.Description, node.xml
     If Not chartShape Is Nothing Then chartShape.Delete
+End Function
+
+' dataに書いた範囲か表の名前を、セルの範囲にする。シート!A1:B5 や '4月 実績'!sales のように書くと、別のシートから探す
+Private Function FindChartData(sheet As Worksheet, dataText As String) As Range
+    Dim position As Long
+    Dim sheetName As String
+
+    On Error GoTo Failed
+    position = InStrRev(dataText, "!")
+    If position = 0 Then
+        Set FindChartData = sheet.Range(dataText)
+    Else
+        sheetName = Left(dataText, position - 1)
+        If sheetName Like "'*'" Then sheetName = Replace(Mid(sheetName, 2, Len(sheetName) - 2), "''", "'")
+        Set FindChartData = sheet.Parent.Worksheets(sheetName).Range(Mid(dataText, position + 1))
+    End If
+    Exit Function
+
+Failed:
+    Err.Raise ERROR_INVALID_INPUT, , "dataの表が見つかりません: " & dataText
 End Function
 
 ' 表の1列（transposedなら1行）を、グラフの系列として足す
