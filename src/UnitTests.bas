@@ -15,6 +15,8 @@ Option Private Module
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
 '   CheckHighlightError 名前, <highlight>のXML, エラーの説明の一部
 '   CheckPrintError    名前, <print>のXML, エラーの説明の一部
+'   CheckLines         名前, 範囲, 上, 下, 左, 右, 内側の線（線は LineText で書く）
+' ブックを作って確かめるときは、BuildSheet に<sheet>の中のXMLを渡し、できたシートの値や書式を CheckEqual で比べる。属性は ' で囲むと書きやすい
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
 
 ' 結果の「テスト」の列に書く、テストのまとまりの名前
@@ -48,6 +50,15 @@ Public Sub RunUnitTests()
     TestValues
     TestBorders
     TestSave
+    TestCellValues
+    TestSizes
+    TestImages
+    TestAlign
+    TestFormat
+    TestFontClasses
+    TestClassAndVar
+    TestSpanFont
+    TestBorderClasses
     Exit Sub
 
 Failed:
@@ -744,6 +755,363 @@ Private Sub TestSave()
     Next
     fso.DeleteFolder Left(folder, Len(folder) - 1)
 End Sub
+
+Private Sub TestCellValues()
+    Dim sheet As Worksheet
+
+    m_group = "セルと値"
+    Set sheet = BuildSheet( _
+        "<cell address='A1'>普通の文字</cell>" & _
+        "<cell address='A2'>1行目<br/>2行目</cell>" & _
+        "<cell address='A3'>1行目<br></br>2行目</cell>" & _
+        "<cell address='A4'>前&#160;後</cell>" & _
+        "<cell address='A5'>42</cell>" & _
+        "<cell address='A6'>=これは文字</cell>" & _
+        "<cell address='A7' type='text'>00123</cell>" & _
+        "<cell address='A8' type='number'>1234.5</cell>" & _
+        "<cell address='A9' type='date'>2026/12/19</cell>" & _
+        "<cell address='A10' type='formula'>=A8*2</cell>" & _
+        "<cell address='A11' type='formula-r1c1'>=R[-3]C*2</cell>")
+    With sheet
+        CheckEqual "文字をそのまま書く", .Range("A1").Value, "普通の文字"
+        CheckEqual "<br/> で改行する", .Range("A2").Value, "1行目" & vbLf & "2行目"
+        CheckEqual "<br></br> と書いても改行する", .Range("A3").Value, "1行目" & vbLf & "2行目"
+        CheckEqual "&#160; で空白を書く", .Range("A4").Value, "前" & ChrW(160) & "後"
+        CheckEqual "type なしの数字は数値", .Range("A5").Value, 42
+        CheckEqual "type なしの = で始まる文字は文字", .Range("A6").Value, "=これは文字"
+        CheckEqual "type なしの = で始まる文字は数式にしない", .Range("A6").HasFormula, False
+        CheckEqual "type=text は先頭の0を残す", .Range("A7").Value, "00123"
+        CheckEqual "type=number は数値", .Range("A8").Value, 1234.5
+        CheckEqual "type=date は日付", .Range("A9").Value, DateSerial(2026, 12, 19)
+        CheckEqual "type=formula は数式", .Range("A10").Formula, "=A8*2"
+        CheckEqual "type=formula の結果", .Range("A10").Value, 2469
+        CheckEqual "type=formula-r1c1 は、自分のセルから数えた数式", .Range("A11").Formula, "=A8*2"
+        CheckEqual "type=formula-r1c1 の結果", .Range("A11").Value, 2469
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' 画面の拡大率によって 45.1 のようになるので、行の高さと列の幅は四捨五入して比べる
+Private Sub TestSizes()
+    Dim sheet As Worksheet
+
+    m_group = "行の高さと列の幅"
+    Set sheet = BuildSheet( _
+        "<cell address='C1'>見えない</cell>" & _
+        "<cell address='A3' class='h-45'>高い行</cell>" & _
+        "<cell address='A4' class='h-40'>40</cell>" & _
+        "<cell address='E1' class='w-30'>E列</cell>", _
+        "<column address='B' width='18'/><column address='C' width='0'/>" & _
+        "<row address='2' height='45'/><row address='4' height='20'/>")
+    With sheet
+        CheckEqual "<column> で列の幅を決める", Round(.Columns("B").ColumnWidth), 18
+        CheckEqual "列の幅を0にすると、列が見えなくなる", .Columns("C").Hidden, True
+        CheckEqual "<row> で行の高さを決める", Round(.Rows(2).RowHeight), 45
+        CheckEqual "h- で行の高さを決める", Round(.Rows(3).RowHeight), 45
+        CheckEqual "同じ行に高さが2つあるときは、高いほう", Round(.Rows(4).RowHeight), 40
+        CheckEqual "w- で列の幅を決める", Round(.Columns("E").ColumnWidth), 30
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestImages()
+    Dim sheet As Worksheet
+    Dim imageWidth As Double
+
+    m_group = "画像"
+    Set sheet = BuildSheet( _
+        "<img address='B2' src='images/logo.png'/>" & _
+        "<img address='B10' src='images/logo.png' width='2' height='2'/>")
+    With sheet.Shapes(1)
+        CheckEqual "address のセルに置く", .TopLeftCell.Address, "$B$2"
+        imageWidth = .Width
+        .ScaleWidth 1, msoTrue
+        CheckEqual "大きさを書かなければ、元の大きさ", Round(imageWidth, 1), Round(.Width, 1)
+    End With
+    With sheet.Shapes(2)
+        CheckEqual "2つ目の画像も、address のセルに置く", .TopLeftCell.Address, "$B$10"
+        CheckEqual "width は cm", Round(.Width / Application.CentimetersToPoints(1), 1), 2
+        CheckEqual "height は cm。縦横の比は変わる", Round(.Height / Application.CentimetersToPoints(1), 1), 2
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestAlign()
+    Dim sheet As Worksheet
+
+    m_group = "配置"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' type='number' class='text-left'>42</cell>" & _
+        "<cell address='A2' class='text-center'>a</cell>" & _
+        "<cell address='A3' class='text-right'>a</cell>" & _
+        "<cell address='A4' class='wrap'>a</cell>" & _
+        "<cell address='A5' class='align-top'>a</cell>" & _
+        "<cell address='A6' class='align-middle'>a</cell>" & _
+        "<cell address='A7' class='align-bottom'>a</cell>" & _
+        "<cell address='A8' class='shrink'>a</cell>" & _
+        "<cell address='A9' class='wrap shrink'>a</cell>")
+    With sheet
+        CheckEqual "text-left は、数値でも左", .Range("A1").HorizontalAlignment, xlLeft
+        CheckEqual "text-center は中央", .Range("A2").HorizontalAlignment, xlCenter
+        CheckEqual "text-right は右", .Range("A3").HorizontalAlignment, xlRight
+        CheckEqual "wrap は折り返す", .Range("A4").WrapText, True
+        CheckEqual "align-top は上", .Range("A5").VerticalAlignment, xlTop
+        CheckEqual "align-middle は縦の中央", .Range("A6").VerticalAlignment, xlCenter
+        CheckEqual "align-bottom は下", .Range("A7").VerticalAlignment, xlBottom
+        CheckEqual "shrink は縮小して全体を表示する", .Range("A8").ShrinkToFit, True
+        CheckEqual "wrap と shrink を両方書いても、折り返す", .Range("A9").WrapText, True
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestFormat()
+    Dim sheet As Worksheet
+
+    ' CP932にない円記号（U+00A5）は、ChrWで書く
+    m_group = "表示形式"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' type='number' format='#,##0'>1234500</cell>" & _
+        "<cell address='A2' type='number' format='" & ChrW(165) & "#,##0'>1234500</cell>" & _
+        "<cell address='A3' type='number' format='#,##0""円""'>1234500</cell>" & _
+        "<cell address='A4' type='number' format='0.0%'>0.125</cell>" & _
+        "<cell address='A5' type='date' format='yyyy年m月d日'>2026/12/19</cell>" & _
+        "<cell address='A6' type='date' format='ggge年m月d日'>2026/12/19</cell>", _
+        "<column address='A' width='30'/>")
+    With sheet
+        CheckEqual "3桁ごとのカンマ", .Range("A1").Text, "1,234,500"
+        CheckEqual "円記号", .Range("A2").Text, ChrW(165) & "1,234,500"
+        CheckEqual "属性を ' で囲むと、"" を含む形式を書ける", .Range("A3").Text, "1,234,500円"
+        CheckEqual "パーセント", .Range("A4").Text, "12.5%"
+        CheckEqual "日付", .Range("A5").Text, "2026年12月19日"
+        CheckEqual "和暦", .Range("A6").Text, "令和8年12月19日"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestFontClasses()
+    Dim sheet As Worksheet
+
+    m_group = "文字と背景のクラス"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' class='font-bold'>a</cell>" & _
+        "<cell address='A2' class='bg-[#FFF2CC]'>a</cell>" & _
+        "<cell address='A3' class='text-[#C00000]'>a</cell>" & _
+        "<cell address='A4' class='text-18'>a</cell>" & _
+        "<cell address='A5' class='bg-[#FFF2CC] bg-[#DDEBF7]'>a</cell>" & _
+        "<cell address='A6' class='italic'>a</cell>" & _
+        "<cell address='A7' class='underline'>a</cell>" & _
+        "<cell address='A8' class='line-through'>a</cell>" & _
+        "<cell address='A9' class='font-[メイリオ]'>a</cell>" & _
+        "<cell address='A10' class='font-[Yu_Gothic_UI]'>a</cell>" & _
+        "<table address='A11'><tr class='font-bold'><td class='font-normal'>a</td><td>a</td></tr></table>" & _
+        "<table address='A12'><tr class='italic'><td class='not-italic'>a</td><td>a</td></tr></table>" & _
+        "<table address='A13'><tr class='underline'><td class='no-underline'>a</td><td>a</td></tr></table>")
+    With sheet
+        CheckEqual "font-bold は太字", .Range("A1").Font.Bold, True
+        CheckEqual "bg-[…] は背景色", .Range("A2").Interior.Color, RGB(&HFF, &HF2, &HCC)
+        CheckEqual "text-[…] は文字の色", .Range("A3").Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "text-18 は18ポイント", .Range("A4").Font.Size, 18
+        CheckEqual "同じ種類のクラスは、後に書いたほう", .Range("A5").Interior.Color, RGB(&HDD, &HEB, &HF7)
+        CheckEqual "italic は斜体", .Range("A6").Font.Italic, True
+        CheckEqual "underline は一重の下線", .Range("A7").Font.Underline, xlUnderlineStyleSingle
+        CheckEqual "line-through は取り消し線", .Range("A8").Font.Strikethrough, True
+        CheckEqual "font-[…] はフォント", .Range("A9").Font.Name, "メイリオ"
+        CheckEqual "フォント名のスペースは _ で書く", .Range("A10").Font.Name, "Yu Gothic UI"
+        CheckEqual "font-normal は、行の太字を打ち消す", .Range("A11").Font.Bold, False
+        CheckEqual "font-normal のない隣のセルは太字のまま", .Range("B11").Font.Bold, True
+        CheckEqual "not-italic は、行の斜体を打ち消す", .Range("A12").Font.Italic, False
+        CheckEqual "not-italic のない隣のセルは斜体のまま", .Range("B12").Font.Italic, True
+        CheckEqual "no-underline は、行の下線を打ち消す", .Range("A13").Font.Underline, xlUnderlineStyleNone
+        CheckEqual "no-underline のない隣のセルは下線のまま", .Range("B13").Font.Underline, xlUnderlineStyleSingle
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestClassAndVar()
+    Dim sheet As Worksheet
+    Dim green As Long
+    Dim blue As Long
+    Dim lightBlue As Long
+
+    green = RGB(0, &H61, 0)
+    blue = RGB(&H1F, &H4E, &H79)
+    lightBlue = RGB(&HDD, &HEB, &HF7)
+
+    m_group = "<class> と <var>"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' class='ok'>a</cell>" & _
+        "<cell address='A2' class='ok font-bold'>a</cell>" & _
+        "<cell address='A3' class='bg-[--light]'>a</cell>" & _
+        "<cell address='A4' class='text-[--brand]'>a</cell>" & _
+        "<cell address='A5' class='text-[--big]'>a</cell>" & _
+        "<cell address='A6' class='border-b border-thick border-[--brand]'>a</cell>" & _
+        "<cell address='A8' class='head'>a</cell>", , _
+        "<var name='--brand' value='#1F4E79'/><var name='--light' value='#DDEBF7'/><var name='--big' value='18'/>" & _
+        "<class name='ok' value='bg-[#C6EFCE] text-[#006100]'/>" & _
+        "<class name='head' value='font-bold bg-[--light] text-[--brand]'/>")
+    With sheet
+        CheckEqual "別名の背景色", .Range("A1").Interior.Color, RGB(&HC6, &HEF, &HCE)
+        CheckEqual "別名の文字の色", .Range("A1").Font.Color, green
+        CheckEqual "別名と、元からあるクラスを並べる", .Range("A2").Font.Bold, True
+        CheckEqual "クラスを並べても、別名が効く", .Range("A2").Font.Color, green
+        CheckEqual "背景色に変数を使う", .Range("A3").Interior.Color, lightBlue
+        CheckEqual "文字の色に変数を使う", .Range("A4").Font.Color, blue
+        CheckEqual "文字の大きさに変数を使う", .Range("A5").Font.Size, 18
+        CheckLines "罫線の色に変数を使う", .Range("A6"), "", LineText(xlContinuous, xlThick, blue), "", ""
+        CheckEqual "別名の中の太字", .Range("A8").Font.Bold, True
+        CheckEqual "別名の中の背景色の変数", .Range("A8").Interior.Color, lightBlue
+        CheckEqual "別名の中の文字の色の変数", .Range("A8").Font.Color, blue
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestSpanFont()
+    Dim sheet As Worksheet
+    Dim red As Long
+    Dim blue As Long
+
+    red = RGB(&HC0, 0, 0)
+    blue = RGB(&H1F, &H4E, &H79)
+
+    m_group = "span の書式"
+    Set sheet = BuildSheet( _
+        "<cell address='A1'>締切は<span class='text-[#C00000]'>12月25日</span>です</cell>" & _
+        "<cell address='A2'><span class='font-bold text-14'>大</span>小</cell>" & _
+        "<cell address='A3'><span class='italic'>斜体</span><span class='underline'>下線</span><span class='line-through'>取り消し</span></cell>" & _
+        "<cell address='A4'><span class='text-[#C00000]'>Due</span> <span class='font-bold'>Dec 25</span></cell>" & _
+        "<cell address='A5'>1行目<br/><span class='text-[--brand] font-bold'>2行目</span></cell>" & _
+        "<cell address='A6' class='font-bold text-[#1F4E79]'>全体と<span class='font-normal text-[#C00000]'>一部</span></cell>" & _
+        "<cell address='A7' type='text'><span class='text-[#C00000]'>00</span>123</cell>", , _
+        "<var name='--brand' value='#1F4E79'/>")
+    With sheet
+        CheckEqual "一部の色", .Range("A1").Characters(4, 6).Font.Color, red
+        CheckEqual "前の文字は変わらない", .Range("A1").Characters(1, 3).Font.Color, 0
+        CheckEqual "後ろの文字は変わらない", .Range("A1").Characters(10, 2).Font.Color, 0
+        CheckEqual "一部の太字", .Range("A2").Characters(1, 1).Font.Bold, True
+        CheckEqual "一部の大きさ", .Range("A2").Characters(1, 1).Font.Size, 14
+        CheckEqual "隣の文字は太字にならない", .Range("A2").Characters(2, 1).Font.Bold, False
+        CheckEqual "続けて書いた1つ目は斜体", .Range("A3").Characters(1, 2).Font.Italic, True
+        CheckEqual "2つ目は下線", .Range("A3").Characters(3, 2).Font.Underline, xlUnderlineStyleSingle
+        CheckEqual "2つ目は斜体にならない", .Range("A3").Characters(3, 2).Font.Italic, False
+        CheckEqual "3つ目は取り消し線", .Range("A3").Characters(5, 4).Font.Strikethrough, True
+        CheckEqual "<span> の間の空白を残す", .Range("A4").Value, "Due Dec 25"
+        CheckEqual "空白の前の色", .Range("A4").Characters(1, 3).Font.Color, red
+        CheckEqual "空白の後ろの太字", .Range("A4").Characters(5, 6).Font.Bold, True
+        CheckEqual "<br/> の後ろに、変数の色", .Range("A5").Characters(5, 3).Font.Color, blue
+        CheckEqual "<br/> の前は太字にならない", .Range("A5").Characters(1, 3).Font.Bold, False
+        CheckEqual "セルのクラスは、<span> の外に効く", .Range("A6").Characters(1, 3).Font.Color, blue
+        CheckEqual "色は、セルより <span> を優先する", .Range("A6").Characters(4, 2).Font.Color, red
+        CheckEqual "太字も、セルより <span> を優先する", .Range("A6").Characters(4, 2).Font.Bold, False
+        CheckEqual "type=text の数字の一部の色", .Range("A7").Characters(1, 2).Font.Color, red
+        CheckEqual "type=text の残りの数字は変わらない", .Range("A7").Characters(3, 3).Font.Color, 0
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' 隣の線と混ざらないように、1つおきのセルか表に引く
+Private Sub TestBorderClasses()
+    Const ROWS_XML As String = "<tr><td/><td/><td/></tr><tr><td/><td/><td/></tr><tr><td/><td/><td/></tr></table>"
+    Dim sheet As Worksheet
+    Dim thin As String
+    Dim medium As String
+    Dim thick As String
+    Dim doubleLine As String
+    Dim colored As String
+
+    thin = LineText(xlContinuous, xlThin, 0)
+    medium = LineText(xlContinuous, xlMedium, 0)
+    thick = LineText(xlContinuous, xlThick, 0)
+    doubleLine = LineText(xlDouble, 0, 0)
+
+    m_group = "罫線のクラス"
+    Set sheet = BuildSheet( _
+        "<cell address='B2' class='border-t'/><cell address='D2' class='border-b'/>" & _
+        "<cell address='F2' class='border-l'/><cell address='H2' class='border-r'/>" & _
+        "<cell address='B4' class='border-b border-dashed'/><cell address='D4' class='border-b border-dotted'/>" & _
+        "<cell address='F4' class='border-b border-double'/>" & _
+        "<table address='B6' class='border'>" & ROWS_XML & _
+        "<table address='F6' class='border-outer'>" & ROWS_XML & _
+        "<table address='B10' class='border-outer border-medium'>" & ROWS_XML & _
+        "<table address='F10' class='border-outer border-thick'>" & ROWS_XML & _
+        "<table address='B14' class='border border-[#C00000]'>" & ROWS_XML & _
+        "<table address='F14' class='border border-outer border-thick'>" & ROWS_XML & _
+        "<table address='B18' class='border-outer border-medium border-dashed border-[#2F5597]'>" & ROWS_XML & _
+        "<table address='F18' class='border border-none border-b'>" & ROWS_XML & _
+        "<table address='B22' class='border'><tr><td/><td/><td/></tr><tr><td/><td class='border-none'/><td/></tr><tr><td/><td/><td/></tr></table>" & _
+        "<table address='F22' class='border border-outer border-medium'><tr class='border-b border-medium'><td/><td/><td/></tr>" & _
+        "<tr><td/><td/><td/></tr><tr class='border-t border-double'><td/><td/><td/></tr></table>")
+    With sheet
+        CheckLines "border-t は上だけ", .Range("B2"), thin, "", "", ""
+        CheckLines "border-b は下だけ", .Range("D2"), "", thin, "", ""
+        CheckLines "border-l は左だけ", .Range("F2"), "", "", thin, ""
+        CheckLines "border-r は右だけ", .Range("H2"), "", "", "", thin
+        CheckLines "border-dashed は破線", .Range("B4"), "", LineText(xlDash, xlThin, 0), "", ""
+        CheckLines "border-dotted は点線", .Range("D4"), "", LineText(xlDot, xlThin, 0), "", ""
+        CheckLines "border-double は二重線", .Range("F4"), "", doubleLine, "", ""
+        CheckLines "border は格子", .Range("B6:D8"), thin, thin, thin, thin, thin
+        CheckLines "border-outer は外枠だけ", .Range("F6:H8"), thin, thin, thin, thin
+        CheckLines "border-medium は中くらいの太さ", .Range("B10:D12"), medium, medium, medium, medium
+        CheckLines "border-thick は太線", .Range("F10:H12"), thick, thick, thick, thick
+        colored = LineText(xlContinuous, xlThin, RGB(&HC0, 0, 0))
+        CheckLines "border-[…] は線の色", .Range("B14:D16"), colored, colored, colored, colored, colored
+        CheckLines "格子を引いてから、外枠だけを太くする", .Range("F14:H16"), thick, thick, thick, thick, thin
+        colored = LineText(xlDash, xlMedium, RGB(&H2F, &H55, &H97))
+        CheckLines "太さ、種類、色をまとめて付ける", .Range("B18:D20"), colored, colored, colored, colored
+        CheckLines "border-none で消してから、下にだけ引く", .Range("F18:H20"), "", thin, "", ""
+        CheckLines "border-none は、そのセルの4辺を消す", .Range("C23"), "", "", "", ""
+        CheckLines "border-none の隣のセルは、ほかの3辺が残る", .Range("C22"), thin, "", thin, thin
+        CheckLines "見出しの行の下に線を引く", .Range("F22:H22"), medium, medium, medium, medium, thin
+        CheckLines "合計の行の上に線を引く", .Range("F24:H24"), doubleLine, medium, medium, medium, thin
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' <sheet>に書くXMLからブックを作り、その1枚目のシートを返す。ログに問題が出ないことも確かめる
+' headXmlは<sheet>の<head>、bookHeadXmlは<book>の<head>に書くXML。使い終わったら、呼んだ側でブックを閉じる
+Private Function BuildSheet(sheetXml As String, Optional headXml As String, Optional bookHeadXml As String) As Worksheet
+    Dim book As Workbook
+    Dim problemCount As Long
+
+    problemCount = Common.ProblemCount()
+    Set book = XmlToBook.BuildBook("<book><head>" & bookHeadXml & "</head><sheet name='a'><head>" & headXml & "</head>" & sheetXml & "</sheet></book>", _
+                                   Environ("TEMP") & "\excellent単体テスト.xlsx", ThisWorkbook.Path & "\test\book\", True)
+    CheckEqual "ログに問題が出ない", Common.ProblemCount() - problemCount, 0
+    If book Is Nothing Then Err.Raise vbObjectError + 1, , m_group & " のブックを作れません。"
+    Set BuildSheet = book.Worksheets(1)
+End Function
+
+' 範囲の上、下、左、右と、内側（縦と横）の線を比べる。線は LineText の形で、線がなければ空にする
+Private Sub CheckLines(testName As String, target As Range, topLine As String, bottomLine As String, leftLine As String, rightLine As String, Optional innerLine As String)
+    Dim actual As String
+    Dim expected As String
+
+    actual = "上 " & ReadLine(target, xlEdgeTop) & "、下 " & ReadLine(target, xlEdgeBottom) & "、左 " & ReadLine(target, xlEdgeLeft) & "、右 " & ReadLine(target, xlEdgeRight)
+    expected = "上 " & topLine & "、下 " & bottomLine & "、左 " & leftLine & "、右 " & rightLine
+    If target.Columns.Count > 1 Then
+        actual = actual & "、縦 " & ReadLine(target, xlInsideVertical)
+        expected = expected & "、縦 " & innerLine
+    End If
+    If target.Rows.Count > 1 Then
+        actual = actual & "、横 " & ReadLine(target, xlInsideHorizontal)
+        expected = expected & "、横 " & innerLine
+    End If
+    CheckEqual testName, actual, expected
+End Sub
+
+Private Function ReadLine(target As Range, side As Long) As String
+    With target.Borders(side)
+        If IsNull(.LineStyle) Or IsNull(.Weight) Or IsNull(.Color) Then
+            ReadLine = "混在"
+        ElseIf .LineStyle <> xlLineStyleNone Then
+            ReadLine = LineText(.LineStyle, .Weight, .Color)
+        End If
+    End With
+End Function
+
+' 線を「種類,太さ,色」にする。二重線は太さを選べないので、太さを入れない
+Private Function LineText(ByVal lineStyle As Long, ByVal weight As Long, ByVal color As Long) As String
+    If lineStyle = xlDouble Then LineText = lineStyle & "," & color Else LineText = lineStyle & "," & weight & "," & color
+End Function
 
 ' B列からの表に1つずつ、L列からの表にまとめて同じ罫線を引き、比べる。5行目は空けて、離れた範囲も作る
 ' まとめるのは列ごと。allColumnsがTrueのときは、隣り合う2列も一度に引く
