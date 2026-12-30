@@ -3,6 +3,7 @@
 設定を書く所です。`<book>`、`<component>`、`<sheet>` の中に書きます。親によって、書けるタグが変わります。
 
 ```xml
+<!-- book.xml -->
 <book>
   <head>…</head>
   <sheet name="sheet1">
@@ -10,6 +11,12 @@
     …
   </sheet>
 </book>
+
+<!-- 別のファイル: components/list-sheet.xml -->
+<component>
+  <head>…</head>
+  …
+</component>
 ```
 
 ## 属性
