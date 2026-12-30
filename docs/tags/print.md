@@ -35,12 +35,10 @@
 | `margin-header` | 0以上の数（cm） | 紙の上の端から、ヘッダーまで |
 | `margin-footer` | 0以上の数（cm） | 紙の下の端から、フッターまで |
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | 内容 |
-|---|---|
-| [`<header>`](/tags/header) | ページの上に出すもの |
-| [`<footer>`](/tags/footer) | ページの下に出すもの |
+- 1つの [`<header>`](/tags/header)（省略可）
+- 1つの [`<footer>`](/tags/footer)（省略可）
 
 ## メモ
 

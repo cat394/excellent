@@ -25,6 +25,10 @@ import SecondAxis from '../figures/SecondAxis.vue'
 | `position` | `right`、`top` | | 目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` |
 | `class` | [文字のクラス](/attributes/class#text) | | 単位と、目盛りの数字の見た目 |
 
+## 許可する内容
+
+- 文字（省略可）
+
 ## メモ
 
 - `<axis>` を書かなくても、目盛りの数字は出ます。

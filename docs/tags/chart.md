@@ -42,14 +42,12 @@ import ReadDirection from '../figures/ReadDirection.vue'
 | [`stacked`](#stacked) | `true` | | 棒を積み上げる |
 | [`transposed`](#transposed) | `true` | | 表の行と列を入れ替えて読む |
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | 内容 |
-|---|---|
-| [`<bar>`](/tags/bar)、[`<line>`](/tags/line)、[`<pie>`](/tags/pie) | 棒、折れ線、円。どれかを1つ以上書く |
-| [`<axis>`](/tags/axis) | 目盛りの単位と文字 |
-| [`<title>`](/tags/title) | 題名 |
-| [`<legend>`](/tags/legend) | 凡例 |
+- 1つ以上の [`<bar>`](/tags/bar)、[`<line>`](/tags/line)、[`<pie>`](/tags/pie)
+- 2つまでの [`<axis>`](/tags/axis)（省略可）
+- 1つの [`<title>`](/tags/title)（省略可）
+- 1つの [`<legend>`](/tags/legend)（省略可）
 
 ## メモ
 

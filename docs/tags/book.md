@@ -13,13 +13,10 @@
 
 ありません。
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | 内容 |
-|---|---|
-| [`<head>`](/tags/head) | ブック全体で使う設定。省略できる |
-| [`<sheet>`](/tags/sheet) | シート。1つ以上必要 |
-| `<list-sheet>` など | [`<import>`](/tags/import) で名前を付けた[コンポーネント](/tags/component) |
+- 1つの [`<head>`](/tags/head)（省略可）
+- 1つ以上の [`<sheet>`](/tags/sheet)
 
 ## メモ
 

@@ -19,7 +19,7 @@
 
 ありません。
 
-## 中に書くもの
+## 許可する内容
 
 <!--@include: ../parts/header-text.md-->
 

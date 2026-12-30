@@ -19,15 +19,10 @@
 | `name` | 文字 | はい | シートの名前 |
 | `class` | `tab-[#C00000]` | | シート見出しの色 |
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | 内容 |
-|---|---|
-| [`<head>`](/tags/head) | 列の幅、行の高さ、ウィンドウ枠の固定、印刷の設定 |
-| [`<cell>`](/tags/cell) | 1つのセル |
-| [`<table>`](/tags/table) | 表 |
-| [`<img>`](/tags/img) | 画像 |
-| [`<chart>`](/tags/chart) | グラフ |
+- 1つの [`<head>`](/tags/head)（省略可）
+- 0個以上の [`<cell>`](/tags/cell)、[`<table>`](/tags/table)、[`<img>`](/tags/img)、[`<chart>`](/tags/chart)
 
 ## メモ
 

@@ -19,13 +19,11 @@
 
 ありません。
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | 出る場所 |
-|---|---|
-| [`<left>`](/tags/left) | 左 |
-| [`<center>`](/tags/center) | 中央 |
-| [`<right>`](/tags/right) | 右 |
+- 1つの [`<left>`](/tags/left)（省略可）
+- 1つの [`<center>`](/tags/center)（省略可）
+- 1つの [`<right>`](/tags/right)（省略可）
 
 ## メモ
 

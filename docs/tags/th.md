@@ -17,10 +17,8 @@
 |---|---|---|---|
 <!--@include: ../parts/cell-attributes.md-->
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | 内容 |
-|---|---|
 <!--@include: ../parts/cell-children.md-->
 
 ## メモ

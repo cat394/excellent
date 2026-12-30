@@ -19,11 +19,9 @@
 | [`class`](/attributes/class) | クラス | | 表の全部のセルの見た目 |
 | [`name`](/attributes/name) | 文字 | | 表の全体に付ける名前。[`<chart>`](/tags/chart) の `data` に使える |
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | 内容 |
-|---|---|
-| [`<tr>`](/tags/tr) | 行 |
+- 1つ以上の [`<tr>`](/tags/tr)
 
 ## メモ
 

@@ -16,15 +16,12 @@
 
 ありません。
 
-## 中に書くタグ
+## 許可する内容
 
-| タグ | `<book>` | `<component>` | `<sheet>` |
-|---|---|---|---|
-| [`<class>`](/tags/class)、[`<var>`](/tags/var) | ○ | ○ | |
-| [`<rule>`](/tags/rule)、[`<condition>`](/tags/condition) | ○ | ○ | |
-| [`<import>`](/tags/import)、[`<param>`](/tags/param) | ○ | ○ | |
-| [`<column>`](/tags/column)、[`<row>`](/tags/row) | | | ○ |
-| [`<freeze>`](/tags/freeze)、[`<print>`](/tags/print) | | | ○ |
+親によって変わります。同じタグを、いくつ書いてもかまいません。
+
+- `<book>` と `<component>` の中：[`<class>`](/tags/class)、[`<var>`](/tags/var)、[`<rule>`](/tags/rule)、[`<condition>`](/tags/condition)、[`<import>`](/tags/import)、[`<param>`](/tags/param)
+- `<sheet>` の中：[`<column>`](/tags/column)、[`<row>`](/tags/row)、[`<freeze>`](/tags/freeze)、[`<print>`](/tags/print)
 
 ## メモ
 
