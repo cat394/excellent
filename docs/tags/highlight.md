@@ -17,15 +17,15 @@
 
 ## 属性
 
-`match`、`min` と `max`、`formula-r1c1` のどれかを書きます。
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| [`match`](#match) | [文字](/attributes/values#text)、[数](/attributes/values#number) | `item1`、`100` | この値のとき |
+| `min` | [数](/attributes/values#number) | `0` | この値以上のとき |
+| `max` | [数](/attributes/values#number) | `100` | この値以下のとき。`min` と両方書くと、その間 |
+| [`formula-r1c1`](#formula) | [R1C1 形式の式](/attributes/formula-r1c1) | `=RC>100` | 式が TRUE のとき |
+| [`class`](#class) | [クラス](#class) | `bg-[#FFE699]` | 見た目 |
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| [`match`](#match) | [文字](/attributes/values#text)、[数](/attributes/values#number) | `item1`、`100` | どれか1つ | この値のとき |
-| `min` | [数](/attributes/values#number) | `0` | 同上 | これ以上のとき |
-| `max` | [数](/attributes/values#number) | `100` | 同上 | これ以下のとき。`min` と両方書くと、その間 |
-| [`formula-r1c1`](#formula) | [R1C1 形式](/attributes/formula-r1c1)の式 | `=RC1>100` | 同上 | 式が TRUE のとき |
-| [`class`](#class) | [クラス](#class) | `bg-[#FFE699]` | | 見た目 |
+`match`、`min` と `max`、`formula-r1c1` のうち、どれか1種類は必須です。
 
 ### match {#match}
 
@@ -36,30 +36,37 @@
 | `match="OK*"` | OK で始まる |
 | `match="*OK"` | OK で終わる |
 
-- `*` は、前と後ろだけに書けます。大文字と小文字は区別しません。
+- 大文字と小文字は区別しません。
 - `match="100"` は、数として比べます。`1,000` のように、数字と `-` と `.` のほかの文字があれば、文字として比べます。
+- `*` を書けるのは、前と後ろだけです。
 
 ### formula-r1c1 {#formula}
 
 `RC` は自分のセル、`RC4` は同じ行の4列目（D 列）です。
 
-| 書けないもの | 代わりの書き方 | 理由 |
-|---|---|---|
-| `RC4<TODAY()` | `TODAY()>RC4` | XML の属性の中に `<` はそのまま書けない |
-| `RC5<>"OK"` | `NOT(RC5="OK")` | 同上 |
-| `"` を含む式 | 属性を `'` で囲む | `"` は、属性の終わりの印になる |
-| `=$D5<TODAY()`（A1 形式） | R1C1 形式で書く | 番地が「条件を付けた範囲の左上」から数えられ、左上がどこかはテンプレートから分からない |
+- 式の中の `<` は、`&lt;` と書きます。`RC&lt;TODAY()` は、`TODAY()>RC` とも書けます。
+- `"` を含む式は、属性を `'` で囲みます（`formula-r1c1='=RC5="OK"'`）。
+- `=$D5>100` のような A1 形式では書けません。条件を付けた範囲の左上のセルから番地を数えるので、範囲が変わると、指すセルもずれるためです。
 
 ### class {#class}
 
-使えるのは、`bg-[…]`、`text-[#…]`、`font-bold`、`italic`、`underline`、`line-through`、`font-normal`、`not-italic`、`no-underline` と、[`<class>`](/tags/class)、[`<var>`](/tags/var) の名前です。ほかのクラスは無視します。
+| 変わるもの | クラス |
+|---|---|
+| 背景の色 | `bg-[…]` |
+| 文字の色 | `text-[…]` |
+| 太さ | `font-bold`、`font-normal` |
+| 斜体 | `italic`、`not-italic` |
+| 線 | `underline`、`no-underline`、`line-through` |
+
+[`<class>`](/tags/class) と [`<var>`](/tags/var) の名前も使えます。ほかのクラスは無視します。
 
 ## メモ
 
 - 行ごと色を変えるときは、行の全部のセルに同じ `condition` を付けます。
+- `min` と `max` では、空のセルは0、文字はどの数よりも大きいとみなします。Excel の決まりです。`max="50"` は空のセルに、`min="80"` は文字のセルに当てはまります。数だけにするときは、`formula-r1c1="=AND(ISNUMBER(RC),50>=RC)"` のように書きます。
 - ガントチャートのように塗る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) を参照してください。
-- 2種類以上を書くと、`formula-r1c1`、`match`、`min` と `max` の順に、先にあるものだけを使います。
-- 書き方に誤りがあるときと、Excel が受け付けない式のときは、その `<highlight>` だけを使わずに、ログに残します。
+- 条件を2種類以上書くと、`formula-r1c1`、`match`、`min` と `max` の順に、先にあるものだけを使います。
+- 条件に誤りがあるときと、Excel が受け付けない式のときは、その `<highlight>` だけを使わずに、ログに残します。
 
 ## 例
 
@@ -67,31 +74,23 @@
 <book>
   <head>
     <condition name="condition1">
-      <!-- 4列目の日付を過ぎて、5列目が OK でないとき -->
-      <highlight formula-r1c1='=AND(TODAY()>RC4,NOT(RC5="OK"))' class="bg-[#FFC7CE]" />
+      <!-- OK で始まる -->
+      <highlight match="OK*" class="bg-[#C6EFCE]" />
+    </condition>
+    <condition name="condition2">
+      <!-- 同じ行の2列目が、100より大きい -->
+      <highlight formula-r1c1="=RC2>100" class="font-bold" />
     </condition>
   </head>
   <sheet name="sheet1">
-    <table address="A1">
-      {{#each items as item}}
+    <cell address="A1" condition="condition1">OK1</cell>
+    <!-- 行ごと太字になる -->
+    <table address="A3">
       <tr>
-        <td condition="condition1">{{ item.name }}</td>
-        …
+        <td condition="condition2">cell1</td>
+        <td condition="condition2">200</td>
       </tr>
-      {{/each}}
     </table>
   </sheet>
-</book>
-```
-
-```xml
-<book>
-  <head>
-    <condition name="condition2">
-      <!-- 1行目の日付が、2列目から3列目までの間にあるとき -->
-      <highlight formula-r1c1="=AND(R1C>=RC2,RC3>=R1C)" class="bg-[#9BC2E6]" />
-    </condition>
-  </head>
-  …
 </book>
 ```
