@@ -2272,6 +2272,7 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
     Dim entry As Variant
     Dim axisNodes As Object
     Dim axisNumber As Long
+    Dim categoryNode As Object
 
     On Error GoTo Failed
 
@@ -2329,11 +2330,13 @@ Private Function InsertChart(ByVal target As Range, ByVal node As Object) As Sha
             End With
         End If
     End If
-    ' <axis>は、書いた順に1つ目（xlPrimary = 1）と2つ目（xlSecondary = 2）の目盛り
-    Set axisNodes = node.selectNodes("axis")
+    ' <axis>は、書いた順に1つ目（xlPrimary = 1）と2つ目（xlSecondary = 2）の数字の目盛り。type="category" は項目の軸で、順番に数えない
+    Set axisNodes = node.selectNodes("axis[not(@type='category')]")
     For axisNumber = 1 To WorksheetFunction.Min(axisNodes.Length, 2)
-        ApplyAxis newChart, axisNodes(axisNumber - 1), axisNumber
+        ApplyAxis newChart, axisNodes(axisNumber - 1), xlValue, axisNumber
     Next
+    Set categoryNode = node.selectSingleNode("axis[@type='category']")
+    If Not categoryNode Is Nothing Then ApplyAxis newChart, categoryNode, xlCategory, xlPrimary
 
     ' 系列が1つだと、Excelが系列の名前を題名にするので、<title>がないか空なら消す
     Set titleNode = node.selectSingleNode("title[normalize-space()]")
@@ -2415,15 +2418,15 @@ Private Sub ApplyLabel(ByVal target As Series, ByVal node As Object)
     If node.getAttribute("position") & "" = "outside" Then target.DataLabels.Position = xlLabelPositionOutsideEnd
 End Sub
 
-' <axis>の単位と、文字のクラスと、出す場所を、数字の目盛りに設定する。その目盛りがグラフになければ、何もしない
-Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisNumber As Long)
+' <axis>の題名（単位）と、文字のクラスと、出す場所を設定する。axisTypeは、数字の目盛りならxlValue、項目の軸ならxlCategory。その軸がグラフになければ、何もしない
+Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisType As Long, ByVal axisNumber As Long)
     Dim titleFont As Object
 
     On Error GoTo Failed
-    If Not target.HasAxis(xlValue, axisNumber) Then Exit Sub
+    If Not target.HasAxis(axisType, axisNumber) Then Exit Sub
 
     ' 数字の目盛りを、反対側に移す。目盛りが2つのときは、向かい合わせのままにする
-    If node.getAttribute("position") & "" = "right" Or node.getAttribute("position") & "" = "top" Then
+    If axisType = xlValue And (node.getAttribute("position") & "" = "right" Or node.getAttribute("position") & "" = "top") Then
         If Not target.HasAxis(xlValue, xlSecondary) Then
             With target.Axes(xlCategory)
                 .Crosses = IIf(.ReversePlotOrder, xlAxisCrossesAutomatic, xlMaximum)
@@ -2431,7 +2434,7 @@ Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisNum
         End If
     End If
 
-    With target.Axes(xlValue, axisNumber)
+    With target.Axes(axisType, axisNumber)
         If node.Text <> "" Then
             .HasTitle = True
             .AxisTitle.Text = node.Text
@@ -2446,7 +2449,7 @@ Failed:
     Resume Next
 End Sub
 
-' classの文字のクラスを、グラフの文字に設定する。目盛りは、数字と単位の2つに同じものを付ける
+' classの文字のクラスを、グラフの文字に設定する。軸は、並んでいる文字と題名の2つに同じものを付ける
 Private Sub ApplyFontClass(ByVal node As Object, ByVal target As Object, Optional ByVal secondTarget As Object)
     Dim className As Variant
     Dim styleName As String

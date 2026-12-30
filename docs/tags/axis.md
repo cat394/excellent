@@ -4,12 +4,17 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 # \<axis>
 
-数字の目盛りに、単位を付けます。単位の違う2つの目盛りを使うときにも書きます。`<chart>` の中に書きます。中の文字が、単位になります。
+グラフの軸に、題名と文字の見た目を付けます。`<chart>` の中に書きます。中の文字が、題名になります。
+
+何も付けないと数字の目盛り、`type="category"` を付けると、項目の名前が並ぶ軸です。
 
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="E3" data="table1">
+    <!-- item1、item2 が並ぶ軸 -->
+    <axis type="category">item</axis>
+    <!-- 数字の目盛り -->
     <axis>unit1</axis>
     <bar header="data1"/>
   </chart>
@@ -20,8 +25,9 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 | 属性 | 内容 | 値 | 必須 |
 |---|---|---|---|
-| `position` | 目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` | `right`、`top` | いいえ |
-| `class` | 単位と、目盛りの数字の見た目 | [文字のクラス](/attributes/class#text) | いいえ |
+| `type` | 項目の軸にする。省略すると、数字の目盛り | `category` | いいえ |
+| `position` | 数字の目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` | `right`、`top` | いいえ |
+| `class` | 題名と、並んでいる数字や項目の名前の見た目 | [文字のクラス](/attributes/class#text) | いいえ |
 
 ## 許可する内容
 
@@ -29,9 +35,10 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 ## メモ
 
-- `<axis>` を書かなくても、目盛りの数字は出ます。
-- 書いた順に、1つ目、2つ目の目盛りになります。3つ目からは使いません。
-- その目盛りがグラフにないとき（円グラフなど）は、ログに残さずに無視します。
+- `<axis>` を書かなくても、目盛りの数字と、項目の名前は出ます。
+- 数字の目盛りは、書いた順に1つ目、2つ目になります。3つ目からは使いません。`type="category"` は、順番に数えません。
+- 項目の軸は、縦棒と折れ線では下、横棒では左です。
+- その軸がグラフにないとき（円グラフなど）は、ログに残さずに無視します。
 
 ### 2つ目の目盛り {#second}
 
@@ -45,6 +52,8 @@ import SecondAxis from '../figures/SecondAxis.vue'
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="E3" data="table1">
+    <!-- 項目の名前を小さくする。題名は付けない -->
+    <axis type="category" class="text-8"/>
     <axis>unit1</axis>
     <axis>unit2</axis>
     <!-- 1つ目の目盛りを使う -->
