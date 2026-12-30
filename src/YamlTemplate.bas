@@ -44,6 +44,7 @@ Option Explicit
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="{{ ['文字', 10] }}"                   属性に、リストをそのまま書いて渡す
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
+'   中で使ったコンポーネントの<var>が value="--名前, #E2EEDA" のように名前を書いていれば、その名前の<var>の値を渡せる（近い外側を優先し、最後に<book>を見る）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
@@ -76,10 +77,14 @@ Private m_imports As Object
 Private m_renderingPaths As Object
 ' <book>の<head>の<class>（名前 → 値）。コンポーネントの<var>を、<book>のクラスの中にも使うため
 Private m_bookClasses As Object
-' <book>の<head>の<var>の名前。コンポーネントの<var default>は、ここにある名前なら<book>の値を使う
-Private m_bookVariables As Object
+' 埋め込み中のファイルと、その外側のファイルの<var>（名前 → 値）。同じ名前は、近いほうの値にする。<book>の<var>の値は、名前のままにしておく
+' 中で使うコンポーネントの<var>に「--名前」と書いてあるときに、ここから値を探す
+Private m_visibleVariables As Object
 ' コンポーネントの<head>の<class>と<var>（ファイルのパス → Array(クラス, 変数)）。ログを1回にするため、読んだものを取っておく
 Private m_scopedDefinitions As Object
+' 値を決めたコンポーネントの<var>（<book>からそのファイルまでのパス → Array(変数, 中のコンポーネントに見せる変数)）
+' 同じコンポーネントでも、どこで使うかで値が変わるので、パスのつながりごとに取っておく
+Private m_resolvedVariables As Object
 ' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
@@ -344,8 +349,9 @@ Private Sub ResetState()
     Set m_renderingPaths = NewDictionary()
     Set m_imports = NewDictionary()
     Set m_bookClasses = NewDictionary()
-    Set m_bookVariables = NewDictionary()
+    Set m_visibleVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
+    Set m_resolvedVariables = NewDictionary()
     Set m_componentFiles = NewDictionary()
     Set m_componentTags = NewDictionary()
     Set m_dateLists = NewDictionary()
@@ -427,6 +433,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim savedImports As Object
     Dim savedOutputs As Collection
     Dim savedScope As Variant
+    Dim savedVariables As Object
     Dim classes As Object
     Dim variables As Object
     Dim rules As Object
@@ -435,8 +442,6 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim ruleNodes As Object
     Dim hoisted As String
     Dim ruleName As String
-    Dim variableName As Variant
-    Dim candidate As Variant
     Dim hasScope As Boolean
     Dim definitions As Variant
     Dim rendered As String
@@ -455,6 +460,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
 
     fileFolder = Left(path, InStrRev(path, "\"))
+    Set savedVariables = m_visibleVariables
 
     If rootName = "component" Then
         If Not m_componentFiles.Exists(LCase(path)) Then m_componentFiles.Add LCase(path), ReadComponentFile(path, fileFolder)
@@ -471,18 +477,14 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
             Set classes = NewDictionary()
             Set variables = NewDictionary()
             Common.ReadHeadDefinitions xml.selectNodes("/component/head/*"), "component", classes, variables
-            ' カンマで並べた値のうち、最初に使えるものにする。--名前 は、<book>にあれば使える
-            For Each variableName In variables.Keys
-                For Each candidate In Split(variables(variableName), ",")
-                    variables(variableName) = Trim(candidate)
-                    If Not candidate Like "*--*" Or m_bookVariables.Exists(Trim(candidate)) Then Exit For
-                Next
-            Next
             m_scopedDefinitions.Add LCase(path), Array(classes, variables)
         End If
         definitions = m_scopedDefinitions(LCase(path))
         Set classes = definitions(0)
         Set variables = definitions(1)
+        definitions = ResolveVariables(variables, Join(m_renderingPaths.Keys, "|") & "|" & LCase(path))
+        Set variables = definitions(0)
+        Set m_visibleVariables = definitions(1)
 
         ' <head>の<rule>と<condition>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
         ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
@@ -552,6 +554,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
 
     Set m_componentOutputs = savedOutputs
     m_fileScope = savedScope
+    Set m_visibleVariables = savedVariables
     Set m_imports = savedImports
     Exit Function
 
@@ -613,10 +616,42 @@ Private Sub ReadBookVariables(variableNodes As Object)
     For Each node In variableNodes
         variableName = node.getAttribute("name") & ""
         If variableName <> "" And Trim(node.getAttribute("value") & "") <> "" Then
-            If Not m_bookVariables.Exists(variableName) Then m_bookVariables.Add variableName, True
+            m_visibleVariables(variableName) = variableName
         End If
     Next
 End Sub
+
+' コンポーネントの<var>の値を決め、Array(変数, 中のコンポーネントに見せる変数) を返す
+' カンマで並べた値のうち、最初に使えるものにする。--名前 は、外側のコンポーネントか<book>にあれば使える
+Private Function ResolveVariables(definitions As Object, pathKey As String) As Variant
+    Dim variables As Object
+    Dim visible As Object
+    Dim variableName As Variant
+    Dim candidate As Variant
+    Dim value As String
+
+    If Not m_resolvedVariables.Exists(pathKey) Then
+        Set variables = NewDictionary()
+        Set visible = NewDictionary()
+        For Each variableName In m_visibleVariables.Keys
+            visible(variableName) = m_visibleVariables(variableName)
+        Next
+        For Each variableName In definitions.Keys
+            For Each candidate In Split(definitions(variableName), ",")
+                value = Trim(candidate)
+                If m_visibleVariables.Exists(value) Then
+                    value = m_visibleVariables(value)
+                    Exit For
+                End If
+                If Left(value, 2) <> "--" Then Exit For
+            Next
+            variables(variableName) = value
+            visible(variableName) = value
+        Next
+        m_resolvedVariables.Add pathKey, Array(variables, visible)
+    End If
+    ResolveVariables = m_resolvedVariables(pathKey)
+End Function
 
 ' <book>の<head>の<class>を読む（書き方の誤りは、ブックを作るときにログに残す）
 Private Sub ReadBookClasses(classNodes As Object)

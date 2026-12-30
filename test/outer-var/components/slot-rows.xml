@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- label-bg を黄色にするが、slot に入れる中身には届かない -->
+<component>
+  <head>
+    <var name="--label-bg" value="#FFE699" />
+  </head>
+  <slot />
+</component>

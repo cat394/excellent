@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 色の名前 label-bg を公開しているコンポーネント。文字の色は公開していない -->
+<component>
+  <head>
+    <var name="--bg" value="--label-bg, #D9D9D9" />
+    <var name="--text" value="#7F7F7F" />
+  </head>
+  <td class="bg-[--bg] text-[--text]">{{ name }}</td>
+</component>
