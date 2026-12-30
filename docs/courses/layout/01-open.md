@@ -4,23 +4,26 @@ outline: 2
 
 # 1. できあがりを見る
 
-このコースでは、2泊3日の旅のしおりを作ります。日にちごとに予定をまとめ、予定の種類によって書き方や色を変えます。
+このコースでは、2泊3日の旅のしおりを作ります。行く所の写真を入れて、日にちごとに予定をまとめます。
 
-<style>.soft { background: rgba(170, 150, 90, 0.13); }</style>
+<style>
+.soft { background: rgba(170, 150, 90, 0.13); }
+.photo { width: 150px; max-width: none; }
+</style>
 
 <table>
-<thead><tr><th>日にち</th><th>時間</th><th>行き先</th><th>メモ</th></tr></thead>
+<thead><tr><th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th></tr></thead>
 <tbody>
-<tr><td rowspan="4">4月9日（金）<br><small>東山</small></td><td class="soft">9:00</td><td class="soft">東京駅 → 京都駅</td><td class="soft"><b style="color:#B4532A">要予約</b> 新幹線。富士山の見える席</td></tr>
-<tr><td>12:00</td><td><a href="https://www.google.com/maps/search/錦市場">錦市場</a></td><td></td></tr>
-<tr><td>14:00</td><td><a href="https://www.google.com/maps/search/清水寺">清水寺</a></td><td>坂が多いので、歩きやすい靴で行く。雨が降ったら、先に三十三間堂へ行く</td></tr>
-<tr><td class="soft">17:00</td><td class="soft">鴨川の宿に泊まる</td><td class="soft"></td></tr>
-<tr><td rowspan="4">4月10日（土）<br><small>嵐山</small></td><td class="soft">9:30</td><td class="soft">京都駅 → 嵯峨嵐山駅</td><td class="soft"></td></tr>
-<tr><td>10:00</td><td><a href="https://www.google.com/maps/search/渡月橋">渡月橋</a></td><td>橋を渡った先の公園で休む</td></tr>
-<tr><td>12:00</td><td><a href="https://www.google.com/maps/search/天龍寺">天龍寺</a></td><td></td></tr>
-<tr><td class="soft">17:00</td><td class="soft">鴨川の宿に泊まる</td><td class="soft"></td></tr>
-<tr><td rowspan="2">4月11日（日）<br><small>京都駅の近く</small></td><td>10:00</td><td><a href="https://www.google.com/maps/search/東寺">東寺</a></td><td></td></tr>
-<tr><td class="soft">14:00</td><td class="soft">京都駅 → 東京駅</td><td class="soft"><b style="color:#B4532A">要予約</b> 乗る前に、駅でお土産を買う</td></tr>
+<tr><td rowspan="4">4月9日（金）<br><small>東山</small></td><td class="soft">9:00</td><td class="soft">東京駅 → 京都駅</td><td class="soft"><img class="photo" src="../../../examples/trip/images/fuji.jpg" alt="車窓から見た富士山"></td><td class="soft"><b style="color:#B4532A">要予約</b> 新幹線。富士山の見える席</td></tr>
+<tr><td>12:00</td><td><a href="https://www.google.com/maps/search/鴨川">鴨川</a></td><td><img class="photo" src="../../../examples/trip/images/kamogawa.jpg" alt="鴨川"></td><td>川べりでお弁当を食べる</td></tr>
+<tr><td>14:00</td><td><a href="https://www.google.com/maps/search/清水寺">清水寺</a></td><td><img class="photo" src="../../../examples/trip/images/kiyomizu.jpg" alt="清水寺の塔"></td><td>坂が多いので、歩きやすい靴で行く。雨が降ったら、先に三十三間堂へ行く</td></tr>
+<tr><td class="soft">17:00</td><td class="soft">東山の宿に泊まる</td><td class="soft"></td><td class="soft"></td></tr>
+<tr><td rowspan="4">4月10日（土）<br><small>嵐山</small></td><td class="soft">9:30</td><td class="soft">京都駅 → 嵯峨嵐山駅</td><td class="soft"></td><td class="soft"></td></tr>
+<tr><td>10:00</td><td><a href="https://www.google.com/maps/search/渡月橋">渡月橋</a></td><td><img class="photo" src="../../../examples/trip/images/togetsukyo.jpg" alt="渡月橋"></td><td>橋を渡った先の公園で休む</td></tr>
+<tr><td>12:00</td><td><a href="https://www.google.com/maps/search/天龍寺">天龍寺</a></td><td><img class="photo" src="../../../examples/trip/images/tenryuji.jpg" alt="天龍寺の建物"></td><td></td></tr>
+<tr><td class="soft">17:00</td><td class="soft">東山の宿に泊まる</td><td class="soft"></td><td class="soft"></td></tr>
+<tr><td rowspan="2">4月11日（日）<br><small>京都駅の近く</small></td><td>10:00</td><td><a href="https://www.google.com/maps/search/東寺">東寺</a></td><td><img class="photo" src="../../../examples/trip/images/toji.jpg" alt="東寺の塔と新幹線"></td><td></td></tr>
+<tr><td class="soft">14:00</td><td class="soft">京都駅 → 東京駅</td><td class="soft"></td><td class="soft"><b style="color:#B4532A">要予約</b> 乗る前に、駅でお土産を買う</td></tr>
 </tbody>
 </table>
 
@@ -28,7 +31,7 @@ outline: 2
 
 | シート | 中身 |
 |---|---|
-| 予定 | 上の表。行き先を押すと、地図のページが開く |
+| 予定 | 上の表。写真が入り、行き先を押すと、地図のページが開く |
 | 宿 | 宿の電話番号と、入れる時間 |
 | 持ち物 | 種類ごとに分けた、持って行く物 |
 

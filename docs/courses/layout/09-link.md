@@ -12,7 +12,7 @@ outline: 2
 
 ```xml
 <!-- 旅のしおり.xml -->
-<cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+<cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell>
 <cell address="A2" link="#'持ち物'!A1">持ち物へ</cell> // [!code ++]
 ```
 
@@ -44,6 +44,7 @@ outline: 2
 <td>{{ plan.place }}</td> // [!code --]
 <td link="https://www.google.com/maps/search/{{ plan.place }}">{{ plan.place }}</td> // [!code ++]
 {{/if}}
+<td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
 ```
 
 Web のページにつなげるときは、`https://` から始まる住所を書きます。Google マップでは、`https://www.google.com/maps/search/` の後ろに場所の名前を付けると、その場所を探したページになります。
@@ -63,13 +64,14 @@ Web のページにつなげるときは、`https://` から始まる住所を�
       <column address="A" width="18"/>
       <column address="B" width="10"/>
       <column address="C" width="30"/>
-      <column address="D" width="44"/>
+      <column address="D" width="20"/>
+      <column address="E" width="40"/>
     </head>
-    <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" link="#'持ち物'!A1">持ち物へ</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>日にち</th><th>時間</th><th>行き先</th><th>メモ</th>
+        <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th>
       </tr>
       {{#each days as day}}
       {{#each day.plans as plan, i}}
@@ -87,6 +89,7 @@ Web のページにつなげるときは、`https://` から始まる住所を�
         {{:else}}
         <td link="https://www.google.com/maps/search/{{ plan.place }}">{{ plan.place }}</td>
         {{/if}}
+        <td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
         <td class="wrap">
           {{#if plan.reserve}}<span class="font-bold text-[#B4532A]">要予約</span>{{/if}}
           {{#if plan.memo}}{{ plan.memo }}{{/if}}

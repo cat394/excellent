@@ -13,7 +13,7 @@ YAML のいちばん下に、`inn` と `bags` を足します。
 ```yaml
 # 春の京都.yaml
 inn:
-  name: 鴨川の宿
+  name: 東山の宿
   phone: 075-000-0000
   check_in: 15:00
   check_out: 10:00
@@ -107,12 +107,13 @@ bags:
       <column address="A" width="18"/>
       <column address="B" width="10"/>
       <column address="C" width="30"/>
-      <column address="D" width="44"/>
+      <column address="D" width="20"/>
+      <column address="E" width="40"/>
     </head>
-    <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>日にち</th><th>時間</th><th>行き先</th><th>メモ</th>
+        <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th>
       </tr>
       {{#each days as day}}
       {{#each day.plans as plan, i}}
@@ -130,6 +131,7 @@ bags:
         {{:else}}
         <td>{{ plan.place }}</td>
         {{/if}}
+        <td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
         <td class="wrap">
           {{#if plan.reserve}}<span class="font-bold text-[#B4532A]">要予約</span>{{/if}}
           {{#if plan.memo}}{{ plan.memo }}{{/if}}
@@ -185,16 +187,20 @@ days:
         kind: 移動
         from: 東京駅
         to: 京都駅
+        photo: images/fuji.jpg
         reserve: true
         memo: 新幹線。富士山の見える席
       - time: 12:00
-        place: 錦市場
+        place: 鴨川
+        photo: images/kamogawa.jpg
+        memo: 川べりでお弁当を食べる
       - time: 14:00
         place: 清水寺
+        photo: images/kiyomizu.jpg
         memo: 坂が多いので、歩きやすい靴で行く。雨が降ったら、先に三十三間堂へ行く
       - time: 17:00
         kind: 宿
-        place: 鴨川の宿
+        place: 東山の宿
   - name: 4月10日（土）
     area: 嵐山
     plans:
@@ -204,17 +210,20 @@ days:
         to: 嵯峨嵐山駅
       - time: 10:00
         place: 渡月橋
+        photo: images/togetsukyo.jpg
         memo: 橋を渡った先の公園で休む
       - time: 12:00
         place: 天龍寺
+        photo: images/tenryuji.jpg
       - time: 17:00
         kind: 宿
-        place: 鴨川の宿
+        place: 東山の宿
   - name: 4月11日（日）
     area: 京都駅の近く
     plans:
       - time: 10:00
         place: 東寺
+        photo: images/toji.jpg
       - time: 14:00
         kind: 移動
         from: 京都駅
@@ -222,7 +231,7 @@ days:
         reserve: true
         memo: 乗る前に、駅でお土産を買う
 inn:
-  name: 鴨川の宿
+  name: 東山の宿
   phone: 075-000-0000
   check_in: 15:00
   check_out: 10:00

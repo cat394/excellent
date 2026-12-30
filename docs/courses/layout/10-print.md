@@ -17,12 +17,15 @@ outline: 2
     <column address="A" width="18"/>
     <column address="B" width="10"/>
     <column address="C" width="30"/>
-    <column address="D" width="44"/>
-    <print orientation="landscape" paper="a4" fit-width="1" center="horizontal"/> // [!code ++]
+    <column address="D" width="20"/>
+    <column address="E" width="40"/>
+    <print orientation="landscape" paper="a4" fit-width="1" fit-height="1" center="horizontal"/> // [!code ++]
   </head>
 ```
 
 `orientation` は紙の向きです。`landscape` で横向き、`portrait` で縦向きになります。
+
+`fit-width="1"` で横を、`fit-height="1"` で縦を、1ページに収めます。写真で表が縦に長くなっているので、両方を書きます。
 
 ## 紙の上に、宿の電話番号を出す {#step2}
 
@@ -30,8 +33,8 @@ outline: 2
 
 ```xml
 <!-- 旅のしおり.xml -->
-<print orientation="landscape" paper="a4" fit-width="1" center="horizontal"/> // [!code --]
-<print orientation="landscape" paper="a4" fit-width="1" center="horizontal"> // [!code ++]
+<print orientation="landscape" paper="a4" fit-width="1" fit-height="1" center="horizontal"/> // [!code --]
+<print orientation="landscape" paper="a4" fit-width="1" fit-height="1" center="horizontal"> // [!code ++]
   <header> // [!code ++]
     <left>宿の電話 {{ inn.phone }}</left> // [!code ++]
     <right><printdate/> に印刷</right> // [!code ++]
@@ -49,7 +52,9 @@ outline: 2
 
 **旅のしおりができました。**
 
-次の旅行では、`春の京都.yaml` をコピーして、値を書き換えます。日数や、1日の予定の数が変わっても、日にちのセルは自動でつながります。`旅のしおり.xml` は、直しません。
+次の旅行では、`春の京都.yaml` をコピーして、値を書き換えます。写真は、`images` フォルダーに入れて、名前を `photo` に書きます。スマートフォンで撮った写真は大きいので、先に小さくしておくと、ブックが重くなりません。日数や、1日の予定の数が変わっても、日にちのセルは自動でつながります。`旅のしおり.xml` は、直しません。
+
+コースで使った写真は、撮った人が自由に使えるように公開しているものです。撮った人の名前は、[謝辞](/acknowledgements#photos)にあります。
 
 このコースで覚えたのは、次の7つです。
 
@@ -73,19 +78,20 @@ outline: 2
       <column address="A" width="18"/>
       <column address="B" width="10"/>
       <column address="C" width="30"/>
-      <column address="D" width="44"/>
-      <print orientation="landscape" paper="a4" fit-width="1" center="horizontal">
+      <column address="D" width="20"/>
+      <column address="E" width="40"/>
+      <print orientation="landscape" paper="a4" fit-width="1" fit-height="1" center="horizontal">
         <header>
           <left>宿の電話 {{ inn.phone }}</left>
           <right><printdate/> に印刷</right>
         </header>
       </print>
     </head>
-    <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" link="#'持ち物'!A1">持ち物へ</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>日にち</th><th>時間</th><th>行き先</th><th>メモ</th>
+        <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th>
       </tr>
       {{#each days as day}}
       {{#each day.plans as plan, i}}
@@ -103,6 +109,7 @@ outline: 2
         {{:else}}
         <td link="https://www.google.com/maps/search/{{ plan.place }}">{{ plan.place }}</td>
         {{/if}}
+        <td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
         <td class="wrap">
           {{#if plan.reserve}}<span class="font-bold text-[#B4532A]">要予約</span>{{/if}}
           {{#if plan.memo}}{{ plan.memo }}{{/if}}
@@ -160,16 +167,20 @@ days:
         kind: 移動
         from: 東京駅
         to: 京都駅
+        photo: images/fuji.jpg
         reserve: true
         memo: 新幹線。富士山の見える席
       - time: 12:00
-        place: 錦市場
+        place: 鴨川
+        photo: images/kamogawa.jpg
+        memo: 川べりでお弁当を食べる
       - time: 14:00
         place: 清水寺
+        photo: images/kiyomizu.jpg
         memo: 坂が多いので、歩きやすい靴で行く。雨が降ったら、先に三十三間堂へ行く
       - time: 17:00
         kind: 宿
-        place: 鴨川の宿
+        place: 東山の宿
   - name: 4月10日（土）
     area: 嵐山
     plans:
@@ -179,17 +190,20 @@ days:
         to: 嵯峨嵐山駅
       - time: 10:00
         place: 渡月橋
+        photo: images/togetsukyo.jpg
         memo: 橋を渡った先の公園で休む
       - time: 12:00
         place: 天龍寺
+        photo: images/tenryuji.jpg
       - time: 17:00
         kind: 宿
-        place: 鴨川の宿
+        place: 東山の宿
   - name: 4月11日（日）
     area: 京都駅の近く
     plans:
       - time: 10:00
         place: 東寺
+        photo: images/toji.jpg
       - time: 14:00
         kind: 移動
         from: 京都駅
@@ -197,7 +211,7 @@ days:
         reserve: true
         memo: 乗る前に、駅でお土産を買う
 inn:
-  name: 鴨川の宿
+  name: 東山の宿
   phone: 075-000-0000
   check_in: 15:00
   check_out: 10:00

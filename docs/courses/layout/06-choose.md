@@ -67,11 +67,12 @@ outline: 2
       <column address="A" width="18"/>
       <column address="B" width="10"/>
       <column address="C" width="30"/>
+      <column address="D" width="20"/>
     </head>
-    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>日にち</th><th>時間</th><th>行き先</th>
+        <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th>
       </tr>
       {{#each days as day}}
       {{#each day.plans as plan, i}}
@@ -87,6 +88,7 @@ outline: 2
         {{:else}}
         <td>{{ plan.place }}</td>
         {{/if}}
+        <td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
       </tr>
       {{/each}}
       {{/each}}

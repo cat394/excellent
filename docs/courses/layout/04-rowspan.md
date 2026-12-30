@@ -9,9 +9,9 @@ outline: 2
 <table>
 <thead><tr><th>日にち</th><th>時間</th><th>行き先</th></tr></thead>
 <tbody>
-<tr><td rowspan="3">4月9日（金）</td><td>12:00</td><td>錦市場</td></tr>
+<tr><td rowspan="3">4月9日（金）</td><td>12:00</td><td>鴨川</td></tr>
 <tr><td>14:00</td><td>清水寺</td></tr>
-<tr><td>17:00</td><td>鴨川の宿</td></tr>
+<tr><td>17:00</td><td>東山の宿</td></tr>
 </tbody>
 </table>
 
@@ -23,7 +23,7 @@ outline: 2
 <tr>
   <td rowspan="3">4月9日（金）</td>
   <td>12:00</td>
-  <td>錦市場</td>
+  <td>鴨川</td>
 </tr>
 <tr>
   <td>14:00</td>
@@ -31,7 +31,7 @@ outline: 2
 </tr>
 <tr>
   <td>17:00</td>
-  <td>鴨川の宿</td>
+  <td>東山の宿</td>
 </tr>
 ```
 
@@ -77,11 +77,12 @@ outline: 2
       <column address="A" width="18"/>
       <column address="B" width="10"/>
       <column address="C" width="30"/>
+      <column address="D" width="20"/>
     </head>
-    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>日にち</th><th>時間</th><th>行き先</th>
+        <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th>
       </tr>
       {{#each days as day}}
       {{#each day.plans as plan, i}}
@@ -91,6 +92,7 @@ outline: 2
         {{/if}}
         <td class="text-center">{{ plan.time }}</td>
         <td>{{ plan.place }}</td>
+        <td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
       </tr>
       {{/each}}
       {{/each}}
