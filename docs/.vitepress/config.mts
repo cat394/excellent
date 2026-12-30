@@ -83,14 +83,15 @@ export default defineConfig({
           text: '中級：買い物帖',
           items: [
             { text: '1. できあがりを見る', link: '/courses/intermediate/01-open' },
-            { text: '2. もとになる表を用意する', link: '/courses/intermediate/02-base' },
-            { text: '3. 値を YAML に分ける', link: '/courses/intermediate/03-yaml' },
-            { text: '4. 買う物をくり返す', link: '/courses/intermediate/04-each' },
-            { text: '5. 1行ずつ金額を計算する', link: '/courses/intermediate/05-formula' },
-            { text: '6. 合計を出す', link: '/courses/intermediate/06-total' },
-            { text: '7. 旬の物だけに印を付ける', link: '/courses/intermediate/07-if' },
-            { text: '8. 買った物に線を引く', link: '/courses/intermediate/08-done' },
-            { text: '9. 来週の買い物帖を作る', link: '/courses/intermediate/09-next' }
+            { text: '2. もとになるメモを用意する', link: '/courses/intermediate/02-base' },
+            { text: '3. 同じ値に名前を付ける', link: '/courses/intermediate/03-const' },
+            { text: '4. 買う物をくり返す', link: '/courses/intermediate/04-list' },
+            { text: '5. 日にちと店をまとめる', link: '/courses/intermediate/05-object' },
+            { text: '6. 値段と数を付ける', link: '/courses/intermediate/06-items' },
+            { text: '7. 1行ずつ金額を計算する', link: '/courses/intermediate/07-formula' },
+            { text: '8. 合計を出す', link: '/courses/intermediate/08-total' },
+            { text: '9. 旬の物だけに印を付ける', link: '/courses/intermediate/09-if' },
+            { text: '10. 買った物に線を引く', link: '/courses/intermediate/10-done' }
           ]
         }
       ],
@@ -100,13 +101,14 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/advanced/01-open' },
             { text: '2. もとになるブックを用意する', link: '/courses/advanced/02-base' },
-            { text: '3. 色と見た目に名前を付ける', link: '/courses/advanced/03-style' },
-            { text: '4. 一週間の日付を並べる', link: '/courses/advanced/04-dates' },
-            { text: '5. 日ごとのおかずを入れる', link: '/courses/advanced/05-plan' },
-            { text: '6. 題名を部品にする', link: '/courses/advanced/06-title' },
-            { text: '7. シートの形を部品にする', link: '/courses/advanced/07-sheet' },
-            { text: '8. 1品ずつの作り方を作る', link: '/courses/advanced/08-recipe' },
-            { text: '9. 渡す値を決めておく', link: '/courses/advanced/09-param' }
+            { text: '3. 値を YAML に分ける', link: '/courses/advanced/03-yaml' },
+            { text: '4. 色と見た目に名前を付ける', link: '/courses/advanced/04-style' },
+            { text: '5. 一週間の日付を並べる', link: '/courses/advanced/05-dates' },
+            { text: '6. 日ごとのおかずを入れる', link: '/courses/advanced/06-plan' },
+            { text: '7. 題名を部品にする', link: '/courses/advanced/07-title' },
+            { text: '8. シートの形を部品にする', link: '/courses/advanced/08-sheet' },
+            { text: '9. 1品ずつの作り方を作る', link: '/courses/advanced/09-recipe' },
+            { text: '10. 渡す値を決めておく', link: '/courses/advanced/10-param' }
           ]
         }
       ],

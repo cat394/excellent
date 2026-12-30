@@ -8,11 +8,19 @@ outline: 2
 
 デスクトップなどに、`献立帖` という名前のフォルダーを作ります。1章で使った `advanced` フォルダーから、`images` フォルダーをその中にコピーします。
 
-次の2つのファイルを、`献立帖` フォルダーに保存します。
+次のコードを、`献立帖` フォルダーに `献立帖.xml` という名前で保存します。
 
 ```xml
 <!-- 献立帖.xml -->
 <book>
+  {{const title = '春の献立'}}
+  {{const dishes = [
+    {name: 'ごはん', picture: 'images/gohan.png', minutes: 60},
+    {name: '豆腐の味噌汁', picture: 'images/misoshiru.png', minutes: 15},
+    {name: '焼き鮭', picture: 'images/yakizake.png', minutes: 20},
+    {name: '菜の花のおひたし', picture: 'images/nanohana.png', minutes: 10},
+    {name: 'だし巻き卵', picture: 'images/dashimaki.png', minutes: 15}
+  ]}}
   <sheet name="料理">
     <head>
       <column address="A:B" width="24"/>
@@ -35,37 +43,8 @@ outline: 2
 </book>
 ```
 
-```yaml
-# 春の献立.yaml
-template: 献立帖.xml
-title: 春の献立
-dishes:
-  - name: ごはん
-    picture: images/gohan.png
-    minutes: 60
-  - name: 豆腐の味噌汁
-    picture: images/misoshiru.png
-    minutes: 15
-  - name: 焼き鮭
-    picture: images/yakizake.png
-    minutes: 20
-  - name: 菜の花のおひたし
-    picture: images/nanohana.png
-    minutes: 10
-  - name: だし巻き卵
-    picture: images/dashimaki.png
-    minutes: 15
-```
+`dishes` は、料理のリストです。料理の名前（`name`）、絵の場所（`picture`）、かかる時間（`minutes`）を、1品ずつまとまりにしています。
 
-フォルダーの中は、こうなります。
+「ブックを作る」で `献立帖.xml` を選ぶと、`献立帖.xlsx` ができます。「料理」シートに、絵の付いた料理が5つ並んでいます。
 
-```text
-献立帖
-├─ 春の献立.yaml   ← 「ブックを作る」で選ぶ
-├─ 献立帖.xml
-└─ images          ← 絵が5枚
-```
-
-「ブックを作る」で `春の献立.yaml` を選ぶと、`春の献立.xlsx` ができます。「料理」シートに、絵の付いた料理が5つ並んでいます。
-
-このあと、「予定」シートと、1品ずつの作り方のシートを足していきます。その前に、どのシートでも同じ見た目にできるよう、[色と見た目に名前を付けます](/courses/advanced/03-style)。
+このあと、「予定」シートと、1品ずつの作り方のシートを足していきます。その前に、増えていく値を、[別のファイルに分けます](/courses/advanced/03-yaml)。

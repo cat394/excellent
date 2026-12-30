@@ -1,0 +1,124 @@
+---
+outline: 2
+---
+
+# 6. 値段と数を付ける
+
+表に、値段と数の列を足します。
+
+## 1つの買う物をまとまりにする {#step1}
+
+今のリストには、名前しか入っていません。
+
+```xml
+'豆腐'
+```
+
+豆腐には、名前、値段、数の3つの値が要ります。1つのものについての、いろいろな値なので、前の章のまとまりにします。
+
+```xml
+{name: '豆腐', price: 90, amount: 3}
+```
+
+## リストの中に並べる {#step2}
+
+ほかの買う物も、同じ形のまとまりにします。それを、今までどおり `[ ]` の中に並べます。
+
+```xml
+{{const trip = {day: '4月5日', shop: '駅前のスーパー'} }}
+{{const items = ['豆腐', '鮭（1切れ）', '菜の花', '卵（10個）', 'ねぎ']}} // [!code --]
+{{const items = [ // [!code ++]
+  {name: '豆腐', price: 90, amount: 3}, // [!code ++]
+  {name: '鮭（1切れ）', price: 220, amount: 5}, // [!code ++]
+  {name: '菜の花', price: 180, amount: 2}, // [!code ++]
+  {name: '卵（10個）', price: 280, amount: 1}, // [!code ++]
+  {name: 'ねぎ', price: 120, amount: 1} // [!code ++]
+]}} // [!code ++]
+```
+
+長くなるので、1つの買う物を1行に書きました。`,` の後ろで、改行してかまいません。
+
+リストの中に、まとまりが5つ並んでいます。リストの書き方も、まとまりの書き方も、前の章までと同じです。
+
+## 値段と数を表に入れる {#step3}
+
+```xml
+<sheet name="{{ title }}">
+  <head>
+    <column address="A" width="24"/>
+    <column address="B:E" width="12"/> // [!code ++]
+  </head>
+  <cell address="A1" class="text-16 text-center align-middle h-45">{{ title }}</cell> // [!code --]
+  <cell address="A2" class="text-center">{{ trip.day }} {{ trip.shop }}</cell> // [!code --]
+  <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell> // [!code ++]
+  <cell address="A2" colspan="3" class="text-center">{{ trip.day }} {{ trip.shop }}</cell> // [!code ++]
+  <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+      <th>買う物</th> // [!code --]
+      <th>買う物</th><th>値段</th><th>数</th> // [!code ++]
+    </tr>
+    {{#each items as item}}
+    <tr class="h-24">
+      <td>{{ item }}</td> // [!code --]
+      <td>{{ item.name }}</td> // [!code ++]
+      <td format='#,##0"円"'>{{ item.price }}</td> // [!code ++]
+      <td class="text-center">{{ item.amount }}</td> // [!code ++]
+    </tr>
+    {{/each}}
+  </table>
+</sheet>
+```
+
+くり返しで `item` に入るのは、名前だけではなく、まとまり1つになりました。1回目は、豆腐のまとまりです。
+
+| 書いたもの | 1回目に入る値 |
+|---|---|
+| `item` | `{name: '豆腐', price: 90, amount: 3}` |
+| `{{ item.name }}` | 豆腐 |
+| `{{ item.price }}` | 90 |
+| `{{ item.amount }}` | 3 |
+
+`#,##0"円"` は、3桁ごとに `,` を入れて「円」を足す見せ方です。
+
+`address="B:E"` は、「B 列から E 列まで」です。4つの列の幅を、まとめて決めています。D 列と E 列は、後の章で使います。列が増えたので、題名と予定の `colspan` も3にしました。
+
+作ってみると、5つの買う物に、値段と数が並びます。
+
+次は、[1行ずつ金額を計算します](/courses/intermediate/07-formula)。
+
+::: details ここまでのコード
+```xml
+<!-- 買い物帖.xml -->
+<book>
+  {{const title = '今週の買い物'}}
+  {{const trip = {day: '4月5日', shop: '駅前のスーパー'} }}
+  {{const items = [
+    {name: '豆腐', price: 90, amount: 3},
+    {name: '鮭（1切れ）', price: 220, amount: 5},
+    {name: '菜の花', price: 180, amount: 2},
+    {name: '卵（10個）', price: 280, amount: 1},
+    {name: 'ねぎ', price: 120, amount: 1}
+  ]}}
+  <sheet name="{{ title }}">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:E" width="12"/>
+    </head>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A2" colspan="3" class="text-center">{{ trip.day }} {{ trip.shop }}</cell>
+    <table address="A3" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>買う物</th><th>値段</th><th>数</th>
+      </tr>
+      {{#each items as item}}
+      <tr class="h-24">
+        <td>{{ item.name }}</td>
+        <td format='#,##0"円"'>{{ item.price }}</td>
+        <td class="text-center">{{ item.amount }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
+```
+:::

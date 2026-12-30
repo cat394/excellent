@@ -23,7 +23,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 ## 始める前に {#before}
 
-このコースは、[初級](/courses/beginner/01-open)のタグと、[中級](/courses/intermediate/01-open)の YAML、`{{#each}}` を、説明なしで使います。まだのときは、先に読んでください。上級は、読んでいなくても大丈夫です。
+このコースは、[初級](/courses/beginner/01-open)と[中級](/courses/intermediate/01-open)の内容と、[上級の3章](/courses/advanced/03-yaml)の YAML を、説明なしで使います。まだのときは、先に読んでください。上級の4章からは、読んでいなくても大丈夫です。
 
 前のコースで作ったファイルは使いません。
 
@@ -46,7 +46,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 |---|---|
 | [2. もとになるブックを用意する](/courses/chart/02-base) | （準備） |
 | [3. 長い表を見やすくする](/courses/chart/03-long) | 見出しの固定と、絞り込み |
-| [4. 分類ごとに合計する](/courses/chart/04-group) | `group` と `{{const}}` |
+| [4. 分類ごとに合計する](/courses/chart/04-group) | 関数 |
 | [5. 棒グラフを作る](/courses/chart/05-bar) | `<chart>` と `<bar>` |
 | [6. 題名と数字を付ける](/courses/chart/06-label) | グラフの題名、単位、数字 |
 | [7. 予算の線を重ねる](/courses/chart/07-line) | `<line>` |

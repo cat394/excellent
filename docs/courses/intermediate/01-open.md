@@ -15,7 +15,9 @@ outline: 2
 | ねぎ | 120円 | 1 | 120円 | |
 | | | **合計** | **2,130円** | |
 
-買った物に「済」を付けると、その行に線が引かれます。次の週は、買う物を書き換えるだけで、同じ形の新しいブックができます。
+買った物に「済」を付けると、その行に線が引かれます。
+
+作りながら、プログラミングの基本を覚えます。値に名前を付ける、並べる、くり返す、まとめる、条件で変える、の5つです。初めてでも、1つずつ進めば大丈夫です。
 
 ## 始める前に {#before}
 
@@ -27,11 +29,9 @@ outline: 2
 
 1. ダウンロードした ZIP の `examples` フォルダーから、`intermediate` フォルダーをデスクトップなどにコピーします。
 
-2. `excellent.xlsm` の「ブックを作る」を押し、`今週の買い物.yaml` を選びます。
+2. `excellent.xlsm` の「ブックを作る」を押し、`買い物帖.xml` を選びます。
 
-同じフォルダーに `今週の買い物.xlsx` ができて、開きます。
-
-選んだのは、`.xml` ではなく `.yaml` のファイルです。これが何かは、3章で説明します。
+同じフォルダーに `買い物帖.xlsx` ができて、開きます。
 
 ## 触ってみる {#play}
 
@@ -42,13 +42,14 @@ outline: 2
 
 | 章 | 使えるようになるもの |
 |---|---|
-| [2. もとになる表を用意する](/courses/intermediate/02-base) | （準備） |
-| [3. 値を YAML に分ける](/courses/intermediate/03-yaml) | YAML |
-| [4. 買う物をくり返す](/courses/intermediate/04-each) | くり返し |
-| [5. 1行ずつ金額を計算する](/courses/intermediate/05-formula) | どの行でも同じ式 |
-| [6. 合計を出す](/courses/intermediate/06-total) | 行が増えても直さなくてよい式 |
-| [7. 旬の物だけに印を付ける](/courses/intermediate/07-if) | 条件 |
-| [8. 買った物に線を引く](/courses/intermediate/08-done) | 選べるセルと、変わる見た目 |
-| [9. 来週の買い物帖を作る](/courses/intermediate/09-next) | 1つの XML の使い回し |
+| [2. もとになるメモを用意する](/courses/intermediate/02-base) | （準備） |
+| [3. 同じ値に名前を付ける](/courses/intermediate/03-const) | 変数 |
+| [4. 買う物をくり返す](/courses/intermediate/04-list) | リスト（配列）と、くり返し |
+| [5. 日にちと店をまとめる](/courses/intermediate/05-object) | まとまり（オブジェクト） |
+| [6. 値段と数を付ける](/courses/intermediate/06-items) | まとまりのリスト |
+| [7. 1行ずつ金額を計算する](/courses/intermediate/07-formula) | どの行でも同じ式 |
+| [8. 合計を出す](/courses/intermediate/08-total) | 行が増えても直さなくてよい式 |
+| [9. 旬の物だけに印を付ける](/courses/intermediate/09-if) | 条件 |
+| [10. 買った物に線を引く](/courses/intermediate/10-done) | 選べるセルと、変わる見た目 |
 
-次は、[もとになる表を用意します](/courses/intermediate/02-base)。
+次は、[もとになるメモを用意します](/courses/intermediate/02-base)。
