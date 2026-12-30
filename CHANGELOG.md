@@ -8,13 +8,13 @@
 | 2つ目 | 今までの書き方はそのまま使えて、できることが増えたとき |
 | 3つ目 | 不具合を直しただけのとき |
 
-使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 6.0.0）`）。
+使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 7.0.0）`）。
 
 ---
 
-## [未リリース]
+## [7.0.0] - 2026-12-30
 
-`<param type="list">` を、`<param type="array">` に書き直す必要があります。
+コンポーネントなどの `<param type="list">` と、`[` か `]` の入ったキーを、書き直す必要があります。
 
 ### 変更（書き直しが必要）
 
@@ -77,6 +77,8 @@
   ```
 
   外側と中のコンポーネントが、同じ名前で違う値を書いているときは、中のコンポーネントの色が変わります。
+
+- 1か月分の記録から集計とグラフを作る例を、`examples/household` に足しました。
 
 ### 変更
 
@@ -392,6 +394,7 @@
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 
+[7.0.0]: https://github.com/cat394/excellent/releases/tag/v7.0.0
 [6.0.0]: https://github.com/cat394/excellent/releases/tag/v6.0.0
 [5.2.0]: https://github.com/cat394/excellent/releases/tag/v5.2.0
 [5.1.0]: https://github.com/cat394/excellent/releases/tag/v5.1.0
