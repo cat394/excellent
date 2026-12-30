@@ -1,5 +1,5 @@
 <condition>にはnameを書いてください。
-<condition>の「twice」が2回定義されています。後の定義は使いません。
+<condition>の「twice」が2回定義されています。後の定義を使います。
 <highlight>にはmatchかminかmaxかformula-r1c1を書いてください。
 matchには比べる文字を書いてください: *
 matchの * は、前と後ろだけに書けます: A*B

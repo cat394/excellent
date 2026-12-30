@@ -40,6 +40,7 @@ Public Sub RunUnitTests()
     TestSizeText
     TestRule
     TestHighlight
+    TestDefinitionOrder
     TestPrint
     TestAddresses
     TestSpans
@@ -406,6 +407,40 @@ Private Sub TestHighlight()
     CheckHighlightError "真ん中の * はエラー", "<highlight match='A*B'/>", "前と後ろだけ"
     CheckHighlightError "数値でない min はエラー", "<highlight min='x'/>", "minは数値"
     CheckHighlightError "min が max より大きいとエラー", "<highlight min='10' max='1'/>", "max以下"
+End Sub
+
+' 同じ名前の定義が2つあるときに、後に書いたほうを使うか。テストフォルダーに一時的なフォルダーを作り、実際にブックを作って確かめる
+Private Sub TestDefinitionOrder()
+    Dim fso As Object
+    Dim folder As String
+    Dim xmlText As String
+    Dim book As Workbook
+
+    m_group = "同じ名前の定義"
+    xmlText = "<book><head>" & _
+        "<class name=""a"" value=""bg-[#FF0000]""/><class name=""a"" value=""bg-[#0000FF]""/>" & _
+        "<var name=""--b"" value=""#FF0000""/><var name=""--b"" value=""#0000FF""/>" & _
+        "<rule name=""c"" type=""number"" min=""1""/><rule name=""c"" type=""number"" min=""2""/>" & _
+        "<condition name=""d""><highlight min=""1"" class=""font-bold""/></condition>" & _
+        "<condition name=""d""><highlight min=""2"" class=""font-bold""/></condition>" & _
+        "</head><sheet name=""a"">" & _
+        "<cell address=""A1"" class=""a"">1</cell><cell address=""A2"" class=""bg-[--b]"">1</cell>" & _
+        "<cell address=""A3"" rule=""c"">2</cell><cell address=""A4"" condition=""d"">2</cell>" & _
+        "</sheet></book>"
+
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    folder = TestRunner.GetTestFolder() & "\" & fso.GetTempName & "\"
+    fso.CreateFolder folder
+    Set book = XmlToBook.BuildBook(xmlText, folder & "excellent定義テスト.xlsx", folder)
+    With book.Worksheets(1)
+        CheckEqual "<class>は後に書いたほうを使う", .Range("A1").Interior.Color, RGB(0, 0, 255)
+        CheckEqual "<var>は後に書いたほうを使う", .Range("A2").Interior.Color, RGB(0, 0, 255)
+        CheckEqual "<rule>は後に書いたほうを使う", .Range("A3").Validation.Formula1, "2"
+        CheckEqual "<condition>は後に書いたほうだけを使う", .Range("A4").FormatConditions.Count, 1
+        CheckEqual "<condition>は後に書いたほうの条件になる", Replace(.Range("A4").FormatConditions(1).Formula1, "=", ""), "2"
+    End With
+    book.Close SaveChanges:=False
+    fso.DeleteFolder Left(folder, Len(folder) - 1)
 End Sub
 
 ' ---------------------------------------------------------------- 確かめる道具
