@@ -1,0 +1,256 @@
+---
+outline: 2
+---
+
+# 9. 一週間の日付を並べる
+
+3枚目の「一週間の予定」シートを作ります。はじめに、7日分の日付を並べます。
+
+## 最初の日と最後の日を書く {#step1}
+
+日付を7つ書く代わりに、最初の日と最後の日だけを YAML に書きます。
+
+```yaml
+title: 今日の献立
+start: 2027-04-05 # [!code ++]
+end: 2027-04-11 # [!code ++]
+meal:
+```
+
+日付は、`2027-04-05` のように、月と日を2けたで書きます。
+
+## シートを足す {#step2}
+
+「買う物」の `</sheet>` の下に、3つ目の `<sheet>` を足します。列の幅、印刷の設定、題名と、見出しだけの表です。
+
+```xml
+    </table>
+  </sheet>
+  <sheet name="一週間の予定"> // [!code ++]
+    <head> // [!code ++]
+      <column address="A" width="16"/> // [!code ++]
+      <column address="B" width="30"/> // [!code ++]
+      <print paper="a4" fit-width="1" center="horizontal"/> // [!code ++]
+    </head> // [!code ++]
+    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell> // [!code ++]
+    <table address="A3" class="t-table"> // [!code ++]
+      <tr class="t-head"> // [!code ++]
+        <th>日付</th><th>おかず</th> // [!code ++]
+      </tr> // [!code ++]
+    </table> // [!code ++]
+  </sheet> // [!code ++]
+</book>
+```
+
+`t-title`、`t-table`、`t-head` は、前の章で付けた名前です。色や大きさをもう一度書かなくても、ほかのシートと同じ見た目になります。
+
+## 間の日付を並べる {#step3}
+
+見出しの下に、日付の行をくり返します。
+
+```xml
+  <tr class="t-head">
+    <th>日付</th><th>おかず</th>
+  </tr>
+  {{#each dates(start, end) as day}} // [!code ++]
+  <tr class="h-24 text-center"> // [!code ++]
+    <td type="date" format="m/d([$-411]aaa)">{{ day }}</td> // [!code ++]
+    <td></td> // [!code ++]
+  </tr> // [!code ++]
+  {{/each}} // [!code ++]
+</table>
+```
+
+`dates(start, end)` のように、名前の後ろに `( )` が付いているものを、**関数**といいます。
+
+- `( )` の中には、関数に使ってほしい値を書きます。これを、「値を渡す」といいます。
+- 関数は、渡された値を使って決まった仕事をし、結果を返します。
+
+`dates` は、最初の日と最後の日を渡すと、その間の7日分の日付を並べた配列を返します。
+
+```js
+['2027-04-05', '2027-04-06', '2027-04-07', …, '2027-04-11']
+```
+
+返ってきたのは配列なので、`steps` や `items` と同じように、`{{#each}}` でくり返せます。`day` に、日付が1つずつ入ります。
+
+日付のセルには、`type` と `format` を付けました。
+
+| 書いたもの | 意味 |
+|---|---|
+| `type="date"` | 日付として入れる |
+| `format="m/d([$-411]aaa)"` | 「4/5(月)」のように、曜日まで出す見せ方 |
+
+作ってみると、4/5(月) から 4/11(日) までが並びます。おかずは、まだ空です。
+
+## 遊んでみる {#play}
+
+`end` を `2027-04-18` に変えると、二週間分になります。
+
+試し終わったら、`2027-04-11` に戻しておきます。次は、[おかずを入れます](/courses/basics-4/10-plan)。
+
+::: details ここまでのコード
+```yaml
+# 春の献立.yaml
+template: 今日の献立.xml
+title: 今日の献立
+start: 2027-04-05
+end: 2027-04-11
+meal:
+  day: 4月5日
+  people: 3
+  shop: 駅前のスーパー
+steps:
+  - ごはんを炊く
+  - 味噌汁を作る
+  - 鮭を焼く
+  - 菜の花をゆでる
+  - 卵を焼く
+dishes:
+  - picture: images/gohan.png
+    name: ごはん
+    minutes: 60
+  - picture: images/misoshiru.png
+    name: 豆腐の味噌汁
+    minutes: 15
+  - picture: images/yakizake.png
+    name: 焼き鮭
+    minutes: 20
+  - picture: images/nanohana.png
+    name: 菜の花のおひたし
+    minutes: 10
+  - picture: images/dashimaki.png
+    name: だし巻き卵
+    minutes: 15
+items:
+  - name: 豆腐
+    price: 90
+    amount: 2
+  - name: 鮭（1切れ）
+    price: 220
+    amount: 3
+  - name: 菜の花
+    price: 180
+    amount: 1
+    season: true
+  - name: 卵（10個）
+    price: 280
+    amount: 1
+  - name: ねぎ
+    price: 120
+    amount: 1
+  - name: りんご
+    price: 150
+    amount: 3
+```
+
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <head>
+    <var name="--ink" value="#316745"/>
+    <var name="--main" value="#E2EEDA"/>
+    <var name="--line" value="#CFCCC2"/>
+    <class name="t-title" value="text-16 text-center align-middle h-45"/>
+    <class name="t-table" value="align-middle border border-[--line]"/>
+    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
+    <rule name="done" type="list">
+      <option>済</option>
+    </rule>
+    <condition name="done">
+      <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+    </condition>
+  </head>
+  <sheet name="{{ title }}">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal">
+        <footer>
+          <center>いただきます</center>
+        </footer>
+      </print>
+    </head>
+    <cell address="A1" colspan="3" class="t-title">{{ title }}</cell>
+    <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      {{#each dishes as dish}}
+      <tr>
+        <td><img src="{{ dish.picture }}" height="2.5"/></td>
+        <td>{{ dish.name }}</td>
+        <td format='0"分"'>{{ dish.minutes }}</td>
+      </tr>
+      {{/each}}
+      <tr class="h-24">
+        <td></td>
+        <td>合計</td>
+        <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
+      </tr>
+    </table>
+    <table address="A+2" class="t-table">
+      <tr class="t-head">
+        <th>作る順番</th>
+      </tr>
+      {{#each steps as step}}
+      <tr class="h-24">
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+  <sheet name="買う物">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:E" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
+      </tr>
+      {{#each items as item}}
+      <tr class="h-24">
+        <td condition="done">{{ item.name }}{{#if item.season}}（旬）{{/if}}</td>
+        <td format='#,##0"円"' condition="done">{{ item.price }}</td>
+        <td class="text-center" condition="done">{{ item.amount }}</td>
+        <td type="formula-r1c1" format='#,##0"円"' condition="done">=RC[-2]*RC[-1]</td>
+        <td class="text-center" rule="done" condition="done"></td>
+      </tr>
+      {{/each}}
+      <tr class="h-28 font-bold">
+        <td></td>
+        <td></td>
+        <td class="text-center">合計</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
+        <td></td>
+      </tr>
+    </table>
+  </sheet>
+  <sheet name="一週間の予定">
+    <head>
+      <column address="A" width="16"/>
+      <column address="B" width="30"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>日付</th><th>おかず</th>
+      </tr>
+      {{#each dates(start, end) as day}}
+      <tr class="h-24 text-center">
+        <td type="date" format="m/d([$-411]aaa)">{{ day }}</td>
+        <td></td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
+```
+:::

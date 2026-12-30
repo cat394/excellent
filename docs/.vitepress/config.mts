@@ -120,6 +120,24 @@ export default defineConfig({
           ]
         }
       ],
+      '/courses/basics-4/': [
+        {
+          text: '基礎④：一週間分にする',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/basics-4/01-open' },
+            { text: '2. 基礎③のブックを用意する', link: '/courses/basics-4/02-base' },
+            { text: '3. 題名を別のファイルに移す', link: '/courses/basics-4/03-title' },
+            { text: '4. 日にちと店を移す', link: '/courses/basics-4/04-object' },
+            { text: '5. 作る順番を移す', link: '/courses/basics-4/05-array' },
+            { text: '6. 料理と買う物を移す', link: '/courses/basics-4/06-items' },
+            { text: '7. 色に名前を付ける', link: '/courses/basics-4/07-var' },
+            { text: '8. 見た目に名前を付ける', link: '/courses/basics-4/08-class' },
+            { text: '9. 一週間の日付を並べる', link: '/courses/basics-4/09-dates' },
+            { text: '10. 日ごとのおかずを入れる', link: '/courses/basics-4/10-plan' },
+            { text: '11. 自分の一週間に変える', link: '/courses/basics-4/11-yours' }
+          ]
+        }
+      ],
       '/courses/advanced/': [
         {
           text: '上級：一週間の献立帖',
