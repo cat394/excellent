@@ -32,8 +32,8 @@
 <sheet name="sheet1">
   <!-- A1:C1 を結合する -->
   <cell address="A1" colspan="3" class="text-center">cell1</cell>
-  <!-- 2027年1月31日 と表示する -->
-  <cell address="A2" type="date" format="yyyy年m月d日">2027-01-31</cell>
+  <!-- 1月31日 と表示する -->
+  <cell address="A2" type="date" format="m月d日">2027-01-31</cell>
   <!-- cell1 と 2027-01-31 の下に、1行空けて置く -->
   <cell address="A+2">cell2</cell>
 </sheet>
