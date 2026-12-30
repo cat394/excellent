@@ -1,0 +1,15 @@
+# リストから、番号で値を取り出すのを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと list-index.rendered.xml ができるので、list-index.expected.xml と比べる
+# 確かめること: members[0] のように、0から数えた番号で取り出す。members[k] のように、{{const}} で計算した番号でも取り出す。
+#               3人の当番が、4日目からまた1人目に戻る
+# ログの最後は「終了 …（問題 0 件）」になる
+template: list-index.xml
+start: 2027-04-05
+end: 2027-04-11
+members:
+  - name: 父
+    color: "#DDEBF7"
+  - name: 母
+    color: "#FCE4D6"
+  - name: 子
+    color: "#E2EEDA"
