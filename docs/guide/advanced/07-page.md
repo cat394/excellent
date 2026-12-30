@@ -18,13 +18,13 @@ outline: 2
 
 ## シートの部品を作る {#step1}
 
-`components` フォルダーに、`page.xml` を作ります。
+`components` フォルダーに、`page-sheet.xml` を作ります。
 
 ```xml
-<!-- components/page.xml -->
+<!-- components/page-sheet.xml -->
 <component>
   <head>
-    <import name="page-title" src="page-title.xml" />
+    <import src="page-title.xml" />
   </head>
   <sheet name="{{ name }}">
     <page-title text="{{ title }}" columns="{{ columns }}" />
@@ -33,20 +33,20 @@ outline: 2
 </component>
 ```
 
-部品の中でも、別の部品を使えます。ここでは、前の章で作った `<page-title>` を使っています。`src` には、この `page.xml` から見た場所を書きます。同じフォルダーにあるので、ファイルの名前だけです。
+部品の中でも、別の部品を使えます。ここでは、前の章で作った `<page-title>` を使っています。`src` には、この `page-sheet.xml` から見た場所を書きます。同じフォルダーにあるので、ファイルの名前だけです。
 
 新しいのは、`<slot />` です。ここには、この部品を使うタグの**中に書いたもの**が入ります。
 
 ## 2枚のシートで使う {#step2}
 
-`<sheet>` を `<page>` に変えて、題名の行を消します。
+`<sheet>` を `<page-sheet>` に変えて、題名の行を消します。
 
 ```xml
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page-title" src="components/page-title.xml" /> // [!code --]
-    <import name="page" src="components/page.xml" /> // [!code ++]
+    <import src="components/page-title.xml" /> // [!code --]
+    <import src="components/page-sheet.xml" /> // [!code ++]
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <var name="--line" value="#CFCCC2" />
@@ -55,7 +55,7 @@ outline: 2
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]" />
   </head>
   <sheet name="料理"> // [!code --]
-  <page name="料理" title="{{ title }}" columns="3"> // [!code ++]
+  <page-sheet name="料理" title="{{ title }}" columns="3"> // [!code ++]
     <head>
       <column address="A:B" width="24"/>
       <column address="C" width="12"/>
@@ -75,8 +75,8 @@ outline: 2
     </table>
   </sheet> // [!code --]
   <sheet name="予定"> // [!code --]
-  </page> // [!code ++]
-  <page name="予定" title="一週間の予定" columns="2"> // [!code ++]
+  </page-sheet> // [!code ++]
+  <page-sheet name="予定" title="一週間の予定" columns="2"> // [!code ++]
     <head>
       <column address="A" width="16"/>
       <column address="B" width="30"/>
@@ -92,11 +92,11 @@ outline: 2
       {{/each}}
     </table>
   </sheet> // [!code --]
-  </page> // [!code ++]
+  </page-sheet> // [!code ++]
 </book>
 ```
 
-`<page-title />` は、1つのタグで終わっていました。`<page>` は、始まりと終わりのタグで中身を囲みます。「料理」シートでは、次のように入ります。
+`<page-title />` は、1つのタグで終わっていました。`<page-sheet>` は、始まりと終わりのタグで中身を囲みます。「料理」シートでは、次のように入ります。
 
 | 書いたもの | 入る所 |
 |---|---|
@@ -105,7 +105,7 @@ outline: 2
 | `columns="3"` | `<page-title columns="{{ columns }}">` |
 | 囲んだ `<head>` と `<table>` | `<slot />` |
 
-`<page-title>` を直接使う所はなくなったので、`<import>` は `page.xml` のものに変えました。
+`<page-title>` を直接使う所はなくなったので、`<import>` は `page-sheet.xml` のものに変えました。
 
 作ってみると、2枚のシートは前と同じです。
 
@@ -116,7 +116,7 @@ outline: 2
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page" src="components/page.xml" />
+    <import src="components/page-sheet.xml" />
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <var name="--line" value="#CFCCC2" />
@@ -124,7 +124,7 @@ outline: 2
     <class name="t-table" value="align-middle border border-[--line]" />
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]" />
   </head>
-  <page name="料理" title="{{ title }}" columns="3">
+  <page-sheet name="料理" title="{{ title }}" columns="3">
     <head>
       <column address="A:B" width="24"/>
       <column address="C" width="12"/>
@@ -141,8 +141,8 @@ outline: 2
       </tr>
       {{/each}}
     </table>
-  </page>
-  <page name="予定" title="一週間の予定" columns="2">
+  </page-sheet>
+  <page-sheet name="予定" title="一週間の予定" columns="2">
     <head>
       <column address="A" width="16"/>
       <column address="B" width="30"/>
@@ -156,7 +156,7 @@ outline: 2
       </tr>
       {{/each}}
     </table>
-  </page>
+  </page-sheet>
 </book>
 ```
 
@@ -168,10 +168,10 @@ outline: 2
 ```
 
 ```xml
-<!-- components/page.xml -->
+<!-- components/page-sheet.xml -->
 <component>
   <head>
-    <import name="page-title" src="page-title.xml" />
+    <import src="page-title.xml" />
   </head>
   <sheet name="{{ name }}">
     <page-title text="{{ title }}" columns="{{ columns }}" />

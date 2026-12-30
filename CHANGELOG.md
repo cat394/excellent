@@ -12,6 +12,23 @@
 
 ---
 
+## [未リリース]
+
+### 追加
+
+- `<import>` の `name` を省略できるようにしました。省略すると、ファイルの名前がタグの名前になります。`name` は、同じ名前のファイルを2つ使うときなど、別の名前にしたいときに書きます。
+
+  ```xml
+  <!-- <note-box> になる -->
+  <import src="components/note-box.xml" />
+  <!-- 同じ名前のファイルは、name で別の名前にする -->
+  <import name="other-note-box" src="other/note-box.xml" />
+  ```
+
+### 修正
+
+- `examples/advanced` とチュートリアル上級編のコンポーネントの名前に `-` がなく、ブックを作れなかったのを直しました（`page` → `page-sheet`、`recipe` → `recipe-sheet`）。
+
 ## [6.0.0] - 2026-12-29
 
 コンポーネントの `<var>` の `default` と、カンマ区切りで書いたリストを、書き直す必要があります。

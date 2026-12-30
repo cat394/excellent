@@ -1,8 +1,8 @@
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page" src="components/page.xml" />
-    <import name="recipe" src="components/recipe.xml" />
+    <import src="components/page-sheet.xml" />
+    <import src="components/recipe-sheet.xml" />
     <param name="title" />
     <param name="start" type="date" />
     <param name="end" type="date" />
@@ -23,7 +23,7 @@
     <class name="t-table" value="align-middle border border-[--line]" />
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]" />
   </head>
-  <page name="料理" title="{{ title }}" columns="3">
+  <page-sheet name="料理" title="{{ title }}" columns="3">
     <head>
       <column address="A:B" width="24"/>
       <column address="C" width="12"/>
@@ -40,8 +40,8 @@
       </tr>
       {{/each}}
     </table>
-  </page>
-  <page name="予定" title="一週間の予定" columns="2">
+  </page-sheet>
+  <page-sheet name="予定" title="一週間の予定" columns="2">
     <head>
       <column address="A" width="16"/>
       <column address="B" width="30"/>
@@ -55,8 +55,8 @@
       </tr>
       {{/each}}
     </table>
-  </page>
+  </page-sheet>
   {{#each dishes as dish}}
-  <recipe name="{{ dish.name }}" steps="{{ dish.steps }}" />
+  <recipe-sheet name="{{ dish.name }}" steps="{{ dish.steps }}" />
   {{/each}}
 </book>
