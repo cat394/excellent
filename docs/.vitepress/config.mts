@@ -97,9 +97,11 @@ export default defineConfig({
           ]
         }
       ],
+      // collapsed は、見出しの折りたたみ（true は、初めは閉じておく）。見ているページの見出しは、自動で開く
       '/': [
         {
           text: 'はじめに',
+          collapsed: false,
           items: [
             { text: '使い方', link: '/guide/getting-started' },
             { text: 'チュートリアル', link: '/guide/tutorial' },
@@ -109,6 +111,7 @@ export default defineConfig({
         // タグは、名前だけを並べる（text は HTML として読まれるので、< は &lt; と書く）
         {
           text: 'ブックとシート',
+          collapsed: true,
           items: [
             { text: '&lt;book&gt;', link: '/tags/book' },
             { text: '&lt;head&gt;', link: '/tags/head' },
@@ -120,6 +123,7 @@ export default defineConfig({
         },
         {
           text: 'セルと表',
+          collapsed: true,
           items: [
             { text: '&lt;cell&gt;', link: '/tags/cell' },
             { text: '&lt;table&gt;', link: '/tags/table' },
@@ -133,6 +137,7 @@ export default defineConfig({
         },
         {
           text: '見た目と規則',
+          collapsed: true,
           items: [
             { text: '&lt;class&gt;', link: '/tags/class' },
             { text: '&lt;var&gt;', link: '/tags/var' },
@@ -144,6 +149,7 @@ export default defineConfig({
         },
         {
           text: 'グラフ',
+          collapsed: true,
           items: [
             { text: '&lt;chart&gt;', link: '/tags/chart' },
             { text: '&lt;bar&gt;', link: '/tags/bar' },
@@ -157,6 +163,7 @@ export default defineConfig({
         },
         {
           text: '印刷設定',
+          collapsed: true,
           items: [
             { text: '&lt;print&gt;', link: '/tags/print' },
             { text: '&lt;header&gt;', link: '/tags/header' },
@@ -175,6 +182,7 @@ export default defineConfig({
         },
         {
           text: 'コンポーネント',
+          collapsed: true,
           items: [
             { text: '&lt;component&gt;', link: '/tags/component' },
             { text: '&lt;import&gt;', link: '/tags/import' },
@@ -184,6 +192,7 @@ export default defineConfig({
         },
         {
           text: '共通の属性',
+          collapsed: true,
           items: [
             { text: '値の種類', link: '/attributes/values' },
             { text: 'address', link: '/attributes/address' },
@@ -200,6 +209,7 @@ export default defineConfig({
         },
         {
           text: 'テンプレート',
+          collapsed: true,
           items: [
             { text: '式', link: '/template/expression' },
             { text: '#if', link: '/template/if' },
@@ -210,6 +220,7 @@ export default defineConfig({
         },
         {
           text: '関数',
+          collapsed: true,
           items: [
             { text: 'dates', link: '/functions/dates' },
             { text: 'group', link: '/functions/group' }
@@ -217,6 +228,7 @@ export default defineConfig({
         },
         {
           text: 'そのほか',
+          collapsed: true,
           items: [
             { text: 'スコープ', link: '/scope' },
             { text: '注意点', link: '/caveats' },
