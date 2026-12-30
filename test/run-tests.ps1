@@ -1,4 +1,4 @@
-﻿# excellent-dev.xlsm に src の .bas を取り込み直し、RunTests を実行して、結果をターミナルに出す
+﻿# excellent-dev.xlsm に src の .bas を取り込み直し、RunTests を実行して、NG と件数をターミナルに出す
 # 実行:  powershell -ExecutionPolicy Bypass -File test\run-tests.ps1
 # 名前を書くと、そのテストだけを実行する（いくつでも書ける。* も使える。単体テストは unit）
 #        powershell -ExecutionPolicy Bypass -File test\run-tests.ps1 cell-problems component* unit
@@ -48,14 +48,10 @@ foreach ($attempt in 1, 2) {
         $ngCount = 0
         $row = 5
         while ($sheet.Cells.Item($row, 1).Text -ne "") {
-            $status = $sheet.Cells.Item($row, 4).Text
-            $line = "{0,-4} {1,-6} {2} / {3}" -f $status, $sheet.Cells.Item($row, 1).Text, $sheet.Cells.Item($row, 2).Text, $sheet.Cells.Item($row, 3).Text
-            if ($status -eq "NG") {
+            if ($sheet.Cells.Item($row, 4).Text -eq "NG") {
                 $ngCount++
-                Write-Host $line -ForegroundColor Red
-                Write-Host ("     " + ($sheet.Cells.Item($row, 5).Text -replace "`n", "`n     "))
-            } else {
-                Write-Host $line
+                Write-Host ("NG  {0,-6} {1} / {2}" -f $sheet.Cells.Item($row, 1).Text, $sheet.Cells.Item($row, 2).Text, $sheet.Cells.Item($row, 3).Text) -ForegroundColor Red
+                Write-Host ("    " + ($sheet.Cells.Item($row, 5).Text -replace "`n", "`n    "))
             }
             $row++
         }

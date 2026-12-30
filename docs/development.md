@@ -35,7 +35,7 @@
 
 結果には、`12-3` のような番号が付きます。左はテスト、右はその中の何件目かです。一部のテストだけを実行しても、同じ番号になります。テストを足すと、その後ろの番号は変わります。
 
-ターミナルからも実行できます。`src` の `.bas` を `excellent-dev.xlsm` に取り込み直してから `RunTests` を実行し、結果をターミナルに出します（NG があれば終了コードは 1）。`excellent-dev.xlsm` は読み取り専用で開くので、変わりません。
+ターミナルからも実行できます。`src` の `.bas` を `excellent-dev.xlsm` に取り込み直してから `RunTests` を実行し、NG と件数をターミナルに出します（NG があれば終了コードは 1）。`excellent-dev.xlsm` は読み取り専用で開くので、変わりません。
 
 ```bash
 powershell -ExecutionPolicy Bypass -File test\run-tests.ps1
