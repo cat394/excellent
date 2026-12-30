@@ -7,16 +7,18 @@
   <head>
     <import src="components/list-sheet.xml" />
   </head>
-  <list-sheet title="sheet1" items="{{ items }}" />
+  <list-sheet title="sheet1" />
 </book>
 ```
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| [`src`](/attributes/src) | [パス](/attributes/src) | `components/list-sheet.xml` | はい | コンポーネントのファイルの場所。書いたファイルのフォルダーから見る |
-| `name` | [文字](/attributes/values#text) | `other-sheet` | | タグの名前。省略すると、ファイルの名前（`list-sheet.xml` なら `list-sheet`） |
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| [`src`](/attributes/src) | [パス](/attributes/src) | `components/list-sheet.xml` | コンポーネントのファイルの場所。書いたファイルのフォルダーから見る |
+| `name` | [文字](/attributes/values#text) | `other-sheet` | タグの名前。省略すると、ファイルの名前（`list-sheet.xml` なら `list-sheet`） |
+
+`src` は必須です。
 
 ## メモ
 
@@ -33,25 +35,13 @@
   <head>
     <!-- list-sheet.xml と同じフォルダーにある -->
     <import src="list-row.xml" />
-    <param name="items" type="list" />
   </head>
-  <sheet name="sheet1">
+  <sheet name="{{ title }}">
     <table address="A1">
-      {{#each items as item}}
-      <list-row name="{{ item.name }}" />
-      {{/each}}
+      <list-row name="item1" />
+      <list-row name="item2" />
     </table>
   </sheet>
-</component>
-```
-
-```xml
-<!-- components/list-row.xml -->
-<component>
-  <head>
-    <param name="name" />
-  </head>
-  <tr><td>{{ name }}</td></tr>
 </component>
 ```
 
@@ -62,7 +52,7 @@
     <!-- 上と同じファイル名なので、別の名前を付ける -->
     <import name="other-sheet" src="other/list-sheet.xml" />
   </head>
-  <list-sheet items="{{ items }}" />
-  <other-sheet items="{{ items }}" />
+  <list-sheet title="sheet1" />
+  <other-sheet title="sheet2" />
 </book>
 ```

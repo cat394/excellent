@@ -5,16 +5,8 @@
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
-  <head>
-    <param name="title" />
-    <param name="items" type="list" />
-  </head>
   <sheet name="{{ title }}">
-    <table address="A1">
-      {{#each items as item}}
-      <tr><td>{{ item.name }}</td><td>{{ item.value }}</td></tr>
-      {{/each}}
-    </table>
+    <cell address="A1">cell1</cell>
   </sheet>
 </component>
 ```
@@ -25,8 +17,8 @@
   <head>
     <import src="components/list-sheet.xml" />
   </head>
-  <list-sheet title="sheet1" items="{{ list1 }}" />
-  <list-sheet title="sheet2" items="{{ list2 }}" />
+  <list-sheet title="sheet1" />
+  <list-sheet title="sheet2" />
 </book>
 ```
 
@@ -43,6 +35,12 @@
 | リスト、まとまり | `items="{{ items }}"` |
 | リストを直接書く | `items="{{ ['item1', 'item2'] }}"` |
 
+- リストやまとまりを渡すときは、`{{ 名前 }}` だけを書きます。前後に文字は付けられません。
+- 直接書くリストの書き方は、[const のリスト](/template/const#literal)と同じです。`{{ [] }}` は空のリストです。`{{ }}` を付けずに `items="item1, item2"` と書くと、カンマの入ったただの文字になります。
+- 式の中の文字は、`'…'` で囲みます。`"` は、属性の終わりの印だからです。
+- `{{#if}}`、`{{#each}}`、`{{const}}` は、属性には書けません。
+- YAML にない名前を渡すと、空を渡してログに残します。
+
 ## 許可する内容
 
 - 1つの [`<head>`](/tags/head)（省略可）
@@ -55,15 +53,8 @@
 - 渡し忘れをログに残すときは、[`<param>`](/tags/param) を書きます。
 - 中身は、使う所に書けるタグにします。`<book>` の中で使うなら `<sheet>`、`<table>` の中で使うなら `<tr>` です。
 - 中の `<img>` と `<import>` の `src` は、コンポーネントのファイルのフォルダーから見ます。
+- 名前のスコープについては、[スコープ](/scope)を参照してください。
 - いちばん外側が `<component>` でないとき、XML として読めないとき、自分自身を使っているときは、ブックを作らずに中止します。
-
-属性の決まりです。
-
-- リストやまとまりを渡すときは、`{{ 名前 }}` だけを書きます。前後に文字は付けられません。
-- 直接書くリストの書き方は、[const のリスト](/template/const#literal)と同じです。`{{ [] }}` は空のリストです。`{{ }}` を付けずに `items="item1, item2"` と書くと、カンマの入ったただの文字になります。
-- 式の中の文字は、`'…'` で囲みます。`"` は、属性の終わりの印だからです。
-- `{{#if}}`、`{{#each}}`、`{{const}}` は、属性には書けません。
-- YAML にない名前を渡すと、空を渡してログに残します。
 
 ## 例
 

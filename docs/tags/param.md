@@ -12,7 +12,9 @@
       <param name="value" type="number" />
     </param>
   </head>
-  …
+  <sheet name="sheet1">
+    <cell address="A1">{{ name1 }}</cell>
+  </sheet>
 </book>
 ```
 
@@ -23,11 +25,13 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| `name` | [文字](/attributes/values#text) | `title` | はい | キー |
-| [`type`](#type) | [型](#type) | `number` | | 値の種類。省略すると `string` |
-| [`value`](#value) | [文字](/attributes/values#text) | `item1` | | 値を省略したときに使う値 |
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| `name` | [文字](/attributes/values#text) | `title` | キー |
+| [`type`](#type) | [型](#type) | `number` | 値の種類。省略すると `string` |
+| [`value`](#value) | [文字](/attributes/values#text) | `item1` | 値を省略したときに使う値 |
+
+`name` は必須です。
 
 ### type {#type}
 
@@ -63,9 +67,10 @@
 ## メモ
 
 - 合わない値は、ログに残すだけです。その値のまま、ブックを作ります。
-- `<param>` に書いていないキーが渡されたときも、ログに残します。
-- 空の値は、どの `type` でも許します。
+- `<param>` に書いていないキーが渡されたときも、ログに残します。YAML の `template` は、書かなくてもかまいません。
 - `<param>` を1つも書かなければ、何も調べません。値はそのまま使えます。
+- 空の文字（`""`）は、`list` と `object` のほかの `type` では、そのまま受け取ります。
+- `name` がないとき、同じ `name` が2つあるとき、`type` が表にないときは、ログに残します。
 
 | ログ | 原因 |
 |---|---|
@@ -81,25 +86,22 @@
 <component>
   <head>
     <param name="title" />
-    <!-- value があるので、省略できる -->
+    <!-- 省略すると unit1 になる -->
     <param name="unit" value="unit1" />
-    <param name="items" type="list" value="" />
   </head>
   <sheet name="{{ title }}">
     <cell address="A1">{{ unit }}</cell>
-    <table address="A3">
-      {{#each items as item}}<tr><td>{{ item.name }}</td></tr>{{/each}}
-    </table>
   </sheet>
 </component>
 ```
 
 ```xml
-<!-- 使う側。unit は unit1、items は空のリストになる -->
+<!-- 使う側 -->
 <book>
   <head>
     <import src="components/list-sheet.xml" />
   </head>
   <list-sheet title="sheet1" />
+  <list-sheet title="sheet2" unit="unit2" />
 </book>
 ```

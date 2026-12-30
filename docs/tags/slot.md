@@ -30,33 +30,23 @@
 
 ## メモ
 
-- `<slot />` と書きます。`<slot>` と `</slot>` で囲んで、中に何かを書くことはできません。
 - 中身の[スコープ](/scope)は、中身を書いたファイルです。コンポーネントに渡した属性や、コンポーネントの `<class>` は使えません。
 - 中身は、`<slot />` の所に書けるタグにします。`<table>` の中の `<slot />` なら、`<tr>` です。
 - 2つ書くと、中身は2か所に出ます。中身がなければ、何も出ません。`<slot />` がなければ、中身は使いません。
+- 受け取った中身は、`<list-rows><slot /></list-rows>` のように書いて、別のコンポーネントに渡せます。
+- いつも `<slot />` と書きます。`<slot>` と `</slot>` で囲むと、ブックを作らずに中止します。
 
 ## 例
 
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
-  <head>
-    <import src="list-rows.xml" />
-  </head>
   <sheet name="sheet1">
     <table address="A1">
-      <!-- 受け取った中身を、list-rows に渡す -->
-      <list-rows><slot /></list-rows>
+      <tr><th>header1</th></tr>
+      <slot />
     </table>
   </sheet>
-</component>
-```
-
-```xml
-<!-- components/list-rows.xml -->
-<component>
-  <tr><th>header1</th></tr>
-  <slot />
 </component>
 ```
 
@@ -68,6 +58,7 @@
   </head>
   <list-sheet>
     <tr><td>cell1</td></tr>
+    <tr><td>cell2</td></tr>
   </list-sheet>
 </book>
 ```
