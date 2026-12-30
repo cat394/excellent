@@ -22,6 +22,7 @@ bags:
     items:
       - 上着
       - 着がえ 2日分
+      - 帽子
       - 歩きやすい靴
   - name: 小物
     items:
@@ -71,7 +72,7 @@ bags:
       </tr> // [!code ++]
       {{#each bags as bag}} // [!code ++]
       {{#each bag.items as item, i}} // [!code ++]
-      <tr class="h-24"> // [!code ++]
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#F7F6F1]' : '' }}"> // [!code ++]
         {{#if i == 0}} // [!code ++]
         <td rowspan="{{ bag.items.length }}" class="text-center">{{ bag.name }}</td> // [!code ++]
         {{/if}} // [!code ++]
@@ -90,6 +91,8 @@ bags:
 「宿」の時間のセルでは、`<br/>` で、入れる時間と出る時間を2行に分けています。
 
 「持ち物」では、「予定」と同じく、くり返しを2つ重ね、最初の行にだけ `rowspan` の付いたセルを書いています。`items` には名前だけが並んでいるので、`item.name` ではなく、`{{ item }}` と書きます。
+
+行の色は、1行おきに変えています。`i % 2` は、`i` を2で割った余りです。`i` は0から始まるので、余りは0、1、0、1と交互になります。6章の `? :` で、余りが1の行にだけ色を付けます。`i` は種類ごとに0に戻るので、どの種類も白い行から始まります。
 
 右の「確認」の列には、`□` を並べます。印刷したときに、入れた物から印を付けられます。
 
@@ -187,7 +190,7 @@ bags:
       </tr>
       {{#each bags as bag}}
       {{#each bag.items as item, i}}
-      <tr class="h-24">
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#F7F6F1]' : '' }}">
         {{#if i == 0}}
         <td rowspan="{{ bag.items.length }}" class="text-center">{{ bag.name }}</td>
         {{/if}}
@@ -266,6 +269,7 @@ bags:
     items:
       - 上着
       - 着がえ 2日分
+      - 帽子
       - 歩きやすい靴
   - name: 小物
     items:

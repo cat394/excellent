@@ -152,7 +152,7 @@ outline: 2
       </tr>
       {{#each bags as bag}}
       {{#each bag.items as item, i}}
-      <tr class="h-24">
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#F7F6F1]' : '' }}">
         {{#if i == 0}}
         <td rowspan="{{ bag.items.length }}" class="text-center">{{ bag.name }}</td>
         {{/if}}
@@ -231,6 +231,7 @@ bags:
     items:
       - 上着
       - 着がえ 2日分
+      - 帽子
       - 歩きやすい靴
   - name: 小物
     items:
