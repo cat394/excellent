@@ -5,7 +5,7 @@
     <import name="inner-cell" src="inner-cell.xml" />
 
     <param name="title" />
-    <param name="states" type="list" />
+    <param name="states" type="array" />
 
     <rule name="status" type="list">
       {{#each states as state}}<option>{{ state }}</option>{{/each}}

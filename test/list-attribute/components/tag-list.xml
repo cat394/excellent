@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- tags をリストで受け取るコンポーネント。note は文字のまま受け取る -->
+<!-- tags を配列で受け取るコンポーネント。note は文字のまま受け取る -->
 <component>
   <head>
     <param name="title" />
-    <param name="tags" type="list" />
+    <param name="tags" type="array" />
     <param name="note" value="" />
   </head>
 

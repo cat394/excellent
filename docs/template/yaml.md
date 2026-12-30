@@ -37,9 +37,9 @@ name1: item1         # キー: 値
 object1:             # オブジェクト。{{ object1.name }}
   name: item1
   value: 10
-items:               # リスト。{{#each items as item}}
+items:               # 配列。{{#each items as item}}
   - name: item1
-    tags:            # 値だけのリスト。{{#each item.tags as tag}}
+    tags:            # 値だけの配列。{{#each item.tags as tag}}
       - tag1
       - tag2
 ```
@@ -67,9 +67,9 @@ name1: "item: 1"
 | 書き方 | 読み方 |
 |---|---|
 | `name1: ""` | 空の文字 |
-| `items:` | 空のリスト |
+| `items:` | 空の配列 |
 
-オブジェクトやリストの項目の中では、`name:` とだけ書いても、空の文字になります。
+オブジェクトや配列の項目の中では、`name:` とだけ書いても、空の文字になります。
 
 ## 何行もある値 {#multiline}
 

@@ -4,7 +4,7 @@
   <head>
     <import name="scoped-table" src="components/scoped-table.xml" />
 
-    <param name="tasks" type="list">
+    <param name="tasks" type="array">
       <param name="name" />
       <param name="status" />
     </param>

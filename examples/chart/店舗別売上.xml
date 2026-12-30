@@ -3,8 +3,8 @@
 <book>
   <head>
     <param name="title" />
-    <param name="months" type="list" />
-    <param name="stores" type="list" />
+    <param name="months" type="array" />
+    <param name="stores" type="array" />
 
     <class name="t-head" value="font-bold text-center bg-[#DDEBF7]" />
     <class name="t-total" value="font-bold bg-[#F2F2F2]" />

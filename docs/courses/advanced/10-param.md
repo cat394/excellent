@@ -53,13 +53,13 @@ outline: 2
   <head>
     <import src="page-sheet.xml" />
     <param name="name" /> // [!code ++]
-    <param name="steps" type="list" /> // [!code ++]
+    <param name="steps" type="array" /> // [!code ++]
   </head>
   <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
   <!-- … -->
 ```
 
-`type="list"` は、リストです。
+`type="array"` は、配列です。
 
 ## YAML に書く値を書く {#step2}
 
@@ -74,22 +74,22 @@ outline: 2
     <param name="title" /> // [!code ++]
     <param name="start" type="date" /> // [!code ++]
     <param name="end" type="date" /> // [!code ++]
-    <param name="plan" type="list"> // [!code ++]
+    <param name="plan" type="array"> // [!code ++]
       <param name="date" type="date" /> // [!code ++]
       <param name="dish" /> // [!code ++]
     </param> // [!code ++]
-    <param name="dishes" type="list"> // [!code ++]
+    <param name="dishes" type="array"> // [!code ++]
       <param name="name" /> // [!code ++]
       <param name="picture" /> // [!code ++]
       <param name="minutes" type="number" /> // [!code ++]
-      <param name="steps" type="list" /> // [!code ++]
+      <param name="steps" type="array" /> // [!code ++]
     </param> // [!code ++]
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <!-- … -->
 ```
 
-`type="date"` は、日付です。リストの中の値は、内側の `<param>` に書きます。
+`type="date"` は、日付です。配列の中の値は、内側の `<param>` に書きます。
 
 ## 書き間違えてみる {#mistake}
 
@@ -133,15 +133,15 @@ outline: 2
     <param name="title" />
     <param name="start" type="date" />
     <param name="end" type="date" />
-    <param name="plan" type="list">
+    <param name="plan" type="array">
       <param name="date" type="date" />
       <param name="dish" />
     </param>
-    <param name="dishes" type="list">
+    <param name="dishes" type="array">
       <param name="name" />
       <param name="picture" />
       <param name="minutes" type="number" />
-      <param name="steps" type="list" />
+      <param name="steps" type="array" />
     </param>
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
@@ -222,7 +222,7 @@ outline: 2
   <head>
     <import src="page-sheet.xml" />
     <param name="name" />
-    <param name="steps" type="list" />
+    <param name="steps" type="array" />
   </head>
   <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
     <head>

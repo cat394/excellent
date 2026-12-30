@@ -7,7 +7,7 @@
     <param name="company" />
     <param name="note" />
     <param name="tags" />
-    <param name="items" type="list" />
+    <param name="items" type="array" />
   </head>
 
   <sheet name="属性">

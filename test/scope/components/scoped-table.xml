@@ -5,7 +5,7 @@
     <import name="plain-rows" src="plain-rows.xml" />
 
     <param name="address" />
-    <param name="items" type="list">
+    <param name="items" type="array">
       <param name="name" />
       <param name="status" />
     </param>

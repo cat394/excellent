@@ -9,14 +9,14 @@
     <param name="note" value="なし" />
     <param name="missing" />
     <param name="kind" type="color" />
-    <param name="items" type="list">
+    <param name="items" type="array">
       <param name="name" />
       <param name="price" type="number" />
     </param>
-    <param name="parts" type="list">
+    <param name="parts" type="array">
       <param name="name" />
     </param>
-    <param name="tags" type="list" />
+    <param name="tags" type="array" />
     <param name="address" type="object" />
     <param name="shop" type="object">
       <param name="name" />
@@ -27,12 +27,12 @@
       <param name="tel" />
     </param>
     <param name="memo" type="object" value="使わない" />
-    <param name="headers" type="list" value="['品名', '単価', '数量']" />
-    <param name="empty" type="list" value="" />
-    <param name="rows" type="list" value="['部品A']">
+    <param name="headers" type="array" value="['品名', '単価', '数量']" />
+    <param name="empty" type="array" value="" />
+    <param name="rows" type="array" value="['部品A']">
       <param name="name" />
     </param>
-    <param name="old" type="list" value="品名, 単価" />
+    <param name="old" type="array" value="品名, 単価" />
   </head>
 
   <sheet name="確認">
@@ -46,8 +46,8 @@
       <tr><td>YAMLに書いた値</td><td>{{ customer }}</td><td>株式会社A</td></tr>
       <tr><td>YAMLにない note に value の値が入る</td><td>備考: {{ note }}</td><td>備考: なし</td></tr>
       <tr><td>YAMLにない company を、中の param の value で作る</td><td>会社: {{ company.name }}</td><td>会社: A社</td></tr>
-      <tr><td>list の value を [ ] で書く</td><td>見出し: {{#each headers as header}}[{{ header }}]{{/each}}（{{ headers.length }} 件）</td><td>見出し: [品名][単価][数量]（3 件）</td></tr>
-      <tr><td>list の value="" は空のリスト</td><td>空: {{ empty.length }} 件</td><td>空: 0 件</td></tr>
+      <tr><td>array の value を [ ] で書く</td><td>見出し: {{#each headers as header}}[{{ header }}]{{/each}}（{{ headers.length }} 件）</td><td>見出し: [品名][単価][数量]（3 件）</td></tr>
+      <tr><td>array の value="" は空の配列</td><td>空: {{ empty.length }} 件</td><td>空: 0 件</td></tr>
     </table>
   </sheet>
 </book>

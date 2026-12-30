@@ -6,15 +6,15 @@
     <param name="title" />
     <param name="start" type="date" />
     <param name="end" type="date" />
-    <param name="plan" type="list">
+    <param name="plan" type="array">
       <param name="date" type="date" />
       <param name="dish" />
     </param>
-    <param name="dishes" type="list">
+    <param name="dishes" type="array">
       <param name="name" />
       <param name="picture" />
       <param name="minutes" type="number" />
-      <param name="steps" type="list" />
+      <param name="steps" type="array" />
     </param>
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />

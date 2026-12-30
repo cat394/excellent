@@ -17,22 +17,22 @@
     <param name="flag_false" type="boolean" />
     <param name="flag_empty" type="boolean" />
     <param name="flag_zero" type="number" />
-    <param name="items" type="list">
+    <param name="items" type="array">
       <param name="name" />
       <param name="price" type="number" />
       <param name="status" />
       <param name="memo" value="" />
-      <param name="tags" type="list" />
+      <param name="tags" type="array" />
       <param name="size" type="object">
         <param name="w" type="number" />
         <param name="h" type="number" />
       </param>
     </param>
-    <param name="sizes" type="list">
+    <param name="sizes" type="array">
       <param name="label" />
     </param>
-    <param name="fruits" type="list" />
-    <param name="empty_list" type="list" />
+    <param name="fruits" type="array" />
+    <param name="empty_list" type="array" />
     <param name="customer" type="object">
       <param name="name" />
       <param name="tel" />
@@ -68,15 +68,15 @@
       <tr><td>if（空の値）</td><td>{{#if flag_empty}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
       <tr><td>if（0）</td><td>{{#if flag_zero}}表示{{:else}}非表示{{/if}}</td><td>「表示」（0は「ある」とみなす）</td></tr>
       <tr><td>if（YAMLにないキー）</td><td>{{#if no_such_key}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
-      <tr><td>if（中身のあるリスト）</td><td>{{#if items}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
-      <tr><td>if（空のリスト）</td><td>{{#if empty_list}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
+      <tr><td>if（中身のある配列）</td><td>{{#if items}}表示{{:else}}非表示{{/if}}</td><td>「表示」</td></tr>
+      <tr><td>if（空の配列）</td><td>{{#if empty_list}}表示{{:else}}非表示{{/if}}</td><td>「非表示」</td></tr>
       <tr><td>if（else なし）</td><td>前{{#if flag_false}}ここは出ない{{/if}}後</td><td>「前後」</td></tr>
-      <tr><td>each（字下げなしのリスト）</td><td>{{#each sizes as size}}{{ size.label }}{{/each}}</td><td>「SML」</td></tr>
-      <tr><td>each（値だけのリスト）</td><td>{{#each fruits as fruit}}[{{ fruit }}]{{/each}}</td><td>「[りんご][バナナ: 2本]」</td></tr>
-      <tr><td>each（空のリスト）</td><td>[{{#each empty_list as x}}出ない{{/each}}]</td><td>「[]」</td></tr>
+      <tr><td>each（字下げなしの配列）</td><td>{{#each sizes as size}}{{ size.label }}{{/each}}</td><td>「SML」</td></tr>
+      <tr><td>each（値だけの配列）</td><td>{{#each fruits as fruit}}[{{ fruit }}]{{/each}}</td><td>「[りんご][バナナ: 2本]」</td></tr>
+      <tr><td>each（空の配列）</td><td>[{{#each empty_list as x}}出ない{{/each}}]</td><td>「[]」</td></tr>
       <tr><td>まとまり（字下げしたキー）</td><td>{{ customer.name }} / {{ customer.tel }}</td><td>「A社 / 03-1234-5678」</td></tr>
-      <tr><td>リストの項目の中のリスト</td><td>{{#each items as item}}{{ item.name }}（{{#each item.tags as tag}}[{{ tag }}]{{/each}}）{{/each}}</td><td>「りんご（[赤][甘い]）バナナ（[黄]）」</td></tr>
-      <tr><td>リストの項目の中のまとまり</td><td>{{#each items as item}}[{{ item.size.w }}x{{ item.size.h }}]{{/each}}</td><td>「[8x8][4x20]」</td></tr>
+      <tr><td>配列の項目の中の配列</td><td>{{#each items as item}}{{ item.name }}（{{#each item.tags as tag}}[{{ tag }}]{{/each}}）{{/each}}</td><td>「りんご（[赤][甘い]）バナナ（[黄]）」</td></tr>
+      <tr><td>配列の項目の中のまとまり</td><td>{{#each items as item}}[{{ item.size.w }}x{{ item.size.h }}]{{/each}}</td><td>「[8x8][4x20]」</td></tr>
     </table>
 
     <cell address="A30" class="font-bold">each（番号・入れ子・if・値からクラス名）</cell>

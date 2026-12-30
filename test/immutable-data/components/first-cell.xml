@@ -3,7 +3,7 @@
 <component>
   <head>
     <param name="address" />
-    <param name="tasks" type="list">
+    <param name="tasks" type="array">
       <param name="name" />
       <param name="owner" value="未定" />
       <param name="note" value="" />
