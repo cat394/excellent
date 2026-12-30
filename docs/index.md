@@ -8,10 +8,10 @@ hero:
   actions:
     - theme: brand
       text: 使い方
-      link: /guide/getting-started
+      link: /usage
     - theme: alt
       text: 学習コース
-      link: /guide/tutorial
+      link: /courses/
     - theme: alt
       text: リファレンス
       link: /reference

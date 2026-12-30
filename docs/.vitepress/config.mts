@@ -7,6 +7,18 @@ function tokenize(text: string): string[] {
   return [...segmenter.segment(text)].filter((s) => s.isWordLike).map((s) => s.segment)
 }
 
+// 「はじめに」の目次。使い方、学習コースの一覧、困ったときの3つのページに出す
+const start = [
+  {
+    text: 'はじめに',
+    items: [
+      { text: '使い方', link: '/usage' },
+      { text: '学習コース', link: '/courses/' },
+      { text: '困ったとき', link: '/troubleshooting' }
+    ]
+  }
+]
+
 export default defineConfig({
   lang: 'ja',
   title: 'excellent',
@@ -42,72 +54,65 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [
-      { text: '使い方', link: '/guide/getting-started' },
-      { text: '学習コース', link: '/guide/tutorial' },
+      { text: '使い方', link: '/usage' },
+      { text: '学習コース', link: '/courses/' },
       { text: 'リファレンス', link: '/reference' },
       { text: '変更履歴', link: 'https://github.com/cat394/excellent/blob/main/CHANGELOG.md' },
       { text: 'ダウンロード', link: 'https://github.com/cat394/excellent/releases/latest' }
     ],
     // 初級・中級・上級のページでは、そのコースの章だけを出す
     sidebar: {
-      '/guide/beginner/': [
+      '/courses/beginner/': [
         {
           text: '初級：料理の表',
           items: [
-            { text: '1. できあがりを見る', link: '/guide/beginner/01-open' },
-            { text: '2. 題名を書く', link: '/guide/beginner/02-title' },
-            { text: '3. 表を作る', link: '/guide/beginner/03-table' },
-            { text: '4. 列の幅を決める', link: '/guide/beginner/04-width' },
-            { text: '5. 絵を入れる', link: '/guide/beginner/05-picture' },
-            { text: '6. 合計の時間を計算する', link: '/guide/beginner/06-total' },
-            { text: '7. 題名と見出しに色を付ける', link: '/guide/beginner/07-color' },
-            { text: '8. 線を引いて整える', link: '/guide/beginner/08-line' },
-            { text: '9. 印刷する', link: '/guide/beginner/09-print' }
+            { text: '1. できあがりを見る', link: '/courses/beginner/01-open' },
+            { text: '2. 題名を書く', link: '/courses/beginner/02-title' },
+            { text: '3. 表を作る', link: '/courses/beginner/03-table' },
+            { text: '4. 列の幅を決める', link: '/courses/beginner/04-width' },
+            { text: '5. 絵を入れる', link: '/courses/beginner/05-picture' },
+            { text: '6. 合計の時間を計算する', link: '/courses/beginner/06-total' },
+            { text: '7. 題名と見出しに色を付ける', link: '/courses/beginner/07-color' },
+            { text: '8. 線を引いて整える', link: '/courses/beginner/08-line' },
+            { text: '9. 印刷する', link: '/courses/beginner/09-print' }
           ]
         }
       ],
-      '/guide/intermediate/': [
+      '/courses/intermediate/': [
         {
           text: '中級：買い物帖',
           items: [
-            { text: '1. できあがりを見る', link: '/guide/intermediate/01-open' },
-            { text: '2. もとになる表を用意する', link: '/guide/intermediate/02-base' },
-            { text: '3. 値を YAML に分ける', link: '/guide/intermediate/03-yaml' },
-            { text: '4. 買う物をくり返す', link: '/guide/intermediate/04-each' },
-            { text: '5. 1行ずつ金額を計算する', link: '/guide/intermediate/05-formula' },
-            { text: '6. 合計を出す', link: '/guide/intermediate/06-total' },
-            { text: '7. 旬の物だけに印を付ける', link: '/guide/intermediate/07-if' },
-            { text: '8. 買った物に線を引く', link: '/guide/intermediate/08-done' },
-            { text: '9. 来週の買い物帖を作る', link: '/guide/intermediate/09-next' }
+            { text: '1. できあがりを見る', link: '/courses/intermediate/01-open' },
+            { text: '2. もとになる表を用意する', link: '/courses/intermediate/02-base' },
+            { text: '3. 値を YAML に分ける', link: '/courses/intermediate/03-yaml' },
+            { text: '4. 買う物をくり返す', link: '/courses/intermediate/04-each' },
+            { text: '5. 1行ずつ金額を計算する', link: '/courses/intermediate/05-formula' },
+            { text: '6. 合計を出す', link: '/courses/intermediate/06-total' },
+            { text: '7. 旬の物だけに印を付ける', link: '/courses/intermediate/07-if' },
+            { text: '8. 買った物に線を引く', link: '/courses/intermediate/08-done' },
+            { text: '9. 来週の買い物帖を作る', link: '/courses/intermediate/09-next' }
           ]
         }
       ],
-      '/guide/advanced/': [
+      '/courses/advanced/': [
         {
           text: '上級：一週間の献立帖',
           items: [
-            { text: '1. できあがりを見る', link: '/guide/advanced/01-open' },
-            { text: '2. もとになるブックを用意する', link: '/guide/advanced/02-base' },
-            { text: '3. 色と見た目に名前を付ける', link: '/guide/advanced/03-style' },
-            { text: '4. 一週間の日付を並べる', link: '/guide/advanced/04-dates' },
-            { text: '5. 日ごとのおかずを入れる', link: '/guide/advanced/05-plan' },
-            { text: '6. 題名を部品にする', link: '/guide/advanced/06-title' },
-            { text: '7. シートの形を部品にする', link: '/guide/advanced/07-page' },
-            { text: '8. 1品ずつの作り方を作る', link: '/guide/advanced/08-recipe' },
-            { text: '9. 渡す値を決めておく', link: '/guide/advanced/09-param' }
+            { text: '1. できあがりを見る', link: '/courses/advanced/01-open' },
+            { text: '2. もとになるブックを用意する', link: '/courses/advanced/02-base' },
+            { text: '3. 色と見た目に名前を付ける', link: '/courses/advanced/03-style' },
+            { text: '4. 一週間の日付を並べる', link: '/courses/advanced/04-dates' },
+            { text: '5. 日ごとのおかずを入れる', link: '/courses/advanced/05-plan' },
+            { text: '6. 題名を部品にする', link: '/courses/advanced/06-title' },
+            { text: '7. シートの形を部品にする', link: '/courses/advanced/07-sheet' },
+            { text: '8. 1品ずつの作り方を作る', link: '/courses/advanced/08-recipe' },
+            { text: '9. 渡す値を決めておく', link: '/courses/advanced/09-param' }
           ]
         }
       ],
-      '/guide/': [
-        {
-          text: 'はじめに',
-          items: [
-            { text: '使い方', link: '/guide/getting-started' },
-            { text: '学習コース', link: '/guide/tutorial' },
-            { text: '困ったとき', link: '/guide/troubleshooting' }
-          ]
-        }
-      ],
+      '/usage': start,
+      '/troubleshooting': start,
+      '/courses/': start,
       // ほかは、リファレンス。/reference の一覧と、同じ並びにする
       // collapsed: true の見出しは、初めは閉じておく。見ているページの見出しは、自動で開く
       '/': [
