@@ -8,7 +8,7 @@
 | `basics-2` | `今日の献立.xml` | 日にちと作る順番も入った献立。料理を1行書くだけで、表と合計が増えます。[基礎②](https://cat394.github.io/excellent/courses/basics-2/01-open)で作ります |
 | `basics-3` | `今日の献立.xml` | 献立と、買う物の2枚のシート。買った物に線を引けます。[基礎③](https://cat394.github.io/excellent/courses/basics-3/01-open)で作ります |
 | `basics-4` | `春の献立.yaml` | 値を YAML に分けた献立。一週間の予定のシートもあります。[基礎④](https://cat394.github.io/excellent/courses/basics-4/01-open)で作ります |
-| `advanced` | `春の献立.yaml` | 料理の一覧、一週間の予定と、1品ずつの作り方。[上級](https://cat394.github.io/excellent/courses/advanced/01-open)で作ります |
+| `basics-5` | `春の献立.yaml` | 1品ずつの作り方まで入った、8枚の献立帖。[基礎⑤](https://cat394.github.io/excellent/courses/basics-5/01-open)で作ります |
 | `household` | `4月の家計.yaml` | 分類ごとの合計と、3つのグラフの入った家計簿。[グラフ](https://cat394.github.io/excellent/courses/chart/01-open)で作ります |
 | `trip` | `春の京都.yaml` | 3日間の予定が写真と一緒に並ぶ、旅のしおり。行き先から地図を開けます。[見せ方](https://cat394.github.io/excellent/courses/layout/01-open)で作ります |
 | `basic` | `見積書.xml` | 表とロゴの画像がある、いちばん簡単な見積書 |

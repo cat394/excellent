@@ -138,20 +138,23 @@ export default defineConfig({
           ]
         }
       ],
-      '/courses/advanced/': [
+      '/courses/basics-5/': [
         {
-          text: '上級：一週間の献立帖',
+          text: '基礎⑤：作り方を1冊にまとめる',
           items: [
-            { text: '1. できあがりを見る', link: '/courses/advanced/01-open' },
-            { text: '2. もとになるブックを用意する', link: '/courses/advanced/02-base' },
-            { text: '3. 値を YAML に分ける', link: '/courses/advanced/03-yaml' },
-            { text: '4. 色と見た目に名前を付ける', link: '/courses/advanced/04-style' },
-            { text: '5. 一週間の日付を並べる', link: '/courses/advanced/05-dates' },
-            { text: '6. 日ごとのおかずを入れる', link: '/courses/advanced/06-plan' },
-            { text: '7. 題名をコンポーネントにする', link: '/courses/advanced/07-title' },
-            { text: '8. シートの形をコンポーネントにする', link: '/courses/advanced/08-sheet' },
-            { text: '9. 1品ずつの作り方を作る', link: '/courses/advanced/09-recipe' },
-            { text: '10. 渡す値を決めておく', link: '/courses/advanced/10-param' }
+            { text: '1. できあがりを見る', link: '/courses/basics-5/01-open' },
+            { text: '2. 基礎④のブックを用意する', link: '/courses/basics-5/02-base' },
+            { text: '3. 作り方を YAML に書く', link: '/courses/basics-5/03-recipe' },
+            { text: '4. ごはんの作り方のシートを作る', link: '/courses/basics-5/04-rice' },
+            { text: '5. 料理の数だけシートを作る', link: '/courses/basics-5/05-sheets' },
+            { text: '6. 題名を別のファイルに分ける', link: '/courses/basics-5/06-title' },
+            { text: '7. 題名に値を渡す', link: '/courses/basics-5/07-pass' },
+            { text: '8. シートの形を分ける', link: '/courses/basics-5/08-slot' },
+            { text: '9. 残りのシートもそろえる', link: '/courses/basics-5/09-all' },
+            { text: '10. 作り方のシートを分ける', link: '/courses/basics-5/10-recipe-sheet' },
+            { text: '11. 渡す値を書いておく', link: '/courses/basics-5/11-param' },
+            { text: '12. YAML の書き間違いに気づく', link: '/courses/basics-5/12-check' },
+            { text: '13. 自分の献立帖に変える', link: '/courses/basics-5/13-yours' }
           ]
         }
       ],

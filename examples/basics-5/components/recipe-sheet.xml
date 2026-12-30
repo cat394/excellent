@@ -1,0 +1,28 @@
+<!-- components/recipe-sheet.xml -->
+<component>
+  <head>
+    <import src="page-sheet.xml"/>
+    <param name="name"/>
+    <param name="minutes" type="number"/>
+    <param name="recipe" type="array"/>
+  </head>
+  <page-sheet title="{{ name }}" columns="2">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each recipe as step, i}}
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </page-sheet>
+</component>

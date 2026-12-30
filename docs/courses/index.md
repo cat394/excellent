@@ -37,11 +37,11 @@ const courses = [
     learn: 'YAML、色と見た目の名前、日付の関数'
   },
   {
-    level: '上級',
-    title: '一週間の献立帖',
-    link: '/courses/advanced/01-open',
-    make: '料理の一覧、一週間の予定、1品ずつの作り方を、1冊にまとめます。',
-    learn: 'YAML、色と見た目の名前、日付、コンポーネント'
+    level: '基礎⑤',
+    title: '作り方を1冊にまとめる',
+    link: '/courses/basics-5/01-open',
+    make: '1品ずつの作り方のシートを足して、8枚の献立帖にします。同じ形は1か所に書いて、全部のシートで使います。',
+    learn: 'シートのくり返し、コンポーネント、渡す値の確認'
   },
   {
     level: 'グラフ',
@@ -64,7 +64,7 @@ const courses = [
 
 身近なものを作りながら、excellent の書き方を覚えます。どのコースも、最後まで進むと1つのブックが完成します。
 
-初めてのときは、基礎①から順に進んでください。前のコースで作ったものを、次のコースで育てていきます。上級は、基礎③までを読んだ人に向けて書いています。グラフと見せ方は、基礎④まで読めば、どちらからでも始められます。
+初めてのときは、基礎①から順に進んでください。前のコースで作ったものを、次のコースで育てていきます。グラフと見せ方は、基礎④まで読めば、どちらからでも始められます。
 
 <a v-for="course in courses" :key="course.link" class="course" :href="withBase(course.link)">
   <span class="course-title">{{ course.level }}：{{ course.title }}</span>
