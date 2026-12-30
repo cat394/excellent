@@ -1,14 +1,20 @@
 # colspan
 
-右のセルとつなげて、1つのセルにします。`<cell>`、`<th>`、`<td>` に書けます。
+右のセルとつなげて、1つのセルにします。つなげる列の数を書きます。`<cell>`、`<th>`、`<td>` に書けます。
 
 ```xml
-<table address="A1">
-  <tr><td colspan="2">合計</td><td>1200</td></tr>
-  <tr><td>部品A</td><td>2個</td><td>1200</td></tr>
-</table>
+<sheet name="sheet1">
+  <table address="A1">
+    <!-- cell1 は A1 と B1、cell2 は C1 に入る -->
+    <tr><td colspan="2">cell1</td><td>cell2</td></tr>
+    <tr><td>cell3</td><td>cell4</td><td>cell5</td></tr>
+  </table>
+</sheet>
 ```
 
-つなげる列の数を書きます。`合計` は A1 と B1 をつなげたセルに入り、後ろの `1200` は、ずれて C1 に入ります。
+## メモ
 
-下のセルとつなげるときは、[`rowspan`](/attributes/rowspan) を書きます。
+- 値は、1以上の[整数](/attributes/values#number)です。
+- 後ろに書いたセルは、つなげた分だけ右にずれます。
+- 下のセルとつなげるときは、[`rowspan`](/attributes/rowspan) を参照してください。両方を一緒に書けます。
+- 1以上の整数でないときは、つなげずにログに残します。

@@ -8,8 +8,7 @@
     <column address="A" width="14"/>
   </head>
   <cell address="A1">cell1</cell>
-  <table address="A3">…</table>
-  <!-- 表の下に、1行空けて置く -->
+  <!-- cell1 の下に、1行空けて置く -->
   <cell address="A+2">cell2</cell>
 </sheet>
 ```
@@ -17,8 +16,8 @@
 | タグ | 値 | 例 | 内容 |
 |---|---|---|---|
 | [`<cell>`](/tags/cell) | [セルの番地](/attributes/values#cell)、[最終行からの番地](#below) | `A1`、`A+2` | 値を入れるセル |
-| [`<table>`](/tags/table) | 同上 | `A3`、`A+2` | 表の左上のセル |
-| [`<img>`](/tags/img)、[`<chart>`](/tags/chart) | 同上 | `E3`、`A+2` | 左上を合わせるセル。[シートに直接書くとき](#place)だけ書く |
+| [`<table>`](/tags/table) | [セルの番地](/attributes/values#cell)、[最終行からの番地](#below) | `A3`、`A+2` | 表の左上のセル |
+| [`<img>`](/tags/img)、[`<chart>`](/tags/chart) | [セルの番地](/attributes/values#cell)、[最終行からの番地](#below) | `E3`、`A+2` | 左上を合わせるセル。[シートに直接書くとき](#place)だけ書く |
 | [`<freeze>`](/tags/freeze) | [セルの番地](/attributes/values#cell) | `B2` | このセルより上の行と、左の列を固定する |
 | [`<column>`](/tags/column) | [列の番地](/attributes/values#column) | `A`、`B:D` | 幅を決める列 |
 | [`<row>`](/tags/row) | [行の番地](/attributes/values#row) | `1`、`3:5` | 高さを決める行 |
@@ -41,14 +40,18 @@
 [`<img>`](/tags/img) と [`<chart>`](/tags/chart) は、セルの中にも、シートに直接も書けます。
 
 ```xml
-<cell address="A+2"><chart data="sales" height="8">…</chart></cell>
-<chart address="E3" data="sales">…</chart>
+<sheet name="sheet1">
+  <!-- セルの中 -->
+  <cell address="A1"><img src="image1.png"/></cell>
+  <!-- シートに直接 -->
+  <img address="E1" src="image1.png"/>
+</sheet>
 ```
 
 | 書く場所 | 位置 | 向いているとき |
 |---|---|---|
-| セルの中 | セルの左上。行の高さが広がります | 下に続けて書く。`<td>` で横に並べる |
-| シートに直接 | `address` のセルの左上。行の高さは変わりません | 表の横に置く |
+| セルの中 | セルの左上。行の高さが広がる | 下に続けて書く。`<td>` で横に並べる |
+| シートに直接 | `address` のセルの左上。行の高さは変わらない | 表の横に置く |
 
 - 行の高さは409ポイント（約14.4cm）までです。
 - `rowspan` のセルでは、行の高さが広がりません。

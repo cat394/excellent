@@ -1,81 +1,95 @@
 # src
 
-ファイルの場所です。**それを書いたファイルのフォルダー**から見て書きます。
+ファイルの場所です。それを書いたファイルのフォルダーから見て書きます。[`<img>`](/tags/img) と [`<import>`](/tags/import) に書けます。
 
 ```xml
-<img address="E1" src="images/logo.png"/>
-<import src="components/company-header.xml" />
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/list-sheet.xml" />
+  </head>
+  <sheet name="sheet1">
+    <img address="A1" src="images/image1.png"/>
+  </sheet>
+</book>
 ```
 
-[`<img>`](/tags/img) と [`<import>`](/tags/import) に書けます。YAML の [`template`](/template/yaml) も、同じ決まりです。
+YAML の [`template`](/template/yaml) も、同じ決まりです。
 
 ## 書き方 {#rule}
 
-たとえば、次のようにファイルを置いたとします。
+ファイルが次のように並んでいるとき、同じファイルでも、書く所によって書き方が変わります。`..` は、1つ上のフォルダーです。
 
 ```text
-見積書
-├─ 見積書.xml
+├─ book.xml
 ├─ images
-│  └─ logo.png
+│  └─ image1.png
 ├─ components
-│  ├─ company-header.xml
-│  └─ stamp.png
+│  ├─ list-sheet.xml
+│  └─ image2.png
 └─ data
-   └─ A社.yaml
+   └─ data1.yaml
 ```
-
-同じ `logo.png` でも、書くファイルによって書き方が変わります。`..` は、1つ上のフォルダーです。
 
 | 書くファイル | 読みたいファイル | 書き方 |
 |---|---|---|
-| `見積書.xml` | `logo.png` | `images/logo.png` |
-| `company-header.xml` | `logo.png` | `../images/logo.png` |
-| `company-header.xml` | `stamp.png` | `stamp.png` |
-| `見積書.xml` | `company-header.xml` | `components/company-header.xml` |
-| `A社.yaml` | `見積書.xml` | `../見積書.xml` |
+| `book.xml` | `image1.png` | `images/image1.png` |
+| `list-sheet.xml` | `image1.png` | `../images/image1.png` |
+| `list-sheet.xml` | `image2.png` | `image2.png` |
+| `book.xml` | `list-sheet.xml` | `components/list-sheet.xml` |
+| `data1.yaml` | `book.xml` | `../book.xml` |
 
-`company-header.xml` をどこから使っても、`stamp.png` は `components` フォルダーから読みます。
+`C:\images\image1.png` のように、ドライブから始まる場所は、そのまま使います。
 
 ## 画像の場所を渡す {#path}
 
 コンポーネントに画像の場所を渡すときは、受け取る `<param>` に `type="path"` を書きます。
 
 ```xml
-<!-- 見積書.xml -->
-<company-header logo="images/logo.png" />
+<!-- book.xml。このファイルから見た場所を書く -->
+<book>
+  <head>
+    <import src="components/list-sheet.xml" />
+  </head>
+  <list-sheet image="images/image1.png" />
+</book>
 ```
 
 ```xml
-<!-- components/company-header.xml -->
+<!-- components/list-sheet.xml -->
 <component>
   <head>
-    <param name="logo" type="path" />
+    <param name="image" type="path" />
   </head>
-  <img address="B2" src="{{ logo }}" />
+  <sheet name="sheet1">
+    <img address="A1" src="{{ image }}"/>
+  </sheet>
 </component>
 ```
 
-場所は、**値を書いたファイル**から見て書きます。`logo` は `見積書.xml` に書いたので、`images/logo.png` です。
-
-`<param>` の `value` に書いた場所は、その `<param>` を書いたファイルから見ます。
+- 場所は、値を書いたファイルから見ます。`<param>` の `value` に書いた場所は、その `<param>` を書いたファイルから見ます。
+- `type="path"` を書かないと、ただの文字として渡ります。どのファイルに書いた場所か分からなくなるので、一番上のテンプレート（`book.xml`）のフォルダーから探します。
 
 ## YAML に画像の場所を書く {#yaml}
 
-YAML の値を受け取る `<book>` の `<head>` にも、`type="path"` を書きます。
+`<book>` の `<head>` にも、`type="path"` を書きます。
 
 ```yaml
-# data/A社.yaml
-template: ../見積書.xml
-logo: ../images/logo.png
+# data/data1.yaml。このファイルから見た場所を書く
+template: ../book.xml
+image: ../images/image1.png
 ```
 
 ```xml
-<!-- 見積書.xml の <book> の <head> -->
-<param name="logo" type="path" />
+<!-- book.xml -->
+<book>
+  <head>
+    <param name="image" type="path" />
+  </head>
+  <sheet name="sheet1">
+    <img address="A1" src="{{ image }}"/>
+  </sheet>
+</book>
 ```
 
-`logo` は `A社.yaml` から見た場所になります。そのまま `<company-header logo="{{ logo }}" />` と渡せます。
-
-> [!NOTE] メモ
-> `type="path"` を書かないと、ただの文字として渡ります。どのファイルに書いた場所なのかが分からなくなるので、一番上のテンプレート（`見積書.xml`）のフォルダーから探します。
+`{{ image }}` は、そのままコンポーネントにも渡せます。

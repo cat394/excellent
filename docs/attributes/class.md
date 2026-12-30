@@ -1,53 +1,72 @@
 # class
 
-見た目を表す言葉（クラス）を、スペースで区切って並べます。
+見た目を表す言葉（クラス）を、スペースで区切って並べます。`<table>`、`<tr>`、`<cell>`、`<th>`、`<td>` に書けます。
 
 ```xml
-<tr class="font-bold text-center bg-[#E2EEDA]">
+<sheet name="sheet1">
+  <cell address="A1" class="font-bold bg-[#E2EEDA]">cell1</cell>
+</sheet>
 ```
 
-`<table>`、`<tr>`、`<cell>`、`<th>`、`<td>` に書けます。ぶつかったときは、内側を使います。
+文字の一部だけを変えるときは [`<span>`](/tags/span)、組み合わせに名前を付けるときは [`<class>`](/tags/class) を参照してください。`<sheet>` とグラフのタグで使えるクラスは、それぞれのタグのページを参照してください。
 
-文字の一部だけを変えるときは [`<span>`](/tags/span)、組み合わせに名前を付けるときは [`<class>`](/tags/class) を使います。`<sheet>` とグラフのタグで使えるクラスは、それぞれのタグのページを参照してください。
+`…` の所は、右の「内容」の決まりで、自由に書けます。ほかは、表のとおりに書きます。
 
 ## 文字 {#text}
 
-| クラス | 効果 |
-|---|---|
-| `font-bold` / `italic` | 太字 / 斜体 |
-| `underline` / `line-through` | 下線 / 取り消し線 |
-| `font-normal` / `not-italic` / `no-underline` | 太字・斜体・下線をやめる |
-| `text-11` | 大きさ（ポイント）。`text-10.5` も書けます |
-| `text-[#1F4E79]` | 色 |
-| `font-[メイリオ]` | フォント。スペースは `_` で書きます（`font-[Yu_Gothic_UI]`） |
+| クラス | 例 | 内容 |
+|---|---|---|
+| `font-bold` | | 太字 |
+| `italic` | | 斜体 |
+| `underline` | | 下線 |
+| `line-through` | | 取り消し線 |
+| `font-normal` | | 太字をやめる |
+| `not-italic` | | 斜体をやめる |
+| `no-underline` | | 下線をやめる |
+| `text-…` | `text-11`、`text-10.5` | 大きさ。1から409までの[数](/attributes/values#number)（ポイント） |
+| `text-[…]` | `text-[#1F4E79]` | [色](/attributes/values#color) |
+| `font-[…]` | `font-[Yu_Gothic_UI]` | フォントの名前。スペースは `_` で書く |
 
 ## 位置と背景 {#align}
 
-| クラス | 効果 |
-|---|---|
-| `text-left` / `text-center` / `text-right` | 横の位置 |
-| `align-top` / `align-middle` / `align-bottom` | 縦の位置 |
-| `wrap` / `shrink` | 折り返して表示 / 縮小して表示 |
-| `bg-[#E2EEDA]` | 背景の色 |
+| クラス | 例 | 内容 |
+|---|---|---|
+| `text-left` | | 横の左 |
+| `text-center` | | 横の中央 |
+| `text-right` | | 横の右 |
+| `align-top` | | 縦の上 |
+| `align-middle` | | 縦の中央 |
+| `align-bottom` | | 縦の下 |
+| `wrap` | | 折り返して表示する |
+| `shrink` | | 縮小して表示する |
+| `bg-[…]` | `bg-[#E2EEDA]` | 背景の[色](/attributes/values#color) |
 
 ## 線 {#border}
 
-| クラス | 効果 |
-|---|---|
-| `border` / `border-outer` | 格子 / 外枠だけ |
-| `border-t` / `border-b` / `border-l` / `border-r` | 上・下・左・右だけ |
-| `border-medium` / `border-thick` | 中くらい / 太い |
-| `border-dashed` / `border-dotted` / `border-double` | 破線 / 点線 / 二重線 |
-| `border-[#C00000]` / `border-none` | 色 / 線を消す |
+| クラス | 例 | 内容 |
+|---|---|---|
+| `border` | | 格子 |
+| `border-outer` | | 外枠だけ |
+| `border-t` | | 上だけ |
+| `border-b` | | 下だけ |
+| `border-l` | | 左だけ |
+| `border-r` | | 右だけ |
+| `border-none` | | 線を消す |
+| `border-medium` | | 中くらいの太さ |
+| `border-thick` | | 太い線 |
+| `border-dashed` | | 破線 |
+| `border-dotted` | | 点線 |
+| `border-double` | | 二重線 |
+| `border-[…]` | `border-[#C00000]` | 線の[色](/attributes/values#color) |
 
-太さや色は、すぐ前に書いた場所に付きます。`border border-outer border-medium` は、細い格子と、中くらいの外枠です。
+太さ、種類、色は、すぐ前に書いた場所の線に付きます。`border border-outer border-medium` は、細い格子と、中くらいの外枠です。
 
 ## 高さと幅 {#size}
 
-| クラス | 効果 |
-|---|---|
-| `h-45` | 行の高さ（ポイント） |
-| `w-20` | 列の幅（文字数） |
+| クラス | 例 | 内容 |
+|---|---|---|
+| `h-…` | `h-45` | 行の高さ。0から409までの[数](/attributes/values#number)（ポイント） |
+| `w-…` | `w-20` | 列の幅。0から255までの[数](/attributes/values#number)（文字数） |
 
 - そのセルがある行と列の、全体に付きます。
 - 結合したセルでは、広がった行や列のそれぞれに付きます。`<table>` に書くと、全部の行と列に付きます。
@@ -55,9 +74,17 @@
 
 ## 改ページとシート見出し {#break}
 
-| クラス | 効果 | 書く所 |
-|---|---|---|
-| `break-before-page` | その行の前で改ページ。`<table>` では、表の前だけ | 表、行、セル |
-| `tab-[#C00000]` | シート見出しの色 | `<sheet>` |
+| クラス | 例 | 書く所 | 内容 |
+|---|---|---|---|
+| `break-before-page` | | 表、行、セル | その行の前で改ページする。`<table>` では、表の前だけ |
+| `tab-[…]` | `tab-[#C00000]` | `<sheet>` | シート見出しの[色](/attributes/values#color) |
 
-`<sheet>` に書けるクラスは、`tab-[…]` だけです。`break-before-page` は、1行目に付けても何も起きません。
+`break-before-page` は、1行目に付けても何も起きません。
+
+## メモ
+
+- `<table>`、`<tr>`、セルの順に付けます。同じ設定がぶつかると、内側のものになります。
+- 1つの `class` の中でぶつかると、後ろに書いたものになります。
+- `[…]` の中には、[`<var>`](/tags/var) の名前も書けます。
+- 表、行、セルで、ここにないクラスを書くと、無視してログに残します。
+- 太さ、種類、色の前に、線の場所がないときも、無視してログに残します。
