@@ -52,6 +52,19 @@
   {{/each}}
   ```
 
+- 値だけの配列でも、値の種類を決められるようにしました。`<param type="array">` の中に、`name` のない `<param>` を1つ書きます。種類と合わない値は、何番目かをログに残します。`type="path"` にすると、画像の場所を配列で渡せます。
+
+  ```xml
+  <!-- [90, 120] のような配列 -->
+  <param name="prices" type="array">
+    <param type="number" />
+  </param>
+  <!-- ['images/1.png', 'images/2.png'] のような配列 -->
+  <param name="images" type="array">
+    <param type="path" />
+  </param>
+  ```
+
 - コンポーネントが `value="--名前, #E2EEDA"` の形で公開した `<var>` を、`<book>` だけでなく、外側のコンポーネントの `<var>` でも変えられるようにしました。同じ名前がいくつもあるときは、いちばん近い外側の値を使い、最後に `<book>` を見ます。
 
   ```xml
@@ -72,6 +85,7 @@
 
 ### 修正
 
+- `<param type="array">` の `value` に書いたオブジェクトの中の `type="path"` を、`<param>` を書いたファイルではなく、YAML のフォルダーから見ていたのを直しました。
 - `examples/advanced` とチュートリアル上級編のコンポーネントの名前に `-` がなく、ブックを作れなかったのを直しました（`page` → `page-sheet`、`recipe` → `recipe-sheet`）。
 
 ## [6.0.0] - 2026-12-29

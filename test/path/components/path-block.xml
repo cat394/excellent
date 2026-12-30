@@ -4,11 +4,18 @@
   <head>
     <import name="path-badge" src="parts/path-badge.xml" />
     <param name="logo" type="path" />
+    <param name="logos" type="array">
+      <param type="path" />
+    </param>
   </head>
   <!-- type="path" で渡されたパス（渡した path.xml が基準） -->
   <img address="C7" src="{{ logo }}" />
   <!-- このファイルに書いたパス（このファイルが基準） -->
   <img address="C12" src="parts/mark.png" />
+  <!-- 配列で渡されたパス（渡した path.xml が基準） -->
+  {{#each logos as image, i}}
+  <img address="C{{ 15 + i }}" src="{{ image }}" />
+  {{/each}}
 
   <!-- logo は受け取ったパスをそのまま渡す。icon はこのファイルが基準 -->
   <path-badge logo="{{ logo }}" icon="parts/mark.png" />
