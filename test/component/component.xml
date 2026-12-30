@@ -6,15 +6,15 @@
 
     <param name="company" type="object" />
     <param name="sales_title" />
-    <param name="sales_items" type="list" />
+    <param name="sales_items" type="array" />
     <param name="cost_title" />
-    <param name="cost_items" type="list" />
+    <param name="cost_items" type="array" />
 
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
   </head>
 
   <!-- 同じコンポーネントに、別の値を渡して2回使う。2回目だけ note を文字で渡す
-       2回目は、まとまりとリストの後ろに {{ 名前 }} の文字を渡す（属性の順番によらず渡せるか） -->
+       2回目は、まとまりと配列の後ろに {{ 名前 }} の文字を渡す（属性の順番によらず渡せるか） -->
   <price-sheet title="{{ sales_title }}" company="{{ company }}" items="{{ sales_items }}" />
   <price-sheet company="{{ company }}" items="{{ cost_items }}" title="{{ cost_title }}" note="経費は税込" />
 </book>

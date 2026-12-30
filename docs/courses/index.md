@@ -20,7 +20,7 @@ const courses = [
     title: '買い物帖',
     link: '/courses/intermediate/01-open',
     make: '買う物と合計の入った、一週間の買い物帖を作ります。値を書き換えれば、次の週も使えます。',
-    learn: '変数、リスト、くり返し、オブジェクト、条件'
+    learn: '変数、配列、くり返し、オブジェクト、条件'
   },
   {
     level: '上級',

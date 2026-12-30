@@ -4,8 +4,8 @@
   <head>
     <param name="title" />
     <param name="summary" />
-    <param name="months" type="list" />
-    <param name="costs" type="list" />
+    <param name="months" type="array" />
+    <param name="costs" type="array" />
 
     <var name="--main" value="#1F4E79" />
     <var name="--sub" value="#BFBFBF" />

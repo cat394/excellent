@@ -3,7 +3,7 @@
   <head>
     <import src="page-sheet.xml" />
     <param name="name" />
-    <param name="steps" type="list" />
+    <param name="steps" type="array" />
   </head>
   <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
     <head>

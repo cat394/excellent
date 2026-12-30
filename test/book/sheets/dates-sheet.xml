@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- book.xml の「日付のリスト」のシート -->
+<!-- book.xml の「日付の配列」のシート -->
 <!-- 書き方の列の二重の波かっこは、テンプレートとして読まれないように、2つ目の波かっこを span で分けている -->
 <component>
   <head>
@@ -9,7 +9,7 @@
     </condition>
   </head>
   {{const days = dates('2027/1/28', '2027-02-09')}}
-  <sheet name="15.日付のリスト">
+  <sheet name="15.日付の配列">
     <head>
       <column address="A" width="60"/>
       <column address="B" width="34"/>
@@ -17,13 +17,13 @@
       <column address="D" width="50"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-12">15. 日付のリスト</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">dates(開始日, 終了日) で作った日付のリストを確かめる。15-3 からは「15.ガントチャート」のシートで見る</cell>
+    <cell address="A1" colspan="4" class="font-bold text-12">15. 日付の配列</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">dates(開始日, 終了日) で作った日付の配列を確かめる。15-3 からは「15.ガントチャート」のシートで見る</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>
     <cell address="D4" class="t-head">期待する結果</cell>
-    <cell address="A5" colspan="4" class="section h-18">dates（日付のリスト）</cell>
+    <cell address="A5" colspan="4" class="section h-18">dates（日付の配列）</cell>
     <cell address="A6" rowspan="4" type="text" class="code">&lt;table address="C6"&gt;{<span>{</span>#each dates('2027-01-30', '2027-02-02') as day}}&lt;tr&gt;&lt;td type="date" format="yyyy/m/d"&gt;{<span>{</span> day }}&lt;/td&gt;&lt;/tr&gt;{<span>{</span>/each}}&lt;/table&gt;</cell>
     <cell address="B6" rowspan="4" type="text" class="cell">15-1　開始日から終了日まで、1日ずつ縦に並べる</cell>
     <table address="C6">{{#each dates('2027-01-30', '2027-02-02') as day}}<tr><td type="date" format="yyyy/m/d">{{ day }}</td></tr>{{/each}}</table>
@@ -47,7 +47,7 @@
   </sheet>
   <sheet name="15.ガントチャート">
     <cell address="A1" class="font-bold text-12">15. ガントチャート</cell>
-    <cell address="A2">期待する結果は「15.日付のリスト」の 15-3 から 15-5</cell>
+    <cell address="A2">期待する結果は「15.日付の配列」の 15-3 から 15-5</cell>
     <table address="A4" class="border">
       <tr class="font-bold">
         <th class="w-14">作業</th><th class="w-12">開始</th><th class="w-12">終了</th>

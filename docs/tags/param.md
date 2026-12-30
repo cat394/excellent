@@ -7,7 +7,7 @@
   <head>
     <param name="name1" />
     <param name="date1" type="date" />
-    <param name="items" type="list">
+    <param name="items" type="array">
       <param name="name" />
       <param name="value" type="number" />
     </param>
@@ -39,7 +39,7 @@
 | `number` | 数値 |
 | `date` | 日付 |
 | `boolean` | `true` か `false` |
-| `list` | リスト。中に `<param>` を書くと、項目のキーも調べる |
+| `array` | 配列。中に `<param>` を書くと、項目のキーも調べる |
 | `object` | オブジェクト。中に `<param>` を書くと、中のキーも調べる |
 | `path` | ファイルの場所（[`src`](/attributes/src#path)） |
 
@@ -49,17 +49,17 @@
 |---|---|
 | `value="item1"` | `item1` になる |
 | `value=""` | 空になる。`{{#if}}` では「ない」とみなす |
-| `type="list" value="['item1', 'item2']"` | 2つの項目のリストになる |
-| `type="list" value=""` | 空のリストになる |
+| `type="array" value="['item1', 'item2']"` | 2つの項目の配列になる |
+| `type="array" value=""` | 空の配列になる |
 | `type="object" value=""` | 空になる |
 
 - `value` のない `<param>` の値を省略すると、ログに残します。
 - `object` に書けるのは、`value=""` だけです。`value` のない `object` を省略すると、中の `<param>` の `value` でオブジェクトを作ります。
-- `value` で足した値は、そのコンポーネントの中だけで使います。渡した元のリストやオブジェクトは変わりません。
+- `value` で足した値は、そのコンポーネントの中だけで使います。渡した元の配列やオブジェクトは変わりません。
 
 ## 許可する内容
 
-- `type` が `list` か `object` のとき：0個以上の `<param>`（項目や、中のキー）
+- `type` が `array` か `object` のとき：0個以上の `<param>`（項目や、中のキー）
 - ほかの `type` のとき：なし
 
 ## メモ
@@ -67,7 +67,7 @@
 - 合わない値は、ログに残すだけです。その値のまま、ブックを作ります。
 - `<param>` に書いていないキーが渡されたときも、ログに残します。YAML の `template` は、書かなくてもかまいません。
 - `<param>` を1つも書かなければ、何も調べません。値はそのまま使えます。
-- 空の文字（`""`）は、`list` と `object` のほかの `type` では、そのまま受け取ります。
+- 空の文字（`""`）は、`array` と `object` のほかの `type` では、そのまま受け取ります。
 - `name` がないとき、同じ `name` が2つあるとき、`type` が表にないときは、ログに残します。
 
 | ログ | 原因 |

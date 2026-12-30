@@ -8,7 +8,7 @@
     <param name="customer" />
     <param name="subject" />
     <param name="note" value="" />
-    <param name="items" type="list">
+    <param name="items" type="array">
       <param name="name" />
       <param name="price" type="number" />
       <param name="qty" type="number" />

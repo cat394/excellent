@@ -2,7 +2,7 @@
 <component>
   <head>
     <param name="title" />
-    <param name="items" type="list" />
+    <param name="items" type="array" />
   </head>
   <sheet name="{{ title }}">
     <table address="A1" class="border">

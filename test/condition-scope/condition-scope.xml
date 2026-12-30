@@ -4,7 +4,7 @@
   <head>
     <import name="task-sheet" src="components/task-sheet.xml" />
 
-    <param name="marks" type="list" />
+    <param name="marks" type="array" />
 
     <condition name="status">
       <highlight match="book" class="font-bold" />

@@ -6,7 +6,7 @@
     <param name="title" />
     <param name="company" />
     <param name="note" value="" />
-    <param name="items" type="list">
+    <param name="items" type="array">
       <param name="name" />
       <param name="price" type="number" />
     </param>

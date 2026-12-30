@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- リストから、番号で値を取り出すのを確かめる。値は list-index.yaml から埋め込む -->
+<!-- 配列から、番号で値を取り出すのを確かめる。値は list-index.yaml から埋め込む -->
 <book>
   {{const days = dates(start, end)}}
   {{const weekdays = ['月', '火', '水', '木', '金', '土', '日']}}
