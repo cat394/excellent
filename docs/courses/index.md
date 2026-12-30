@@ -28,6 +28,13 @@ const courses = [
     link: '/courses/advanced/01-open',
     make: '料理の一覧、一週間の予定、1品ずつの作り方を、1冊にまとめます。',
     learn: '色と見た目の名前、日付、コンポーネント'
+  },
+  {
+    level: 'グラフ',
+    title: '家計簿',
+    link: '/courses/chart/01-open',
+    make: '1か月に使ったお金から、分類ごとの合計と、3つのグラフを作ります。',
+    learn: 'グラフ、分類ごとの集計、絞り込み、長い表の印刷'
   }
 ]
 </script>
@@ -36,7 +43,7 @@ const courses = [
 
 身近なものを作りながら、excellent の書き方を覚えます。どのコースも9章で、1つのブックが完成します。
 
-初めてのときは、初級から始めてください。中級は初級を、上級は初級と中級を読んだ人に向けて書いています。
+初めてのときは、初級から始めてください。中級は初級を、上級とグラフは初級と中級を読んだ人に向けて書いています。
 
 <a v-for="course in courses" :key="course.link" class="course" :href="withBase(course.link)">
   <span class="course-title">{{ course.level }}：{{ course.title }}</span>

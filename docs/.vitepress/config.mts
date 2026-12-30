@@ -110,6 +110,22 @@ export default defineConfig({
           ]
         }
       ],
+      '/courses/chart/': [
+        {
+          text: 'グラフ：家計簿',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/chart/01-open' },
+            { text: '2. もとになるブックを用意する', link: '/courses/chart/02-base' },
+            { text: '3. 長い表を見やすくする', link: '/courses/chart/03-long' },
+            { text: '4. 分類ごとに合計する', link: '/courses/chart/04-group' },
+            { text: '5. 棒グラフを作る', link: '/courses/chart/05-bar' },
+            { text: '6. 題名と数字を付ける', link: '/courses/chart/06-label' },
+            { text: '7. 予算の線を重ねる', link: '/courses/chart/07-line' },
+            { text: '8. 割合を円グラフにする', link: '/courses/chart/08-pie' },
+            { text: '9. 印刷する', link: '/courses/chart/09-print' }
+          ]
+        }
+      ],
       '/usage': start,
       '/troubleshooting': start,
       '/courses/': start,
