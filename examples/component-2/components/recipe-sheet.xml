@@ -1,0 +1,43 @@
+<!-- components/recipe-sheet.xml -->
+<component>
+  <head>
+    <import src="page-sheet.xml"/>
+    <param name="name"/>
+    <param name="minutes" type="number"/>
+    <param name="recipe" type="array"/>
+    <param name="picture" type="path"/>
+    <param name="members" type="array"/>
+    <var name="--step" value="#8A4B12"/>
+    <var name="--ink" value="#8A4B12"/>
+    <var name="--main" value="#FBEBD3"/>
+    <var name="--title-color" value="#8A4B12"/>
+    <class name="t-number" value="text-center font-bold text-[--step]"/>
+    <rule name="person" type="list">
+      {{#each members as member}}
+      <option>{{ member }}</option>
+      {{/each}}
+    </rule>
+  </head>
+  <page-sheet title="{{ name }}" columns="3">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <column address="C" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th><th>担当</th>
+      </tr>
+      {{#each recipe as step, i}}
+      <tr class="h-24">
+        <td class="t-number">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+        <td class="text-center" rule="person"></td>
+      </tr>
+      {{/each}}
+    </table>
+    <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell>
+  </page-sheet>
+</component>

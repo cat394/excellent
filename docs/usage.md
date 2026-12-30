@@ -74,6 +74,8 @@ VBE で古いモジュールを削除してから、新しい `.bas` を取り�
 | `applied-2` | `春の献立.yaml` | 題名をコンポーネントにした、8枚のブック。[応用②](/courses/applied-2/01-open)で作ります |
 | `applied-3` | `春の献立.yaml` | シートの形もコンポーネントにした、9枚のブック。[応用③](/courses/applied-3/01-open)で作ります |
 | `applied-4` | `春の献立.yaml` | YAML の書き間違いが分かるようにした、9枚のブック。[応用④](/courses/applied-4/01-open)で作ります |
+| `component-1` | `献立/春の献立.yaml` | 題名の印と料理の写真を入れた、10枚のブック。[コンポーネント①](/courses/component-1/01-open)で作ります |
+| `component-2` | `献立/春の献立.yaml` | 作り方のシートだけ色を変えて、担当を選べるようにした、10枚のブック。[コンポーネント②](/courses/component-2/01-open)で作ります |
 | `household` | `4月の家計.yaml` | 分類ごとの合計と、3つのグラフの入った家計簿。[グラフ](/courses/chart/01-open)で作ります |
 | `trip` | `春の京都.yaml` | 3日間の予定が写真と一緒に並ぶ、旅のしおり。行き先から地図を開けます。[見せ方](/courses/layout/01-open)で作ります |
 | `basic` | `見積書.xml` | 表とロゴの画像がある、いちばん簡単な見積書 |

@@ -1,0 +1,9 @@
+<!-- components/page-title.xml -->
+<component>
+  <head>
+    <param name="text"/>
+    <param name="columns" type="number"/>
+    <var name="--title" value="--title-color, #316745"/>
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
+</component>

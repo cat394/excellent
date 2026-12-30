@@ -202,6 +202,39 @@ export default defineConfig({
           ]
         }
       ],
+      '/courses/component-1/': [
+        {
+          text: 'コンポーネント①：絵を入れる',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/component-1/01-open' },
+            { text: '2. 応用④のブックを用意する', link: '/courses/component-1/02-base' },
+            { text: '3. 題名に印を付ける', link: '/courses/component-1/03-mark' },
+            { text: '4. 作り方のシートに写真を入れる', link: '/courses/component-1/04-photo' },
+            { text: '5. 料理ごとに写真を変える', link: '/courses/component-1/05-pass' },
+            { text: '6. YAML を別のフォルダーに移す', link: '/courses/component-1/06-folder' },
+            { text: '7. 写真のない料理を足す', link: '/courses/component-1/07-default' },
+            { text: '8. 自分の写真に変える', link: '/courses/component-1/08-yours' }
+          ]
+        }
+      ],
+      '/courses/component-2/': [
+        {
+          text: 'コンポーネント②：シートごとに色を変える',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/component-2/01-open' },
+            { text: '2. コンポーネント①のブックを用意する', link: '/courses/component-2/02-base' },
+            { text: '3. コンポーネントの中で使える名前を調べる', link: '/courses/component-2/03-reach' },
+            { text: '4. 中だけで使う見た目を作る', link: '/courses/component-2/04-class' },
+            { text: '5. 中だけで使う色に名前を付ける', link: '/courses/component-2/05-var' },
+            { text: '6. 表の見出しの色を変える', link: '/courses/component-2/06-same' },
+            { text: '7. 題名の色を、使う側で変えられるようにする', link: '/courses/component-2/07-title' },
+            { text: '8. 作り方の題名の色を変える', link: '/courses/component-2/08-nest' },
+            { text: '9. 担当を選べるようにする', link: '/courses/component-2/09-rule' },
+            { text: '10. 囲んだ中身の色を調べる', link: '/courses/component-2/10-slot' },
+            { text: '11. 自分の色に変える', link: '/courses/component-2/11-yours' }
+          ]
+        }
+      ],
       '/courses/chart/': [
         {
           text: 'グラフ：家計簿',
