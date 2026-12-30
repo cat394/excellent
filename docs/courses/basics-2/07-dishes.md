@@ -24,13 +24,13 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 
 1つの行には、絵、料理の名前、時間という、種類の違う3つの値があります。種類の違う値を集めるのは、オブジェクトでした。それぞれの列にキーを付けます。
 
-<RowsAndObjects subject="dishes" kind="object" />
+<RowsAndObjects kind="object" />
 
 ## 行の並びを、配列にする {#step2}
 
 ほかの行も、同じ形のオブジェクトにします。どれも同じ「料理」が並んでいるので、今度は配列です。左の数字は、配列の番号です。
 
-<RowsAndObjects subject="dishes" kind="array" />
+<RowsAndObjects kind="array" />
 
 この配列に、`dishes` という名前を付けます。
 

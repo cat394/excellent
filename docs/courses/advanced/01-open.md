@@ -26,7 +26,7 @@ outline: 2
 
 ## 始める前に {#before}
 
-上級は、[基礎①](/courses/basics-1/01-open)のタグと、[中級](/courses/intermediate/01-open)の `{{const}}`、`{{#each}}`、`{{#if}}` を、説明なしで使います。まだのときは、先に読んでください。
+上級は、[基礎①](/courses/basics-1/01-open)のタグと、[基礎②](/courses/basics-2/01-open)と[基礎③](/courses/basics-3/01-open)の `{{const}}`、`{{#each}}`、`{{#if}}` を、説明なしで使います。まだのときは、先に読んでください。
 
 前のコースで作ったファイルは使いません。
 

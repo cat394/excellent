@@ -103,20 +103,20 @@ export default defineConfig({
           ]
         }
       ],
-      '/courses/intermediate/': [
+      '/courses/basics-3/': [
         {
-          text: '中級：買い物帖',
+          text: '基礎③：買う物を足す',
           items: [
-            { text: '1. できあがりを見る', link: '/courses/intermediate/01-open' },
-            { text: '2. もとになるメモを用意する', link: '/courses/intermediate/02-base' },
-            { text: '3. 共有する文字や数字に名前を付ける', link: '/courses/intermediate/03-const' },
-            { text: '4. 買う物をくり返す', link: '/courses/intermediate/04-array' },
-            { text: '5. 日にちと店をまとめる', link: '/courses/intermediate/05-object' },
-            { text: '6. 値段と数を付ける', link: '/courses/intermediate/06-items' },
-            { text: '7. 1行ずつ金額を計算する', link: '/courses/intermediate/07-formula' },
-            { text: '8. 合計を出す', link: '/courses/intermediate/08-total' },
-            { text: '9. 旬の物だけに印を付ける', link: '/courses/intermediate/09-if' },
-            { text: '10. 買った物に線を引く', link: '/courses/intermediate/10-done' }
+            { text: '1. できあがりを見る', link: '/courses/basics-3/01-open' },
+            { text: '2. 基礎②の献立を用意する', link: '/courses/basics-3/02-base' },
+            { text: '3. 2枚目のシートを足す', link: '/courses/basics-3/03-sheet' },
+            { text: '4. 買う物を並べる', link: '/courses/basics-3/04-items' },
+            { text: '5. 1行ずつ金額を計算する', link: '/courses/basics-3/05-formula' },
+            { text: '6. 合計を出す', link: '/courses/basics-3/06-total' },
+            { text: '7. 旬の物に印を付ける', link: '/courses/basics-3/07-if' },
+            { text: '8. 「済」を選べるようにする', link: '/courses/basics-3/08-rule' },
+            { text: '9. 買った物に線を引く', link: '/courses/basics-3/09-done' },
+            { text: '10. 自分の買う物に変える', link: '/courses/basics-3/10-yours' }
           ]
         }
       ],

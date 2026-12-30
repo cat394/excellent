@@ -68,7 +68,7 @@ VBE で古いモジュールを削除してから、新しい `.bas` を取り�
 |---|---|---|
 | `basics-1` | `今日の献立.xml` | 絵と時間の入った、1枚の献立。[基礎①](/courses/basics-1/01-open)で作ります |
 | `basics-2` | `今日の献立.xml` | 日にちと作る順番も入った献立。料理を1行書くだけで、表と合計が増えます。[基礎②](/courses/basics-2/01-open)で作ります |
-| `intermediate` | `買い物帖.xml` | 買う物と合計の入った、一週間の買い物帖。買った物に線を引けます。[中級](/courses/intermediate/01-open)で作ります |
+| `basics-3` | `今日の献立.xml` | 献立と、買う物の2枚のシート。買った物に線を引けます。[基礎③](/courses/basics-3/01-open)で作ります |
 | `advanced` | `春の献立.yaml` | 料理の一覧、一週間の予定と、1品ずつの作り方。[上級](/courses/advanced/01-open)で作ります |
 | `household` | `4月の家計.yaml` | 分類ごとの合計と、3つのグラフの入った家計簿。[グラフ](/courses/chart/01-open)で作ります |
 | `trip` | `春の京都.yaml` | 3日間の予定が写真と一緒に並ぶ、旅のしおり。行き先から地図を開けます。[見せ方](/courses/layout/01-open)で作ります |
