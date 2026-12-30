@@ -240,3 +240,12 @@ body {
 .vp-doc th {
   word-break: keep-all;
 }
+
+/* 表の中の、コードとリンクは、言葉の途中で改行しない。狭い画面では、表が横に長くなるので改行する */
+@media (min-width: 960px) {
+  /* wrap-code は、ログの文のような長いコードがあるページに付ける */
+  .Layout:not(.wrap-code) .vp-doc td code,
+  .Layout:not(.wrap-code) .vp-doc td a {
+    white-space: nowrap;
+  }
+}

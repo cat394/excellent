@@ -29,11 +29,11 @@
 
 | 書くファイル | 読みたいファイル | 書き方 |
 |---|---|---|
-| `見積書.xml` | `logo.png` | `src="images/logo.png"` |
-| `company-header.xml` | `logo.png` | `src="../images/logo.png"` |
-| `company-header.xml` | `stamp.png` | `src="stamp.png"` |
-| `見積書.xml` | `company-header.xml` | `src="components/company-header.xml"` |
-| `A社.yaml` | `見積書.xml` | `template: ../見積書.xml` |
+| `見積書.xml` | `logo.png` | `images/logo.png` |
+| `company-header.xml` | `logo.png` | `../images/logo.png` |
+| `company-header.xml` | `stamp.png` | `stamp.png` |
+| `見積書.xml` | `company-header.xml` | `components/company-header.xml` |
+| `A社.yaml` | `見積書.xml` | `../見積書.xml` |
 
 `company-header.xml` をどこから使っても、`stamp.png` は `components` フォルダーから読みます。
 
