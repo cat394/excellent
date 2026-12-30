@@ -20,6 +20,9 @@ Private Const UNIT_TEST_NAME As String = "unit"
 
 Private m_sheet As Worksheet
 Private m_row As Long
+Private m_testNumber As Long   ' 番号の左。テストごとに1つ増える
+Private m_itemNumber As Long   ' 番号の右。そのテストの中の何件目か
+Private m_lastTestName As String
 Private m_okCount As Long
 Private m_ngCount As Long
 Private m_noMessage As Boolean ' 終わりのメッセージを出さない（run-tests.ps1 から実行するとき）
@@ -65,7 +68,12 @@ Public Sub RunTests()
     Common.SetQuiet True
 
     For Each folder In fso.GetFolder(testFolder).SubFolders
-        If IsSelected(folder.Name, foundNames) Then RunTest fso, folder.Path & "\", folder.Name
+        If IsSelected(folder.Name, foundNames) Then
+            RunTest fso, folder.Path & "\", folder.Name
+        Else
+            ' 一部だけを実行しても、番号は全部を実行したときと同じにする
+            m_testNumber = m_testNumber + 1
+        End If
     Next
     If IsSelected(UNIT_TEST_NAME, foundNames) Then UnitTests.RunUnitTests
     ' 名前の打ち間違いに気づけるように、合うテストがない名前は NG にする
@@ -205,7 +213,7 @@ Private Sub TestBook(testFolder As String, testName As String)
 
     On Error GoTo Failed
     xmlPath = testFolder & testName & ".xml"
-    savePath = testFolder & testName & ".xlsx"
+    savePath = GetSaveFolder(testFolder) & testName & ".xlsx"
 
     ' 前に作ったブックは、番号を付けて残さないように、先に閉じて消す
     ' 別の場所の同じ名前のブックは、作業中かもしれないので閉じない
@@ -246,6 +254,17 @@ Private Sub TestBook(testFolder As String, testName As String)
 Failed:
     AddResult testName, "テストを実行できる", STATUS_NG, Err.Description
 End Sub
+
+' 作ったブックを保存するフォルダーを返す（末尾は \）
+' run-tests.ps1 は別のExcelで実行するので、前に作ったブックを開いたままだと、テストフォルダーのブックは作り直せない
+' ブックは見ずに閉じるので、Windowsの一時フォルダーに保存する
+Private Function GetSaveFolder(testFolder As String) As String
+    GetSaveFolder = testFolder
+    If Not m_noMessage Then Exit Function
+
+    GetSaveFolder = Environ("TEMP") & "\excellent-test\"
+    If Dir(GetSaveFolder, vbDirectory) = "" Then MkDir GetSaveFolder
+End Function
 
 ' StartLog からログに残した問題を「名前.expected.txt」と比べ、結果に書く
 Private Sub AddProblemComparison(testFolder As String, testName As String)
@@ -338,17 +357,20 @@ Private Sub PrepareResultSheet(testFolder As String)
         .Range("A1").Value = "テストの結果（マクロ RunTests で実行）"
         .Range("A1").Font.Bold = True
         .Range("A2").Value = "実行中…（" & testFolder & "）"
-        .Range("A4:D4").Value = Array("テスト", "確かめること", "結果", "詳細")
-        .Range("A4:D4").Font.Bold = True
-        .Range("A4:D4").Interior.Color = RGB(&HDD, &HEB, &HF7)
-        .Columns("A").ColumnWidth = 18
-        .Columns("B").ColumnWidth = 50
-        .Columns("C").ColumnWidth = 10
-        .Columns("D").ColumnWidth = 80
-        .Columns("D").WrapText = True
+        .Range("A4:E4").Value = Array("番号", "テスト", "確かめること", "結果", "詳細")
+        .Range("A4:E4").Font.Bold = True
+        .Range("A4:E4").Interior.Color = RGB(&HDD, &HEB, &HF7)
+        .Columns("A").ColumnWidth = 8
+        .Columns("B").ColumnWidth = 18
+        .Columns("C").ColumnWidth = 50
+        .Columns("D").ColumnWidth = 10
+        .Columns("E").ColumnWidth = 80
+        .Columns("E").WrapText = True
     End With
 
     m_row = 5
+    m_testNumber = 0
+    m_lastTestName = ""
     m_okCount = 0
     m_ngCount = 0
 End Sub
@@ -364,24 +386,33 @@ End Sub
 
 ' 結果を1行書く
 Private Sub AddResult(testName As String, check As String, status As String, detail As String)
+    If testName <> m_lastTestName Then
+        m_testNumber = m_testNumber + 1
+        m_itemNumber = 0
+        m_lastTestName = testName
+    End If
+    m_itemNumber = m_itemNumber + 1
+
     With m_sheet.Rows(m_row)
-        ' 確かめることと詳細は、= で始まっても数式にしない（例: 「=@ が1つだとエラー」）
-        .Cells(1, 2).NumberFormat = "@"
-        .Cells(1, 4).NumberFormat = "@"
-        .Cells(1, 1).Value = testName
-        .Cells(1, 2).Value = check
-        .Cells(1, 3).Value = status
-        .Cells(1, 4).Value = Left(detail, 2000)
+        ' 番号は日付に、= で始まる文字は数式にしない（例: 「1-2」「=@ が1つだとエラー」）
+        .Cells(1, 1).NumberFormat = "@"
+        .Cells(1, 3).NumberFormat = "@"
+        .Cells(1, 5).NumberFormat = "@"
+        .Cells(1, 1).Value = m_testNumber & "-" & m_itemNumber
+        .Cells(1, 2).Value = testName
+        .Cells(1, 3).Value = check
+        .Cells(1, 4).Value = status
+        .Cells(1, 5).Value = Left(detail, 2000)
         .VerticalAlignment = xlTop
         Select Case status
             Case STATUS_OK
-                .Cells(1, 3).Interior.Color = RGB(&HC6, &HEF, &HCE)
+                .Cells(1, 4).Interior.Color = RGB(&HC6, &HEF, &HCE)
                 m_okCount = m_okCount + 1
             Case STATUS_NG
-                .Cells(1, 3).Interior.Color = RGB(&HFF, &HC7, &HCE)
+                .Cells(1, 4).Interior.Color = RGB(&HFF, &HC7, &HCE)
                 m_ngCount = m_ngCount + 1
             Case Else
-                .Cells(1, 3).Interior.Color = RGB(&HFF, &HEB, &H9C)
+                .Cells(1, 4).Interior.Color = RGB(&HFF, &HEB, &H9C)
         End Select
     End With
     m_row = m_row + 1
