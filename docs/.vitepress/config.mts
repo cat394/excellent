@@ -128,6 +128,23 @@ export default defineConfig({
           ]
         }
       ],
+      '/courses/layout/': [
+        {
+          text: '見せ方：旅のしおり',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/layout/01-open' },
+            { text: '2. もとになるブックを用意する', link: '/courses/layout/02-base' },
+            { text: '3. 1日の予定を並べる', link: '/courses/layout/03-plans' },
+            { text: '4. 日にちのセルをつなげる', link: '/courses/layout/04-rowspan' },
+            { text: '5. 種類によって書き方を変える', link: '/courses/layout/05-else' },
+            { text: '6. 移動と宿の行に色を付ける', link: '/courses/layout/06-choose' },
+            { text: '7. メモを読みやすくする', link: '/courses/layout/07-memo' },
+            { text: '8. 宿と持ち物のシートを足す', link: '/courses/layout/08-sheets' },
+            { text: '9. リンクを付ける', link: '/courses/layout/09-link' },
+            { text: '10. 横向きに印刷する', link: '/courses/layout/10-print' }
+          ]
+        }
+      ],
       '/usage': start,
       '/troubleshooting': start,
       '/courses/': start,
