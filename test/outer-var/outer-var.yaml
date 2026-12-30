@@ -1,0 +1,5 @@
+# コンポーネントが公開した <var> の色を、外側のコンポーネントで変えられるかを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと outer-var.rendered.xml ができるので、outer-var.expected.xml と比べる
+# 確かめること: 近い外側の <var> を優先し、最後に book を見る。公開していない <var> は変わらない。slot の中身には、中身を書いたファイルの色を使う
+# ログの最後は「終了 …（問題 0 件）」になる
+template: outer-var.xml

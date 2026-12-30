@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントが公開した <var> の色を、外側のコンポーネントの <var> で変えられるかを確かめる。book の label-bg は緑 -->
+<book>
+  <head>
+    <import src="components/menu-label.xml" />
+    <import src="components/spring-row.xml" />
+    <import src="components/summer-row.xml" />
+    <import src="components/autumn-row.xml" />
+    <import src="components/winter-row.xml" />
+    <import src="components/set-rows.xml" />
+    <import src="components/slot-rows.xml" />
+
+    <var name="--label-bg" value="#C6E0B4" />
+    <class name="t-head" value="font-bold bg-[#DDEBF7]" />
+  </head>
+
+  <sheet name="季節のメニュー">
+    <head>
+      <column address="A" width="60"/>
+      <column address="B" width="14"/>
+      <column address="C" width="70"/>
+    </head>
+
+    <table address="A1" class="border">
+      <tr class="t-head"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
+      <spring-row check="1. 外側のコンポーネントが決めた色" expected="オレンジの背景（spring-row の色。book の緑は使わない）、灰色の文字" />
+      <summer-row />
+      <winter-row />
+      <autumn-row check="4. 外側のコンポーネントが何も書かない" expected="緑の背景（book の色）、灰色の文字" />
+      <set-rows />
+      <slot-rows>
+        <tr><td>7. slot に入れる中身の中</td><menu-label name="大福" /><td>緑の背景（中身を書いた book の色。slot-rows の黄色は使わない）、灰色の文字</td></tr>
+      </slot-rows>
+      <tr><td>8. ほかのコンポーネントの後に、book で使う</td><menu-label name="団子" /><td>緑の背景（book の色）、灰色の文字</td></tr>
+    </table>
+  </sheet>
+</book>
