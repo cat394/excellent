@@ -97,6 +97,10 @@ items:
   - name: りんご
     price: 150
     amount: 3
+memos:
+  - 味噌汁の豆腐は、小さめに切る
+  - 鮭にふる塩は、少なめにする
+  - 菜の花は、多めに買う
 ```
 
 4. 同じように、次のコードを、`応用④の練習` フォルダーに `今日の献立.xml` という名前で保存します。
@@ -222,15 +226,11 @@ items:
       <tr class="t-head">
         <th>次に作るときのために</th>
       </tr>
+      {{#each memos as memo}}
       <tr class="h-24">
-        <td></td>
+        <td>{{ memo }}</td>
       </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
+      {{/each}}
     </table>
   </page-sheet>
 </book>

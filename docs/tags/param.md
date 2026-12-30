@@ -29,7 +29,7 @@
 |---|---|---|---|
 | `name` | キー | [文字](/attributes/values#text) | はい。[配列の値](#array)を表すときは書かない |
 | [`type`](#type) | 値の種類。省略すると `string` | [型](#type) | いいえ |
-| [`value`](#value) | 値を省略したときに使う値 | [文字](/attributes/values#text) | いいえ |
+| [`value`](#value) | 値を省略したときに使う値。書くと、オプションの値になる | [文字](/attributes/values#text) | いいえ |
 
 ### type {#type}
 
@@ -70,6 +70,8 @@
 - 中に何も書かなければ、中身は調べません。
 
 ### value {#value}
+
+`value` を書いた `<param>` は、オプションの値になります。値を渡さなくても、ログに残しません。
 
 | 書き方 | 省略したとき |
 |---|---|

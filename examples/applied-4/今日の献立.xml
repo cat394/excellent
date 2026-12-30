@@ -7,6 +7,7 @@
     <param name="start" type="date"/>
     <param name="end" type="date"/>
     <param name="steps" type="array"/>
+    <param name="memos" type="array"/>
     <param name="meal" type="object">
       <param name="day"/>
       <param name="people" type="number"/>
@@ -143,15 +144,11 @@
       <tr class="t-head">
         <th>次に作るときのために</th>
       </tr>
+      {{#each memos as memo}}
       <tr class="h-24">
-        <td></td>
+        <td>{{ memo }}</td>
       </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
+      {{/each}}
     </table>
   </page-sheet>
 </book>

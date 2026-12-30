@@ -59,7 +59,7 @@ minutes: 十五分 # [!code ++]
 | [5. YAML の題名と日付を書く](/courses/applied-4/05-book) | YAML の値を調べる `<param>` |
 | [6. YAML のオブジェクトと配列を書く](/courses/applied-4/06-object) | オブジェクトの中のキー |
 | [7. YAML の予定と料理を書く](/courses/applied-4/07-list) | オブジェクトの配列 |
-| [8. 書かなくてもよい値を決める](/courses/applied-4/08-default) | 省略したときの値 |
+| [8. 書かなくてもよい値を決める](/courses/applied-4/08-default) | オプションの値 |
 | [9. 自分のブックに書く](/courses/applied-4/09-yours) | （まとめ） |
 
 次は、[応用③のブックを用意します](/courses/applied-4/02-base)。

@@ -61,6 +61,95 @@ plan:
 次は、[書かなくてもよい値を決めます](/courses/applied-4/08-default)。
 
 ::: details ここまでのコード
+```yaml
+# 春の献立.yaml
+template: 今日の献立.xml
+title: 今日の献立
+start: 2027-04-05
+end: 2027-04-11
+plan:
+  - date: 2027-04-05
+    dish: 焼き鮭
+  - date: 2027-04-06
+    dish: 菜の花のおひたし
+  - date: 2027-04-07
+    dish: だし巻き卵
+  - date: 2027-04-09
+    dish: 菜の花のおひたし
+  - date: 2027-04-10
+    dish: 焼き鮭
+meal:
+  day: 4月5日
+  people: 3
+  shop: 駅前のスーパー
+steps:
+  - ごはんを炊く
+  - 味噌汁を作る
+  - 鮭を焼く
+  - 菜の花をゆでる
+  - 卵を焼く
+dishes:
+  - picture: images/gohan.png
+    name: ごはん
+    minutes: 60
+    recipe:
+      - 米を洗い、30分ほど水につける
+      - 沸くまで強火、沸いたら弱火で10分炊く
+      - 火を止めて、10分蒸らす
+  - picture: images/misoshiru.png
+    name: 豆腐の味噌汁
+    minutes: 15
+    recipe:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
+  - picture: images/yakizake.png
+    name: 焼き鮭
+    minutes: 20
+    recipe:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
+  - picture: images/nanohana.png
+    name: 菜の花のおひたし
+    minutes: 10
+    recipe:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
+  - picture: images/dashimaki.png
+    name: だし巻き卵
+    minutes: 15
+    recipe:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る
+items:
+  - name: 豆腐
+    price: 90
+    amount: 2
+  - name: 鮭（1切れ）
+    price: 220
+    amount: 3
+  - name: 菜の花
+    price: 180
+    amount: 1
+    season: true
+  - name: 卵（10個）
+    price: 280
+    amount: 1
+  - name: ねぎ
+    price: 120
+    amount: 1
+  - name: りんご
+    price: 150
+    amount: 3
+memos:
+  - 味噌汁の豆腐は、小さめに切る
+  - 鮭にふる塩は、少なめにする
+  - 菜の花は、多めに買う
+```
+
 ```xml
 <!-- 今日の献立.xml -->
 <book>
@@ -71,6 +160,7 @@ plan:
     <param name="start" type="date"/>
     <param name="end" type="date"/>
     <param name="steps" type="array"/>
+    <param name="memos" type="array"/>
     <param name="meal" type="object">
       <param name="day"/>
       <param name="people" type="number"/>
@@ -201,17 +291,70 @@ plan:
       <tr class="t-head">
         <th>次に作るときのために</th>
       </tr>
+      {{#each memos as memo}}
       <tr class="h-24">
-        <td></td>
+        <td>{{ memo }}</td>
       </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
+      {{/each}}
     </table>
   </page-sheet>
 </book>
+```
+
+```xml
+<!-- components/recipe-sheet.xml -->
+<component>
+  <head>
+    <import src="page-sheet.xml"/>
+    <param name="name"/>
+    <param name="minutes" type="number"/>
+    <param name="recipe" type="array"/>
+  </head>
+  <page-sheet title="{{ name }}" columns="2">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each recipe as step, i}}
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </page-sheet>
+</component>
+```
+
+```xml
+<!-- components/page-sheet.xml -->
+<component>
+  <head>
+    <import src="page-title.xml"/>
+    <param name="title"/>
+    <param name="columns" type="number"/>
+  </head>
+  <sheet name="{{ title }}">
+    <page-title text="{{ title }}" columns="{{ columns }}"/>
+    <slot/>
+  </sheet>
+</component>
+```
+
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <head>
+    <param name="text"/>
+    <param name="columns" type="number"/>
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
+</component>
 ```
 :::

@@ -75,7 +75,7 @@ meal:
 | コンポーネントに渡す値を書く | `<component>` の `<head>` に `<param name="recipe" type="array"/>` | [3章](/courses/applied-4/03-recipe)、[4章](/courses/applied-4/04-others) |
 | YAML の値を書く | `<book>` の `<head>` に `<param name="start" type="date"/>` | [5章](/courses/applied-4/05-book) |
 | 中のキーを書く | `<param>` と `</param>` の間に、`<param>` を並べる | [6章](/courses/applied-4/06-object)、[7章](/courses/applied-4/07-list) |
-| 省略したときの値を書く | `value="false"` | [8章](/courses/applied-4/08-default) |
+| オプションの値にする | `<param>` に `value="false"` を足す | [8章](/courses/applied-4/08-default) |
 
 忘れたら、この表から戻ってきてください。
 
@@ -95,6 +95,7 @@ meal:
     <param name="start" type="date"/>
     <param name="end" type="date"/>
     <param name="steps" type="array"/>
+    <param name="memos" type="array"/>
     <param name="meal" type="object">
       <param name="day"/>
       <param name="people" type="number"/>
@@ -231,15 +232,11 @@ meal:
       <tr class="t-head">
         <th>次に作るときのために</th>
       </tr>
+      {{#each memos as memo}}
       <tr class="h-24">
-        <td></td>
+        <td>{{ memo }}</td>
       </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
+      {{/each}}
     </table>
   </page-sheet>
 </book>
@@ -385,4 +382,8 @@ items:
   - name: りんご
     price: 150
     amount: 3
+memos:
+  - 味噌汁の豆腐は、小さめに切る
+  - 鮭にふる塩は、少なめにする
+  - 菜の花は、多めに買う
 ```

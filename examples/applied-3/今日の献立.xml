@@ -118,15 +118,11 @@
       <tr class="t-head">
         <th>次に作るときのために</th>
       </tr>
+      {{#each memos as memo}}
       <tr class="h-24">
-        <td></td>
+        <td>{{ memo }}</td>
       </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
+      {{/each}}
     </table>
   </page-sheet>
 </book>

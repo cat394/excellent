@@ -161,7 +161,7 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/applied-2/01-open' },
             { text: '2. 応用①のブックを用意する', link: '/courses/applied-2/02-base' },
-            { text: '3. 題名を別のファイルに書く', link: '/courses/applied-2/03-file' },
+            { text: '3. 題名を別の XML ファイルに移す', link: '/courses/applied-2/03-file' },
             { text: '4. 題名のファイルを使う', link: '/courses/applied-2/04-use' },
             { text: '5. 題名の文字を渡す', link: '/courses/applied-2/05-text' },
             { text: '6. 列の数も渡す', link: '/courses/applied-2/06-columns' },
@@ -176,11 +176,11 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/applied-3/01-open' },
             { text: '2. 応用②のブックを用意する', link: '/courses/applied-3/02-base' },
-            { text: '3. シートの形を別のファイルに書く', link: '/courses/applied-3/03-file' },
+            { text: '3. シートの形を別の XML ファイルに移す', link: '/courses/applied-3/03-file' },
             { text: '4. 「一週間の予定」で使う', link: '/courses/applied-3/04-week' },
             { text: '5. 「今日の献立」と「買う物」で使う', link: '/courses/applied-3/05-two' },
             { text: '6. 作り方のシートで使う', link: '/courses/applied-3/06-recipe' },
-            { text: '7. 作り方のシートを別のファイルに書く', link: '/courses/applied-3/07-recipe-file' },
+            { text: '7. 作り方のシートを別の XML ファイルに移す', link: '/courses/applied-3/07-recipe-file' },
             { text: '8. 作り方の配列を渡す', link: '/courses/applied-3/08-array' },
             { text: '9. メモのシートを足す', link: '/courses/applied-3/09-yours' }
           ]

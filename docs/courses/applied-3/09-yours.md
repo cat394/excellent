@@ -4,15 +4,31 @@ outline: 2
 
 # 9. メモのシートを足す
 
-ブックの最後に、「メモ」のシートを足します。料理をして気づいたことを、手で書くための表です。
+ブックの最後に、「メモ」のシートを足します。料理をして気づいたことを、次に作るときのために書いておく表です。
 
 | 次に作るときのために |
 |---|
-| &nbsp; |
-| &nbsp; |
-| &nbsp; |
+| 味噌汁の豆腐は、小さめに切る |
+| 鮭にふる塩は、少なめにする |
+| 菜の花は、多めに買う |
 
 これで、応用③のブックは完成です。そのあと、自分の使いたいシートを足します。
+
+## メモの文を YAML に書く {#yaml}
+
+気づいたことの文は、値なので YAML に書きます。`春の献立.yaml` のいちばん下に、`memos` という配列を足します。
+
+```yaml
+  - name: りんご
+    price: 150
+    amount: 3
+memos: # [!code ++]
+  - 味噌汁の豆腐は、小さめに切る # [!code ++]
+  - 鮭にふる塩は、少なめにする # [!code ++]
+  - 菜の花は、多めに買う # [!code ++]
+```
+
+`memos` は、`items` や `dishes` と同じように、いちばん左から書き始めます。
 
 ## page-sheet でシートを足す {#step1}
 
@@ -30,19 +46,17 @@ outline: 2
       <tr class="t-head"> // [!code ++]
         <th>次に作るときのために</th> // [!code ++]
       </tr> // [!code ++]
+      {{#each memos as memo}} // [!code ++]
       <tr class="h-24"> // [!code ++]
-        <td></td> // [!code ++]
+        <td>{{ memo }}</td> // [!code ++]
       </tr> // [!code ++]
-      <tr class="h-24"> // [!code ++]
-        <td></td> // [!code ++]
-      </tr> // [!code ++]
-      <tr class="h-24"> // [!code ++]
-        <td></td> // [!code ++]
-      </tr> // [!code ++]
+      {{/each}} // [!code ++]
     </table> // [!code ++]
   </page-sheet> // [!code ++]
 </book>
 ```
+
+`{{#each memos as memo}}` で、メモの文を1つずつ取り出して、行を作ります。
 
 書いたのは、列の幅、印刷の設定、表だけです。シートの名前と題名は、`title="メモ"` から作られます。
 
@@ -64,7 +78,7 @@ outline: 2
 
 | ファイル | 書いてあるもの |
 |---|---|
-| `春の献立.yaml` | 値。料理、作り方、買う物、一週間のおかず |
+| `春の献立.yaml` | 値。料理、作り方、買う物、一週間のおかず、メモ |
 | `今日の献立.xml` | 色と見た目の名前、シートごとの表 |
 | `page-title.xml`、`page-sheet.xml`、`recipe-sheet.xml` | 何度も使う形 |
 
@@ -209,15 +223,11 @@ outline: 2
       <tr class="t-head">
         <th>次に作るときのために</th>
       </tr>
+      {{#each memos as memo}}
       <tr class="h-24">
-        <td></td>
+        <td>{{ memo }}</td>
       </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
-      <tr class="h-24">
-        <td></td>
-      </tr>
+      {{/each}}
     </table>
   </page-sheet>
 </book>
@@ -354,4 +364,8 @@ items:
   - name: りんご
     price: 150
     amount: 3
+memos:
+  - 味噌汁の豆腐は、小さめに切る
+  - 鮭にふる塩は、少なめにする
+  - 菜の花は、多めに買う
 ```
