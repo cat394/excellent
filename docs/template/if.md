@@ -3,29 +3,36 @@
 条件が成り立つときだけ、`{{/if}}` までを出します。
 
 ```xml
-{{#if note}}<cell address="A7">備考: {{ note }}</cell>{{/if}}
+<sheet name="sheet1">
+  {{#if name1}}
+  <cell address="A1">{{ name1 }}</cell>
+  {{/if}}
+</sheet>
 ```
 
 `{{:else if}}` と `{{:else}}` で、分けられます。上から調べて、最初に合った所だけを出します。
 
 ```xml
-{{#if item.price >= 1000}}<td>高い</td>
-{{:else if item.price >= 500}}<td>ふつう</td>
-{{:else}}<td>安い</td>
-{{/if}}
+<sheet name="sheet1">
+  {{#if value1 >= 100}}
+  <cell address="A1">cell1</cell>
+  {{:else if value1 >= 50}}
+  <cell address="A1">cell2</cell>
+  {{:else}}
+  <cell address="A1">cell3</cell>
+  {{/if}}
+</sheet>
 ```
 
 条件には、[式](/template/expression)を書けます。
 
 | 書き方 | 成り立つとき |
 |---|---|
-| `{{#if note}}` | 値がある |
+| `{{#if name1}}` | 値がある |
 | `{{#if items}}` | リストに1件以上ある |
-| `{{#if qty >= 10}}` | 10以上 |
-| `{{#if customer == "株式会社A"}}` | 等しい |
-| `{{#if qty >= 10 and price >= 1000}}` | 両方が成り立つ |
-
-`class` の値だけを変えるときは、[`? :`](/template/expression#class) が短く書けます。
+| `{{#if value1 >= 10}}` | 10以上 |
+| `{{#if name1 == 'item1'}}` | 等しい |
+| `{{#if value1 >= 10 and value2 >= 100}}` | 両方が成り立つ |
 
 ## 「ない」とみなす値 {#falsy}
 
@@ -36,7 +43,11 @@
 - 空のリスト
 - `false`（`False`、`FALSE` も）
 
-> [!NOTE] メモ
-> `0`、`no`、`off`、`null` は「ある」とみなします。値を文字として読むためです。数は `{{#if discount > 0}}` のように比べます。
->
-> `{{#if items.length}}` は、0件でも成り立ちます。件数の `0` も「ある」になるためです。リストは `{{#if items}}` と書きます。
+`0`、`no`、`off`、`null` は「ある」とみなします。値を文字として読むためです。数は `{{#if value1 > 0}}` のように比べます。
+
+## メモ
+
+- `class` の値だけを変えるときは、`? :` が短く書けます。[条件でクラスを付ける](/template/expression#class)を参照してください。
+- リストがあるかは、`{{#if items}}` と書きます。`{{#if items.length}}` は、0件でも成り立ちます。件数の `0` も「ある」になるためです。
+- 名前が YAML にないときも、ログには残りません。
+- `{{/if}}` がないとき、`{{:else}}` の後ろに `{{:else if}}` があるときは、ブックを作らずに中止します。
