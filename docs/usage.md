@@ -70,7 +70,10 @@ VBE で古いモジュールを削除してから、新しい `.bas` を取り�
 | `basics-2` | `今日の献立.xml` | 日にちと作る順番も入った献立。料理を1行書くだけで、表と合計が増えます。[基礎②](/courses/basics-2/01-open)で作ります |
 | `basics-3` | `今日の献立.xml` | 献立と、買う物の2枚のシート。買った物に線を引けます。[基礎③](/courses/basics-3/01-open)で作ります |
 | `basics-4` | `春の献立.yaml` | 値を YAML に分けた献立。一週間の予定のシートもあります。[基礎④](/courses/basics-4/01-open)で作ります |
-| `basics-5` | `春の献立.yaml` | 1品ずつの作り方まで入った、8枚の献立帖。[基礎⑤](/courses/basics-5/01-open)で作ります |
+| `applied-1` | `春の献立.yaml` | 料理の作り方のシートが5枚付いた、8枚のブック。[応用①](/courses/applied-1/01-open)で作ります |
+| `applied-2` | `春の献立.yaml` | 題名をコンポーネントにした、8枚のブック。[応用②](/courses/applied-2/01-open)で作ります |
+| `applied-3` | `春の献立.yaml` | シートの形もコンポーネントにした、9枚のブック。[応用③](/courses/applied-3/01-open)で作ります |
+| `applied-4` | `春の献立.yaml` | YAML の書き間違いが分かるようにした、9枚のブック。[応用④](/courses/applied-4/01-open)で作ります |
 | `household` | `4月の家計.yaml` | 分類ごとの合計と、3つのグラフの入った家計簿。[グラフ](/courses/chart/01-open)で作ります |
 | `trip` | `春の京都.yaml` | 3日間の予定が写真と一緒に並ぶ、旅のしおり。行き先から地図を開けます。[見せ方](/courses/layout/01-open)で作ります |
 | `basic` | `見積書.xml` | 表とロゴの画像がある、いちばん簡単な見積書 |

@@ -1,0 +1,260 @@
+---
+outline: 2
+---
+
+# 10. 自分の料理に変える
+
+自分の家の料理で、作り方のシートを作ります。XML は直しません。値を書いた YAML を、もう1つ作るだけです。
+
+## 自分の YAML を作る {#mine}
+
+`春の献立.yaml` を同じフォルダーにコピーして、名前を `わが家の献立.yaml` に変えます。書き換えるのは、コピーしたほうです。
+
+- `dishes` を、自分の家の料理に書き換える。作り方の文は、`recipe` に書きます。
+- 料理の写真を `images` フォルダーに入れて、写真の名前を `picture` に書く。
+- `start`、`end`、`plan` を、今週の日付とおかずに書き換える。
+- `title`、`meal`、`steps`、`items` を、今日の献立に合わせて書き換える。
+
+「ブックを作る」で `わが家の献立.yaml` を選ぶと、`わが家の献立.xlsx` ができます。料理を3つ書けば作り方のシートは3枚、8つ書けば8枚になります。
+
+## できあがり {#done}
+
+**YAML に料理を1つ足すだけで、作り方のシートも1枚増えるブックになりました。**
+
+応用①で覚えたのは、次の3つです。
+
+| | 書き方 | 章 |
+|---|---|---|
+| オブジェクトの中の配列 | `recipe:` の下に `- 米を洗う`。`dishes[0].recipe` で取り出す | [3章](/courses/applied-1/03-recipe)、[5章](/courses/applied-1/05-table) |
+| 番号の付くくり返し | `{{#each dish.recipe as step, i}}` と、`{{ i + 1 }}` | [6章](/courses/applied-1/06-number) |
+| シートのくり返し | `{{#each dishes as dish}}` で `<sheet>` を囲む | [8章](/courses/applied-1/08-sheets) |
+
+忘れたら、この表から戻ってきてください。
+
+## この先 {#next}
+
+XML を見ると、題名の `<cell>` が、4つの `<sheet>` に1つずつあります。どれも同じ形なので、題名の見た目を変えるときは、4か所を直すことになります。
+
+[応用②](/courses/applied-2/01-open)では、この題名の形を1つのファイルに書いて、どのシートでも使えるようにします。
+
+## 完成したコード {#full}
+
+```yaml
+# 春の献立.yaml
+template: 今日の献立.xml
+title: 今日の献立
+start: 2027-04-05
+end: 2027-04-11
+plan:
+  - date: 2027-04-05
+    dish: 焼き鮭
+  - date: 2027-04-06
+    dish: 菜の花のおひたし
+  - date: 2027-04-07
+    dish: だし巻き卵
+  - date: 2027-04-09
+    dish: 菜の花のおひたし
+  - date: 2027-04-10
+    dish: 焼き鮭
+meal:
+  day: 4月5日
+  people: 3
+  shop: 駅前のスーパー
+steps:
+  - ごはんを炊く
+  - 味噌汁を作る
+  - 鮭を焼く
+  - 菜の花をゆでる
+  - 卵を焼く
+dishes:
+  - picture: images/gohan.png
+    name: ごはん
+    minutes: 60
+    recipe:
+      - 米を洗い、30分ほど水につける
+      - 沸くまで強火、沸いたら弱火で10分炊く
+      - 火を止めて、10分蒸らす
+  - picture: images/misoshiru.png
+    name: 豆腐の味噌汁
+    minutes: 15
+    recipe:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
+  - picture: images/yakizake.png
+    name: 焼き鮭
+    minutes: 20
+    recipe:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
+  - picture: images/nanohana.png
+    name: 菜の花のおひたし
+    minutes: 10
+    recipe:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
+  - picture: images/dashimaki.png
+    name: だし巻き卵
+    minutes: 15
+    recipe:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る
+items:
+  - name: 豆腐
+    price: 90
+    amount: 2
+  - name: 鮭（1切れ）
+    price: 220
+    amount: 3
+  - name: 菜の花
+    price: 180
+    amount: 1
+    season: true
+  - name: 卵（10個）
+    price: 280
+    amount: 1
+  - name: ねぎ
+    price: 120
+    amount: 1
+  - name: りんご
+    price: 150
+    amount: 3
+```
+
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <head>
+    <var name="--ink" value="#316745"/>
+    <var name="--main" value="#E2EEDA"/>
+    <var name="--line" value="#CFCCC2"/>
+    <class name="t-title" value="text-16 text-center align-middle h-45"/>
+    <class name="t-table" value="align-middle border border-[--line]"/>
+    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
+    <rule name="done" type="list">
+      <option>済</option>
+    </rule>
+    <condition name="done">
+      <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+    </condition>
+    <condition name="weekend">
+      <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
+    </condition>
+  </head>
+  <sheet name="{{ title }}">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal">
+        <footer>
+          <center>いただきます</center>
+        </footer>
+      </print>
+    </head>
+    <cell address="A1" colspan="3" class="t-title">{{ title }}</cell>
+    <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      {{#each dishes as dish}}
+      <tr>
+        <td><img src="{{ dish.picture }}" height="2.5"/></td>
+        <td>{{ dish.name }}</td>
+        <td format='0"分"'>{{ dish.minutes }}</td>
+      </tr>
+      {{/each}}
+      <tr class="h-24">
+        <td></td>
+        <td>合計</td>
+        <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
+      </tr>
+    </table>
+    <table address="A+2" class="t-table">
+      <tr class="t-head">
+        <th>作る順番</th>
+      </tr>
+      {{#each steps as step}}
+      <tr class="h-24">
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+  <sheet name="買う物">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:E" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
+      </tr>
+      {{#each items as item}}
+      <tr class="h-24">
+        <td condition="done">{{ item.name }}{{#if item.season}}（旬）{{/if}}</td>
+        <td format='#,##0"円"' condition="done">{{ item.price }}</td>
+        <td class="text-center" condition="done">{{ item.amount }}</td>
+        <td type="formula-r1c1" format='#,##0"円"' condition="done">=RC[-2]*RC[-1]</td>
+        <td class="text-center" rule="done" condition="done"></td>
+      </tr>
+      {{/each}}
+      <tr class="h-28 font-bold">
+        <td></td>
+        <td></td>
+        <td class="text-center">合計</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
+        <td></td>
+      </tr>
+    </table>
+  </sheet>
+  <sheet name="一週間の予定">
+    <head>
+      <column address="A" width="16"/>
+      <column address="B" width="30"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>日付</th><th>おかず</th>
+      </tr>
+      {{#each dates(start, end) as day}}
+      <tr class="h-24 text-center">
+        <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
+        <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+  {{#each dishes as dish}}
+  <sheet name="{{ dish.name }}">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each dish.recipe as step, i}}
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+  {{/each}}
+</book>
+```

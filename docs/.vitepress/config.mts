@@ -138,23 +138,67 @@ export default defineConfig({
           ]
         }
       ],
-      '/courses/basics-5/': [
+      '/courses/applied-1/': [
         {
-          text: '基礎⑤：作り方を1冊にまとめる',
+          text: '応用①：料理の数だけシートを作る',
           items: [
-            { text: '1. できあがりを見る', link: '/courses/basics-5/01-open' },
-            { text: '2. 基礎④のブックを用意する', link: '/courses/basics-5/02-base' },
-            { text: '3. 作り方を YAML に書く', link: '/courses/basics-5/03-recipe' },
-            { text: '4. ごはんの作り方のシートを作る', link: '/courses/basics-5/04-rice' },
-            { text: '5. 料理の数だけシートを作る', link: '/courses/basics-5/05-sheets' },
-            { text: '6. 題名を別のファイルに分ける', link: '/courses/basics-5/06-title' },
-            { text: '7. 題名に値を渡す', link: '/courses/basics-5/07-pass' },
-            { text: '8. シートの形を分ける', link: '/courses/basics-5/08-slot' },
-            { text: '9. 残りのシートもそろえる', link: '/courses/basics-5/09-all' },
-            { text: '10. 作り方のシートを分ける', link: '/courses/basics-5/10-recipe-sheet' },
-            { text: '11. 渡す値を書いておく', link: '/courses/basics-5/11-param' },
-            { text: '12. YAML の書き間違いに気づく', link: '/courses/basics-5/12-check' },
-            { text: '13. 自分の献立帖に変える', link: '/courses/basics-5/13-yours' }
+            { text: '1. できあがりを見る', link: '/courses/applied-1/01-open' },
+            { text: '2. 基礎④のブックを用意する', link: '/courses/applied-1/02-base' },
+            { text: '3. ごはんの作り方を YAML に書く', link: '/courses/applied-1/03-recipe' },
+            { text: '4. ごはんのシートを足す', link: '/courses/applied-1/04-rice' },
+            { text: '5. 作り方を表に並べる', link: '/courses/applied-1/05-table' },
+            { text: '6. 作り方に番号を付ける', link: '/courses/applied-1/06-number' },
+            { text: '7. ほかの料理の作り方も書く', link: '/courses/applied-1/07-others' },
+            { text: '8. 料理の数だけシートを作る', link: '/courses/applied-1/08-sheets' },
+            { text: '9. かかる時間を書く', link: '/courses/applied-1/09-minutes' },
+            { text: '10. 自分の料理に変える', link: '/courses/applied-1/10-yours' }
+          ]
+        }
+      ],
+      '/courses/applied-2/': [
+        {
+          text: '応用②：題名を1か所に書く',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/applied-2/01-open' },
+            { text: '2. 応用①のブックを用意する', link: '/courses/applied-2/02-base' },
+            { text: '3. 題名を別のファイルに書く', link: '/courses/applied-2/03-file' },
+            { text: '4. 題名のファイルを使う', link: '/courses/applied-2/04-use' },
+            { text: '5. 題名の文字を渡す', link: '/courses/applied-2/05-text' },
+            { text: '6. 列の数も渡す', link: '/courses/applied-2/06-columns' },
+            { text: '7. 全部のシートで使う', link: '/courses/applied-2/07-all' },
+            { text: '8. 題名の見た目を変える', link: '/courses/applied-2/08-yours' }
+          ]
+        }
+      ],
+      '/courses/applied-3/': [
+        {
+          text: '応用③：シートの形を1か所に書く',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/applied-3/01-open' },
+            { text: '2. 応用②のブックを用意する', link: '/courses/applied-3/02-base' },
+            { text: '3. シートの形を別のファイルに書く', link: '/courses/applied-3/03-file' },
+            { text: '4. 「一週間の予定」で使う', link: '/courses/applied-3/04-week' },
+            { text: '5. 「今日の献立」と「買う物」で使う', link: '/courses/applied-3/05-two' },
+            { text: '6. 作り方のシートで使う', link: '/courses/applied-3/06-recipe' },
+            { text: '7. 作り方のシートを別のファイルに書く', link: '/courses/applied-3/07-recipe-file' },
+            { text: '8. 作り方の配列を渡す', link: '/courses/applied-3/08-array' },
+            { text: '9. メモのシートを足す', link: '/courses/applied-3/09-yours' }
+          ]
+        }
+      ],
+      '/courses/applied-4/': [
+        {
+          text: '応用④：書き間違いに気づく',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/applied-4/01-open' },
+            { text: '2. 応用③のブックを用意する', link: '/courses/applied-4/02-base' },
+            { text: '3. 作り方のシートに渡す値を書く', link: '/courses/applied-4/03-recipe' },
+            { text: '4. 題名とシートの形に渡す値を書く', link: '/courses/applied-4/04-others' },
+            { text: '5. YAML の題名と日付を書く', link: '/courses/applied-4/05-book' },
+            { text: '6. YAML のオブジェクトと配列を書く', link: '/courses/applied-4/06-object' },
+            { text: '7. YAML の予定と料理を書く', link: '/courses/applied-4/07-list' },
+            { text: '8. 書かなくてもよい値を決める', link: '/courses/applied-4/08-default' },
+            { text: '9. 自分のブックに書く', link: '/courses/applied-4/09-yours' }
           ]
         }
       ],

@@ -1,0 +1,258 @@
+---
+outline: 2
+---
+
+# 3. 作り方のシートに渡す値を書く
+
+`<recipe-sheet>` に渡す値の名前と種類を、`recipe-sheet.xml` のはじめのほうに書きます。できるブックの9枚のシートは、変わりません。
+
+今は、`<recipe-sheet>` に何を渡せばよいかを知るには、ファイルの中の `{{ }}` を全部探すことになります。この章が終わると、ファイルのはじめのほうを見るだけで分かります。値を渡し忘れたときは、どのタグに渡し忘れたのかが、「ログ」シートに残ります。
+
+## 渡す値を並べる {#list}
+
+`<recipe-sheet>` に渡しているのは、次の3つです。
+
+| 名前 | 中身 | 値の種類 |
+|---|---|---|
+| `name` | 料理の名前 | 文字 |
+| `minutes` | かかる時間 | 数 |
+| `recipe` | 作り方の文 | 配列 |
+
+## param で書く {#step1}
+
+この表を、`<param>` というタグで書きます。場所は、`recipe-sheet.xml` の `<head>` の中です。
+
+```xml
+<component>
+  <head>
+    <import src="page-sheet.xml"/>
+    <param name="name"/> // [!code ++]
+    <param name="minutes" type="number"/> // [!code ++]
+    <param name="recipe" type="array"/> // [!code ++]
+  </head>
+  <page-sheet title="{{ name }}" columns="2">
+```
+
+- `name` には、渡す値の名前を書きます。
+- `type` には、値の種類を書きます。
+
+1行目の `<param name="name"/>` には、`name` が2回出てきます。左の `name` は、`<param>` の属性です。右の `name` は、渡す値の名前です。
+
+`type` に書けるものは、次のとおりです。文字のときは、`type` を書きません。
+
+| `type` | 値の種類 |
+|---|---|
+| 書かない | 文字 |
+| `number` | 数 |
+| `date` | 日付 |
+| `boolean` | 真偽値 |
+| `array` | 配列 |
+| `object` | オブジェクト |
+
+作ってみると、9枚のシートは、前と同じです。
+
+## 渡し忘れてみる {#play}
+
+`今日の献立.xml` の `<recipe-sheet>` から、`recipe` を消して作ってみてください。
+
+```xml
+<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/> // [!code --]
+<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}"/> // [!code ++]
+```
+
+作り方のシートの表は、見出しだけになります。作り方のシートは5枚あるので、「ログ」シートには、次の2つの文が5回ずつ残ります。
+
+- `<recipe-sheet>の「recipe」が渡されていません。`
+- `「recipe」の値がないため、{{#each}}の中は出力しません。`
+
+上の文は、`<param>` を書いたので残った文です。`<recipe-sheet>` に `recipe` を渡せばよいと分かります。下の文は、`<param>` がなくても残ります。
+
+試し終わったら、元に戻しておきます。次は、[題名とシートの形に渡す値を書きます](/courses/applied-4/04-others)。
+
+::: details ここまでのコード
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <head>
+    <import src="components/page-sheet.xml"/>
+    <import src="components/recipe-sheet.xml"/>
+    <var name="--ink" value="#316745"/>
+    <var name="--main" value="#E2EEDA"/>
+    <var name="--line" value="#CFCCC2"/>
+    <class name="t-title" value="text-16 text-center align-middle h-45"/>
+    <class name="t-table" value="align-middle border border-[--line]"/>
+    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
+    <rule name="done" type="list">
+      <option>済</option>
+    </rule>
+    <condition name="done">
+      <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+    </condition>
+    <condition name="weekend">
+      <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
+    </condition>
+  </head>
+  <page-sheet title="{{ title }}" columns="3">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal">
+        <footer>
+          <center>いただきます</center>
+        </footer>
+      </print>
+    </head>
+    <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      {{#each dishes as dish}}
+      <tr>
+        <td><img src="{{ dish.picture }}" height="2.5"/></td>
+        <td>{{ dish.name }}</td>
+        <td format='0"分"'>{{ dish.minutes }}</td>
+      </tr>
+      {{/each}}
+      <tr class="h-24">
+        <td></td>
+        <td>合計</td>
+        <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
+      </tr>
+    </table>
+    <table address="A+2" class="t-table">
+      <tr class="t-head">
+        <th>作る順番</th>
+      </tr>
+      {{#each steps as step}}
+      <tr class="h-24">
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </page-sheet>
+  <page-sheet title="買う物" columns="5">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B:E" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
+      </tr>
+      {{#each items as item}}
+      <tr class="h-24">
+        <td condition="done">{{ item.name }}{{#if item.season}}（旬）{{/if}}</td>
+        <td format='#,##0"円"' condition="done">{{ item.price }}</td>
+        <td class="text-center" condition="done">{{ item.amount }}</td>
+        <td type="formula-r1c1" format='#,##0"円"' condition="done">=RC[-2]*RC[-1]</td>
+        <td class="text-center" rule="done" condition="done"></td>
+      </tr>
+      {{/each}}
+      <tr class="h-28 font-bold">
+        <td></td>
+        <td></td>
+        <td class="text-center">合計</td>
+        <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
+        <td></td>
+      </tr>
+    </table>
+  </page-sheet>
+  <page-sheet title="一週間の予定" columns="2">
+    <head>
+      <column address="A" width="16"/>
+      <column address="B" width="30"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>日付</th><th>おかず</th>
+      </tr>
+      {{#each dates(start, end) as day}}
+      <tr class="h-24 text-center">
+        <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
+        <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </page-sheet>
+  {{#each dishes as dish}}
+  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/>
+  {{/each}}
+  <page-sheet title="メモ" columns="1">
+    <head>
+      <column address="A" width="60"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>次に作るときのために</th>
+      </tr>
+      <tr class="h-24">
+        <td></td>
+      </tr>
+      <tr class="h-24">
+        <td></td>
+      </tr>
+      <tr class="h-24">
+        <td></td>
+      </tr>
+    </table>
+  </page-sheet>
+</book>
+```
+
+```xml
+<!-- components/recipe-sheet.xml -->
+<component>
+  <head>
+    <import src="page-sheet.xml"/>
+    <param name="name"/>
+    <param name="minutes" type="number"/>
+    <param name="recipe" type="array"/>
+  </head>
+  <page-sheet title="{{ name }}" columns="2">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each recipe as step, i}}
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </page-sheet>
+</component>
+```
+
+```xml
+<!-- components/page-sheet.xml -->
+<component>
+  <head>
+    <import src="page-title.xml"/>
+  </head>
+  <sheet name="{{ title }}">
+    <page-title text="{{ title }}" columns="{{ columns }}"/>
+    <slot/>
+  </sheet>
+</component>
+```
+
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
+</component>
+```
+:::

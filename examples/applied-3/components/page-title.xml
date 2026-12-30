@@ -1,0 +1,4 @@
+<!-- components/page-title.xml -->
+<component>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
+</component>
