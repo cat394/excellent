@@ -213,7 +213,7 @@ Private Sub TestBook(testFolder As String, testName As String)
 
     On Error GoTo Failed
     xmlPath = testFolder & testName & ".xml"
-    savePath = testFolder & testName & ".xlsx"
+    savePath = GetSaveFolder(testFolder) & testName & ".xlsx"
 
     ' 前に作ったブックは、番号を付けて残さないように、先に閉じて消す
     ' 別の場所の同じ名前のブックは、作業中かもしれないので閉じない
@@ -254,6 +254,17 @@ Private Sub TestBook(testFolder As String, testName As String)
 Failed:
     AddResult testName, "テストを実行できる", STATUS_NG, Err.Description
 End Sub
+
+' 作ったブックを保存するフォルダーを返す（末尾は \）
+' run-tests.ps1 は別のExcelで実行するので、前に作ったブックを開いたままだと、テストフォルダーのブックは作り直せない
+' ブックは見ずに閉じるので、Windowsの一時フォルダーに保存する
+Private Function GetSaveFolder(testFolder As String) As String
+    GetSaveFolder = testFolder
+    If Not m_noMessage Then Exit Function
+
+    GetSaveFolder = Environ("TEMP") & "\excellent-test\"
+    If Dir(GetSaveFolder, vbDirectory) = "" Then MkDir GetSaveFolder
+End Function
 
 ' StartLog からログに残した問題を「名前.expected.txt」と比べ、結果に書く
 Private Sub AddProblemComparison(testFolder As String, testName As String)
