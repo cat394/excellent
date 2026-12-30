@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- book.xml の「見え方」のシート。自動のテストでは分からないことだけを、目で確かめる -->
+<component>
+  <sheet name="1.見え方">
+    <head>
+      <column address="A" width="6"/>
+      <column address="B" width="49"/>
+      <column address="C" width="28"/>
+      <column address="D" width="18"/>
+      <column address="E" width="39"/>
+    </head>
+
+    <cell address="A1" colspan="5" class="font-bold text-12">1. 見え方</cell>
+    <cell address="A2" colspan="5" class="wrap h-22">値や書式は自動のテスト（単体テスト）で確かめる。ここでは、画面の見え方だけを確かめる</cell>
+    <cell address="A4" class="t-head">番号</cell>
+    <cell address="B4" class="t-head">書き方</cell>
+    <cell address="C4" class="t-head">確かめること</cell>
+    <cell address="D4" class="t-head">結果</cell>
+    <cell address="E4" class="t-head">期待する結果</cell>
+    <cell address="A5" type="text" class="cell">1-1</cell>
+    <cell address="B5" type="text" class="code">&lt;column address="D" width="18"/&gt;<br/>&lt;cell address="D5" class="wrap"&gt;高さを書かない行は、列の幅で折り返した文字に合う&lt;/cell&gt;</cell>
+    <cell address="C5" type="text" class="cell">高さを書かない行は、決めた列の幅で折り返した高さになる</cell>
+    <cell address="D5" class="wrap">高さを書かない行は、列の幅で折り返した文字に合う</cell>
+    <cell address="E5" type="text" class="cell">この行（5行目）の文字が全部見えて、下に大きな空きがない</cell>
+  </sheet>
+</component>

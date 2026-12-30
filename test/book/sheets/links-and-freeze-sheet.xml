@@ -40,10 +40,10 @@
     <cell address="D7" link="mailto:info@example.com">info@example.com</cell>
     <cell address="E7" type="text" class="cell">クリックすると、宛先が info@example.com のメールの作成画面が開く</cell>
     <cell address="A8" type="text" class="cell">4-3</cell>
-    <cell address="B8" type="text" class="code">&lt;cell address="D8" link="#'3.罫線'!E42"&gt;3.罫線のE42へ&lt;/cell&gt;</cell>
+    <cell address="B8" type="text" class="code">&lt;cell address="D8" link="#'5.表と結合'!D10"&gt;5.表と結合のD10へ&lt;/cell&gt;</cell>
     <cell address="C8" type="text" class="cell">ブックの中の場所に移る</cell>
-    <cell address="D8" link="#'3.罫線'!E42">3.罫線のE42へ</cell>
-    <cell address="E8" type="text" class="cell">クリックすると、「3.罫線」シートのE42に移る</cell>
+    <cell address="D8" link="#'5.表と結合'!D10">5.表と結合のD10へ</cell>
+    <cell address="E8" type="text" class="cell">クリックすると、「5.表と結合」シートのD10に移る</cell>
     <cell address="A9" type="text" class="cell">4-4</cell>
     <cell address="B9" type="text" class="code">&lt;cell address="D9" class="text-[#C00000]" link="https://example.com"&gt;赤いリンク&lt;/cell&gt;</cell>
     <cell address="C9" type="text" class="cell">リンクの色をクラスで変える</cell>

@@ -2,9 +2,7 @@
 <!-- スタイルの機能を確かめる（YAMLは使わない）。シートは sheets フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。「書き方」の列は、結果の列に書いた XML そのもの。ログの最後が「終了 …（問題 0 件）」になる -->
 <book>
   <head>
-    <import name="cell-values-sheet" src="sheets/cell-values-sheet.xml" />
-    <import name="text-and-align-sheet" src="sheets/text-and-align-sheet.xml" />
-    <import name="borders-sheet" src="sheets/borders-sheet.xml" />
+    <import name="look-sheet" src="sheets/look-sheet.xml" />
     <import name="links-and-freeze-sheet" src="sheets/links-and-freeze-sheet.xml" />
     <import name="tables-and-merge-sheet" src="sheets/tables-and-merge-sheet.xml" />
     <import name="rules-sheet" src="sheets/rules-sheet.xml" />
@@ -20,10 +18,8 @@
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
-    <var name="--big" value="18" />
     <var name="--muted" value="#A6A6A6" />
 
-    <class name="brand-head" value="font-bold bg-[--brand-light] text-[--brand]" />
     <class name="cell" value="border wrap align-top" />
     <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
     <class name="t-head" value="font-bold border bg-[--brand-light] text-[--brand]" />
@@ -47,9 +43,7 @@
     </condition>
   </head>
 
-  <cell-values-sheet />
-  <text-and-align-sheet />
-  <borders-sheet />
+  <look-sheet />
   <links-and-freeze-sheet />
   <tables-and-merge-sheet />
   <rules-sheet />

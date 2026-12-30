@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- book.xml の「画像」のシート。<img> の大きさだけを確かめるものは「1.セルと値」のシートにある -->
+<!-- book.xml の「画像」のシート。<img> の大きさは、単体テストで確かめる -->
 <component>
   <sheet name="14.画像">
     <head>
