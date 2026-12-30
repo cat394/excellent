@@ -91,6 +91,8 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     Dim reason As String
     Dim book As Workbook
     Dim sheet As Worksheet
+    Dim chartSheet As Object
+    Dim position As Long
     Dim previousAlerts As Boolean
     Dim saveError As String
     Dim view As Variant
@@ -122,7 +124,8 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     ' <book>の<head>にある<class>と<var>と<rule>と<condition>を読む
     LoadHeadDefinitions rootNode
 
-    Set sheetNodes = rootNode.selectNodes("sheet")
+    ' グラフシート（type="chart"）は、ほかのシートの表を使うので、後で作る
+    Set sheetNodes = rootNode.selectNodes("sheet[not(@type='chart')]")
     If sheetNodes.Length = 0 Then
         Common.Abort "<sheet>が1つもありません。"
         Exit Function
@@ -154,12 +157,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
         End If
 
         ' 使えない文字・長さ・重複などはExcelに判断させる。不正なら作りかけのブックは捨てる
-        If Not TryNameSheet(sheet, sheetNode.getAttribute("name") & "") Then
-            EndFastMode
-            book.Close SaveChanges:=False
-            Common.Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
-            Exit Function
-        End If
+        If Not TryNameSheet(sheet, sheetNode.getAttribute("name") & "") Then GoTo InvalidName
         ApplySheetClass sheet, sheetNode
 
         Set m_lastRows = CreateObject("Scripting.Dictionary")
@@ -187,6 +185,22 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     InsertImages imageFolder
     InsertCharts
 
+    ' グラフシートを作り、書いた順の場所に移す。それより前のシートは、もう書いた順に並んでいる
+    For Each sheetNode In rootNode.selectNodes("sheet")
+        position = position + 1
+        If sheetNode.getAttribute("type") & "" = "chart" Then
+            Set chartSheet = InsertChartSheet(book, sheetNode)
+            If chartSheet Is Nothing Then
+                position = position - 1
+            Else
+                If Not TryNameSheet(chartSheet, sheetNode.getAttribute("name") & "") Then GoTo InvalidName
+                ApplySheetClass chartSheet, sheetNode
+                chartSheet.Move After:=book.Sheets(book.Sheets.Count)
+                If position < book.Sheets.Count Then chartSheet.Move Before:=book.Sheets(position)
+            End If
+        End If
+    Next
+
     On Error GoTo 0
 
     ' 計算の設定はブックと一緒に保存されるので、保存の前に元に戻す
@@ -194,7 +208,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
 
     ' ウィンドウ枠の固定でシートを切り替えているので、1枚目を開いた状態で保存する
     book.Activate
-    book.Worksheets(1).Activate
+    book.Sheets(1).Activate
 
     ' 前のブックは名前を変えて残すか、入れ替えるので、Excelの上書きの確認は出さない
     previousAlerts = Application.DisplayAlerts
@@ -221,6 +235,12 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     If Not IsEmpty(view) Then ApplyView book, view
     Common.Finish "ブック", savePath, renamedPath, hideSuccess:=replaceOld
     Set BuildBook = book
+    Exit Function
+
+InvalidName:
+    EndFastMode
+    book.Close SaveChanges:=False
+    Common.Abort "シート名が不正です。" & vbLf & "「" & sheetNode.getAttribute("name") & "」"
     Exit Function
 
 Fatal:
@@ -358,7 +378,7 @@ Private Function ReadNumber(node As Object, attributeName As String) As Double
 End Function
 
 ' シートに名前を付ける。Excelが受け付けない名前ならFalseを返す
-Private Function TryNameSheet(sheet As Worksheet, sheetName As String) As Boolean
+Private Function TryNameSheet(sheet As Object, sheetName As String) As Boolean
     On Error GoTo Failed
     sheet.Name = sheetName
     TryNameSheet = True
@@ -541,7 +561,7 @@ Private Sub ApplySizes(sheet As Worksheet)
 End Sub
 
 ' <sheet>のclassを設定する。使えるのは、シート見出しの色の tab-[…] だけ
-Private Sub ApplySheetClass(sheet As Worksheet, sheetNode As Object)
+Private Sub ApplySheetClass(sheet As Object, sheetNode As Object)
     Dim className As Variant
 
     On Error GoTo Failed
@@ -2255,6 +2275,43 @@ Private Sub InsertCharts()
         InsertChart entry(0), entry(1)
     Next
 End Sub
+
+' グラフシートを作って返す。中の<chart>を仮のシートの上に作り、Excelの「グラフの移動」と同じように、新しいシートへ移す。作れなければログに残して、Nothingを返す
+' 移した後も、元の場所にグラフが残ることがあるので、仮のシートごと消す
+Private Function InsertChartSheet(book As Workbook, sheetNode As Object) As Object
+    Dim node As Object
+    Dim chartNode As Object
+    Dim chartShape As Shape
+    Dim host As Worksheet
+    Dim previousAlerts As Boolean
+
+    On Error GoTo Failed
+    For Each node In sheetNode.selectNodes("*[not(self::chart)]")
+        Common.LogProblem "<" & node.nodeName & ">はここには書けません。", node.xml
+    Next
+    Set chartNode = sheetNode.selectSingleNode("chart")
+    If chartNode Is Nothing Then Err.Raise ERROR_INVALID_INPUT, , "<sheet type=""chart"">に<chart>がありません。"
+    If InStr(chartNode.getAttribute("data") & "", "!") = 0 Then
+        Err.Raise ERROR_INVALID_INPUT, , "<sheet type=""chart"">のdataは、データ!sales のように、シートの名前を付けて書いてください: " & chartNode.getAttribute("data")
+    End If
+
+    Set host = book.Worksheets.Add
+    Set chartShape = InsertChart(host.Range("A1"), chartNode)
+    If Not chartShape Is Nothing Then Set InsertChartSheet = chartShape.Chart.Location(xlLocationAsNewSheet)
+
+RemoveHost:
+    If Not host Is Nothing Then
+        previousAlerts = Application.DisplayAlerts
+        Application.DisplayAlerts = False
+        host.Delete
+        Application.DisplayAlerts = previousAlerts
+    End If
+    Exit Function
+
+Failed:
+    Common.LogProblem Err.Description, sheetNode.xml
+    Resume RemoveHost
+End Function
 
 ' グラフをセルの左上に合わせて置く。幅と高さはcmで、書かないほうはExcelの初めの大きさ。dataは番地か表の名前で、1行目を系列の名前、1列目を横軸の名前として読む（transposed="true" なら逆）。置けなければログに残して、Nothingを返す
 ' SetSourceDataは、1列目が数値（2025年など）だと系列にしてしまうので、系列を1つずつ足す

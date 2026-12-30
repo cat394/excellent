@@ -53,4 +53,10 @@
   <sheet name="見出しの色" class="tab-[red] text-12 tab-[--none]">
     <cell address="A1">シートの class の間違い</cell>
   </sheet>
+  <sheet name="グラフなし" type="chart" />
+  <sheet name="シートの名前なし" type="chart"><chart data="J1:K2"><bar header="冊数" /></chart></sheet>
+  <sheet name="グラフ" type="chart">
+    <cell address="A1">グラフシートに書けないタグ</cell>
+    <chart data="確認!J1:K2"><bar header="冊数" /></chart>
+  </sheet>
 </book>

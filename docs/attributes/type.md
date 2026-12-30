@@ -19,7 +19,7 @@
 | [`formula`](#formula) | Excel の式。番地は `A1` の形 |
 | [`formula-r1c1`](/attributes/formula-r1c1) | Excel の式。番地は、自分のセルから何行・何列離れているか |
 
-グラフの数字の `type` は [`<label>`](/tags/label)、渡す値の `type` は [`<param>`](/tags/param#type)、入力規則の `type` は [`<rule>`](/tags/rule#type) を参照してください。
+シートの `type` は [`<sheet>`](/tags/sheet#chart)、グラフの軸の `type` は [`<axis>`](/tags/axis)、グラフの数字の `type` は [`<label>`](/tags/label)、渡す値の `type` は [`<param>`](/tags/param#type)、入力規則の `type` は [`<rule>`](/tags/rule#type) を参照してください。
 
 ## formula {#formula}
 

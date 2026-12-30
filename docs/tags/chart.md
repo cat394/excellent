@@ -7,7 +7,7 @@ import ReadDirection from '../figures/ReadDirection.vue'
 
 # \<chart>
 
-表からグラフを作ります。`<sheet>` に直接書くか、`<cell>`、`<th>`、`<td>` の中に書きます。
+表からグラフを作ります。`<sheet>` に直接書くか、`<cell>`、`<th>`、`<td>` の中に書きます。グラフだけのシートは、[`<sheet type="chart">`](/tags/sheet#chart) を参照してください。
 
 <div class="sample">
 
@@ -44,7 +44,7 @@ import ReadDirection from '../figures/ReadDirection.vue'
 | [`stacked`](#stacked) | 棒を積み上げる | `true` | いいえ |
 | [`transposed`](#transposed) | 表の行と列を入れ替えて読む | `true` | いいえ |
 
-`address` は、シートに直接書くときに必須です。
+`address` は、シートに直接書くときに必須です。グラフシートでは使いません。
 
 ### data {#data}
 

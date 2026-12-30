@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- グラフシートを確かめる（YAMLは使わない）。CreateBook でこのファイルを選び、「確かめること」のシートの、期待する結果と見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
+<book>
+  <head>
+    <class name="code" value="bg-[#F2F2F2] text-[#404040]" />
+    <class name="t-head" value="font-bold bg-[#DDEBF7] text-[#1F4E79]" />
+  </head>
+
+  <sheet name="売上グラフ" type="chart" class="tab-[#C00000]">
+    <chart data="データ!sales">
+      <title class="text-20 font-bold">お店の売上と利益率</title>
+      <axis>万円</axis>
+      <axis>利益率</axis>
+      <bar header="売上"/>
+      <line header="利益率" axis="2"/>
+    </chart>
+  </sheet>
+
+  <sheet name="確かめること">
+    <head>
+      <column address="A" width="6"/>
+      <column address="B" width="44"/>
+      <column address="C" width="30"/>
+      <column address="D" width="60"/>
+    </head>
+    <table address="A1" class="border wrap align-top">
+      <tr class="t-head"><th>番号</th><th>書き方</th><th>確かめること</th><th>期待する結果</th></tr>
+      <tr><td type="text">1-1</td><td type="text" class="code">&lt;sheet type="chart"&gt;</td><td type="text">シートの並び</td><td type="text">左から「売上グラフ」「確かめること」「経費の内訳」「データ」「支店 比較」。XML に書いた順のとおり</td></tr>
+      <tr><td type="text">1-2</td><td type="text" class="code">&lt;sheet name="売上グラフ" type="chart"&gt;</td><td type="text">グラフシートを1枚目に書く</td><td type="text">ブックを開いたときに「売上グラフ」が出る。セルはなく、グラフが1つだけ画面に広がる</td></tr>
+      <tr><td type="text">1-3</td><td type="text" class="code">&lt;sheet name="売上グラフ" type="chart" class="tab-[#C00000]"&gt;</td><td type="text">class で見出しの色を付ける</td><td type="text">「売上グラフ」のシート見出しだけが赤い</td></tr>
+      <tr><td type="text">1-4</td><td type="text" class="code">&lt;chart data="データ!sales"&gt;</td><td type="text">後ろのシートの表を使う</td><td type="text">「売上グラフ」の左から 4月・5月・6月。棒は 400・420・450、線は 25%・20%・30%。左が万円、右が利益率</td></tr>
+      <tr><td type="text">1-5</td><td type="text" class="code">&lt;pie header="金額"/&gt;</td><td type="text">円グラフ</td><td type="text">「経費の内訳」に円グラフが出る。割合は 50%・30%・20%</td></tr>
+      <tr><td type="text">1-6</td><td type="text" class="code">&lt;chart data="データ!stores" horizontal="true"&gt;</td><td type="text">空白のあるシートの名前と、最後のシート</td><td type="text">「支店 比較」が一番右にあり、横棒が3本出る</td></tr>
+      <tr><td type="text">1-7</td><td type="text" class="code"></td><td type="text">表を直すと、グラフも変わる</td><td type="text">「データ」の4月の売上を 800 に直すと、「売上グラフ」の4月の棒が伸びる。確かめたら、保存せずに閉じる</td></tr>
+      <tr><td type="text">1-8</td><td type="text" class="code"></td><td type="text">文字の大きさ</td><td type="text">「売上グラフ」の題名（text-20）と、月や目盛りの文字（書いていない）が読める大きさか</td></tr>
+      <tr><td type="text">1-9</td><td type="text" class="code"></td><td type="text">余計なグラフとシートが残らない</td><td type="text">「確かめること」と「データ」には、グラフが1つもない。シートは、1-1 の5枚だけ</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="経費の内訳" type="chart">
+    <chart data="データ!costs">
+      <title class="text-20 font-bold">経費の内訳</title>
+      <pie header="金額">
+        <label type="percent" class="text-14"/>
+      </pie>
+    </chart>
+  </sheet>
+
+  <sheet name="データ">
+    <table address="A1" name="sales" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td type="number" format="#,##0">400</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td type="number" format="#,##0">420</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td type="number" format="#,##0">450</td><td type="number" format="0%">0.3</td></tr>
+    </table>
+    <table address="E1" name="costs" class="border">
+      <tr class="t-head"><th>費目</th><th>金額</th></tr>
+      <tr><td>仕入れ</td><td>150</td></tr>
+      <tr><td>人件費</td><td>90</td></tr>
+      <tr><td>家賃</td><td>60</td></tr>
+    </table>
+    <table address="H1" name="stores" class="border">
+      <tr class="t-head"><th>支店</th><th>売上</th></tr>
+      <tr><td>駅前</td><td>500</td></tr>
+      <tr><td>中央</td><td>420</td></tr>
+      <tr><td>港</td><td>350</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="支店 比較" type="chart">
+    <chart data="データ!stores" horizontal="true" reversed="true">
+      <title class="text-20 font-bold">支店の売上</title>
+      <legend hidden="true"/>
+      <bar header="売上"/>
+    </chart>
+  </sheet>
+</book>
