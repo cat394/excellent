@@ -31,6 +31,15 @@
   ```xml
   <chart address="A3" data="データ!sales">
   ```
+- Excel のグラフシートを作れるようにしました。`<sheet>` に `type="chart"` と書き、中に `<chart>` を1つ書きます。
+
+  ```xml
+  <sheet name="売上グラフ" type="chart">
+    <chart data="データ!sales">
+      <bar header="売上"/>
+    </chart>
+  </sheet>
+  ```
 - 学習コースに「見せ方：旅のしおり」を足しました。縦につなげるセル、`{{:else if}}`、`? :`、`<span>`、リンク、横向きの印刷を、しおりを作りながら覚えます。例は `examples/trip` にあります。
 
 ## [7.0.0] - 2026-12-30

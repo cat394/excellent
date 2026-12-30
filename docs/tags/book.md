@@ -16,7 +16,7 @@
 ## 許可する内容
 
 - 1つの [`<head>`](/tags/head)（省略可）
-- 1つ以上の [`<sheet>`](/tags/sheet)
+- 1つ以上の [`<sheet>`](/tags/sheet)。[`type="chart"`](/tags/sheet#chart) だけのブックは作れません
 
 ## メモ
 
