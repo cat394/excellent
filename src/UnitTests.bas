@@ -1345,7 +1345,8 @@ Private Sub TestNames()
     With sheet
         CheckEqual "セルに名前を付ける", .Names("unit_price").RefersToRange.Address, "$A$1"
         CheckEqual "名前で指す", .Range("A2").Value, 2400
-        CheckEqual "数式は、名前のまま", .Range("A2").Formula, "=unit_price*2"
+        ' 名前の前に @ が付くかは、Excelが決める
+        CheckEqual "数式は、名前のまま", Replace(.Range("A2").Formula, "@", ""), "=unit_price*2"
         CheckEqual "下にあるセルも、名前で指せる", .Range("A3").Value, 101
         CheckEqual "結合したセルの名前は、左上のセルに付ける", .Names("merged").RefersToRange.Address, "$A$5"
         CheckEqual "結合したセルを、名前で指す", .Range("A7").Value, 100
@@ -1405,16 +1406,22 @@ Private Sub TestFilter()
         "<table address='A1'><tr><th colspan='2'>作業</th><th>時間</th></tr><tr filter='true'><th>作業名</th><th>担当</th><th>時間数</th></tr>" & _
         "<tr><td>設計</td><td>佐藤</td><td>8</td></tr><tr><td>実装</td><td>鈴木</td><td>5</td></tr>" & _
         "<tr><td>試験</td><td>佐藤</td><td>3</td></tr><tr><td>配布</td><td>高橋</td><td>4</td></tr></table>" & _
-        "<cell address='A+1'>すぐ下の行</cell><cell address='C+2' type='formula'>=SUBTOTAL(109,C3:C6)</cell>")
+        "<cell address='C+2' type='formula'>=SUBTOTAL(109,C3:C6)</cell>")
     With sheet
         CheckEqual "filter を書いた行から、表の一番下の行まで", .AutoFilter.Range.Address, "$A$2:$C$6"
         CheckEqual "絞り込む前の合計", .Range("C8").Value, 20
         .AutoFilter.Range.AutoFilter Field:=2, Criteria1:="佐藤"
         CheckEqual "絞り込むと、合わない行が隠れる", .Rows(3).Hidden & " " & .Rows(4).Hidden & " " & .Rows(5).Hidden & " " & .Rows(6).Hidden, "False True False True"
-        CheckEqual "表のすぐ下の行は隠れない", .Rows(7).Hidden, False
+        CheckEqual "1行空けて下に置いた合計は隠れない", .Rows(8).Hidden, False
         CheckEqual "絞り込んだ後の合計", .Range("C8").Value, 11
         .Parent.Close SaveChanges:=False
     End With
+
+    ' 表のすぐ下に書いたものを絞り込みに入れるのは、Excelの動き
+    Set sheet = BuildSheet("<table address='A1'><tr filter='true'><th>担当</th></tr><tr><td>佐藤</td></tr><tr><td>鈴木</td></tr></table><cell address='A+1'>すぐ下の行</cell>")
+    sheet.AutoFilter.Range.AutoFilter Field:=1, Criteria1:="佐藤"
+    CheckEqual "表のすぐ下に書いた行は、絞り込みに入る", sheet.Rows(2).Hidden & " " & sheet.Rows(3).Hidden & " " & sheet.Rows(4).Hidden, "False True True"
+    sheet.Parent.Close SaveChanges:=False
 
     Set sheet = BuildSheet("<table address='A1'><tr filter='true'><th>作業名</th><th>担当</th><th>時間数</th></tr></table>")
     CheckEqual "見出しの行だけでも付けられる", sheet.AutoFilter.Range.Address, "$A$1:$C$1"

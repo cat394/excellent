@@ -34,7 +34,7 @@
     <cell address="B8" type="text" class="code h-54">&lt;cell address="B+1"&gt;すぐ下の行&lt;/cell&gt;</cell>
     <cell address="C8" type="text" class="cell">表のすぐ下に置いたセルが、絞り込みに入るか</cell>
     <cell address="D8" type="text" class="cell">18行目</cell>
-    <cell address="E8" type="text" class="cell">「佐藤」だけを選んでも、「すぐ下の行」が残る</cell>
+    <cell address="E8" type="text" class="cell">「佐藤」だけを選ぶと、「すぐ下の行」も隠れる（すぐ下に書いた行は、Excel が絞り込みに入れる）</cell>
     <cell address="A9" type="text" class="cell">13-4</cell>
     <cell address="B9" type="text" class="code h-54">&lt;cell address="D+2" type="formula"&gt;=SUBTOTAL(109,D14:D17)&lt;/cell&gt;</cell>
     <cell address="C9" type="text" class="cell">1行空けて下に置いた合計は隠れず、見えている行だけを足す</cell>
