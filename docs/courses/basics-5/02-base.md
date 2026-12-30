@@ -208,7 +208,7 @@ items:
 | `<var name="--main" …>` と `bg-[--main]` | 色の名前 | [7章](/courses/basics-4/07-var) |
 | `<class name="t-title" …>` と `class="t-title"` | 見た目の名前 | [8章](/courses/basics-4/08-class) |
 | `dates(start, end)` | 最初の日から最後の日までを並べた配列 | [9章](/courses/basics-4/09-dates) |
-| `{{#if p.date == day}}` | 日付が同じときだけ、間を出す | [10章](/courses/basics-4/10-plan) |
+| `{{#if p.date == day}}` | 日付が同じときだけ、間にあるものをセルに書く | [10章](/courses/basics-4/10-plan) |
 
 シート、計算、`<rule>`、`<condition>` は、[基礎④の2章](/courses/basics-4/02-base#remember)に表があります。
 

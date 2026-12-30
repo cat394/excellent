@@ -127,7 +127,7 @@ outline: 2
 |---|---|---|
 | 2つ目の `<sheet>` | 2枚目のシート。`<book>` のすぐ下の変数は、どのシートでも使える | [3章](/courses/basics-3/03-sheet) |
 | `=RC[-2]*RC[-1]` | 同じ行の、2つ左と1つ左をかける | [5章](/courses/basics-3/05-formula) |
-| `{{#if item.season}}` … `{{/if}}` | `season` が `true` のときだけ、間を出す | [7章](/courses/basics-3/07-if) |
+| `{{#if item.season}}` … `{{/if}}` | `season` が `true` のときだけ、間にあるものをセルに書く | [7章](/courses/basics-3/07-if) |
 | `<rule>` と `rule="done"` | ▼ から「済」を選べる | [8章](/courses/basics-3/08-rule) |
 | `<condition>` と `condition="done"` | 「済」のとき、線を引く | [9章](/courses/basics-3/09-done) |
 
