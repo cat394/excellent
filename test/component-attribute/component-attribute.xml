@@ -8,7 +8,7 @@
     <param name="company" />
     <param name="note" />
     <param name="tags" />
-    <param name="items" type="list" />
+    <param name="items" type="array" />
   </head>
 
   <sheet name="属性">
@@ -19,13 +19,13 @@
     <!-- 比べる。属性の中では > をそのまま書ける。文字は ' で囲む -->
     <info-cell address="A5" text="{{ items.length > 1 }}" />
     <info-cell address="A6" text="{{ note == '至急' and items.length &lt; 1 }}" />
-    <!-- 文字と混ぜたものは、カンマがあってもリストにしない -->
+    <!-- 文字と混ぜたものは、カンマがあっても配列にしない -->
     <info-cell address="A7" text="色: {{ tags }}" />
     <!-- 繰り返しの番号 -->
     {{#each items as item, i}}
     <info-cell address="B{{ i + 1 }}" text="{{ i + 1 }}. {{ item.name }}" />
     {{/each}}
-    <!-- {{ 名前 }} だけなら、今までどおりリストを渡す -->
+    <!-- {{ 名前 }} だけなら、今までどおり配列を渡す -->
     <count-cell address="C1" items="{{ items }}" />
     <!-- {{const}} で付けた名前。式や、文字と混ぜた書き方でも使える -->
     {{const row = items.length + 1}}

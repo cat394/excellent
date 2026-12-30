@@ -8,11 +8,11 @@
     <param name="price" type="number" />
     <param name="tax" type="number" />
     <param name="days" type="number" />
-    <param name="items" type="list">
+    <param name="items" type="array">
       <param name="name" />
       <param name="price" type="number" />
     </param>
-    <param name="empty_list" type="list" />
+    <param name="empty_list" type="array" />
 
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
     <!-- 明細の行の背景。line-row で、番号を2で割った余りから stripe-0 か stripe-1 にする -->
@@ -43,8 +43,8 @@
       <tr><td>計算の順番（1 + 2 * 3）</td><td type="text">{{ 1 + 2 * 3 }}</td><td>「7」（* を先に計算する）</td></tr>
       <tr><td>かっこで順番を変える（(1 + 2) * 3）</td><td type="text">{{ (1 + 2) * 3 }}</td><td>「9」</td></tr>
       <tr><td>スペースなし（price+tax）</td><td type="text">{{price+tax}}</td><td>「1100」</td></tr>
-      <tr><td>リストの件数（items.length）</td><td type="text">{{ items.length }}</td><td>「3」</td></tr>
-      <tr><td>空のリストの件数</td><td type="text">{{ empty_list.length }}</td><td>「0」</td></tr>
+      <tr><td>配列の件数（items.length）</td><td type="text">{{ items.length }}</td><td>「3」</td></tr>
+      <tr><td>空の配列の件数</td><td type="text">{{ empty_list.length }}</td><td>「0」</td></tr>
       <tr><td>件数で計算（items.length + 7）</td><td type="text">{{ items.length + 7 }}</td><td>「10」</td></tr>
       <tr><td>比べた結果を書く（price &gt; 999）</td><td>{{ price > 999 }}</td><td>「true」</td></tr>
       <tr><td>==（"文字"）</td><td>{{#if kind == "total"}}合計{{:else}}明細{{/if}}</td><td>「合計」</td></tr>

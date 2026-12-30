@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 6. 合計を出す
+# 8. 合計を出す
 
 表のいちばん下に、合計の行を足します。
 
@@ -24,12 +24,22 @@ outline: 2
 ```xml
 <!-- 買い物帖.xml -->
 <book>
-  <sheet name="買い物">
+  {{const title = '今週の買い物'}}
+  {{const trip = {day: '4月5日', shop: '駅前のスーパー'} }}
+  {{const items = [
+    {name: '豆腐', price: 90, amount: 3},
+    {name: '鮭（1切れ）', price: 220, amount: 5},
+    {name: '菜の花', price: 180, amount: 2},
+    {name: '卵（10個）', price: 280, amount: 1},
+    {name: 'ねぎ', price: 120, amount: 1}
+  ]}}
+  <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
       <column address="B:E" width="12"/>
     </head>
     <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A2" colspan="4" class="text-center">{{ trip.day }} {{ trip.shop }}</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th>
@@ -59,20 +69,30 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-YAML から、ねぎの3行を消してみてください。合計の行が1つ上がって、2,010円になります。式は直していません。
+`items` から、ねぎの1行を消してみてください。合計の行が1つ上がって、2,010円になります。式は直していません。
 
-試し終わったら、ねぎを戻しておきます。次は、[旬の物に印を付けます](/courses/intermediate/07-if)。
+試し終わったら、元に戻しておきます。次は、[旬の物に印を付けます](/courses/intermediate/09-if)。
 
 ::: details ここまでのコード
 ```xml
 <!-- 買い物帖.xml -->
 <book>
-  <sheet name="買い物">
+  {{const title = '今週の買い物'}}
+  {{const trip = {day: '4月5日', shop: '駅前のスーパー'} }}
+  {{const items = [
+    {name: '豆腐', price: 90, amount: 3},
+    {name: '鮭（1切れ）', price: 220, amount: 5},
+    {name: '菜の花', price: 180, amount: 2},
+    {name: '卵（10個）', price: 280, amount: 1},
+    {name: 'ねぎ', price: 120, amount: 1}
+  ]}}
+  <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
       <column address="B:E" width="12"/>
     </head>
     <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A2" colspan="4" class="text-center">{{ trip.day }} {{ trip.shop }}</cell>
     <table address="A3" class="align-middle border border-[#CFCCC2]">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th>
@@ -94,27 +114,5 @@ YAML から、ねぎの3行を消してみてください。合計の行が1つ�
     </table>
   </sheet>
 </book>
-```
-
-```yaml
-# 今週の買い物.yaml
-template: 買い物帖.xml
-title: 今週の買い物
-items:
-  - name: 豆腐
-    price: 90
-    amount: 3
-  - name: 鮭（1切れ）
-    price: 220
-    amount: 5
-  - name: 菜の花
-    price: 180
-    amount: 2
-  - name: 卵（10個）
-    price: 280
-    amount: 1
-  - name: ねぎ
-    price: 120
-    amount: 1
 ```
 :::

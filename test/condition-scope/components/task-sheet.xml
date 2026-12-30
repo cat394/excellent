@@ -5,7 +5,7 @@
     <import name="inner-cell" src="inner-cell.xml" />
 
     <param name="title" />
-    <param name="marks" type="list" />
+    <param name="marks" type="array" />
 
     <var name="--good" value="#C6EFCE" />
     <class name="good" value="bg-[--good]" />

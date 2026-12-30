@@ -5,9 +5,9 @@
 
     <param name="company" type="object" />
     <param name="sales_title" />
-    <param name="sales_items" type="list" />
+    <param name="sales_items" type="array" />
     <param name="cost_title" />
-    <param name="cost_items" type="list" />
+    <param name="cost_items" type="array" />
 
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
   </head>

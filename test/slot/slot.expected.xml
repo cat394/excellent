@@ -8,7 +8,7 @@
     <import name="no-slot" src="components/no-slot.xml" />
 
     <param name="title" />
-    <param name="tasks" type="list">
+    <param name="tasks" type="array">
       <param name="name" />
     </param>
 

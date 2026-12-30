@@ -3,8 +3,8 @@
 <book>
   <head>
     <param name="company" />
-    <param name="sales_items" type="list" />
-    <param name="cost_items" type="list" />
+    <param name="sales_items" type="array" />
+    <param name="cost_items" type="array" />
     <import src="components/price-sheet.xml" />
   </head>
   <price-sheet title="売上" company="{{ company }}" items="{{ sales_items }}" />

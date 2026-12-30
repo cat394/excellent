@@ -1,0 +1,92 @@
+<!-- 家計簿.xml -->
+<book>
+  <sheet name="記録">
+    <head>
+      <freeze address="A4"/>
+      <column address="A" width="12"/>
+      <column address="B" width="28"/>
+      <column address="C:D" width="14"/>
+      <print paper="a4" fit-width="1" center="horizontal" title-rows="3:3">
+        <footer>
+          <center><pagenumber/> / <pagecount/></center>
+        </footer>
+      </print>
+    </head>
+    <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <table address="A3" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]" filter="true">
+        <th>日付</th><th>内容</th><th>分類</th><th>金額</th>
+      </tr>
+      {{#each records as record}}
+      <tr class="h-24">
+        <td type="date" format="m/d" class="text-center">{{ record.date }}</td>
+        <td>{{ record.name }}</td>
+        <td class="text-center">{{ record.category }}</td>
+        <td format="#,##0">{{ record.price }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+  <sheet name="まとめ">
+    <head>
+      <column address="A:C" width="18"/>
+      <print paper="a4" fit-width="1" fit-height="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}のまとめ</cell>
+    {{const categories = group(records, 'category')}}
+    <table address="A3" name="spending" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>分類</th><th>回数</th><th>金額</th>
+      </tr>
+      {{#each categories as category}}
+      <tr class="h-24">
+        <td>{{ category.key }}</td>
+        <td class="text-center">{{ category.items.length }}</td>
+        <td type="formula" format="#,##0">=SUMIF('記録'!C:C,"{{ category.key }}",'記録'!D:D)</td>
+      </tr>
+      {{/each}}
+    </table>
+    <chart address="E3" data="spending" width="8" height="7">
+      <title>支出の割合</title>
+      <legend position="right"/>
+      <pie header="金額">
+        <label type="percent" position="outside"/>
+      </pie>
+    </chart>
+    <cell address="A+2" colspan="3">
+      <chart data="spending" width="11.5" height="7">
+        <title>分類ごとの支出</title>
+        <axis>円</axis>
+        <legend hidden="true"/>
+        <bar header="金額" class="bg-[#316745]">
+          <label/>
+        </bar>
+      </chart>
+    </cell>
+    <table address="A+2" name="monthly" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>月</th><th>合計</th><th>予算</th>
+      </tr>
+      {{#each months as item}}
+      <tr class="h-24">
+        <td type="text">{{ item.name }}</td>
+        <td format="#,##0">{{ item.total }}</td>
+        <td format="#,##0">{{ item.budget }}</td>
+      </tr>
+      {{/each}}
+      <tr class="h-24">
+        <td type="text">{{ month }}</td>
+        <td type="formula" format="#,##0">=SUM('記録'!D:D)</td>
+        <td format="#,##0">{{ budget }}</td>
+      </tr>
+    </table>
+    <cell address="A+2" colspan="3">
+      <chart data="monthly" width="11.5" height="7">
+        <title>月ごとの支出</title>
+        <axis>円</axis>
+        <bar header="合計" class="bg-[#316745]"/>
+        <line header="予算" class="border-[#B8860B]"/>
+      </chart>
+    </cell>
+  </sheet>
+</book>

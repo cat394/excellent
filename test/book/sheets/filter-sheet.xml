@@ -56,7 +56,7 @@
     </head>
 
     <cell address="A1" colspan="4" class="font-bold text-12">13. フィルター（0件）</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">リストが0件で、見出しの行しかない表に filter を書いたときを確かめる。結果は、下の表（9行目）で見る</cell>
+    <cell address="A2" colspan="4" class="wrap h-40">配列が0件で、見出しの行しかない表に filter を書いたときを確かめる。結果は、下の表（9行目）で見る</cell>
     <cell address="A4" class="t-head">書き方</cell>
     <cell address="B4" class="t-head">確かめること</cell>
     <cell address="C4" class="t-head">結果</cell>

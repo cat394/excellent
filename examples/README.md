@@ -5,12 +5,13 @@
 | フォルダー | 選ぶファイル | できるもの |
 |---|---|---|
 | `beginner` | `今日の献立.xml` | 絵と時間の入った、1枚の献立。[初級](https://cat394.github.io/excellent/courses/beginner/01-open)で作ります |
-| `intermediate` | `今週の買い物.yaml` / `来週の買い物.yaml` | 同じテンプレートから作る、週ごとの買い物帖。[中級](https://cat394.github.io/excellent/courses/intermediate/01-open)で作ります |
+| `intermediate` | `買い物帖.xml` | 買う物と合計の入った、一週間の買い物帖。買った物に線を引けます。[中級](https://cat394.github.io/excellent/courses/intermediate/01-open)で作ります |
 | `advanced` | `春の献立.yaml` | 料理の一覧、一週間の予定と、1品ずつの作り方。[上級](https://cat394.github.io/excellent/courses/advanced/01-open)で作ります |
+| `household` | `4月の家計.yaml` | 分類ごとの合計と、3つのグラフの入った家計簿。[グラフ](https://cat394.github.io/excellent/courses/chart/01-open)で作ります |
 | `basic` | `見積書.xml` | 表とロゴの画像がある、いちばん簡単な見積書 |
 | `template` | `見積書_A社.yaml` / `見積書_B社.yaml` | 同じテンプレート（`見積書.xml`）に、会社ごとの値を埋め込んだ見積書。単価で「区分」の色が変わり、1行おきに背景色が付きます |
 | `template` | `見積書_打ち間違い.yaml` | わざと間違えた値。ブックはでき、間違いが「ログ」シートに残ります |
 | `component` | `report.yaml` | コンポーネント（`components/price-sheet.xml`）で作った「売上」と「経費」の2つのシート |
 | `chart` | `第1四半期.yaml` / `上期.yaml` | 表とグラフの入った業績報告書。同じテンプレートで、月の数と経費の件数が変わります |
 | `chart` | `店舗別売上_上期.yaml` | 月が横に並ぶ表と、折れ線・横棒のグラフの入った店舗別売上 |
-| `gantt` | `予定表.yaml` | 1つの作業のリストを、担当者別と工程別にまとめた2枚のガントチャート。作業が重なる日が赤くなります |
+| `gantt` | `予定表.yaml` | 1つの作業の一覧を、担当者別と工程別にまとめた2枚のガントチャート。作業が重なる日が赤くなります |

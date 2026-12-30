@@ -5,8 +5,8 @@ Option Explicit
 '
 ' 対応するYAML（値はすべて文字として読む。字下げは半角スペースだけで、タブを使うと中止する）
 '   キー: 値          「: 」（コロンとスペース）で分ける。値の前後のスペースとタブは取り除く
-'   キー:             値を書かないキーの下に「- 」を並べるとリスト
-'     - キー: 値      キーと値の項目。項目の中にも、リストやまとまりを書ける
+'   キー:             値を書かないキーの下に「- 」を並べると配列
+'     - キー: 値      キーと値の項目。項目の中にも、配列やまとまりを書ける
 '       キー: 値
 '     - 値            キーのない値だけの項目
 '   キー:             値を書かないキーの下に、深く字下げした「キー: 値」を並べるとまとまり（{{キー.キー}}）
@@ -20,21 +20,21 @@ Option Explicit
 '
 ' 対応するテンプレートの書き方
 '   {{名前}}                                 値を入れる（& < > " ' はエスケープする）
-'   {{リスト.length}}                        リストの件数を入れる
+'   {{配列.length}}                          配列の件数を入れる
 '   {{式}}  {{#if 式}}                        + - * / % と == != > >= < <= で計算する（例: {{番号 + 1}}、{{#if type == "total"}}）
 '                                            "文字"、'文字'、数字、( ) も使える。< は &lt; と書く
 '                                            and と or でつなげる（例: {{#if qty >= 10 and price >= 1000}}）
 '                                            条件 ? 値 : 値 で、条件が成り立つかで値を選ぶ（例: class="{{ done ? 'gray' : '' }}"）
 '   {{名前.キー}}                            まとまりや、{{#each}}で付けた名前の項目から、キーの値を入れる（{{名前.キー.キー}} のように . はいくつでもつなげる）
-'   {{#each リスト as 名前}}…{{/each}}         リストの件数だけ繰り返す
-'   {{#each リスト as 名前, 番号}}…{{/each}}   番号(0から)も {{番号}} として使えるようにする
+'   {{#each 配列 as 名前}}…{{/each}}           配列の件数だけ繰り返す
+'   {{#each 配列 as 名前, 番号}}…{{/each}}     番号(0から)も {{番号}} として使えるようにする
 '   {{#each 数 as 名前}}…{{/each}}             名前を1からその数まで変えながら繰り返す（数は式でもよい）
 '   {{#each dates(開始日, 終了日) as 名前}}…{{/each}}   開始日から終了日まで、1日ずつ繰り返す（{{const 名前 = dates(開始日, 終了日)}} とも書ける）
-'   {{#each group(リスト, 'キー') as 名前}}…{{/each}}   キーの値が同じ項目をまとめて、グループごとに繰り返す。{{名前.key}} がその値、{{名前.items}} が項目のリスト
+'   {{#each group(配列, 'キー') as 名前}}…{{/each}}   キーの値が同じ項目をまとめて、グループごとに繰り返す。{{名前.key}} がその値、{{名前.items}} が項目の配列
 '   {{const 名前 = 式}}                       式の結果に名前を付ける。書いたところから、そのブロック（{{#each}}、{{#if}}、ファイル）の終わりまで使える
 '                                            値は変えられない。使ったコンポーネントには届かない
-'   {{const 名前 = ['文字', 10, true]}}        リストを書く。文字は引用符で囲む。途中で改行してもよい
-'   {{const 名前 = {キー: 値, キー: 値}}}      まとまりを書く。リストとまとまりは、互いの中に入れられる
+'   {{const 名前 = ['文字', 10, true]}}        配列を書く。文字は引用符で囲む。途中で改行してもよい
+'   {{const 名前 = {キー: 値, キー: 値}}}      まとまりを書く。配列とまとまりは、互いの中に入れられる
 '   {{#if 名前}}…{{:else}}…{{/if}}            値があるかどうかで切り替える（{{:else}}は省略できる）
 '   {{#if 式}}…{{:else if 式}}…{{:else}}…{{/if}}   上から順に調べて、最初に合ったところだけを出す
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
@@ -42,7 +42,7 @@ Option Explicit
 '   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
 '   <名前-名前 属性="…">中身</名前-名前>          中身は、コンポーネントの中の<slot />に入れる（<slot />がなければ使わない）。中身には、このタグを書いたファイルの値とクラスを使う
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
-'   属性="{{ ['文字', 10] }}"                   属性に、リストをそのまま書いて渡す
+'   属性="{{ ['文字', 10] }}"                   属性に、配列をそのまま書いて渡す
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '   中で使ったコンポーネントの<var>が value="--名前, #E2EEDA" のように名前を書いていれば、その名前の<var>の値を渡せる（近い外側を優先し、最後に<book>を見る）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
@@ -90,10 +90,10 @@ Private m_resolvedVariables As Object
 Private m_componentFiles As Object
 ' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
 Private m_componentTags As Object
-' dates(…) で作った日付のリスト（「開始日 終了日」 → リスト）。{{#each}}の中などで何度も使うときに、作り直さないため
+' dates(…) で作った日付の配列（「開始日 終了日」 → 配列）。{{#each}}の中などで何度も使うときに、作り直さないため
 Private m_dateLists As Object
-' group(…) で作ったグループのリスト（「元のリストのメモリ上の場所 キー」 → Array(元のリスト, グループのリスト)）。何度も使うときに、作り直さないため
-' 元のリストも入れておくのは、使い終わった場所が別のリストに使われて、取り違えるのを防ぐため
+' group(…) で作ったグループの配列（「元の配列のメモリ上の場所 キー」 → Array(元の配列, グループの配列)）。何度も使うときに、作り直さないため
+' 元の配列も入れておくのは、使い終わった場所が別の配列に使われて、取り違えるのを防ぐため
 Private m_groupLists As Object
 ' <head>に<class>か<var>があるコンポーネントを埋め込んでいる間、中で使ったコンポーネントの結果を取っておく
 ' 中のコンポーネントにはスコープのクラスを付けないように、目印に置き換えておき、最後に戻す
@@ -160,10 +160,11 @@ End Function
 
 ' <head>にある<param>と値を照らし合わせ、合わないものをログに残す
 ' 値がないものは、<param>のvalueを入れる。<param>が1つもなければ何もしない
-'   <param name="名前" type="string|number|date|boolean|list|object|path" value="省略したときの値"/>
+'   <param name="名前" type="string|number|date|boolean|array|object|path" value="省略したときの値"/>
 '   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
-'   リストの項目のキーは、<param type="list">の中に<param>で書く
-'   list の value は ['文字', 10] の形で書く。value="" は空のリスト
+'   配列の項目のキーは、<param type="array">の中に<param>で書く
+'   値だけの配列は、中に name のない<param>を1つ書き、その type で値の種類を決める
+'   array の value は ['文字', 10] の形で書く。value="" は空の配列
 '   object の value は "" だけ使える。省略すると空になる（{{#if}}で「ない」とみなす）
 '   value="" がなく、中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
 ' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
@@ -191,15 +192,11 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Common.LogProblem "<param>にはnameを書いてください。", paramNode.xml
         ElseIf names.Exists(paramName) Then
             Common.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
-        ElseIf InStr(" string number date boolean list object path ", " " & paramType & " ") = 0 Then
+        ElseIf Not IsParamType(paramNode, paramType) Then
             names.Add paramName, True
-            Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
-            ' 省略した値を足したり、パスを直したりしても、渡した元のリストやまとまりが変わらないように、写しを使う
-            If IsObject(values(paramName)) And paramNode.selectNodes("param").Length > 0 Then Set values(paramName) = CopyValue(values(paramName))
-            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
-            If paramType = "path" And Not IsObject(values(paramName)) Then values(paramName) = ResolvePathValue(valuesFolder, CStr(values(paramName)))
+            StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, valuesFolder, paramFolder)
         ElseIf paramType = "object" And HasEmptyValue(paramNode) Then
             names.Add paramName, True
             values.Add paramName, ""
@@ -209,7 +206,7 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Set map = NewDictionary()
             values.Add paramName, map
             CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
-        ElseIf paramType = "list" And Not IsNull(paramNode.getAttribute("value")) Then
+        ElseIf paramType = "array" And Not IsNull(paramNode.getAttribute("value")) Then
             ' 項目は文字なので、中に<param>があれば「- キー: 値」でないとログに残る
             names.Add paramName, True
             If HasEmptyValue(paramNode) Then
@@ -219,7 +216,8 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             Else
                 values.Add paramName, CStr(paramNode.getAttribute("value"))
             End If
-            CheckValue paramNode, paramName, paramType, values(paramName), where, missingMessage, valuesFolder, paramFolder
+            ' value に書いたパスは、<param>を書いたファイルが基準
+            StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, paramFolder, paramFolder)
         ElseIf paramType <> "object" And Not IsNull(paramNode.getAttribute("value")) Then
             names.Add paramName, True
             values.Add paramName, CStr(paramNode.getAttribute("value"))
@@ -238,8 +236,20 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
     Next
 End Sub
 
-' まとまりの写し、またはリストと、その項目の写しを作る
-' もっと中のリストやまとまりは、CheckValuesが中の<param>を調べるときに写しを作る
+' まとまりのキーの値を、入れ直す
+Private Sub StoreValue(values As Object, key As String, value As Variant)
+    If values.Exists(key) Then values.Remove key
+    values.Add key, value
+End Sub
+
+' <param>の type が対応しているか。対応していなければ、ログに残す
+Private Function IsParamType(paramNode As Object, paramType As String) As Boolean
+    IsParamType = InStr(" string number date boolean array object path ", " " & paramType & " ") > 0
+    If Not IsParamType Then Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
+End Function
+
+' まとまりの写し、または配列と、その項目の写しを作る
+' もっと中の配列やまとまりは、CheckValueが中の<param>を調べるときに写しを作る
 Private Function CopyValue(source As Variant) As Object
     Dim result As Object
     Dim item As Variant
@@ -263,8 +273,21 @@ Private Function HasEmptyValue(paramNode As Object) As Boolean
     If Not IsNull(paramNode.getAttribute("value")) Then HasEmptyValue = (paramNode.getAttribute("value") = "")
 End Function
 
+' source を<param>と照らし合わせ、直した値を返す（source は変えない）
+Private Function CheckedValue(paramNode As Object, paramType As String, source As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String) As Variant
+    Dim value As Variant
+
+    AssignValue value, source
+    CheckValue paramNode, paramType, value, label, missingMessage, valuesFolder, paramFolder
+    If IsObject(value) Then Set CheckedValue = value Else CheckedValue = value
+End Function
+
 ' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
-Private Sub CheckValue(paramNode As Object, paramName As String, paramType As String, value As Variant, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+' path の値は場所を決め、中に<param>がある配列とまとまりは写しにして、value に入れ直す（渡した元の値は変えない）
+' label は、ログで値を示す文字（例: 「items」の1番目の「price」）
+Private Sub CheckValue(paramNode As Object, paramType As String, value As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+    Dim keyNodes As Object
+    Dim itemNode As Object
     Dim item As Variant
     Dim itemNumber As Long
     Dim map As Object
@@ -274,46 +297,80 @@ Private Sub CheckValue(paramNode As Object, paramName As String, paramType As St
     ' 省略したまとまりは、空の文字のままコンポーネントに渡せるようにする
     If paramType = "object" And isEmptyText And HasEmptyValue(paramNode) Then Exit Sub
 
-    If paramType = "list" Then
-        If TypeName(value) <> "Collection" Then
-            Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
-        ElseIf paramNode.selectNodes("param").Length > 0 Then
-            ' 中に<param>がないリストは、項目のキーを照らし合わせない
-            ' キーのない項目（- 値）があれば、リストの書き方の誤りとしてログに残し、項目は照らし合わせない
+    Set keyNodes = paramNode.selectNodes("param")
+    If IsObject(value) And keyNodes.Length > 0 Then Set value = CopyValue(value)
+
+    If paramType = "array" Then
+        Set itemNode = paramNode.selectSingleNode("param[not(@name)]")
+        If Not itemNode Is Nothing Then
+            If keyNodes.Length > 1 Then
+                Common.LogProblem "nameのない<param>は、<param type=""array"">の中に1つだけ書いてください。", paramNode.xml
+            ElseIf TypeName(value) <> "Collection" Then
+                Common.LogProblem label & "は、「- 値」の配列で書いてください。", ""
+            Else
+                Set value = CheckItems(itemNode, value, label, missingMessage, valuesFolder, paramFolder)
+            End If
+        ElseIf TypeName(value) <> "Collection" Then
+            Common.LogProblem label & "は、「- キー: 値」の配列で書いてください。", ""
+        ElseIf keyNodes.Length > 0 Then
+            ' 中に<param>がない配列は、項目のキーを照らし合わせない
+            ' キーのない項目（- 値）があれば、配列の書き方の誤りとしてログに残し、項目は照らし合わせない
             For Each item In value
                 itemNumber = itemNumber + 1
                 If TypeName(item) <> "Dictionary" Then
-                    Common.LogProblem where & "「" & paramName & "」は、「- キー: 値」のリストで書いてください。", ""
+                    Common.LogProblem label & "は、「- キー: 値」の配列で書いてください。", ""
                     Exit For
                 End If
                 Set map = item
-                CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
+                CheckValues keyNodes, map, label & "の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
             Next
         End If
     ElseIf paramType = "object" Then
         ' 中に<param>がないまとまりは、キーを照らし合わせない
         If TypeName(value) <> "Dictionary" Then
-            Common.LogProblem where & "「" & paramName & "」は、下の行に字下げして「キー: 値」で書いてください。", ""
-        ElseIf paramNode.selectNodes("param").Length > 0 Then
+            Common.LogProblem label & "は、下の行に字下げして「キー: 値」で書いてください。", ""
+        ElseIf keyNodes.Length > 0 Then
             ' CheckValues は Object で受け取るので、Object の変数に入れて渡す
             Set map = value
-            CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
+            CheckValues keyNodes, map, label & "の", missingMessage, valuesFolder, paramFolder
         End If
     ElseIf IsObject(value) Then
-        Common.LogProblem where & "「" & paramName & "」はリストではなく、「" & paramName & ": 値」と書いてください。", ""
+        Common.LogProblem label & "には、配列やオブジェクトではなく、値を1つ書いてください。", ""
     ElseIf value <> "" Then
         Select Case paramType
             Case "number"
-                If Not IsNumeric(value) Then Common.LogProblem where & "「" & paramName & "」は数値で書いてください: " & value, ""
+                If Not IsNumeric(value) Then Common.LogProblem label & "は数値で書いてください: " & value, ""
             Case "date"
-                If Not IsDate(value) Then Common.LogProblem where & "「" & paramName & "」は日付で書いてください: " & value, ""
+                If Not IsDate(value) Then Common.LogProblem label & "は日付で書いてください: " & value, ""
             Case "boolean"
                 If InStr(" true false ", " " & LCase(value) & " ") = 0 Then
-                    Common.LogProblem where & "「" & paramName & "」は true か false で書いてください: " & value, ""
+                    Common.LogProblem label & "は true か false で書いてください: " & value, ""
                 End If
+            Case "path"
+                value = ResolvePathValue(valuesFolder, CStr(value))
         End Select
     End If
 End Sub
+
+' 値だけの配列の項目を、name のない<param>と照らし合わせ、直した値を並べた配列を返す
+Private Function CheckItems(itemNode As Object, items As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String) As Collection
+    Dim itemType As String
+    Dim item As Variant
+    Dim itemNumber As Long
+
+    Set CheckItems = New Collection
+    itemType = itemNode.getAttribute("type") & ""
+    If itemType = "" Then itemType = "string"
+    If Not IsParamType(itemNode, itemType) Then
+        Set CheckItems = items
+        Exit Function
+    End If
+
+    For Each item In items
+        itemNumber = itemNumber + 1
+        CheckItems.Add CheckedValue(itemNode, itemType, item, label & "の" & itemNumber & "番目", missingMessage, valuesFolder, paramFolder)
+    Next
+End Function
 
 ' <param type="path">の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
 ' すでに場所が決まっている値（C:\… などの絶対パス）は、そのまま使う
@@ -714,7 +771,7 @@ Private Function RestoreOutputs(text As String, outputs As Collection) As String
         Exit Function
     End If
 
-    ' Collectionは番号で取り出すと遅くなることがあるので、先に配列に移す
+    ' Collectionは番号で取り出すと遅くなることがあるので、先に VBA の配列に移す
     ReDim outputTexts(1 To outputs.Count)
     index = 1
     For Each output In outputs
@@ -799,7 +856,7 @@ Private Sub ReadImports(importNodes As Object, filePath As String)
 End Sub
 
 ' コンポーネントのタグ(<名前-名前 属性="…" />)を、そのファイルの中身に置き換える
-' 属性の値が {{ 名前 }} だけなら、リストもそのまま渡す。式や、文字と混ぜたものは、計算した文字を渡す
+' 属性の値が {{ 名前 }} だけなら、配列もそのまま渡す。式や、文字と混ぜたものは、計算した文字を渡す
 ' コンポーネントの中で使えるのは、属性で渡した値だけ
 Private Function RenderComponent(tagText As String, data As Object, scope As Object) As String
     Dim componentTag As Variant
@@ -885,7 +942,7 @@ Private Function RenderSlot(text As String, data As Object, scope As Object) As 
     tokenCount = Tokenize(text, kinds, texts)
     rendered = RenderRange(kinds, texts, 0, tokenCount, data, scope)
     If Not IsEmpty(m_fileScope) Then
-        ' 配列の中身はそのままでは Object の引数に渡せないので、変数に入れてから渡す
+        ' VBA の配列の中身はそのままでは Object の引数に渡せないので、変数に入れてから渡す
         Set classes = m_fileScope(0)
         Set variables = m_fileScope(1)
         Set rules = m_fileScope(2)
@@ -964,7 +1021,7 @@ End Function
 ' ---------------------------------------------------------------- YAML
 
 ' YAMLを読み、キーと値のDictionaryを返す
-' 値は、文字、リスト（Collection）、「キー: 値」のまとまり（Dictionary）のどれか。字下げの深さで入れ子にする
+' 値は、文字、配列（Collection）、「キー: 値」のまとまり（Dictionary）のどれか。字下げの深さで入れ子にする
 Private Function ParseYaml(text As String) As Object
     m_yamlLines = Split(Replace(text, vbCr, ""), vbLf)
     m_yamlIndex = 0
@@ -1018,8 +1075,8 @@ Private Function ReadMapping(indent As Long) As Object
         If lineIndent < indent Then Exit Do
         keyLine = m_yamlIndex
         If lineIndent > indent Then RaiseYamlError keyLine, "字下げが不正です。"
-        If content = "-" Or Left(content, 2) = "- " Then RaiseYamlError keyLine, "リストの上に「キー:」がありません。"
-        If Left(content, 1) = "-" Then RaiseYamlError keyLine, "リストの「-」の後ろには半角スペースが必要です。"
+        If content = "-" Or Left(content, 2) = "- " Then RaiseYamlError keyLine, "配列の上に「キー:」がありません。"
+        If Left(content, 1) = "-" Then RaiseYamlError keyLine, "配列の「-」の後ろには半角スペースが必要です。"
 
         If SplitKeyValue(content, key, value, keyLine) Then
             If map.Exists(key) Then RaiseYamlError keyLine, "キー「" & key & "」が2回あります。"
@@ -1027,7 +1084,7 @@ Private Function ReadMapping(indent As Long) As Object
             m_yamlIndex = keyLine + 1
             map.Add key, value
         Else
-            ' 値を書いていないキーは、下の行にリストかまとまりが続く
+            ' 値を書いていないキーは、下の行に配列かまとまりが続く
             If map.Exists(key) Then RaiseYamlError keyLine, "キー「" & key & "」が2回あります。"
             m_yamlIndex = keyLine + 1
             map.Add key, ReadNested(indent)
@@ -1036,15 +1093,15 @@ Private Function ReadMapping(indent As Long) As Object
     Set ReadMapping = map
 End Function
 
-' 値を書いていない「キー:」の下を読む。「- 」が続けばリスト、深く字下げした「キー: 値」が続けばまとまり
-' 何も続かないときは、一番上のキーなら空のリスト、それより深いキーなら空の文字にする
+' 値を書いていない「キー:」の下を読む。「- 」が続けば配列、深く字下げした「キー: 値」が続けばまとまり
+' 何も続かないときは、一番上のキーなら空の配列、それより深いキーなら空の文字にする
 Private Function ReadNested(indent As Long) As Variant
     Dim lineIndent As Long
     Dim content As String
 
     If PeekLine(lineIndent, content) Then
         If (content = "-" Or Left(content, 2) = "- ") And lineIndent >= indent Then
-            ' リストは、キーと同じ深さから書いてもよい
+            ' 配列は、キーと同じ深さから書いてもよい
             Set ReadNested = ReadSequence(lineIndent)
             Exit Function
         ElseIf lineIndent > indent Then
@@ -1074,7 +1131,7 @@ Private Function ReadSequence(indent As Long) As Collection
         itemLine = m_yamlIndex
         If lineIndent > indent Then RaiseYamlError itemLine, "字下げが不正です。"
         If Not (content = "-" Or Left(content, 2) = "- ") Then
-            If Left(content, 1) = "-" Then RaiseYamlError itemLine, "リストの「-」の後ろには半角スペースが必要です。"
+            If Left(content, 1) = "-" Then RaiseYamlError itemLine, "配列の「-」の後ろには半角スペースが必要です。"
             Exit Do
         End If
 
@@ -1564,7 +1621,7 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
 
     If Left(expression, 1) = "[" Or Left(expression, 1) = "{" Then
         Set value = ReadLiteral(expression)
-    ' 名前だけなら、リストやまとまりにも名前を付けられる
+    ' 名前だけなら、配列やまとまりにも名前を付けられる
     ElseIf Not ResolveValue(expression, data, scope, value) Then
         If IsPlainName(expression) Then
             Common.LogProblem "「" & expression & "」の値がないため、{{const " & text & "}}は空にしました。", ""
@@ -1578,7 +1635,7 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     AddConst = constName
 End Function
 
-' [値, 値] をリスト（Collection）に、{キー: 値, キー: 値} をまとまり（Dictionary）にする
+' [値, 値] を配列（Collection）に、{キー: 値, キー: 値} をまとまり（Dictionary）にする
 ' 数値と true・false も、YAMLの値と同じように文字で持つ
 Private Function ReadLiteral(expression As String) As Object
     m_expression = UnescapeXml(expression)
@@ -1641,7 +1698,7 @@ Private Function ParseLiteral() As Variant
     End If
 End Function
 
-' リストかまとまりの終わりか。終わりなら、閉じるカッコの後ろへ進む
+' 配列かまとまりの終わりか。終わりなら、閉じるカッコの後ろへ進む
 Private Function IsLiteralEnd(closing As String) As Boolean
     SkipWhiteSpace
     If m_position > Len(m_expression) Then RaiseLiteralError "「" & closing & "」が足りません。"
@@ -1667,13 +1724,13 @@ Private Sub SkipWhiteSpace()
     Loop
 End Sub
 
-' 長いリストでもどこが悪いか分かるように、読んでいた所の文字を入れる
+' 長い配列でもどこが悪いか分かるように、読んでいた所の文字を入れる
 Private Sub RaiseLiteralError(message As String)
     Dim near As String
 
     near = Mid(m_expression, m_position, 20)
     If near = "" Then near = Right(m_expression, 20)
-    Err.Raise ERROR_TEMPLATE, , "リストかオブジェクトの「" & near & "」の所: " & message
+    Err.Raise ERROR_TEMPLATE, , "配列かオブジェクトの「" & near & "」の所: " & message
 End Sub
 
 ' {{#if}} から {{/if}} までのうち、条件が最初に合ったところだけを出す
@@ -1755,7 +1812,7 @@ Private Sub FindBlockEnd(kinds() As Long, texts() As String, openPosition As Lon
     Err.Raise ERROR_TEMPLATE, , "{{#" & keyword & " " & texts(openPosition) & "}}に対応する{{/" & keyword & "}}がありません。"
 End Sub
 
-' {{#each リスト as 名前, 番号の名前}} の中身を、リストの件数だけ出力する。リストの代わりに数を書くと、1からその数までのリストとして扱う
+' {{#each 配列 as 名前, 番号の名前}} の中身を、配列の件数だけ出力する。配列の代わりに数を書くと、1からその数までの配列として扱う
 Private Function RenderEach(header As String, kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
     Dim listName As String
     Dim itemName As String
@@ -1779,7 +1836,7 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
     End If
     If IsWholeNumber(list) Then Set list = CountUp(CLng(list))
     If TypeName(list) <> "Collection" Then
-        Common.LogProblem "「" & listName & "」はリストでも整数でもないため、{{#each}}の中は出力しません。", ""
+        Common.LogProblem "「" & listName & "」は配列でも整数でもないため、{{#each}}の中は出力しません。", ""
         Exit Function
     End If
 
@@ -1807,7 +1864,7 @@ Private Function IsWholeNumber(value As Variant) As Boolean
     If IsNumber(value) Then IsWholeNumber = (CDbl(value) = Fix(CDbl(value)))
 End Function
 
-' 1からcountまでの番号のリストを返す。countが0以下なら空のリスト
+' 1からcountまでの番号の配列を返す。countが0以下なら空の配列
 Private Function CountUp(count As Long) As Collection
     Dim numbers As Collection
     Dim number As Long
@@ -1819,14 +1876,14 @@ Private Function CountUp(count As Long) As Collection
     Set CountUp = numbers
 End Function
 
-' 「リスト as 名前」または「リスト as 名前, 番号の名前」を分ける
+' 「配列 as 名前」または「配列 as 名前, 番号の名前」を分ける
 Private Sub ReadEachHeader(header As String, listName As String, itemName As String, indexName As String)
     Dim asPosition As Long
     Dim names As String
     Dim commaPosition As Long
 
     asPosition = InStr(header, " as ")
-    If asPosition = 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each リスト as 名前}}の形で書いてください。"
+    If asPosition = 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each 配列 as 名前}}の形で書いてください。"
 
     listName = Trim(Left(header, asPosition - 1))
     names = Trim(Mid(header, asPosition + 4))
@@ -1841,7 +1898,7 @@ Private Sub ReadEachHeader(header As String, listName As String, itemName As Str
     End If
 
     If listName = "" Or itemName = "" Or InStr(itemName, ".") > 0 Or InStr(indexName, ".") > 0 Then
-        Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each リスト as 名前}}の形で書いてください。"
+        Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each 配列 as 名前}}の形で書いてください。"
     End If
 End Sub
 
@@ -1852,13 +1909,13 @@ Private Function LookupText(path As String, data As Object, scope As Object) As 
     If Not EvaluateExpression(path, data, scope, value) Then
         Common.LogProblem "「" & path & "」の値がないため、空にしました。", ""
     ElseIf IsObject(value) Then
-        Common.LogProblem "「" & path & "」はリストかオブジェクトなので、そのままは書けません。", ""
+        Common.LogProblem "「" & path & "」は配列かオブジェクトなので、そのままは書けません。", ""
     Else
         LookupText = ToText(value)
     End If
 End Function
 
-' {{#if 名前}} の条件が成り立つか。値がない・空・空のリスト・false のときは成り立たない
+' {{#if 名前}} の条件が成り立つか。値がない・空・空の配列・false のときは成り立たない
 Private Function IsTruthy(path As String, data As Object, scope As Object) As Boolean
     Dim value As Variant
 
@@ -1915,7 +1972,7 @@ Private Function ReplaceIndexes(path As String, data As Object, scope As Object)
     ReplaceIndexes = result
 End Function
 
-' source から、names の index 番目からのキーを1つずつたどり、値を value に入れる。最後の .length はリストの件数
+' source から、names の index 番目からのキーを1つずつたどり、値を value に入れる。最後の .length は配列の件数
 ' 1つ深くなるごとに呼び直すのは、値の入れ物を使い回さないため（オブジェクトが入った入れ物に文字を入れると、オブジェクトの側に入ってしまう）
 Private Function FollowKeys(source As Variant, names As Variant, index As Long, value As Variant) As Boolean
     If index > UBound(names) Then
@@ -1927,7 +1984,7 @@ Private Function FollowKeys(source As Variant, names As Variant, index As Long, 
         value = CStr(source.Count)
         FollowKeys = True
     ElseIf TypeName(source) = "Collection" And names(index) Like vbTab & "#*" And Not names(index) Like "?*[!0-9]*" Then
-        ' リストの番号は0から、Collection の番号は1から
+        ' 配列の番号は0から、Collection の番号は1から
         If Val(Mid(names(index), 2)) < source.Count Then FollowKeys = FollowKeys(source(CLng(Mid(names(index), 2)) + 1), names, index + 1, value)
     End If
 End Function
@@ -1965,7 +2022,7 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     EvaluateExpression = True
 End Function
 
-' dates(開始日, 終了日): 開始日から終了日までの日付（2027-01-01 の形）のリストを返す。日付として読めなければ、空のリストを返す
+' dates(開始日, 終了日): 開始日から終了日までの日付（2027-01-01 の形）の配列を返す。日付として読めなければ、空の配列を返す
 Private Function ListDates(expression As String, data As Object, scope As Object) As Collection
     Dim parts As Variant
     Dim days(1) As Variant
@@ -1986,7 +2043,7 @@ Private Function ListDates(expression As String, data As Object, scope As Object
         End If
     Next
 
-    ' 同じ期間なら、前に作ったリストをそのまま返す
+    ' 同じ期間なら、前に作った配列をそのまま返す
     period = days(0) & " " & days(1)
     If m_dateLists.Exists(period) Then
         Set ListDates = m_dateLists(period)
@@ -1999,8 +2056,8 @@ Private Function ListDates(expression As String, data As Object, scope As Object
     m_dateLists.Add period, ListDates
 End Function
 
-' group(リスト, 'キー'): キーの値が同じ項目をまとめ、key（その値）と items（項目のリスト）を持つグループのリストを返す
-' グループも項目も、リストに出てきた順。キーのない項目は、key が空のグループにまとめる
+' group(配列, 'キー'): キーの値が同じ項目をまとめ、key（その値）と items（項目の配列）を持つグループの配列を返す
+' グループも項目も、配列に出てきた順。キーのない項目は、key が空のグループにまとめる
 Private Function GroupItems(expression As String, data As Object, scope As Object) As Collection
     Dim parts As Variant
     Dim key As String
@@ -2015,16 +2072,16 @@ Private Function GroupItems(expression As String, data As Object, scope As Objec
     Set GroupItems = New Collection
     parts = Split(Mid(expression, 7, Len(expression) - 7), ",")
     If UBound(parts) = 1 Then key = Trim(parts(1))
-    If Not key Like "['""]?*['""]" Then Err.Raise ERROR_TEMPLATE, , expression & "は、group(リスト, 'キー') の形で書いてください。"
+    If Not key Like "['""]?*['""]" Then Err.Raise ERROR_TEMPLATE, , expression & "は、group(配列, 'キー') の形で書いてください。"
     key = Mid(key, 2, Len(key) - 2)
 
     EvaluateExpression Trim(parts(0)), data, scope, list
     If TypeName(list) <> "Collection" Then
-        Common.LogProblem "リストではないため、" & expression & "は空にしました。", ""
+        Common.LogProblem "配列ではないため、" & expression & "は空にしました。", ""
         Exit Function
     End If
 
-    ' 同じリストを同じキーでまとめたことがあれば、そのときの結果をそのまま返す（リストの中身は、途中で変わらない）
+    ' 同じ配列を同じキーでまとめたことがあれば、そのときの結果をそのまま返す（配列の中身は、途中で変わらない）
     Set source = list
     cacheKey = ObjPtr(source) & " " & key
     If m_groupLists.Exists(cacheKey) Then
@@ -2273,7 +2330,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         ' 値がない名前は空として扱う
         If ResolveValue(path, data, scope, value) Then
             If IsObject(value) Then
-                If m_skipDepth = 0 Then Common.LogProblem "式「" & m_expression & "」: 「" & path & "」はリストかオブジェクトなので、空として扱いました。", ""
+                If m_skipDepth = 0 Then Common.LogProblem "式「" & m_expression & "」: 「" & path & "」は配列かオブジェクトなので、空として扱いました。", ""
             Else
                 ParseTerm = value
             End If

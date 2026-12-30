@@ -3,10 +3,10 @@
   <head>
     <import name="tag-list" src="components/tag-list.xml" />
 
-    <param name="yaml_tags" type="list" />
+    <param name="yaml_tags" type="array" />
   </head>
 
-  <sheet name="そのまま書いたリスト">
+  <sheet name="そのまま書いた配列">
     <cell address="A1">4 件</cell>
     <cell address="B1">済, 未</cell>
     
@@ -19,12 +19,12 @@
     <cell address="A5">1</cell>
     
   </sheet>
-  <sheet name="空のリスト">
+  <sheet name="空の配列">
     <cell address="A1">0 件</cell>
     <cell address="B1"></cell>
     
   </sheet>
-  <sheet name="YAMLのリスト">
+  <sheet name="YAMLの配列">
     <cell address="A1">2 件</cell>
     <cell address="B1"></cell>
     
