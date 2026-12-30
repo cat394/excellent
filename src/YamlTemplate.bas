@@ -739,22 +739,23 @@ Private Function ReplaceScopedVariable(className As String, variables As Object)
     End If
 End Function
 
-' <import name="名前-名前" src="ファイル"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
+' <import src="名前-名前.xml"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
+' タグの名前は、ファイルの名前（拡張子を除く）。同じ名前のファイルを使うときなどは、name で別の名前にできる
 Private Sub ReadImports(importNodes As Object, filePath As String)
     Dim node As Object
     Dim componentName As String
     Dim componentPath As String
 
     For Each node In importNodes
+        If node.getAttribute("src") & "" = "" Then Err.Raise ERROR_TEMPLATE, , "<import>にはsrcを書いてください: " & node.xml
+        componentPath = Common.ResolvePath(Left(filePath, InStrRev(filePath, "\")), node.getAttribute("src") & "")
+
         componentName = node.getAttribute("name") & ""
-        If componentName = "" Or node.getAttribute("src") & "" = "" Then
-            Err.Raise ERROR_TEMPLATE, , "<import>にはnameとsrcを書いてください: " & node.xml
-        End If
+        If componentName = "" Then componentName = CreateObject("Scripting.FileSystemObject").GetBaseName(componentPath)
         ' ハイフンの入った名前を、組み込みのタグ（<table>など）と区別して、コンポーネントに使う
-        If InStr(componentName, "-") = 0 Then Err.Raise ERROR_TEMPLATE, , "<import>のnameには、ハイフン(-)を入れてください: " & componentName
+        If InStr(componentName, "-") = 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントの名前には、ハイフン(-)を入れてください: " & componentName
         If m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<import>の「" & componentName & "」が2回あります。"
 
-        componentPath = Common.ResolvePath(Left(filePath, InStrRev(filePath, "\")), node.getAttribute("src") & "")
         If Not CreateObject("Scripting.FileSystemObject").FileExists(componentPath) Then
             Err.Raise ERROR_TEMPLATE, , "コンポーネントが見つかりません: " & componentPath
         End If

@@ -32,10 +32,10 @@ outline: 2
 ほかの2つの部品にも書きます。
 
 ```xml
-<!-- components/page.xml -->
+<!-- components/page-sheet.xml -->
 <component>
   <head>
-    <import name="page-title" src="page-title.xml" />
+    <import src="page-title.xml" />
     <param name="name" /> // [!code ++]
     <param name="title" /> // [!code ++]
     <param name="columns" type="number" /> // [!code ++]
@@ -48,14 +48,14 @@ outline: 2
 ```
 
 ```xml
-<!-- components/recipe.xml -->
+<!-- components/recipe-sheet.xml -->
 <component>
   <head>
-    <import name="page" src="page.xml" />
+    <import src="page-sheet.xml" />
     <param name="name" /> // [!code ++]
     <param name="steps" type="list" /> // [!code ++]
   </head>
-  <page name="{{ name }}" title="{{ name }}" columns="2">
+  <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
   <!-- … -->
 ```
 
@@ -69,8 +69,8 @@ outline: 2
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page" src="components/page.xml" />
-    <import name="recipe" src="components/recipe.xml" />
+    <import src="components/page-sheet.xml" />
+    <import src="components/recipe-sheet.xml" />
     <param name="title" /> // [!code ++]
     <param name="start" type="date" /> // [!code ++]
     <param name="end" type="date" /> // [!code ++]
@@ -128,8 +128,8 @@ outline: 2
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page" src="components/page.xml" />
-    <import name="recipe" src="components/recipe.xml" />
+    <import src="components/page-sheet.xml" />
+    <import src="components/recipe-sheet.xml" />
     <param name="title" />
     <param name="start" type="date" />
     <param name="end" type="date" />
@@ -150,7 +150,7 @@ outline: 2
     <class name="t-table" value="align-middle border border-[--line]" />
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]" />
   </head>
-  <page name="料理" title="{{ title }}" columns="3">
+  <page-sheet name="料理" title="{{ title }}" columns="3">
     <head>
       <column address="A:B" width="24"/>
       <column address="C" width="12"/>
@@ -167,8 +167,8 @@ outline: 2
       </tr>
       {{/each}}
     </table>
-  </page>
-  <page name="予定" title="一週間の予定" columns="2">
+  </page-sheet>
+  <page-sheet name="予定" title="一週間の予定" columns="2">
     <head>
       <column address="A" width="16"/>
       <column address="B" width="30"/>
@@ -182,9 +182,9 @@ outline: 2
       </tr>
       {{/each}}
     </table>
-  </page>
+  </page-sheet>
   {{#each dishes as dish}}
-  <recipe name="{{ dish.name }}" steps="{{ dish.steps }}" />
+  <recipe-sheet name="{{ dish.name }}" steps="{{ dish.steps }}" />
   {{/each}}
 </book>
 ```
@@ -201,10 +201,10 @@ outline: 2
 ```
 
 ```xml
-<!-- components/page.xml -->
+<!-- components/page-sheet.xml -->
 <component>
   <head>
-    <import name="page-title" src="page-title.xml" />
+    <import src="page-title.xml" />
     <param name="name" />
     <param name="title" />
     <param name="columns" type="number" />
@@ -217,14 +217,14 @@ outline: 2
 ```
 
 ```xml
-<!-- components/recipe.xml -->
+<!-- components/recipe-sheet.xml -->
 <component>
   <head>
-    <import name="page" src="page.xml" />
+    <import src="page-sheet.xml" />
     <param name="name" />
     <param name="steps" type="list" />
   </head>
-  <page name="{{ name }}" title="{{ name }}" columns="2">
+  <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
@@ -238,7 +238,7 @@ outline: 2
       </tr>
       {{/each}}
     </table>
-  </page>
+  </page-sheet>
 </component>
 ```
 

@@ -2,7 +2,7 @@
 <!-- 1つの作業のリストから、担当者別と工程別のガントチャートを作る。値は 予定表.yaml から埋め込む -->
 <book>
   <head>
-    <import name="gantt-sheet" src="components/gantt-sheet.xml" />
+    <import src="components/gantt-sheet.xml" />
 
     <param name="start" type="date" />
     <param name="end" type="date" />

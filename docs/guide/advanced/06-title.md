@@ -36,7 +36,7 @@ outline: 2
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page-title" src="components/page-title.xml" /> // [!code ++]
+    <import src="components/page-title.xml" /> // [!code ++]
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <var name="--line" value="#CFCCC2" />
@@ -53,7 +53,7 @@ outline: 2
 ```
 
 - `src` は、部品のファイルの場所です。`献立帖.xml` のあるフォルダーから見た場所を書きます。
-- `name` は、部品を使うときのタグの名前です。ここでは、`<page-title />` というタグになります。
+- ファイルの名前が、部品を使うときのタグの名前になります。`page-title.xml` なので、`<page-title />` です。`<table>` のような、もとからあるタグと見分けるために、名前には `-` を入れます。
 
 作ってみると、前と同じ題名が出ます。`<page-title />` と書いた所に、`page-title.xml` の中身が入りました。
 
@@ -111,7 +111,7 @@ YAML に書いた値が、XML の `{{ }}` に入るのと同じです。部品�
 <!-- 献立帖.xml -->
 <book>
   <head>
-    <import name="page-title" src="components/page-title.xml" />
+    <import src="components/page-title.xml" />
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <var name="--line" value="#CFCCC2" />
