@@ -1,231 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- グラフを確かめる（YAMLは使わない）。CreateBook でこのファイルを選び、グラフを、上に書いた「期待する結果」と見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
-<!-- 確かめることごとにシートを分け、シートの中は横に並べる。1つの項目は4列（と、間の1列）で、上から、確かめること、書き方、期待する結果、グラフ、元の表。項目を足すときは、右の5列に書く -->
+<!-- グラフの見え方を、目で確かめる（YAMLは使わない）。使う範囲・種類・軸・色などは、単体テストで確かめる。CreateBook でこのファイルを選び、グラフを、上に書いた「期待する結果」と見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
+<!-- 1つの項目は5列（と、間の1列）で、上から、確かめること、書き方、期待する結果、グラフ、元の表。項目を足すときは、右の6列に書く -->
 <book>
   <head>
-    <var name="--main" value="#1F4E79" />
     <class name="cell" value="border wrap align-top" />
     <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
     <class name="t-head" value="font-bold border wrap align-top bg-[#DDEBF7] text-[#1F4E79]" />
   </head>
 
-  <sheet name="1.種類">
+  <sheet name="1.文字と数字">
     <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <column address="O" width="3"/>
-      <column address="P:S" width="17"/>
-      <column address="T" width="3"/>
-      <column address="U:X" width="17"/>
-      <column address="Y" width="3"/>
+      <column address="A:E" width="14"/>
+      <column address="F" width="3"/>
+      <column address="G:K" width="14"/>
+      <column address="L" width="3"/>
+      <column address="M:Q" width="14"/>
+      <column address="R" width="3"/>
+      <column address="S:W" width="14"/>
+      <column address="X" width="3"/>
       <row address="1" height="40"/>
-      <row address="2" height="76"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">1-1　bar に書いた列が棒になり、1列目が横軸の名前になる</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:C9"&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：横軸が 1月・2月・3月、月ごとに「売上」と「経費」の棒が2本。凡例は下、題名はない。表の1月の売上を 300 に直すと、1月の「売上」の棒が一番高くなる</cell>
-    <chart address="A4" data="A6:C9">
-      <bar header="売上"/>
-      <bar header="経費"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
-      <tr><td type="text">1月</td><td>120</td><td>80</td></tr>
-      <tr><td type="text">2月</td><td>150</td><td>90</td></tr>
-      <tr><td type="text">3月</td><td>180</td><td>100</td></tr>
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">1-2　1列目が数値でも、横軸の名前になる</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G9"&gt;<br/>  &lt;bar header="件数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：横軸が 2024・2025・2026 で、棒は「件数」の1種類だけ。2000 くらいの高い棒はない</cell>
-    <chart address="F4" data="F6:G9">
-      <bar header="件数"/>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>年</th><th>件数</th></tr>
-      <tr><td>2024</td><td>12</td></tr>
-      <tr><td>2025</td><td>18</td></tr>
-      <tr><td>2026</td><td>25</td></tr>
-    </table>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">1-3　line で折れ線になる。1列目は時刻</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="K6:L12"&gt;<br/>  &lt;line header="気温"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：横軸が 6:00 から 21:00 まで、3時間ごとに左から右へ並び、気温の線が 15:00 で一番高い。線が縦に1本だけにならない。題名はない</cell>
-    <chart address="K4" data="K6:L12">
-      <line header="気温"/>
-    </chart>
-    <table address="K6" class="border">
-      <tr class="t-head"><th>時刻</th><th>気温</th></tr>
-      <tr><td>6:00</td><td>3</td></tr>
-      <tr><td>9:00</td><td>7</td></tr>
-      <tr><td>12:00</td><td>12</td></tr>
-      <tr><td>15:00</td><td>14</td></tr>
-      <tr><td>18:00</td><td>9</td></tr>
-      <tr><td>21:00</td><td>6</td></tr>
-    </table>
-
-    <cell address="P1" colspan="4" type="text" class="t-head">1-4　pie で円グラフになる。1列目が扇の名前、2列目が大きさになる</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:Q10"&gt;<br/>  &lt;title&gt;12月の支出&lt;/title&gt;<br/>  &lt;pie header="千円"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：食費（60）が円の半分で、家賃・光熱費・その他が続く。扇ごとに色が違い、凡例に4つの名前が出る。題名は「12月の支出」</cell>
-    <chart address="P4" data="P6:Q10">
-      <title>12月の支出</title>
-      <pie header="千円"/>
-    </chart>
-    <table address="P6" class="border">
-      <tr class="t-head"><th>費目</th><th>千円</th></tr>
-      <tr><td>食費</td><td>60</td></tr>
-      <tr><td>家賃</td><td>30</td></tr>
-      <tr><td>光熱費</td><td>18</td></tr>
-      <tr><td>その他</td><td>12</td></tr>
-    </table>
-
-    <cell address="U1" colspan="4" type="text" class="t-head">1-5　horizontal="true" で横棒になる。1列目が縦軸の名前になる</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" horizontal="true" data="U6:V12"&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：図書館の本の冊数を、ジャンルごとに比べる。横に伸びる棒が6本で、「文学」が一番長い。並びは Excel の初めのままで、表と上下が逆になる（一番下が「文学」）</cell>
-    <chart address="U4" horizontal="true" data="U6:V12">
-      <bar header="冊数"/>
-    </chart>
-    <table address="U6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td>文学</td><td>4200</td></tr>
-      <tr><td>児童書</td><td>3400</td></tr>
-      <tr><td>社会科学</td><td>2600</td></tr>
-      <tr><td>歴史・地理</td><td>1800</td></tr>
-      <tr><td>自然科学</td><td>1500</td></tr>
-      <tr><td>芸術・スポーツ</td><td>1100</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="2.題名">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <row address="1" height="40"/>
-      <row address="2" height="76"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">2-1　title で題名を付ける</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:B12"&gt;<br/>  &lt;title&gt;12月28日の東京の気温（℃）&lt;/title&gt;<br/>  &lt;line header="気温"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：グラフの上に「12月28日の東京の気温（℃）」と出る。一日の気温の折れ線</cell>
-    <chart address="A4" data="A6:B12">
-      <title>12月28日の東京の気温（℃）</title>
-      <line header="気温"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>時刻</th><th>気温</th></tr>
-      <tr><td>6:00</td><td>3</td></tr>
-      <tr><td>9:00</td><td>7</td></tr>
-      <tr><td>12:00</td><td>12</td></tr>
-      <tr><td>15:00</td><td>14</td></tr>
-      <tr><td>18:00</td><td>9</td></tr>
-      <tr><td>21:00</td><td>6</td></tr>
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">2-2　title の class で、題名の見た目を変える</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G10"&gt;<br/>  &lt;title class="text-20 font-bold text-[#C00000]"&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：題名の「図書館の本」が、赤の太字で、2-1 の題名より大きい（20ポイント）</cell>
-    <chart address="F4" data="F6:G10">
-      <title class="text-20 font-bold text-[#C00000]">図書館の本</title>
-      <bar header="冊数"/>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td>文学</td><td>4200</td></tr>
-      <tr><td>児童書</td><td>3400</td></tr>
-      <tr><td>歴史</td><td>1200</td></tr>
-      <tr><td>自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">2-3　title を書かなければ、題名は出ない</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="K6:L10"&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：グラフの上に何も出ない。Excel が自動で付ける「冊数」という題名も出ない</cell>
-    <chart address="K4" data="K6:L10">
-      <bar header="冊数"/>
-    </chart>
-    <table address="K6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td>文学</td><td>4200</td></tr>
-      <tr><td>児童書</td><td>3400</td></tr>
-      <tr><td>歴史</td><td>1200</td></tr>
-      <tr><td>自然科学</td><td>1500</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="3.積み上げ">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <row address="1" height="40"/>
-      <row address="2" height="114"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">3-1　stacked="true" で、縦棒を積み上げる</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" stacked="true" data="A6:D9"&gt;<br/>  &lt;title&gt;月ごとの光熱費（千円）&lt;/title&gt;<br/>  &lt;bar header="電気"/&gt;<br/>  &lt;bar header="ガス"/&gt;<br/>  &lt;bar header="水道"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：月ごとに棒が1本で、電気・ガス・水道が下から順に、ずれずにまっすぐ重なる。1月が一番高い（25）</cell>
-    <chart address="A4" stacked="true" data="A6:D9">
-      <title>月ごとの光熱費（千円）</title>
-      <bar header="電気"/>
-      <bar header="ガス"/>
-      <bar header="水道"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>月</th><th>電気</th><th>ガス</th><th>水道</th></tr>
-      <tr><td type="text">1月</td><td>12</td><td>9</td><td>4</td></tr>
-      <tr><td type="text">4月</td><td>7</td><td>5</td><td>4</td></tr>
-      <tr><td type="text">8月</td><td>14</td><td>3</td><td>5</td></tr>
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">3-2　stacked="true" で、横棒を積み上げる</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" horizontal="true" stacked="true" data="F6:I9"&gt;<br/>  &lt;title&gt;一日の過ごし方（時間）&lt;/title&gt;<br/>  &lt;bar header="睡眠"/&gt;<br/>  &lt;bar header="仕事や学校"/&gt;<br/>  &lt;bar header="そのほか"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：家族ごとに横棒が1本で、睡眠・仕事や学校・そのほかが左から順に、ずれずにまっすぐ重なる。3本とも同じ長さ（24）</cell>
-    <chart address="F4" horizontal="true" stacked="true" data="F6:I9">
-      <title>一日の過ごし方（時間）</title>
-      <bar header="睡眠"/>
-      <bar header="仕事や学校"/>
-      <bar header="そのほか"/>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>家族</th><th>睡眠</th><th>仕事や学校</th><th>そのほか</th></tr>
-      <tr><td>父</td><td>7</td><td>10</td><td>7</td></tr>
-      <tr><td>母</td><td>7</td><td>8</td><td>9</td></tr>
-      <tr><td>子</td><td>9</td><td>7</td><td>8</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="4.大きさ">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <row address="1" height="40"/>
-      <row address="2" height="76"/>
+      <row address="2" height="133"/>
       <row address="3" height="80"/>
       <row address="4" height="300"/>
     </head>
 
-    <cell address="A1" colspan="4" type="text" class="t-head">4-1　width と height で大きさを決める</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" horizontal="true" data="A6:B18" width="14" height="10"&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：「グラフ エリアの書式設定」のサイズが、幅 14 cm、高さ 10 cm。12のジャンルの名前が全部読める</cell>
-    <chart address="A4" horizontal="true" data="A6:B18" width="14" height="10">
-      <bar header="冊数"/>
+    <cell address="A1" colspan="5" type="text" class="t-head">1-1　line で折れ線になる。1列目は時刻</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:B12"&gt;<br/>  &lt;line header="気温"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：横軸が 6:00 から 21:00 まで、3時間ごとに左から右へ並び、気温の線が 15:00 で一番高い。線が縦に1本だけにならない。題名はない</cell>
+    <chart address="A4" data="A6:B12">
+      <line header="気温"/>
     </chart>
     <table address="A6" class="border">
+      <tr class="t-head"><th>時刻</th><th>気温</th></tr>
+      <tr><td>6:00</td><td>3</td></tr>
+      <tr><td>9:00</td><td>7</td></tr>
+      <tr><td>12:00</td><td>12</td></tr>
+      <tr><td>15:00</td><td>14</td></tr>
+      <tr><td>18:00</td><td>9</td></tr>
+      <tr><td>21:00</td><td>6</td></tr>
+    </table>
+
+    <cell address="G1" colspan="5" type="text" class="t-head">1-2　width と height で大きさを決める</cell>
+    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" horizontal="true" data="G6:H18" width="14" height="10"&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：「グラフ エリアの書式設定」のサイズが、幅 14 cm、高さ 10 cm。12のジャンルの名前が全部読める</cell>
+    <chart address="G4" horizontal="true" data="G6:H18" width="14" height="10">
+      <bar header="冊数"/>
+    </chart>
+    <table address="G6" class="border">
       <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
       <tr><td>文学</td><td>4200</td></tr>
       <tr><td>児童書</td><td>3400</td></tr>
@@ -241,242 +62,16 @@
       <tr><td>スポーツ</td><td>450</td></tr>
     </table>
 
-    <cell address="F1" colspan="4" type="text" class="t-head">4-2　width だけを書くと、高さは Excel の初めのまま</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G18" width="18"&gt;<br/>  &lt;title&gt;一年の平均気温（℃）&lt;/title&gt;<br/>  &lt;line header="平均気温"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：幅が 18 cm で横に長い。高さは、ほかのシートのグラフと同じ</cell>
-    <chart address="F4" data="F6:G18" width="18">
-      <title>一年の平均気温（℃）</title>
-      <line header="平均気温"/>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>月</th><th>平均気温</th></tr>
-      <tr><td type="text">1月</td><td>5</td></tr>
-      <tr><td type="text">2月</td><td>6</td></tr>
-      <tr><td type="text">3月</td><td>10</td></tr>
-      <tr><td type="text">4月</td><td>15</td></tr>
-      <tr><td type="text">5月</td><td>19</td></tr>
-      <tr><td type="text">6月</td><td>22</td></tr>
-      <tr><td type="text">7月</td><td>26</td></tr>
-      <tr><td type="text">8月</td><td>27</td></tr>
-      <tr><td type="text">9月</td><td>23</td></tr>
-      <tr><td type="text">10月</td><td>18</td></tr>
-      <tr><td type="text">11月</td><td>13</td></tr>
-      <tr><td type="text">12月</td><td>8</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="5.数字">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <column address="O" width="3"/>
-      <column address="P:S" width="17"/>
-      <column address="T" width="3"/>
-      <column address="U:X" width="17"/>
-      <column address="Y" width="3"/>
-      <column address="Z:AC" width="17"/>
-      <column address="AD" width="3"/>
-      <column address="AE:AH" width="17"/>
-      <column address="AI" width="3"/>
-      <column address="AJ:AM" width="17"/>
-      <column address="AN" width="3"/>
-      <column address="AO:AR" width="17"/>
-      <column address="AS" width="3"/>
-      <column address="AT:AW" width="17"/>
-      <column address="AX" width="3"/>
-      <column address="AY:BB" width="17"/>
-      <column address="BC" width="3"/>
-      <column address="BD:BG" width="17"/>
-      <row address="1" height="40"/>
-      <row address="2" height="228"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">5-1　label の type="percent" で、円グラフに割合を出す</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:B10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"&gt;<br/>    &lt;label type="percent"/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：扇の上に、カレー 45%、からあげ 30%、ラーメン 15%、そのほか 10% と出る</cell>
-    <chart address="A4" data="A6:B10">
-      <title>好きな給食（40人）</title>
-      <pie header="人数">
-        <label type="percent"/>
-      </pie>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td>カレー</td><td>18</td></tr>
-      <tr><td>からあげ</td><td>12</td></tr>
-      <tr><td>ラーメン</td><td>6</td></tr>
-      <tr><td>そのほか</td><td>4</td></tr>
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">5-2　label で、棒に値を出す</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G13"&gt;<br/>  &lt;title&gt;一週間の歩数&lt;/title&gt;<br/>  &lt;bar header="歩数"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：棒の上に、8,200 のように、表と同じカンマの付いた数字が出る</cell>
-    <chart address="F4" data="F6:G13">
-      <title>一週間の歩数</title>
-      <bar header="歩数">
-        <label/>
-      </bar>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>曜日</th><th>歩数</th></tr>
-      <tr><td>月</td><td type="number" format="#,##0">8200</td></tr>
-      <tr><td>火</td><td type="number" format="#,##0">7400</td></tr>
-      <tr><td>水</td><td type="number" format="#,##0">9100</td></tr>
-      <tr><td>木</td><td type="number" format="#,##0">6800</td></tr>
-      <tr><td>金</td><td type="number" format="#,##0">10300</td></tr>
-      <tr><td>土</td><td type="number" format="#,##0">4500</td></tr>
-      <tr><td>日</td><td type="number" format="#,##0">3900</td></tr>
-    </table>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">5-3　積み上げにも値を出せる</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" stacked="true" data="K6:N9"&gt;<br/>  &lt;title&gt;食事のカロリー（kcal）&lt;/title&gt;<br/>  &lt;bar header="朝"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="昼"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="夜"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：棒の中の、朝・昼・夜の色の所に、それぞれの数字が出る</cell>
-    <chart address="K4" stacked="true" data="K6:N9">
-      <title>食事のカロリー（kcal）</title>
-      <bar header="朝">
-        <label/>
-      </bar>
-      <bar header="昼">
-        <label/>
-      </bar>
-      <bar header="夜">
-        <label/>
-      </bar>
-    </chart>
-    <table address="K6" class="border">
-      <tr class="t-head"><th>曜日</th><th>朝</th><th>昼</th><th>夜</th></tr>
-      <tr><td>月</td><td>450</td><td>700</td><td>800</td></tr>
-      <tr><td>火</td><td>300</td><td>850</td><td>650</td></tr>
-      <tr><td>水</td><td>500</td><td>600</td><td>900</td></tr>
-    </table>
-
-    <cell address="P1" colspan="4" type="text" class="t-head">5-4　line だけに label を書くと、その列だけに数字が出る</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:S10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/line&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：利益率の線にだけ 25%・20%・30%・20% と出る。売上と経費の棒には、数字が出ない</cell>
-    <chart address="P4" data="P6:S10">
-      <title>売上・経費と利益率</title>
-      <bar header="売上"/>
-      <bar header="経費"/>
-      <line header="利益率" axis="2">
-        <label/>
-      </line>
-    </chart>
-    <table address="P6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="U1" colspan="4" type="text" class="t-head">5-5　bar と line の全部に label を書くと、全部の列に数字が出る</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" data="U6:X10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="経費"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;line header="利益率" axis="2"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/line&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：売上と経費の棒にも、利益率の線にも、数字が出る</cell>
-    <chart address="U4" data="U6:X10">
-      <title>売上・経費と利益率</title>
-      <bar header="売上">
-        <label/>
-      </bar>
-      <bar header="経費">
-        <label/>
-      </bar>
-      <line header="利益率" axis="2">
-        <label/>
-      </line>
-    </chart>
-    <table address="U6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="Z1" colspan="4" type="text" class="t-head">5-6　label で、円グラフに値を出す</cell>
-    <cell address="Z2" colspan="4" type="text" class="code">&lt;chart address="Z4" data="Z6:AA10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="Z3" colspan="4" type="text" class="cell">期待する結果：扇の上に、カレー 18、からあげ 12、ラーメン 6、そのほか 4 と出る。% は出ない</cell>
-    <chart address="Z4" data="Z6:AA10">
-      <title>好きな給食（40人）</title>
-      <pie header="人数">
-        <label/>
-      </pie>
-    </chart>
-    <table address="Z6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-
-    <cell address="AE1" colspan="4" type="text" class="t-head">5-7　label の class で、数字の見た目を変える（円）</cell>
-    <cell address="AE2" colspan="4" type="text" class="code">&lt;chart address="AE4" data="AE6:AF10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"&gt;<br/>    &lt;label type="percent" class="text-[#FFFFFF] text-14 font-bold"/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AE3" colspan="4" type="text" class="cell">期待する結果：扇の上の 45%・30%・15%・10% が、大きめの白い太字</cell>
-    <chart address="AE4" data="AE6:AF10">
-      <title>好きな給食（40人）</title>
-      <pie header="人数">
-        <label type="percent" class="text-[#FFFFFF] text-14 font-bold"/>
-      </pie>
-    </chart>
-    <table address="AE6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-
-    <cell address="AJ1" colspan="4" type="text" class="t-head">5-8　線と数字を同じ色にそろえる。ほかの列の数字は変わらない</cell>
-    <cell address="AJ2" colspan="4" type="text" class="code">&lt;chart address="AJ4" data="AJ6:AM10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2" class="border-[#C00000]"&gt;<br/>    &lt;label class="text-[#C00000]"/&gt;<br/>  &lt;/line&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AJ3" colspan="4" type="text" class="cell">期待する結果：利益率の線と、線の上の % が赤。売上の棒の数字は、Excel の初めの色のまま。経費には数字が出ない</cell>
-    <chart address="AJ4" data="AJ6:AM10">
-      <title>売上・経費と利益率</title>
-      <bar header="売上">
-        <label/>
-      </bar>
-      <bar header="経費"/>
-      <line header="利益率" axis="2" class="border-[#C00000]">
-        <label class="text-[#C00000]"/>
-      </line>
-    </chart>
-    <table address="AJ6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="AO1" colspan="4" type="text" class="t-head">5-9　bar に文字のクラスを書いても、何もしない</cell>
-    <cell address="AO2" colspan="4" type="text" class="code">&lt;chart address="AO4" data="AO6:AP10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数" class="text-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AO3" colspan="4" type="text" class="cell">期待する結果：棒に数字は出ない。棒の色も変わらない。ログにも残らない</cell>
-    <chart address="AO4" data="AO6:AP10">
-      <title>図書館の本</title>
-      <bar header="冊数" class="text-[#C00000]"/>
-    </chart>
-    <table address="AO6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="AT1" colspan="4" type="text" class="t-head">5-10　position="outside" で、円の数字を外に出す</cell>
-    <cell address="AT2" colspan="4" type="text" class="code">&lt;chart address="AT4" data="AT6:AU11"&gt;<br/>  &lt;title&gt;経費の内訳&lt;/title&gt;<br/>  &lt;pie header="万円"&gt;<br/>    &lt;label type="percent" position="outside"/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AT3" colspan="4" type="text" class="cell">期待する結果：数字が全部、円の外に出る。いちばん小さい旅費の 3% も、重ならずに読める</cell>
-    <chart address="AT4" data="AT6:AU11">
+    <cell address="M1" colspan="5" type="text" class="t-head">1-3　position="outside" で、円の数字を外に出す</cell>
+    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" data="M6:N11"&gt;<br/>  &lt;title&gt;経費の内訳&lt;/title&gt;<br/>  &lt;pie header="万円"&gt;<br/>    &lt;label type="percent" position="outside"/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：数字が全部、円の外に出る。いちばん小さい旅費の 3% も、重ならずに読める</cell>
+    <chart address="M4" data="M6:N11">
       <title>経費の内訳</title>
       <pie header="万円">
         <label type="percent" position="outside"/>
       </pie>
     </chart>
-    <table address="AT6" class="border">
+    <table address="M6" class="border">
       <tr class="t-head"><th>費目</th><th>万円</th></tr>
       <tr><td type="text">人件費</td><td>540</td></tr>
       <tr><td type="text">広告費</td><td>180</td></tr>
@@ -485,168 +80,51 @@
       <tr><td type="text">旅費</td><td>31</td></tr>
     </table>
 
-    <cell address="AY1" colspan="4" type="text" class="t-head">5-11　position="inside" で、棒の数字を中に入れる</cell>
-    <cell address="AY2" colspan="4" type="text" class="code">&lt;chart address="AY4" data="AY6:AZ10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数"&gt;<br/>    &lt;label position="inside" class="text-[#FFFFFF] font-bold"/&gt;<br/>  &lt;/bar&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AY3" colspan="4" type="text" class="cell">期待する結果：棒の中の上のほうに、白い太字の数字が出る。棒の上には出ない</cell>
-    <chart address="AY4" data="AY6:AZ10">
+    <cell address="S1" colspan="5" type="text" class="t-head">1-4　position="inside" で、棒の数字を中に入れる</cell>
+    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:T10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数"&gt;<br/>    &lt;label position="inside" class="text-[#FFFFFF] font-bold"/&gt;<br/>  &lt;/bar&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：棒の中の上のほうに、白い太字の数字が出る。棒の上には出ない</cell>
+    <chart address="S4" data="S6:T10">
       <title>図書館の本</title>
       <bar header="冊数">
         <label position="inside" class="text-[#FFFFFF] font-bold"/>
       </bar>
     </chart>
-    <table address="AY6" class="border">
+    <table address="S6" class="border">
       <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
       <tr><td type="text">文学</td><td>4200</td></tr>
       <tr><td type="text">児童書</td><td>3400</td></tr>
       <tr><td type="text">歴史</td><td>1200</td></tr>
       <tr><td type="text">自然科学</td><td>1500</td></tr>
     </table>
-
-    <cell address="BD1" colspan="4" type="text" class="t-head">5-12　置けない場所の position は無視される</cell>
-    <cell address="BD2" colspan="4" type="text" class="code">&lt;chart address="BD4" stacked="true" data="BD6:BG9"&gt;<br/>  &lt;title&gt;食事のカロリー（kcal）&lt;/title&gt;<br/>  &lt;bar header="たんぱく質"&gt;<br/>    &lt;label position="outside"/&gt;<br/>  &lt;/bar&gt;<br/>  &lt;bar header="脂質"/&gt;<br/>  &lt;bar header="炭水化物"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="BD3" colspan="4" type="text" class="cell">期待する結果：積み上げた棒の外側には置けないので、「たんぱく質」の数字は、棒の中に出る。ログにも残らない</cell>
-    <chart address="BD4" stacked="true" data="BD6:BG9">
-      <title>食事のカロリー（kcal）</title>
-      <bar header="たんぱく質">
-        <label position="outside"/>
-      </bar>
-      <bar header="脂質"/>
-      <bar header="炭水化物"/>
-    </chart>
-    <table address="BD6" class="border">
-      <tr class="t-head"><th>食事</th><th>たんぱく質</th><th>脂質</th><th>炭水化物</th></tr>
-      <tr><td type="text">朝</td><td>80</td><td>120</td><td>300</td></tr>
-      <tr><td type="text">昼</td><td>100</td><td>200</td><td>400</td></tr>
-      <tr><td type="text">夜</td><td>150</td><td>250</td><td>350</td></tr>
-    </table>
   </sheet>
 
-  <sheet name="6.表の名前">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <column address="O" width="3"/>
-      <row address="1" height="40"/>
-      <row address="2" height="114"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <!-- 6-1 と 6-2 は、件数だけが違う -->
-    {{const january = [
-      {name: '食費', price: 60},
-      {name: '家賃', price: 70},
-      {name: '光熱費', price: 25}
-    ]}}
-    {{const february = [
-      {name: '食費', price: 55},
-      {name: '家賃', price: 70},
-      {name: '光熱費', price: 22},
-      {name: '旅行', price: 40},
-      {name: '医療費', price: 8}
-    ]}}
-    {{const income = [
-      {name: '給料', price: 250},
-      {name: '副業', price: 30}
-    ]}}
-
-    <cell address="A1" colspan="4" type="text" class="t-head">6-1　表の name を data に書くと、表の全部がグラフになる</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="january_cost"&gt;<br/>  &lt;title&gt;1月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：扇が3つで、食費 60、家賃 70、光熱費 25</cell>
-    <chart address="A4" data="january_cost">
-      <title>1月の支出（千円）</title>
-      <pie header="千円">
-        <label/>
-      </pie>
-    </chart>
-    <table address="A6" name="january_cost" class="border">
-      <tr class="t-head"><th>費目</th><th>千円</th></tr>
-      {{#each january as item}}
-      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
-      {{/each}}
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">6-2　同じ書き方のまま、件数が増えても全部入る</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="february_cost"&gt;<br/>  &lt;title&gt;2月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：扇が5つで、食費 55、家賃 70、光熱費 22、旅行 40、医療費 8。最後の旅行と医療費も入っている</cell>
-    <chart address="F4" data="february_cost">
-      <title>2月の支出（千円）</title>
-      <pie header="千円">
-        <label/>
-      </pie>
-    </chart>
-    <table address="F6" name="february_cost" class="border">
-      <tr class="t-head"><th>費目</th><th>千円</th></tr>
-      {{#each february as item}}
-      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
-      {{/each}}
-    </table>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">6-3　K+2 で置いて、番地が分からない表も指せる</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="march_cost"&gt;<br/>  &lt;title&gt;3月の支出（千円）&lt;/title&gt;<br/>  &lt;pie header="千円"&gt;<br/>    &lt;label/&gt;<br/>  &lt;/pie&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：扇が3つで、食費 60、家賃 70、光熱費 25。上にある収入の表の、給料と副業は入っていない</cell>
-    <chart address="K4" data="march_cost">
-      <title>3月の支出（千円）</title>
-      <pie header="千円">
-        <label/>
-      </pie>
-    </chart>
-    <table address="K6" class="border">
-      <tr class="t-head"><th>収入</th><th>千円</th></tr>
-      {{#each income as item}}
-      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
-      {{/each}}
-    </table>
-    <table address="K+2" name="march_cost" class="border">
-      <tr class="t-head"><th>費目</th><th>千円</th></tr>
-      {{#each january as item}}
-      <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
-      {{/each}}
-    </table>
-  </sheet>
-
-  <sheet name="7.列ごとの設定">
+  <sheet name="2.軸の場所">
     <head>
       <column address="A:E" width="14"/>
       <column address="F" width="3"/>
       <column address="G:K" width="14"/>
       <column address="L" width="3"/>
       <column address="M:Q" width="14"/>
+      <column address="R" width="3"/>
+      <column address="S:W" width="14"/>
+      <column address="X" width="3"/>
+      <column address="Y:AC" width="14"/>
+      <column address="AD" width="3"/>
       <row address="1" height="40"/>
       <row address="2" height="133"/>
       <row address="3" height="80"/>
       <row address="4" height="230"/>
     </head>
 
-    <cell address="A1" colspan="5" type="text" class="t-head">7-1　bar と line で、棒と折れ線を重ねる。書いた列だけを使う</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:E10"&gt;<br/>  &lt;title&gt;売上・経費（万円）と利益率&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：売上と経費が棒、利益率が折れ線。左の目盛りが万円、右の目盛りが % で、線は 25%・20%・30%・20% と上下する。bar にも line にも書いていない「利益」は、棒にも凡例にも出ない</cell>
-    <chart address="A4" data="A6:E10">
-      <title>売上・経費（万円）と利益率</title>
-      <bar header="売上"/>
-      <bar header="経費"/>
-      <line header="利益率" axis="2"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td><td>100</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td><td>84</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td><td>135</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td><td>100</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="G1" colspan="5" type="text" class="t-head">7-2　折れ線2本でも、片方だけを2つ目の目盛りにできる</cell>
-    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:I18"&gt;<br/>  &lt;title&gt;東京の気温（℃）と降水量（mm）&lt;/title&gt;<br/>  &lt;line header="気温"/&gt;<br/>  &lt;line header="降水量" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：色の違う折れ線が2本。左の目盛りが気温（0〜30 くらい）、右の目盛りが降水量（0〜250 くらい）。気温の線は8月が一番高い山になり、平らにならない</cell>
-    <chart address="G4" data="G6:I18">
+    <cell address="A1" colspan="5" type="text" class="t-head">2-1　折れ線2本でも、片方だけを2つ目の目盛りにできる</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:C18"&gt;<br/>  &lt;title&gt;東京の気温（℃）と降水量（mm）&lt;/title&gt;<br/>  &lt;line header="気温"/&gt;<br/>  &lt;line header="降水量" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：色の違う折れ線が2本。左の目盛りが気温（0〜30 くらい）、右の目盛りが降水量（0〜250 くらい）。気温の線は8月が一番高い山になり、平らにならない</cell>
+    <chart address="A4" data="A6:C18">
       <title>東京の気温（℃）と降水量（mm）</title>
       <line header="気温"/>
       <line header="降水量" axis="2"/>
     </chart>
-    <table address="G6" class="border">
+    <table address="A6" class="border">
       <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th></tr>
       <tr><td type="text">1月</td><td>5</td><td>60</td></tr>
       <tr><td type="text">2月</td><td>6</td><td>57</td></tr>
@@ -662,219 +140,15 @@
       <tr><td type="text">12月</td><td>8</td><td>58</td></tr>
     </table>
 
-    <cell address="M1" colspan="5" type="text" class="t-head">7-3　line を先に書いても、棒と折れ線を重ねられる</cell>
-    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" data="M6:O10"&gt;<br/>  &lt;title&gt;売上と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>  &lt;bar header="売上"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：利益率が折れ線、売上が棒。左の目盛りが万円、右の目盛りが %</cell>
-    <chart address="M4" data="M6:O10">
-      <title>売上と利益率</title>
-      <axis>万円</axis>
-      <axis>利益率</axis>
-      <line header="利益率" axis="2"/>
-      <bar header="売上"/>
-    </chart>
-    <table address="M6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="8.目盛り">
-    <head>
-      <column address="A:E" width="14"/>
-      <column address="F" width="3"/>
-      <column address="G:K" width="14"/>
-      <column address="L" width="3"/>
-      <column address="M:Q" width="14"/>
-      <column address="R" width="3"/>
-      <column address="S:W" width="14"/>
-      <column address="X" width="3"/>
-      <column address="Y:AC" width="14"/>
-      <column address="AD" width="3"/>
-      <column address="AE:AI" width="14"/>
-      <column address="AJ" width="3"/>
-      <column address="AK:AO" width="14"/>
-      <column address="AP" width="3"/>
-      <column address="AQ:AU" width="14"/>
-      <column address="AV" width="3"/>
-      <column address="AW:BA" width="14"/>
-      <column address="BB" width="3"/>
-      <column address="BC:BG" width="14"/>
-      <column address="BH" width="3"/>
-      <column address="BI:BM" width="14"/>
-      <column address="BN" width="3"/>
-      <column address="BO:BS" width="14"/>
-      <row address="1" height="40"/>
-      <row address="2" height="152"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="5" type="text" class="t-head">8-1　axis は、書いた順に1つ目と2つ目の目盛りになる</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:C10"&gt;<br/>  &lt;title&gt;東京の気温と降水量&lt;/title&gt;<br/>  &lt;axis&gt;℃&lt;/axis&gt;<br/>  &lt;axis&gt;mm&lt;/axis&gt;<br/>  &lt;line header="気温"/&gt;<br/>  &lt;line header="降水量" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの横に「℃」、右の目盛りの横に「mm」と出る</cell>
-    <chart address="A4" data="A6:C10">
-      <title>東京の気温と降水量</title>
-      <axis>℃</axis>
-      <axis>mm</axis>
-      <line header="気温"/>
-      <line header="降水量" axis="2"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>月</th><th>気温</th><th>降水量</th></tr>
-      <tr><td type="text">1月</td><td>5</td><td>60</td></tr>
-      <tr><td type="text">4月</td><td>14</td><td>134</td></tr>
-      <tr><td type="text">7月</td><td>26</td><td>156</td></tr>
-      <tr><td type="text">10月</td><td>18</td><td>235</td></tr>
-    </table>
-
-    <cell address="G1" colspan="5" type="text" class="t-head">8-2　axis で、縦棒の目盛りに単位を付ける</cell>
-    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:H10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;axis&gt;冊&lt;/axis&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：縦棒で、左の目盛りの横に「冊」と出る</cell>
-    <chart address="G4" data="G6:H10">
-      <title>図書館の本</title>
-      <axis>冊</axis>
-      <bar header="冊数"/>
-    </chart>
-    <table address="G6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="M1" colspan="5" type="text" class="t-head">8-3　横棒では、下の目盛りに単位が付く</cell>
-    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" horizontal="true" data="M6:N10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;axis&gt;冊&lt;/axis&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：下の数字の目盛りの近くに「冊」と出る。ジャンルの名前の側には出ない</cell>
-    <chart address="M4" horizontal="true" data="M6:N10">
-      <title>図書館の本</title>
-      <axis>冊</axis>
-      <bar header="冊数"/>
-    </chart>
-    <table address="M6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="S1" colspan="5" type="text" class="t-head">8-4　axis の class で、目盛りの文字の見た目を変える</cell>
-    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:V10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis class="text-[#C00000] font-bold"&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：右の目盛りの数字（%）と「利益率」が、線と同じ赤の太字。左の目盛りの数字と「万円」は、Excel の初めの見た目のまま</cell>
-    <chart address="S4" data="S6:V10">
-      <title>売上・経費と利益率</title>
-      <axis>万円</axis>
-      <axis class="text-[#C00000] font-bold">利益率</axis>
-      <bar header="売上"/>
-      <bar header="経費"/>
-      <line header="利益率" axis="2" class="border-[#C00000]"/>
-    </chart>
-    <table address="S6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="Y1" colspan="5" type="text" class="t-head">8-5　単位を書かずに、class だけも書ける</cell>
-    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" data="Y6:Z10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;axis class="text-14"/&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="Y3" colspan="5" type="text" class="cell">期待する結果：左の目盛りの数字だけが大きい（14ポイント）。単位は出ない。下のジャンルの名前の大きさは変わらない</cell>
-    <chart address="Y4" data="Y6:Z10">
-      <title>図書館の本</title>
-      <axis class="text-14"/>
-      <bar header="冊数"/>
-    </chart>
-    <table address="Y6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="AE1" colspan="5" type="text" class="t-head">8-6　2つ目の目盛りを使う列がなければ、2つ目の axis は無視される</cell>
-    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" data="AE6:AG10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AE3" colspan="5" type="text" class="cell">期待する結果：左に「万円」と出る。右には、目盛りも「利益率」も出ない。ログにも残らない</cell>
-    <chart address="AE4" data="AE6:AG10">
-      <title>売上と経費</title>
-      <axis>万円</axis>
-      <axis>利益率</axis>
-      <bar header="売上"/>
-      <bar header="経費"/>
-    </chart>
-    <table address="AE6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
-    </table>
-
-    <cell address="AK1" colspan="5" type="text" class="t-head">8-7　目盛りのない円グラフでは、axis は無視される</cell>
-    <cell address="AK2" colspan="5" type="text" class="code">&lt;chart address="AK4" data="AK6:AL10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;axis&gt;冊&lt;/axis&gt;<br/>  &lt;pie header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AK3" colspan="5" type="text" class="cell">期待する結果：円グラフがふつうに出て、「冊」は出ない。ログにも残らない</cell>
-    <chart address="AK4" data="AK6:AL10">
-      <title>図書館の本</title>
-      <axis>冊</axis>
-      <pie header="冊数"/>
-    </chart>
-    <table address="AK6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="AQ1" colspan="5" type="text" class="t-head">8-8　2つ目の目盛りだけを決めるときは、先に空の axis を書く</cell>
-    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" data="AQ6:AS10"&gt;<br/>  &lt;title&gt;売上と利益率&lt;/title&gt;<br/>  &lt;axis/&gt;<br/>  &lt;axis class="text-[#C00000]"&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AQ3" colspan="5" type="text" class="cell">期待する結果：左の目盛りには単位が出ない。右の目盛りの数字（%）と「利益率」だけが赤い</cell>
-    <chart address="AQ4" data="AQ6:AS10">
-      <title>売上と利益率</title>
-      <axis/>
-      <axis class="text-[#C00000]">利益率</axis>
-      <bar header="売上"/>
-      <line header="利益率" axis="2"/>
-    </chart>
-    <table address="AQ6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="AW1" colspan="5" type="text" class="t-head">8-9　横棒では、1つ目の目盛りは下、2つ目の目盛りは上に出る</cell>
-    <cell address="AW2" colspan="5" type="text" class="code">&lt;chart address="AW4" horizontal="true" data="AW6:AY9"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis&gt;人&lt;/axis&gt;<br/>  &lt;axis class="text-[#C00000]"&gt;満足度&lt;/axis&gt;<br/>  &lt;bar header="人数"/&gt;<br/>  &lt;bar header="満足度" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AW3" colspan="5" type="text" class="cell">期待する結果：下の目盛りに「人」、上の目盛りに赤い「満足度」が出る。目盛りを見るための項目なので、棒は重なっていてよい</cell>
-    <chart address="AW4" horizontal="true" data="AW6:AY9">
-      <title>企業を選ぶ基準</title>
-      <axis>人</axis>
-      <axis class="text-[#C00000]">満足度</axis>
-      <bar header="人数"/>
-      <bar header="満足度" axis="2"/>
-    </chart>
-    <table address="AW6" class="border">
-      <tr class="t-head"><th>理由</th><th>人数</th><th>満足度</th></tr>
-      <tr><td>福利厚生</td><td>28</td><td>3.2</td></tr>
-      <tr><td>仕事の内容</td><td>45</td><td>4.1</td></tr>
-      <tr><td>給料</td><td>62</td><td>3.6</td></tr>
-    </table>
-
-    <cell address="BC1" colspan="5" type="text" class="t-head">8-10　横棒では、position="top" で目盛りを上に出せる</cell>
-    <cell address="BC2" colspan="5" type="text" class="code">&lt;chart address="BC4" horizontal="true" data="BC6:BD10"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis position="top"&gt;人&lt;/axis&gt;<br/>  &lt;bar header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="BC3" colspan="5" type="text" class="cell">期待する結果：数字の目盛りと「人」が、上に出る。下には出ない。理由の名前は左のまま</cell>
-    <chart address="BC4" horizontal="true" data="BC6:BD10">
+    <cell address="G1" colspan="5" type="text" class="t-head">2-2　横棒では、position="top" で目盛りを上に出せる</cell>
+    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" horizontal="true" data="G6:H10"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis position="top"&gt;人&lt;/axis&gt;<br/>  &lt;bar header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：数字の目盛りと「人」が、上に出る。下には出ない。理由の名前は左のまま</cell>
+    <chart address="G4" horizontal="true" data="G6:H10">
       <title>企業を選ぶ基準</title>
       <axis position="top">人</axis>
       <bar header="人数"/>
     </chart>
-    <table address="BC6" class="border">
+    <table address="G6" class="border">
       <tr class="t-head"><th>理由</th><th>人数</th></tr>
       <tr><td type="text">福利厚生</td><td>28</td></tr>
       <tr><td type="text">会社の場所</td><td>31</td></tr>
@@ -882,15 +156,15 @@
       <tr><td type="text">給料</td><td>62</td></tr>
     </table>
 
-    <cell address="BI1" colspan="5" type="text" class="t-head">8-11　折れ線と縦棒では、position="right" で目盛りを右に出せる</cell>
-    <cell address="BI2" colspan="5" type="text" class="code">&lt;chart address="BI4" data="BI6:BJ18"&gt;<br/>  &lt;title&gt;株価&lt;/title&gt;<br/>  &lt;axis position="right"&gt;円&lt;/axis&gt;<br/>  &lt;line header="終値"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="BI3" colspan="5" type="text" class="cell">期待する結果：数字の目盛りと「円」が、右に出る。左には出ない。いちばん新しい12月の値を、すぐ横の目盛りで読める</cell>
-    <chart address="BI4" data="BI6:BJ18">
+    <cell address="M1" colspan="5" type="text" class="t-head">2-3　折れ線と縦棒では、position="right" で目盛りを右に出せる</cell>
+    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" data="M6:N18"&gt;<br/>  &lt;title&gt;株価&lt;/title&gt;<br/>  &lt;axis position="right"&gt;円&lt;/axis&gt;<br/>  &lt;line header="終値"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：数字の目盛りと「円」が、右に出る。左には出ない。いちばん新しい12月の値を、すぐ横の目盛りで読める</cell>
+    <chart address="M4" data="M6:N18">
       <title>株価</title>
       <axis position="right">円</axis>
       <line header="終値"/>
     </chart>
-    <table address="BI6" class="border">
+    <table address="M6" class="border">
       <tr class="t-head"><th>月</th><th>終値</th></tr>
       <tr><td type="text">1月</td><td>1820</td></tr>
       <tr><td type="text">2月</td><td>1790</td></tr>
@@ -906,447 +180,16 @@
       <tr><td type="text">12月</td><td>2310</td></tr>
     </table>
 
-    <cell address="BO1" colspan="5" type="text" class="t-head">8-12　目盛りが2つあるときは、position は無視される</cell>
-    <cell address="BO2" colspan="5" type="text" class="code">&lt;chart address="BO4" data="BO6:BQ10"&gt;<br/>  &lt;title&gt;売上と利益率&lt;/title&gt;<br/>  &lt;axis position="right"&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="BO3" colspan="5" type="text" class="cell">期待する結果：左が万円、右が %。position を書かないときと同じ</cell>
-    <chart address="BO4" data="BO6:BQ10">
-      <title>売上と利益率</title>
-      <axis position="right">万円</axis>
+    <cell address="S1" colspan="5" type="text" class="t-head">2-4　reversed="true" で、目盛りが2つあっても、左右は入れ替わらない</cell>
+    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:U10" reversed="true"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：左から 4月・5月・6月・7月 の順。左の目盛りが万円、右の目盛りが %。線は 25%・20%・30%・20% と上下し、6月が一番高い。月の名前は下だけで、上には出ない</cell>
+    <chart address="S4" data="S6:U10" reversed="true">
+      <axis>万円</axis>
       <axis>利益率</axis>
       <bar header="売上"/>
       <line header="利益率" axis="2"/>
-    </chart>
-    <table address="BO6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="9.色">
-    <head>
-      <column address="A:E" width="14"/>
-      <column address="F" width="3"/>
-      <column address="G:K" width="14"/>
-      <column address="L" width="3"/>
-      <column address="M:Q" width="14"/>
-      <column address="R" width="3"/>
-      <column address="S:W" width="14"/>
-      <row address="1" height="40"/>
-      <row address="2" height="114"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="5" type="text" class="t-head">9-1　棒の色は bg-[…]、折れ線の色は border-[…] で決める</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:D10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;bar header="売上" class="bg-[#1F4E79]"/&gt;<br/>  &lt;bar header="経費" class="bg-[#BFBFBF]"/&gt;<br/>  &lt;line header="利益率" axis="2" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：売上の棒が紺、経費の棒が灰色、利益率の線が赤。凡例も同じ色</cell>
-    <chart address="A4" data="A6:D10">
-      <title>売上・経費と利益率</title>
-      <bar header="売上" class="bg-[#1F4E79]"/>
-      <bar header="経費" class="bg-[#BFBFBF]"/>
-      <line header="利益率" axis="2" class="border-[#C00000]"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="G1" colspan="5" type="text" class="t-head">9-2　var の名前で、表の見出しとグラフを同じ色にそろえる</cell>
-    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:H10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数" class="bg-[--main]"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：棒の色が、下の表の見出しの背景と同じ紺</cell>
-    <chart address="G4" data="G6:H10">
-      <title>図書館の本</title>
-      <bar header="冊数" class="bg-[--main]"/>
-    </chart>
-    <table address="G6" class="border">
-      <tr class="font-bold border bg-[--main] text-[#FFFFFF]"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="M1" colspan="5" type="text" class="t-head">9-3　棒に border-[…] を書くと、棒の枠の色になる。class のない列は、Excel の初めの色</cell>
-    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" data="M6:O10"&gt;<br/>  &lt;title&gt;2つの店の売上（万円）&lt;/title&gt;<br/>  &lt;bar header="東京店" class="bg-[#DDEBF7] border-[#1F4E79]"/&gt;<br/>  &lt;bar header="大阪店"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：月ごとに、2つの店の棒が隣り合って並ぶ。東京店は、薄い水色の棒に紺の枠。大阪店は枠がなく、Excel の初めの色</cell>
-    <chart address="M4" data="M6:O10">
-      <title>2つの店の売上（万円）</title>
-      <bar header="東京店" class="bg-[#DDEBF7] border-[#1F4E79]"/>
-      <bar header="大阪店"/>
-    </chart>
-    <table address="M6" class="border">
-      <tr class="t-head"><th>月</th><th>東京店</th><th>大阪店</th></tr>
-      <tr><td type="text">4月</td><td>300</td><td>150</td></tr>
-      <tr><td type="text">5月</td><td>320</td><td>180</td></tr>
-      <tr><td type="text">6月</td><td>380</td><td>220</td></tr>
-      <tr><td type="text">7月</td><td>400</td><td>250</td></tr>
-    </table>
-
-    <cell address="S1" colspan="5" type="text" class="t-head">9-4　折れ線には bg-[…] が効かない</cell>
-    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:U10"&gt;<br/>  &lt;title&gt;2つの店の売上（万円）&lt;/title&gt;<br/>  &lt;line header="東京店" class="bg-[#C00000]"/&gt;<br/>  &lt;line header="大阪店" class="border-[#C00000]"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：赤い線は大阪店だけ。東京店は bg- と書き間違えた例で、Excel の初めの色のまま</cell>
-    <chart address="S4" data="S6:U10">
-      <title>2つの店の売上（万円）</title>
-      <line header="東京店" class="bg-[#C00000]"/>
-      <line header="大阪店" class="border-[#C00000]"/>
     </chart>
     <table address="S6" class="border">
-      <tr class="t-head"><th>月</th><th>東京店</th><th>大阪店</th></tr>
-      <tr><td type="text">4月</td><td>300</td><td>150</td></tr>
-      <tr><td type="text">5月</td><td>320</td><td>180</td></tr>
-      <tr><td type="text">6月</td><td>380</td><td>220</td></tr>
-      <tr><td type="text">7月</td><td>400</td><td>250</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="10.凡例">
-    <head>
-      <column address="A:E" width="14"/>
-      <column address="F" width="3"/>
-      <column address="G:K" width="14"/>
-      <column address="L" width="3"/>
-      <column address="M:Q" width="14"/>
-      <column address="R" width="3"/>
-      <column address="S:W" width="14"/>
-      <column address="X" width="3"/>
-      <column address="Y:AC" width="14"/>
-      <column address="AD" width="3"/>
-      <column address="AE:AI" width="14"/>
-      <column address="AJ" width="3"/>
-      <column address="AK:AO" width="14"/>
-      <column address="AP" width="3"/>
-      <column address="AQ:AU" width="14"/>
-      <row address="1" height="40"/>
-      <row address="2" height="114"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="5" type="text" class="t-head">10-1　legend を書かなければ、凡例は下に出る（列が1つ）</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;chart address="A4" data="A6:B10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：グラフの下に「冊数」の凡例が出る</cell>
-    <chart address="A4" data="A6:B10">
-      <title>図書館の本</title>
-      <bar header="冊数"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="G1" colspan="5" type="text" class="t-head">10-2　legend を書かなければ、凡例は下に出る（列が2つ）</cell>
-    <cell address="G2" colspan="5" type="text" class="code">&lt;chart address="G4" data="G6:I10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="G3" colspan="5" type="text" class="cell">期待する結果：グラフの下に「売上」と「経費」の凡例が出る</cell>
-    <chart address="G4" data="G6:I10">
-      <title>売上と経費</title>
-      <bar header="売上"/>
-      <bar header="経費"/>
-    </chart>
-    <table address="G6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
-    </table>
-
-    <cell address="M1" colspan="5" type="text" class="t-head">10-3　legend を書かなければ、凡例は下に出る（円）</cell>
-    <cell address="M2" colspan="5" type="text" class="code">&lt;chart address="M4" data="M6:N10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="M3" colspan="5" type="text" class="cell">期待する結果：グラフの下に、カレー・からあげ・ラーメン・そのほかの凡例が出る</cell>
-    <chart address="M4" data="M6:N10">
-      <title>好きな給食（40人）</title>
-      <pie header="人数"/>
-    </chart>
-    <table address="M6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-
-    <cell address="S1" colspan="5" type="text" class="t-head">10-4　hidden="true" で、凡例を消す</cell>
-    <cell address="S2" colspan="5" type="text" class="code">&lt;chart address="S4" data="S6:T10"&gt;<br/>  &lt;title&gt;図書館の本&lt;/title&gt;<br/>  &lt;legend hidden="true"/&gt;<br/>  &lt;bar header="冊数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="S3" colspan="5" type="text" class="cell">期待する結果：凡例が出ない。棒の下は、ジャンルの名前だけ</cell>
-    <chart address="S4" data="S6:T10">
-      <title>図書館の本</title>
-      <legend hidden="true"/>
-      <bar header="冊数"/>
-    </chart>
-    <table address="S6" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="Y1" colspan="5" type="text" class="t-head">10-5　position="right" で右に出し、class で文字の見た目を変える</cell>
-    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" data="Y6:Z10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;legend position="right" class="text-14 font-bold"/&gt;<br/>  &lt;pie header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="Y3" colspan="5" type="text" class="cell">期待する結果：凡例が円の右に縦に並ぶ。文字は、10-3 より大きい太字</cell>
-    <chart address="Y4" data="Y6:Z10">
-      <title>好きな給食（40人）</title>
-      <legend position="right" class="text-14 font-bold"/>
-      <pie header="人数"/>
-    </chart>
-    <table address="Y6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-
-    <cell address="AE1" colspan="5" type="text" class="t-head">10-6　position="left" で左に出す</cell>
-    <cell address="AE2" colspan="5" type="text" class="code">&lt;chart address="AE4" data="AE6:AG10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;legend position="left"/&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AE3" colspan="5" type="text" class="cell">期待する結果：凡例がグラフの左に出る</cell>
-    <chart address="AE4" data="AE6:AG10">
-      <title>売上と経費</title>
-      <legend position="left"/>
-      <bar header="売上"/>
-      <bar header="経費"/>
-    </chart>
-    <table address="AE6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
-    </table>
-
-    <cell address="AK1" colspan="5" type="text" class="t-head">10-7　position="top" で上に出す</cell>
-    <cell address="AK2" colspan="5" type="text" class="code">&lt;chart address="AK4" data="AK6:AM10"&gt;<br/>  &lt;title&gt;売上と経費&lt;/title&gt;<br/>  &lt;legend position="top"/&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AK3" colspan="5" type="text" class="cell">期待する結果：凡例が、題名の下、棒の上に出る</cell>
-    <chart address="AK4" data="AK6:AM10">
-      <title>売上と経費</title>
-      <legend position="top"/>
-      <bar header="売上"/>
-      <bar header="経費"/>
-    </chart>
-    <table address="AK6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>336</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>315</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td>400</td></tr>
-    </table>
-
-    <cell address="AQ1" colspan="5" type="text" class="t-head">10-8　hidden="true" は、円でも同じ</cell>
-    <cell address="AQ2" colspan="5" type="text" class="code">&lt;chart address="AQ4" data="AQ6:AR10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;legend hidden="true"/&gt;<br/>  &lt;pie header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="AQ3" colspan="5" type="text" class="cell">期待する結果：円の下に凡例が出ない</cell>
-    <chart address="AQ4" data="AQ6:AR10">
-      <title>好きな給食（40人）</title>
-      <legend hidden="true"/>
-      <pie header="人数"/>
-    </chart>
-    <table address="AQ6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="11.セルの中">
-    <head>
-      <column address="A:E" width="14"/>
-      <column address="F" width="3"/>
-      <column address="G:H" width="45"/>
-      <column address="I" width="3"/>
-      <column address="J" width="25"/>
-      <column address="K" width="45"/>
-      <column address="L" width="3"/>
-      <column address="M" width="45"/>
-      <row address="1" height="40"/>
-      <row address="2" height="133"/>
-      <row address="3" height="80"/>
-    </head>
-
-    <cell address="A1" colspan="5" type="text" class="t-head">11-1　cell の中に書くと、行の高さがグラフに合わせて広がる</cell>
-    <cell address="A2" colspan="5" type="text" class="code">&lt;cell address="A4" colspan="5"&gt;<br/>  &lt;chart data="A7:B11" height="8"&gt;<br/>    &lt;title&gt;図書館の本&lt;/title&gt;<br/>    &lt;bar header="冊数"/&gt;<br/>  &lt;/chart&gt;<br/>&lt;/cell&gt;<br/>&lt;cell address="A+1" colspan="5" type="text"&gt;グラフのすぐ下&lt;/cell&gt;</cell>
-    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：グラフが4行目に収まり、「グラフのすぐ下」が、グラフに隠れずに5行目に出る。A4 を選ぶと数式バーは空で、「図書館の本」の文字は入っていない</cell>
-    <cell address="A4" colspan="5">
-      <chart data="A7:B11" height="8">
-        <title>図書館の本</title>
-        <bar header="冊数"/>
-      </chart>
-    </cell>
-    <cell address="A+1" colspan="5" type="text">グラフのすぐ下</cell>
-    <table address="A7" class="border">
-      <tr class="t-head"><th>ジャンル</th><th>冊数</th></tr>
-      <tr><td type="text">文学</td><td>4200</td></tr>
-      <tr><td type="text">児童書</td><td>3400</td></tr>
-      <tr><td type="text">歴史</td><td>1200</td></tr>
-      <tr><td type="text">自然科学</td><td>1500</td></tr>
-    </table>
-
-    <cell address="G1" colspan="2" type="text" class="t-head">11-2　td の中に書くと、グラフを横に並べられる</cell>
-    <cell address="G2" colspan="2" type="text" class="code">&lt;table address="G4"&gt;<br/>  &lt;tr&gt;<br/>    &lt;td&gt;&lt;chart data="G7:H11" width="8" height="6"&gt;&lt;title&gt;棒&lt;/title&gt;&lt;bar header="人数"/&gt;&lt;/chart&gt;&lt;/td&gt;<br/>    &lt;td&gt;&lt;chart data="G7:H11" width="8" height="6"&gt;&lt;title&gt;円&lt;/title&gt;&lt;pie header="人数"/&gt;&lt;/chart&gt;&lt;/td&gt;<br/>  &lt;/tr&gt;<br/>&lt;/table&gt;</cell>
-    <cell address="G3" colspan="2" type="text" class="cell">期待する結果：棒グラフと円グラフが、左右に並ぶ。重ならない</cell>
-    <table address="G4">
-      <tr>
-        <td><chart data="G7:H11" width="8" height="6"><title>棒</title><bar header="人数"/></chart></td>
-        <td><chart data="G7:H11" width="8" height="6"><title>円</title><pie header="人数"/></chart></td>
-      </tr>
-    </table>
-    <table address="G7" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-
-    <cell address="J1" colspan="2" type="text" class="t-head">11-3　同じ行の画像は、伸びない</cell>
-    <cell address="J2" colspan="2" type="text" class="code">&lt;table address="J4"&gt;<br/>  &lt;tr&gt;<br/>    &lt;td&gt;&lt;img src="../book/images/logo.png" width="3"/&gt;&lt;/td&gt;<br/>    &lt;td&gt;&lt;chart data="G7:H11" width="8" height="6"&gt;&lt;bar header="人数"/&gt;&lt;/chart&gt;&lt;/td&gt;<br/>  &lt;/tr&gt;<br/>&lt;/table&gt;</cell>
-    <cell address="J3" colspan="2" type="text" class="cell">期待する結果：画像の縦横の比が、元のまま。縦に伸びていない</cell>
-    <table address="J4">
-      <tr>
-        <td><img src="../book/images/logo.png" width="3"/></td>
-        <td><chart data="G7:H11" width="8" height="6"><bar header="人数"/></chart></td>
-      </tr>
-    </table>
-
-    <cell address="M1" colspan="1" type="text" class="t-head">11-4　行が広がっても、下の画像がずれない</cell>
-    <cell address="M2" colspan="1" type="text" class="code">&lt;cell address="M4"&gt;&lt;chart data="G7:H11" width="8" height="6"&gt;&lt;bar header="人数"/&gt;&lt;/chart&gt;&lt;/cell&gt;<br/>&lt;img address="M5" src="../book/images/logo.png" width="3"/&gt;</cell>
-    <cell address="M3" colspan="1" type="text" class="cell">期待する結果：画像が、グラフの下の5行目にある。グラフに重ならない</cell>
-    <cell address="M4"><chart data="G7:H11" width="8" height="6"><bar header="人数"/></chart></cell>
-    <img address="M5" src="../book/images/logo.png" width="3"/>
-  </sheet>
-
-  <sheet name="12.横の表">
-    <head>
-      <column address="A:G" width="11"/>
-      <column address="H" width="3"/>
-      <column address="I:M" width="14"/>
-      <row address="1" height="40"/>
-      <row address="2" height="133"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="7" type="text" class="t-head">12-1　transposed="true" で、月が横に並ぶ表も使える</cell>
-    <cell address="A2" colspan="7" type="text" class="code">&lt;chart address="A4" transposed="true" data="A6:G9"&gt;<br/>  &lt;title&gt;店ごとの売上（万円）&lt;/title&gt;<br/>  &lt;line header="東京店"/&gt;<br/>  &lt;line header="大阪店"/&gt;<br/>  &lt;line header="福岡店"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="7" type="text" class="cell">期待する結果：線が3本で、凡例は東京店・大阪店・福岡店。横軸が 4月 から 9月。東京店が一番上</cell>
-    <chart address="A4" transposed="true" data="A6:G9">
-      <title>店ごとの売上（万円）</title>
-      <line header="東京店"/>
-      <line header="大阪店"/>
-      <line header="福岡店"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th type="text">店</th><th type="text">4月</th><th type="text">5月</th><th type="text">6月</th><th type="text">7月</th><th type="text">8月</th><th type="text">9月</th></tr>
-      <tr><th>東京店</th><td>820</td><td>860</td><td>910</td><td>950</td><td>780</td><td>980</td></tr>
-      <tr><th>大阪店</th><td>510</td><td>530</td><td>560</td><td>600</td><td>480</td><td>590</td></tr>
-      <tr><th>福岡店</th><td>240</td><td>260</td><td>290</td><td>330</td><td>310</td><td>360</td></tr>
-    </table>
-
-    <cell address="I1" colspan="5" type="text" class="t-head">12-2　bar と line の header には、行の見出しを書く</cell>
-    <cell address="I2" colspan="5" type="text" class="code">&lt;chart address="I4" transposed="true" data="I6:M10"&gt;<br/>  &lt;title&gt;売上・経費と利益率&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="I3" colspan="5" type="text" class="cell">期待する結果：7-1 と同じグラフ。売上と経費が棒、利益率が右の目盛り（%）の折れ線で、横軸が 4月 から 7月。「利益」は出ない</cell>
-    <chart address="I4" transposed="true" data="I6:M10">
-      <title>売上・経費と利益率</title>
-      <axis>万円</axis>
-      <bar header="売上"/>
-      <bar header="経費"/>
-      <line header="利益率" axis="2"/>
-    </chart>
-    <table address="I6" class="border">
-      <tr class="t-head"><th type="text">項目</th><th type="text">4月</th><th type="text">5月</th><th type="text">6月</th><th type="text">7月</th></tr>
-      <tr><th>売上</th><td>400</td><td>420</td><td>450</td><td>500</td></tr>
-      <tr><th>経費</th><td>300</td><td>336</td><td>315</td><td>400</td></tr>
-      <tr><th>利益</th><td>100</td><td>84</td><td>135</td><td>100</td></tr>
-      <tr><th>利益率</th><td type="number" format="0%">0.25</td><td type="number" format="0%">0.2</td><td type="number" format="0%">0.3</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="13.並び">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <column address="O" width="3"/>
-      <column address="P:S" width="17"/>
-      <column address="T" width="3"/>
-      <column address="U:X" width="17"/>
-      <row address="1" height="40"/>
-      <row address="2" height="133"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">13-1　reversed="true" で、横棒が表と同じ並びになる</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:B10" horizontal="true" reversed="true"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis&gt;人&lt;/axis&gt;<br/>  &lt;bar header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：表と同じく、上から 給料・仕事の内容・会社の場所・福利厚生 の順。数字の目盛りと「人」は、下のまま</cell>
-    <chart address="A4" data="A6:B10" horizontal="true" reversed="true">
-      <title>企業を選ぶ基準</title>
-      <axis>人</axis>
-      <bar header="人数"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>理由</th><th>人数</th></tr>
-      <tr><td type="text">給料</td><td>62</td></tr>
-      <tr><td type="text">仕事の内容</td><td>45</td></tr>
-      <tr><td type="text">会社の場所</td><td>31</td></tr>
-      <tr><td type="text">福利厚生</td><td>28</td></tr>
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">13-2　position="top" と一緒に書ける</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G10" horizontal="true" reversed="true"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis position="top"&gt;人&lt;/axis&gt;<br/>  &lt;bar header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：並びは 13-1 と同じで、数字の目盛りと「人」が上に出る</cell>
-    <chart address="F4" data="F6:G10" horizontal="true" reversed="true">
-      <title>企業を選ぶ基準</title>
-      <axis position="top">人</axis>
-      <bar header="人数"/>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>理由</th><th>人数</th></tr>
-      <tr><td type="text">給料</td><td>62</td></tr>
-      <tr><td type="text">仕事の内容</td><td>45</td></tr>
-      <tr><td type="text">会社の場所</td><td>31</td></tr>
-      <tr><td type="text">福利厚生</td><td>28</td></tr>
-    </table>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">13-3　新しい月が上にある表でも、折れ線は古い順に並べられる</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="K6:L12" reversed="true"&gt;<br/>  &lt;title&gt;貯金&lt;/title&gt;<br/>  &lt;axis&gt;円&lt;/axis&gt;<br/>  &lt;line header="残高"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：左から 1月・2月・3月・4月・5月・6月 の順で、線は右上がり。数字の目盛りと「円」は、左のまま</cell>
-    <chart address="K4" data="K6:L12" reversed="true">
-      <title>貯金</title>
-      <axis>円</axis>
-      <line header="残高"/>
-    </chart>
-    <table address="K6" class="border">
-      <tr class="t-head"><th>月</th><th>残高</th></tr>
-      <tr><td type="text">6月</td><td>150000</td></tr>
-      <tr><td type="text">5月</td><td>128000</td></tr>
-      <tr><td type="text">4月</td><td>104000</td></tr>
-      <tr><td type="text">3月</td><td>81000</td></tr>
-      <tr><td type="text">2月</td><td>52000</td></tr>
-      <tr><td type="text">1月</td><td>30000</td></tr>
-    </table>
-
-    <cell address="P1" colspan="4" type="text" class="t-head">13-4　目盛りが2つあっても、左右は入れ替わらない</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:R10" reversed="true"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：左から 4月・5月・6月・7月 の順。左の目盛りが万円、右の目盛りが %。線は 25%・20%・30%・20% と上下し、6月が一番高い。月の名前は下だけで、上には出ない</cell>
-    <chart address="P4" data="P6:R10" reversed="true">
-      <axis>万円</axis>
-      <axis>利益率</axis>
-      <bar header="売上"/>
-      <line header="利益率" axis="2"/>
-    </chart>
-    <table address="P6" class="border">
       <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
       <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
       <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
@@ -1354,257 +197,15 @@
       <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
     </table>
 
-    <cell address="U1" colspan="4" type="text" class="t-head">13-5　円グラフでは、reversed は無視される</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" data="U6:V10" reversed="true"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;pie header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：円グラフがふつうに出る。ログにも残らない</cell>
-    <chart address="U4" data="U6:V10" reversed="true">
-      <title>好きな給食（40人）</title>
-      <pie header="人数"/>
-    </chart>
-    <table address="U6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="14.false">
-    <head>
-      <column address="A:D" width="17"/>
-      <row address="1" height="40"/>
-      <row address="2" height="150"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">14-1　false と書くと、書かないときと同じになる</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:C9" horizontal="false" stacked="false" reversed="false" transposed="false"&gt;<br/>  &lt;legend hidden="false"/&gt;<br/>  &lt;bar header="電気"/&gt;<br/>  &lt;bar header="ガス"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：縦棒が月ごとに2本ずつ並び（積み上がらない）、左から 1月・2月・3月 の順。凡例は下に「電気」「ガス」</cell>
-    <chart address="A4" data="A6:C9" horizontal="false" stacked="false" reversed="false" transposed="false">
-      <legend hidden="false"/>
-      <bar header="電気"/>
-      <bar header="ガス"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>月</th><th>電気</th><th>ガス</th></tr>
-      <tr><td type="text">1月</td><td>12000</td><td>9000</td></tr>
-      <tr><td type="text">2月</td><td>10000</td><td>8000</td></tr>
-      <tr><td type="text">3月</td><td>8000</td><td>6000</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="15.項目の軸">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <column address="O" width="3"/>
-      <column address="P:S" width="17"/>
-      <column address="T" width="3"/>
-      <column address="U:X" width="17"/>
-      <row address="1" height="40"/>
-      <row address="2" height="133"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">15-1　type="category" で、何が並んでいるかを題名で書ける</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:B12"&gt;<br/>  &lt;title&gt;体重の変化&lt;/title&gt;<br/>  &lt;axis type="category"&gt;週目&lt;/axis&gt;<br/>  &lt;axis&gt;kg&lt;/axis&gt;<br/>  &lt;line header="体重"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：グラフの下、1から6の数字の下に「週目」、左に「kg」が出る</cell>
-    <chart address="A4" data="A6:B12">
-      <title>体重の変化</title>
-      <axis type="category">週目</axis>
-      <axis>kg</axis>
-      <line header="体重"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>週</th><th>体重</th></tr>
-      <tr><td type="text">1</td><td>62</td></tr>
-      <tr><td type="text">2</td><td>61</td></tr>
-      <tr><td type="text">3</td><td>61</td></tr>
-      <tr><td type="text">4</td><td>60</td></tr>
-      <tr><td type="text">5</td><td>59</td></tr>
-      <tr><td type="text">6</td><td>58</td></tr>
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">15-2　class で、項目の名前だけを小さくできる</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G10"&gt;<br/>  &lt;title&gt;支店の売上&lt;/title&gt;<br/>  &lt;axis type="category" class="text-8 text-[#C00000]"/&gt;<br/>  &lt;bar header="売上"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：支店の名前だけが、小さい赤い文字になる。左の数字と、下の凡例は変わらない。軸の題名は出ない</cell>
-    <chart address="F4" data="F6:G10">
-      <title>支店の売上</title>
-      <axis type="category" class="text-8 text-[#C00000]"/>
-      <bar header="売上"/>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>支店</th><th>売上</th></tr>
-      <tr><td type="text">札幌駅前支店</td><td>320</td></tr>
-      <tr><td type="text">仙台中央支店</td><td>280</td></tr>
-      <tr><td type="text">名古屋栄支店</td><td>410</td></tr>
-      <tr><td type="text">福岡天神支店</td><td>360</td></tr>
-    </table>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">15-3　横棒でも、書き方は同じ</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="K6:L10" horizontal="true"&gt;<br/>  &lt;title&gt;企業を選ぶ基準&lt;/title&gt;<br/>  &lt;axis&gt;人&lt;/axis&gt;<br/>  &lt;axis type="category" class="font-bold"&gt;理由&lt;/axis&gt;<br/>  &lt;bar header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：左の理由の名前と「理由」が太字になる。下の数字と「人」は、太字にならない</cell>
-    <chart address="K4" data="K6:L10" horizontal="true">
-      <title>企業を選ぶ基準</title>
-      <axis>人</axis>
-      <axis type="category" class="font-bold">理由</axis>
-      <bar header="人数"/>
-    </chart>
-    <table address="K6" class="border">
-      <tr class="t-head"><th>理由</th><th>人数</th></tr>
-      <tr><td type="text">福利厚生</td><td>28</td></tr>
-      <tr><td type="text">会社の場所</td><td>31</td></tr>
-      <tr><td type="text">仕事の内容</td><td>45</td></tr>
-      <tr><td type="text">給料</td><td>62</td></tr>
-    </table>
-
-    <cell address="P1" colspan="4" type="text" class="t-head">15-4　間に書いても、数字の目盛りの順番は変わらない</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:R10"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis type="category" class="font-bold"&gt;月&lt;/axis&gt;<br/>  &lt;axis&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：左が万円、右が利益率。下の月の名前と「月」だけが太字</cell>
-    <chart address="P4" data="P6:R10">
-      <axis>万円</axis>
-      <axis type="category" class="font-bold">月</axis>
-      <axis>利益率</axis>
-      <bar header="売上"/>
-      <line header="利益率" axis="2"/>
-    </chart>
-    <table address="P6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="U1" colspan="4" type="text" class="t-head">15-5　項目の軸がない円グラフでは、無視される</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" data="U6:V10"&gt;<br/>  &lt;title&gt;好きな給食（40人）&lt;/title&gt;<br/>  &lt;axis type="category" class="text-20"&gt;給食&lt;/axis&gt;<br/>  &lt;pie header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：円グラフがふつうに出る。「給食」は出ない。ログにも残らない</cell>
-    <chart address="U4" data="U6:V10">
-      <title>好きな給食（40人）</title>
-      <axis type="category" class="text-20">給食</axis>
-      <pie header="人数"/>
-    </chart>
-    <table address="U6" class="border">
-      <tr class="t-head"><th>給食</th><th>人数</th></tr>
-      <tr><td type="text">カレー</td><td>18</td></tr>
-      <tr><td type="text">からあげ</td><td>12</td></tr>
-      <tr><td type="text">ラーメン</td><td>6</td></tr>
-      <tr><td type="text">そのほか</td><td>4</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="16.最小と最大">
-    <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <column address="O" width="3"/>
-      <column address="P:S" width="17"/>
-      <column address="T" width="3"/>
-      <column address="U:X" width="17"/>
-      <column address="Y" width="3"/>
-      <column address="Z:AC" width="17"/>
-      <row address="1" height="40"/>
-      <row address="2" height="133"/>
-      <row address="3" height="80"/>
-      <row address="4" height="230"/>
-    </head>
-
-    <cell address="A1" colspan="4" type="text" class="t-head">16-1　書かないと、Excel が目盛りの範囲を決める（16-2 と比べる）</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="A6:B9"&gt;<br/>  &lt;title&gt;期末テスト&lt;/title&gt;<br/>  &lt;axis&gt;点&lt;/axis&gt;<br/>  &lt;bar header="点数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：目盛りが0から始まらないので、国語の棒が、英語よりずっと短く見える（Excel の標準の動き）</cell>
-    <chart address="A4" data="A6:B9">
-      <title>期末テスト</title>
-      <axis>点</axis>
-      <bar header="点数"/>
-    </chart>
-    <table address="A6" class="border">
-      <tr class="t-head"><th>教科</th><th>点数</th></tr>
-      <tr><td type="text">国語</td><td>78</td></tr>
-      <tr><td type="text">数学</td><td>85</td></tr>
-      <tr><td type="text">英語</td><td>92</td></tr>
-    </table>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">16-2　min と max で、100点満点のグラフにできる</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="F6:G9"&gt;<br/>  &lt;title&gt;期末テスト&lt;/title&gt;<br/>  &lt;axis min="0" max="100"&gt;点&lt;/axis&gt;<br/>  &lt;bar header="点数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：表の数字は 16-1 と同じ。目盛りは0から100までで、3本の棒の長さの差は少しだけ</cell>
-    <chart address="F4" data="F6:G9">
-      <title>期末テスト</title>
-      <axis min="0" max="100">点</axis>
-      <bar header="点数"/>
-    </chart>
-    <table address="F6" class="border">
-      <tr class="t-head"><th>教科</th><th>点数</th></tr>
-      <tr><td type="text">国語</td><td>78</td></tr>
-      <tr><td type="text">数学</td><td>85</td></tr>
-      <tr><td type="text">英語</td><td>92</td></tr>
-    </table>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">16-3　max だけを書ける。割合の列では、100% は 1</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="K6:L9"&gt;<br/>  &lt;title&gt;宿題を出した割合&lt;/title&gt;<br/>  &lt;axis max="1"/&gt;<br/>  &lt;bar header="割合"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：目盛りのいちばん上が、ちょうど 100%。1組の棒が、いちばん上に届く</cell>
-    <chart address="K4" data="K6:L9">
-      <title>宿題を出した割合</title>
-      <axis max="1"/>
-      <bar header="割合"/>
-    </chart>
-    <table address="K6" class="border">
-      <tr class="t-head"><th>組</th><th>割合</th></tr>
-      <tr><td type="text">1組</td><td type="number" format="0%">1.0</td></tr>
-      <tr><td type="text">2組</td><td type="number" format="0%">0.62</td></tr>
-      <tr><td type="text">3組</td><td type="number" format="0%">0.85</td></tr>
-    </table>
-
-    <cell address="P1" colspan="4" type="text" class="t-head">16-4　min だけを書ける</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="P6:Q10"&gt;<br/>  &lt;title&gt;お店の来客数&lt;/title&gt;<br/>  &lt;axis min="0"&gt;人&lt;/axis&gt;<br/>  &lt;line header="来客数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：目盛りが0から始まり、線はほぼ平らに見える。いちばん上の数字は、Excel が決める</cell>
-    <chart address="P4" data="P6:Q10">
-      <title>お店の来客数</title>
-      <axis min="0">人</axis>
-      <line header="来客数"/>
-    </chart>
-    <table address="P6" class="border">
-      <tr class="t-head"><th>月</th><th>来客数</th></tr>
-      <tr><td type="text">4月</td><td>480</td></tr>
-      <tr><td type="text">5月</td><td>500</td></tr>
-      <tr><td type="text">6月</td><td>490</td></tr>
-      <tr><td type="text">7月</td><td>520</td></tr>
-    </table>
-
-    <cell address="U1" colspan="4" type="text" class="t-head">16-5　2つ目の目盛りだけにも書ける</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;chart address="U4" data="U6:W10"&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;axis min="0" max="1"&gt;利益率&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;line header="利益率" axis="2"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：右の目盛りが 0% から 100%。左の万円の目盛りは、Excel が決める</cell>
-    <chart address="U4" data="U6:W10">
-      <axis>万円</axis>
-      <axis min="0" max="1">利益率</axis>
-      <bar header="売上"/>
-      <line header="利益率" axis="2"/>
-    </chart>
-    <table address="U6" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td type="number" format="0%">0.25</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td type="number" format="0%">0.2</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td type="number" format="0%">0.3</td></tr>
-      <tr><td type="text">7月</td><td>500</td><td type="number" format="0%">0.2</td></tr>
-    </table>
-
-    <cell address="Z1" colspan="4" type="text" class="t-head">16-6　横棒でも書ける。max を超えた棒は、端で切れる</cell>
-    <cell address="Z2" colspan="4" type="text" class="code">&lt;chart address="Z4" data="Z6:AA9" horizontal="true"&gt;<br/>  &lt;title&gt;学校までの時間&lt;/title&gt;<br/>  &lt;axis min="0" max="30"&gt;分&lt;/axis&gt;<br/>  &lt;bar header="時間"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="Z3" colspan="4" type="text" class="cell">期待する結果：下の目盛りが0から30まで。60分の「電車」の棒は、右端の30で切れる（Excel の標準の動き）</cell>
-    <chart address="Z4" data="Z6:AA9" horizontal="true">
+    <cell address="Y1" colspan="5" type="text" class="t-head">2-5　横棒で、max を超えた棒は、端で切れる</cell>
+    <cell address="Y2" colspan="5" type="text" class="code">&lt;chart address="Y4" data="Y6:Z9" horizontal="true"&gt;<br/>  &lt;title&gt;学校までの時間&lt;/title&gt;<br/>  &lt;axis min="0" max="30"&gt;分&lt;/axis&gt;<br/>  &lt;bar header="時間"/&gt;<br/>&lt;/chart&gt;</cell>
+    <cell address="Y3" colspan="5" type="text" class="cell">期待する結果：下の目盛りが0から30まで。60分の「電車」の棒は、右端の30で切れる（Excel の標準の動き）</cell>
+    <chart address="Y4" data="Y6:Z9" horizontal="true">
       <title>学校までの時間</title>
       <axis min="0" max="30">分</axis>
       <bar header="時間"/>
     </chart>
-    <table address="Z6" class="border">
+    <table address="Y6" class="border">
       <tr class="t-head"><th>行き方</th><th>時間</th></tr>
       <tr><td type="text">自転車</td><td>10</td></tr>
       <tr><td type="text">徒歩</td><td>25</td></tr>
@@ -1612,85 +213,32 @@
     </table>
   </sheet>
 
-  <sheet name="17.別のシートの表">
+  <sheet name="3.グラフシート">
     <head>
-      <column address="A:D" width="17"/>
-      <column address="E" width="3"/>
-      <column address="F:I" width="17"/>
-      <column address="J" width="3"/>
-      <column address="K:N" width="17"/>
-      <column address="O" width="3"/>
-      <column address="P:S" width="17"/>
-      <column address="T" width="3"/>
-      <column address="U:X" width="17"/>
+      <column address="A:E" width="14"/>
       <row address="1" height="40"/>
       <row address="2" height="133"/>
       <row address="3" height="80"/>
-      <row address="4" height="230"/>
     </head>
 
-    <cell address="A1" colspan="4" type="text" class="t-head">17-1　後ろのシートの表を、名前で使える</cell>
-    <cell address="A2" colspan="4" type="text" class="code">&lt;chart address="A4" data="データ!sales"&gt;<br/>  &lt;title&gt;お店の売上&lt;/title&gt;<br/>  &lt;axis&gt;万円&lt;/axis&gt;<br/>  &lt;bar header="売上"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="A3" colspan="4" type="text" class="cell">期待する結果：左から 4月・5月・6月 の棒が3本で、400・420・450。このシートには、表がない</cell>
-    <chart address="A4" data="データ!sales">
-      <title>お店の売上</title>
+    <cell address="A1" colspan="5" type="text" class="t-head">3-1　グラフシートの文字が読める</cell>
+    <cell address="A2" colspan="5" type="text" class="code">&lt;sheet name="売上グラフ" type="chart"&gt;<br/>  &lt;chart data="'3.グラフシート'!sales"&gt;<br/>    &lt;title class="text-20 font-bold"&gt;お店の売上と利益率&lt;/title&gt;<br/>    &lt;axis&gt;万円&lt;/axis&gt;<br/>    &lt;axis&gt;利益率&lt;/axis&gt;<br/>    &lt;bar header="売上"/&gt;<br/>    &lt;line header="利益率" axis="2"/&gt;<br/>  &lt;/chart&gt;<br/>&lt;/sheet&gt;</cell>
+    <cell address="A3" colspan="5" type="text" class="cell">期待する結果：右の「売上グラフ」のシートで、グラフが1つだけ画面に広がる。題名（text-20）と、大きさを書いていない月や目盛りの文字が、どれも読める</cell>
+    <table address="A5" name="sales" class="border">
+      <tr class="t-head"><th>月</th><th>売上</th><th>利益率</th></tr>
+      <tr><td type="text">4月</td><td type="number" format="#,##0">400</td><td type="number" format="0%">0.25</td></tr>
+      <tr><td type="text">5月</td><td type="number" format="#,##0">420</td><td type="number" format="0%">0.2</td></tr>
+      <tr><td type="text">6月</td><td type="number" format="#,##0">450</td><td type="number" format="0%">0.3</td></tr>
+    </table>
+  </sheet>
+
+  <sheet name="売上グラフ" type="chart">
+    <chart data="'3.グラフシート'!sales">
+      <title class="text-20 font-bold">お店の売上と利益率</title>
       <axis>万円</axis>
+      <axis>利益率</axis>
       <bar header="売上"/>
+      <line header="利益率" axis="2"/>
     </chart>
-
-    <cell address="F1" colspan="4" type="text" class="t-head">17-2　範囲でも書ける</cell>
-    <cell address="F2" colspan="4" type="text" class="code">&lt;chart address="F4" data="データ!A1:C3"&gt;<br/>  &lt;title&gt;4月と5月&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>  &lt;bar header="経費"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="F3" colspan="4" type="text" class="cell">期待する結果：4月と5月だけに、売上と経費の棒が並ぶ。6月は出ない</cell>
-    <chart address="F4" data="データ!A1:C3">
-      <title>4月と5月</title>
-      <bar header="売上"/>
-      <bar header="経費"/>
-    </chart>
-
-    <cell address="K1" colspan="4" type="text" class="t-head">17-3　空白のあるシートの名前は、' で囲む</cell>
-    <cell address="K2" colspan="4" type="text" class="code">&lt;chart address="K4" data="'データ 2027年'!visitors"&gt;<br/>  &lt;title&gt;お客さんの数&lt;/title&gt;<br/>  &lt;line header="人数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="K3" colspan="4" type="text" class="cell">期待する結果：左から 4月・5月・6月 の順で、120・150・180 と右上がりの線</cell>
-    <chart address="K4" data="'データ 2027年'!visitors">
-      <title>お客さんの数</title>
-      <line header="人数"/>
-    </chart>
-
-    <cell address="P1" colspan="4" type="text" class="t-head">17-4　前のシートの表も使える</cell>
-    <cell address="P2" colspan="4" type="text" class="code">&lt;chart address="P4" data="'16.最小と最大'!A6:B9"&gt;<br/>  &lt;title&gt;期末テスト&lt;/title&gt;<br/>  &lt;axis min="0" max="100"&gt;点&lt;/axis&gt;<br/>  &lt;bar header="点数"/&gt;<br/>&lt;/chart&gt;</cell>
-    <cell address="P3" colspan="4" type="text" class="cell">期待する結果：16-2 と同じグラフが出る</cell>
-    <chart address="P4" data="'16.最小と最大'!A6:B9">
-      <title>期末テスト</title>
-      <axis min="0" max="100">点</axis>
-      <bar header="点数"/>
-    </chart>
-
-    <cell address="U1" colspan="4" type="text" class="t-head">17-5　セルの中のグラフでも使える</cell>
-    <cell address="U2" colspan="4" type="text" class="code">&lt;cell address="U4" colspan="4"&gt;<br/>&lt;chart data="データ!sales" height="9"&gt;<br/>  &lt;title&gt;お店の売上&lt;/title&gt;<br/>  &lt;bar header="売上"/&gt;<br/>&lt;/chart&gt;<br/>&lt;/cell&gt;</cell>
-    <cell address="U3" colspan="4" type="text" class="cell">期待する結果：17-1 と同じ棒が出る。この行は、グラフの高さまで広がっている</cell>
-    <cell address="U4" colspan="4">
-    <chart data="データ!sales" height="9">
-      <title>お店の売上</title>
-      <bar header="売上"/>
-    </chart>
-    </cell>
-  </sheet>
-
-  <!-- 17 のグラフの元の表 -->
-  <sheet name="データ">
-    <table address="A1" name="sales" class="border">
-      <tr class="t-head"><th>月</th><th>売上</th><th>経費</th></tr>
-      <tr><td type="text">4月</td><td>400</td><td>300</td></tr>
-      <tr><td type="text">5月</td><td>420</td><td>310</td></tr>
-      <tr><td type="text">6月</td><td>450</td><td>320</td></tr>
-    </table>
-  </sheet>
-
-  <sheet name="データ 2027年">
-    <table address="A1" name="visitors" class="border">
-      <tr class="t-head"><th>月</th><th>人数</th></tr>
-      <tr><td type="text">4月</td><td>120</td></tr>
-      <tr><td type="text">5月</td><td>150</td></tr>
-      <tr><td type="text">6月</td><td>180</td></tr>
-    </table>
   </sheet>
 </book>

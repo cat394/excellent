@@ -1,65 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- スタイルの機能を確かめる（YAMLは使わない）。シートは sheets フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。「書き方」の列は、結果の列に書いた XML そのもの。ログの最後が「終了 …（問題 0 件）」になる -->
+<!-- 画面の見え方を、目で確かめる（YAMLは使わない）。値や書式は、単体テストで確かめる。シートは sheets フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。「書き方」の列は、結果の列に書いた XML そのもの。ログの最後が「終了 …（問題 0 件）」になる -->
 <book>
   <head>
-    <import name="cell-values-sheet" src="sheets/cell-values-sheet.xml" />
-    <import name="text-and-align-sheet" src="sheets/text-and-align-sheet.xml" />
-    <import name="borders-sheet" src="sheets/borders-sheet.xml" />
-    <import name="links-and-freeze-sheet" src="sheets/links-and-freeze-sheet.xml" />
-    <import name="tables-and-merge-sheet" src="sheets/tables-and-merge-sheet.xml" />
-    <import name="rules-sheet" src="sheets/rules-sheet.xml" />
-    <import name="print-sheet" src="sheets/print-sheet.xml" />
-    <import name="below-sheet" src="sheets/below-sheet.xml" />
-    <import name="condition-sheet" src="sheets/condition-sheet.xml" />
-    <import name="names-sheet" src="sheets/names-sheet.xml" />
-    <import name="pagebreak-sheet" src="sheets/pagebreak-sheet.xml" />
-    <import name="tab-sheet" src="sheets/tab-sheet.xml" />
-    <import name="filter-sheet" src="sheets/filter-sheet.xml" />
-    <import name="image-sheet" src="sheets/image-sheet.xml" />
-    <import name="dates-sheet" src="sheets/dates-sheet.xml" />
+    <import name="look-sheet" src="sheets/look-sheet.xml" />
 
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
-    <var name="--big" value="18" />
-    <var name="--muted" value="#A6A6A6" />
 
-    <class name="brand-head" value="font-bold bg-[--brand-light] text-[--brand]" />
     <class name="cell" value="border wrap align-top" />
     <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
     <class name="t-head" value="font-bold border bg-[--brand-light] text-[--brand]" />
-    <class name="section" value="font-bold align-middle bg-[--brand] text-[#FFFFFF]" />
-    <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
-    <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
-    <!-- 「12.シート見出しの色」で確かめる。「10.名前の参照先」のシートに付けている -->
-    <class name="reference-sheet" value="tab-[--muted]" />
-
-    <!-- 「6.入力規則」のシートで使う（percent、positive、due は、そのシートのコンポーネントに書いている） -->
-    <rule name="status" type="list">
-      <option>未着手</option>
-      <option>対応中</option>
-      <option>完了</option>
-    </rule>
-
-    <!-- 「9.条件付き書式」のシートで使う（ほかの <condition> は、そのシートのコンポーネントに書いている） -->
-    <condition name="result">
-      <highlight match="OK" class="status-ok" />
-      <highlight match="NG*" class="status-ng" />
-    </condition>
   </head>
 
-  <cell-values-sheet />
-  <text-and-align-sheet />
-  <borders-sheet />
-  <links-and-freeze-sheet />
-  <tables-and-merge-sheet />
-  <rules-sheet />
-  <print-sheet />
-  <below-sheet />
-  <condition-sheet />
-  <names-sheet />
-  <pagebreak-sheet />
-  <tab-sheet />
-  <filter-sheet />
-  <image-sheet />
-  <dates-sheet />
+  <look-sheet />
 </book>

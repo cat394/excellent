@@ -15,6 +15,8 @@ Option Private Module
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
 '   CheckHighlightError 名前, <highlight>のXML, エラーの説明の一部
 '   CheckPrintError    名前, <print>のXML, エラーの説明の一部
+'   CheckLines         名前, 範囲, 上, 下, 左, 右, 内側の線（線は LineText で書く）
+' ブックを作って確かめるときは、BuildSheet に<sheet>の中のXMLを渡し、できたシートの値や書式を CheckEqual で比べる。属性は ' で囲むと書きやすい
 ' VBAの文字列の中の " は "" と書く。YAMLの改行は vbLf でつなぐ
 
 ' 結果の「テスト」の列に書く、テストのまとまりの名前
@@ -48,6 +50,38 @@ Public Sub RunUnitTests()
     TestValues
     TestBorders
     TestSave
+    TestCellValues
+    TestSizes
+    TestImages
+    TestAlign
+    TestFormat
+    TestFontClasses
+    TestClassAndVar
+    TestSpanFont
+    TestBorderClasses
+    TestLinks
+    TestFreeze
+    TestTables
+    TestRuleCells
+    TestPageSetup
+    TestBelow
+    TestConditions
+    TestNames
+    TestPageBreaks
+    TestTabColor
+    TestFilter
+    TestCellImages
+    TestDateCells
+    TestChartData
+    TestChartOtherSheet
+    TestChartKinds
+    TestChartTitleAndLegend
+    TestChartLabels
+    TestChartColors
+    TestChartAxes
+    TestChartAxisPosition
+    TestChartInCell
+    TestChartSheets
     Exit Sub
 
 Failed:
@@ -744,6 +778,1168 @@ Private Sub TestSave()
     Next
     fso.DeleteFolder Left(folder, Len(folder) - 1)
 End Sub
+
+Private Sub TestCellValues()
+    Dim sheet As Worksheet
+
+    m_group = "セルと値"
+    Set sheet = BuildSheet( _
+        "<cell address='A1'>普通の文字</cell>" & _
+        "<cell address='A2'>1行目<br/>2行目</cell>" & _
+        "<cell address='A3'>1行目<br></br>2行目</cell>" & _
+        "<cell address='A4'>前&#160;後</cell>" & _
+        "<cell address='A5'>42</cell>" & _
+        "<cell address='A6'>=これは文字</cell>" & _
+        "<cell address='A7' type='text'>00123</cell>" & _
+        "<cell address='A8' type='number'>1234.5</cell>" & _
+        "<cell address='A9' type='date'>2026/12/19</cell>" & _
+        "<cell address='A10' type='formula'>=A8*2</cell>" & _
+        "<cell address='A11' type='formula-r1c1'>=R[-3]C*2</cell>")
+    With sheet
+        CheckEqual "文字をそのまま書く", .Range("A1").Value, "普通の文字"
+        CheckEqual "<br/> で改行する", .Range("A2").Value, "1行目" & vbLf & "2行目"
+        CheckEqual "<br></br> と書いても改行する", .Range("A3").Value, "1行目" & vbLf & "2行目"
+        CheckEqual "&#160; で空白を書く", .Range("A4").Value, "前" & ChrW(160) & "後"
+        CheckEqual "type なしの数字は数値", .Range("A5").Value, 42
+        CheckEqual "type なしの = で始まる文字は文字", .Range("A6").Value, "=これは文字"
+        CheckEqual "type なしの = で始まる文字は数式にしない", .Range("A6").HasFormula, False
+        CheckEqual "type=text は先頭の0を残す", .Range("A7").Value, "00123"
+        CheckEqual "type=number は数値", .Range("A8").Value, 1234.5
+        CheckEqual "type=date は日付", .Range("A9").Value, DateSerial(2026, 12, 19)
+        CheckEqual "type=formula は数式", .Range("A10").Formula, "=A8*2"
+        CheckEqual "type=formula の結果", .Range("A10").Value, 2469
+        CheckEqual "type=formula-r1c1 は、自分のセルから数えた数式", .Range("A11").Formula, "=A8*2"
+        CheckEqual "type=formula-r1c1 の結果", .Range("A11").Value, 2469
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' 画面の拡大率によって 45.1 のようになるので、行の高さと列の幅は四捨五入して比べる
+Private Sub TestSizes()
+    Dim sheet As Worksheet
+
+    m_group = "行の高さと列の幅"
+    Set sheet = BuildSheet( _
+        "<cell address='C1'>見えない</cell>" & _
+        "<cell address='A3' class='h-45'>高い行</cell>" & _
+        "<cell address='A4' class='h-40'>40</cell>" & _
+        "<cell address='E1' class='w-30'>E列</cell>", _
+        "<column address='B' width='18'/><column address='C' width='0'/>" & _
+        "<row address='2' height='45'/><row address='4' height='20'/>")
+    With sheet
+        CheckEqual "<column> で列の幅を決める", Round(.Columns("B").ColumnWidth), 18
+        CheckEqual "列の幅を0にすると、列が見えなくなる", .Columns("C").Hidden, True
+        CheckEqual "<row> で行の高さを決める", Round(.Rows(2).RowHeight), 45
+        CheckEqual "h- で行の高さを決める", Round(.Rows(3).RowHeight), 45
+        CheckEqual "同じ行に高さが2つあるときは、高いほう", Round(.Rows(4).RowHeight), 40
+        CheckEqual "w- で列の幅を決める", Round(.Columns("E").ColumnWidth), 30
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestImages()
+    Dim sheet As Worksheet
+    Dim imageWidth As Double
+
+    m_group = "画像"
+    Set sheet = BuildSheet( _
+        "<img address='B2' src='images/logo.png'/>" & _
+        "<img address='B10' src='images/logo.png' width='2' height='2'/>")
+    With sheet.Shapes(1)
+        CheckEqual "address のセルに置く", .TopLeftCell.Address, "$B$2"
+        imageWidth = .Width
+        .ScaleWidth 1, msoTrue
+        CheckEqual "大きさを書かなければ、元の大きさ", Round(imageWidth, 1), Round(.Width, 1)
+    End With
+    With sheet.Shapes(2)
+        CheckEqual "2つ目の画像も、address のセルに置く", .TopLeftCell.Address, "$B$10"
+        CheckEqual "width は cm", Round(.Width / Application.CentimetersToPoints(1), 1), 2
+        CheckEqual "height は cm。縦横の比は変わる", Round(.Height / Application.CentimetersToPoints(1), 1), 2
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestAlign()
+    Dim sheet As Worksheet
+
+    m_group = "配置"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' type='number' class='text-left'>42</cell>" & _
+        "<cell address='A2' class='text-center'>a</cell>" & _
+        "<cell address='A3' class='text-right'>a</cell>" & _
+        "<cell address='A4' class='wrap'>a</cell>" & _
+        "<cell address='A5' class='align-top'>a</cell>" & _
+        "<cell address='A6' class='align-middle'>a</cell>" & _
+        "<cell address='A7' class='align-bottom'>a</cell>" & _
+        "<cell address='A8' class='shrink'>a</cell>" & _
+        "<cell address='A9' class='wrap shrink'>a</cell>")
+    With sheet
+        CheckEqual "text-left は、数値でも左", .Range("A1").HorizontalAlignment, xlLeft
+        CheckEqual "text-center は中央", .Range("A2").HorizontalAlignment, xlCenter
+        CheckEqual "text-right は右", .Range("A3").HorizontalAlignment, xlRight
+        CheckEqual "wrap は折り返す", .Range("A4").WrapText, True
+        CheckEqual "align-top は上", .Range("A5").VerticalAlignment, xlTop
+        CheckEqual "align-middle は縦の中央", .Range("A6").VerticalAlignment, xlCenter
+        CheckEqual "align-bottom は下", .Range("A7").VerticalAlignment, xlBottom
+        CheckEqual "shrink は縮小して全体を表示する", .Range("A8").ShrinkToFit, True
+        CheckEqual "wrap と shrink を両方書いても、折り返す", .Range("A9").WrapText, True
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestFormat()
+    Dim sheet As Worksheet
+
+    ' CP932にない円記号（U+00A5）は、ChrWで書く
+    m_group = "表示形式"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' type='number' format='#,##0'>1234500</cell>" & _
+        "<cell address='A2' type='number' format='" & ChrW(165) & "#,##0'>1234500</cell>" & _
+        "<cell address='A3' type='number' format='#,##0""円""'>1234500</cell>" & _
+        "<cell address='A4' type='number' format='0.0%'>0.125</cell>" & _
+        "<cell address='A5' type='date' format='yyyy年m月d日'>2026/12/19</cell>" & _
+        "<cell address='A6' type='date' format='ggge年m月d日'>2026/12/19</cell>", _
+        "<column address='A' width='30'/>")
+    With sheet
+        CheckEqual "3桁ごとのカンマ", .Range("A1").Text, "1,234,500"
+        CheckEqual "円記号", .Range("A2").Text, ChrW(165) & "1,234,500"
+        CheckEqual "属性を ' で囲むと、"" を含む形式を書ける", .Range("A3").Text, "1,234,500円"
+        CheckEqual "パーセント", .Range("A4").Text, "12.5%"
+        CheckEqual "日付", .Range("A5").Text, "2026年12月19日"
+        CheckEqual "和暦", .Range("A6").Text, "令和8年12月19日"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestFontClasses()
+    Dim sheet As Worksheet
+
+    m_group = "文字と背景のクラス"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' class='font-bold'>a</cell>" & _
+        "<cell address='A2' class='bg-[#FFF2CC]'>a</cell>" & _
+        "<cell address='A3' class='text-[#C00000]'>a</cell>" & _
+        "<cell address='A4' class='text-18'>a</cell>" & _
+        "<cell address='A5' class='bg-[#FFF2CC] bg-[#DDEBF7]'>a</cell>" & _
+        "<cell address='A6' class='italic'>a</cell>" & _
+        "<cell address='A7' class='underline'>a</cell>" & _
+        "<cell address='A8' class='line-through'>a</cell>" & _
+        "<cell address='A9' class='font-[メイリオ]'>a</cell>" & _
+        "<cell address='A10' class='font-[Yu_Gothic_UI]'>a</cell>" & _
+        "<table address='A11'><tr class='font-bold'><td class='font-normal'>a</td><td>a</td></tr></table>" & _
+        "<table address='A12'><tr class='italic'><td class='not-italic'>a</td><td>a</td></tr></table>" & _
+        "<table address='A13'><tr class='underline'><td class='no-underline'>a</td><td>a</td></tr></table>")
+    With sheet
+        CheckEqual "font-bold は太字", .Range("A1").Font.Bold, True
+        CheckEqual "bg-[…] は背景色", .Range("A2").Interior.Color, RGB(&HFF, &HF2, &HCC)
+        CheckEqual "text-[…] は文字の色", .Range("A3").Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "text-18 は18ポイント", .Range("A4").Font.Size, 18
+        CheckEqual "同じ種類のクラスは、後に書いたほう", .Range("A5").Interior.Color, RGB(&HDD, &HEB, &HF7)
+        CheckEqual "italic は斜体", .Range("A6").Font.Italic, True
+        CheckEqual "underline は一重の下線", .Range("A7").Font.Underline, xlUnderlineStyleSingle
+        CheckEqual "line-through は取り消し線", .Range("A8").Font.Strikethrough, True
+        CheckEqual "font-[…] はフォント", .Range("A9").Font.Name, "メイリオ"
+        CheckEqual "フォント名のスペースは _ で書く", .Range("A10").Font.Name, "Yu Gothic UI"
+        CheckEqual "font-normal は、行の太字を打ち消す", .Range("A11").Font.Bold, False
+        CheckEqual "font-normal のない隣のセルは太字のまま", .Range("B11").Font.Bold, True
+        CheckEqual "not-italic は、行の斜体を打ち消す", .Range("A12").Font.Italic, False
+        CheckEqual "not-italic のない隣のセルは斜体のまま", .Range("B12").Font.Italic, True
+        CheckEqual "no-underline は、行の下線を打ち消す", .Range("A13").Font.Underline, xlUnderlineStyleNone
+        CheckEqual "no-underline のない隣のセルは下線のまま", .Range("B13").Font.Underline, xlUnderlineStyleSingle
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestClassAndVar()
+    Dim sheet As Worksheet
+    Dim green As Long
+    Dim blue As Long
+    Dim lightBlue As Long
+
+    green = RGB(0, &H61, 0)
+    blue = RGB(&H1F, &H4E, &H79)
+    lightBlue = RGB(&HDD, &HEB, &HF7)
+
+    m_group = "<class> と <var>"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' class='ok'>a</cell>" & _
+        "<cell address='A2' class='ok font-bold'>a</cell>" & _
+        "<cell address='A3' class='bg-[--light]'>a</cell>" & _
+        "<cell address='A4' class='text-[--brand]'>a</cell>" & _
+        "<cell address='A5' class='text-[--big]'>a</cell>" & _
+        "<cell address='A6' class='border-b border-thick border-[--brand]'>a</cell>" & _
+        "<cell address='A8' class='head'>a</cell>", , _
+        "<var name='--brand' value='#1F4E79'/><var name='--light' value='#DDEBF7'/><var name='--big' value='18'/>" & _
+        "<class name='ok' value='bg-[#C6EFCE] text-[#006100]'/>" & _
+        "<class name='head' value='font-bold bg-[--light] text-[--brand]'/>")
+    With sheet
+        CheckEqual "別名の背景色", .Range("A1").Interior.Color, RGB(&HC6, &HEF, &HCE)
+        CheckEqual "別名の文字の色", .Range("A1").Font.Color, green
+        CheckEqual "別名と、元からあるクラスを並べる", .Range("A2").Font.Bold, True
+        CheckEqual "クラスを並べても、別名が効く", .Range("A2").Font.Color, green
+        CheckEqual "背景色に変数を使う", .Range("A3").Interior.Color, lightBlue
+        CheckEqual "文字の色に変数を使う", .Range("A4").Font.Color, blue
+        CheckEqual "文字の大きさに変数を使う", .Range("A5").Font.Size, 18
+        CheckLines "罫線の色に変数を使う", .Range("A6"), "", LineText(xlContinuous, xlThick, blue), "", ""
+        CheckEqual "別名の中の太字", .Range("A8").Font.Bold, True
+        CheckEqual "別名の中の背景色の変数", .Range("A8").Interior.Color, lightBlue
+        CheckEqual "別名の中の文字の色の変数", .Range("A8").Font.Color, blue
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestSpanFont()
+    Dim sheet As Worksheet
+    Dim red As Long
+    Dim blue As Long
+
+    red = RGB(&HC0, 0, 0)
+    blue = RGB(&H1F, &H4E, &H79)
+
+    m_group = "span の書式"
+    Set sheet = BuildSheet( _
+        "<cell address='A1'>締切は<span class='text-[#C00000]'>12月25日</span>です</cell>" & _
+        "<cell address='A2'><span class='font-bold text-14'>大</span>小</cell>" & _
+        "<cell address='A3'><span class='italic'>斜体</span><span class='underline'>下線</span><span class='line-through'>取り消し</span></cell>" & _
+        "<cell address='A4'><span class='text-[#C00000]'>Due</span> <span class='font-bold'>Dec 25</span></cell>" & _
+        "<cell address='A5'>1行目<br/><span class='text-[--brand] font-bold'>2行目</span></cell>" & _
+        "<cell address='A6' class='font-bold text-[#1F4E79]'>全体と<span class='font-normal text-[#C00000]'>一部</span></cell>" & _
+        "<cell address='A7' type='text'><span class='text-[#C00000]'>00</span>123</cell>", , _
+        "<var name='--brand' value='#1F4E79'/>")
+    With sheet
+        CheckEqual "一部の色", .Range("A1").Characters(4, 6).Font.Color, red
+        CheckEqual "前の文字は変わらない", .Range("A1").Characters(1, 3).Font.Color, 0
+        CheckEqual "後ろの文字は変わらない", .Range("A1").Characters(10, 2).Font.Color, 0
+        CheckEqual "一部の太字", .Range("A2").Characters(1, 1).Font.Bold, True
+        CheckEqual "一部の大きさ", .Range("A2").Characters(1, 1).Font.Size, 14
+        CheckEqual "隣の文字は太字にならない", .Range("A2").Characters(2, 1).Font.Bold, False
+        CheckEqual "続けて書いた1つ目は斜体", .Range("A3").Characters(1, 2).Font.Italic, True
+        CheckEqual "2つ目は下線", .Range("A3").Characters(3, 2).Font.Underline, xlUnderlineStyleSingle
+        CheckEqual "2つ目は斜体にならない", .Range("A3").Characters(3, 2).Font.Italic, False
+        CheckEqual "3つ目は取り消し線", .Range("A3").Characters(5, 4).Font.Strikethrough, True
+        CheckEqual "<span> の間の空白を残す", .Range("A4").Value, "Due Dec 25"
+        CheckEqual "空白の前の色", .Range("A4").Characters(1, 3).Font.Color, red
+        CheckEqual "空白の後ろの太字", .Range("A4").Characters(5, 6).Font.Bold, True
+        CheckEqual "<br/> の後ろに、変数の色", .Range("A5").Characters(5, 3).Font.Color, blue
+        CheckEqual "<br/> の前は太字にならない", .Range("A5").Characters(1, 3).Font.Bold, False
+        CheckEqual "セルのクラスは、<span> の外に効く", .Range("A6").Characters(1, 3).Font.Color, blue
+        CheckEqual "色は、セルより <span> を優先する", .Range("A6").Characters(4, 2).Font.Color, red
+        CheckEqual "太字も、セルより <span> を優先する", .Range("A6").Characters(4, 2).Font.Bold, False
+        CheckEqual "type=text の数字の一部の色", .Range("A7").Characters(1, 2).Font.Color, red
+        CheckEqual "type=text の残りの数字は変わらない", .Range("A7").Characters(3, 3).Font.Color, 0
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' 隣の線と混ざらないように、1つおきのセルか表に引く
+Private Sub TestBorderClasses()
+    Const ROWS_XML As String = "<tr><td/><td/><td/></tr><tr><td/><td/><td/></tr><tr><td/><td/><td/></tr></table>"
+    Dim sheet As Worksheet
+    Dim thin As String
+    Dim medium As String
+    Dim thick As String
+    Dim doubleLine As String
+    Dim colored As String
+
+    thin = LineText(xlContinuous, xlThin, 0)
+    medium = LineText(xlContinuous, xlMedium, 0)
+    thick = LineText(xlContinuous, xlThick, 0)
+    doubleLine = LineText(xlDouble, 0, 0)
+
+    m_group = "罫線のクラス"
+    Set sheet = BuildSheet( _
+        "<cell address='B2' class='border-t'/><cell address='D2' class='border-b'/>" & _
+        "<cell address='F2' class='border-l'/><cell address='H2' class='border-r'/>" & _
+        "<cell address='B4' class='border-b border-dashed'/><cell address='D4' class='border-b border-dotted'/>" & _
+        "<cell address='F4' class='border-b border-double'/>" & _
+        "<table address='B6' class='border'>" & ROWS_XML & _
+        "<table address='F6' class='border-outer'>" & ROWS_XML & _
+        "<table address='B10' class='border-outer border-medium'>" & ROWS_XML & _
+        "<table address='F10' class='border-outer border-thick'>" & ROWS_XML & _
+        "<table address='B14' class='border border-[#C00000]'>" & ROWS_XML & _
+        "<table address='F14' class='border border-outer border-thick'>" & ROWS_XML & _
+        "<table address='B18' class='border-outer border-medium border-dashed border-[#2F5597]'>" & ROWS_XML & _
+        "<table address='F18' class='border border-none border-b'>" & ROWS_XML & _
+        "<table address='B22' class='border'><tr><td/><td/><td/></tr><tr><td/><td class='border-none'/><td/></tr><tr><td/><td/><td/></tr></table>" & _
+        "<table address='F22' class='border border-outer border-medium'><tr class='border-b border-medium'><td/><td/><td/></tr>" & _
+        "<tr><td/><td/><td/></tr><tr class='border-t border-double'><td/><td/><td/></tr></table>")
+    With sheet
+        CheckLines "border-t は上だけ", .Range("B2"), thin, "", "", ""
+        CheckLines "border-b は下だけ", .Range("D2"), "", thin, "", ""
+        CheckLines "border-l は左だけ", .Range("F2"), "", "", thin, ""
+        CheckLines "border-r は右だけ", .Range("H2"), "", "", "", thin
+        CheckLines "border-dashed は破線", .Range("B4"), "", LineText(xlDash, xlThin, 0), "", ""
+        CheckLines "border-dotted は点線", .Range("D4"), "", LineText(xlDot, xlThin, 0), "", ""
+        CheckLines "border-double は二重線", .Range("F4"), "", doubleLine, "", ""
+        CheckLines "border は格子", .Range("B6:D8"), thin, thin, thin, thin, thin
+        CheckLines "border-outer は外枠だけ", .Range("F6:H8"), thin, thin, thin, thin
+        CheckLines "border-medium は中くらいの太さ", .Range("B10:D12"), medium, medium, medium, medium
+        CheckLines "border-thick は太線", .Range("F10:H12"), thick, thick, thick, thick
+        colored = LineText(xlContinuous, xlThin, RGB(&HC0, 0, 0))
+        CheckLines "border-[…] は線の色", .Range("B14:D16"), colored, colored, colored, colored, colored
+        CheckLines "格子を引いてから、外枠だけを太くする", .Range("F14:H16"), thick, thick, thick, thick, thin
+        colored = LineText(xlDash, xlMedium, RGB(&H2F, &H55, &H97))
+        CheckLines "太さ、種類、色をまとめて付ける", .Range("B18:D20"), colored, colored, colored, colored
+        CheckLines "border-none で消してから、下にだけ引く", .Range("F18:H20"), "", thin, "", ""
+        CheckLines "border-none は、そのセルの4辺を消す", .Range("C23"), "", "", "", ""
+        CheckLines "border-none の隣のセルは、ほかの3辺が残る", .Range("C22"), thin, "", thin, thin
+        CheckLines "見出しの行の下に線を引く", .Range("F22:H22"), medium, medium, medium, medium, thin
+        CheckLines "合計の行の上に線を引く", .Range("F24:H24"), doubleLine, medium, medium, medium, thin
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestLinks()
+    Dim sheet As Worksheet
+
+    m_group = "リンク"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' link='https://example.com/a'>開く</cell>" & _
+        "<cell address='A2' link='mailto:info@example.com'>送る</cell>" & _
+        "<cell address='A3' link=""#'b c'!D42"">移る</cell>" & _
+        "<cell address='A4' class='text-[#C00000]' link='https://example.com/a'>赤</cell>" & _
+        "<cell address='A5' link=''>なし</cell>")
+    With sheet
+        CheckEqual "URL を開く", .Range("A1").Hyperlinks(1).Address, "https://example.com/a"
+        CheckEqual "表示する文字は、書いた文字", .Range("A1").Value, "開く"
+        CheckEqual "下線が付く", .Range("A1").Font.Underline, xlUnderlineStyleSingle
+        CheckEqual "メールの作成画面を開く", .Range("A2").Hyperlinks(1).Address, "mailto:info@example.com"
+        CheckEqual "# の後ろは、ブックの中の場所", .Range("A3").Hyperlinks(1).SubAddress, "'b c'!D42"
+        CheckEqual "リンクの色をクラスで変える", .Range("A4").Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "色を変えても、下線は残る", .Range("A4").Font.Underline, xlUnderlineStyleSingle
+        CheckEqual "link が空なら、リンクにしない", .Range("A5").Hyperlinks.Count, 0
+        CheckEqual "link が空なら、ふつうの文字", .Range("A5").Font.Underline, xlUnderlineStyleNone
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestFreeze()
+    m_group = "ウィンドウ枠の固定"
+    CheckFreeze "上の行と、左の列を固定する", "C5", "4,2,True"
+    CheckFreeze "A列の番地なら、行だけを固定する", "A5", "4,0,True"
+    CheckFreeze "1行目の番地なら、列だけを固定する", "C1", "0,2,True"
+End Sub
+
+' 期待する値は "固定する行の数,固定する列の数,固定したか"
+Private Sub CheckFreeze(testName As String, address As String, expected As String)
+    Dim sheet As Worksheet
+
+    Set sheet = BuildSheet("<cell address='A1'>a</cell>", "<freeze address='" & address & "'/>")
+    With sheet.Parent.Windows(1)
+        CheckEqual testName, .SplitRow & "," & .SplitColumn & "," & .FreezePanes, expected
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestTables()
+    Dim sheet As Worksheet
+    Dim blue As Long
+    Dim yellow As Long
+
+    blue = RGB(&HDD, &HEB, &HF7)
+    yellow = RGB(&HFF, &HF2, &HCC)
+
+    m_group = "表と結合"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' colspan='2' rowspan='2'>結合</cell>" & _
+        "<table address='A4'><tr><th rowspan='2'>品名</th><th colspan='2'>金額</th></tr><tr><th>税抜</th><th>税込</th></tr>" & _
+        "<tr><td>部品A</td><td>1000</td><td>1100</td></tr><tr><td rowspan='2'>部品B</td><td>500</td><td>550</td></tr><tr><td>300</td><td>330</td></tr></table>" & _
+        "<table address='A10' class='border'><tr class='font-bold bg-[#DDEBF7]'><td>品</td><td class='bg-[#FFF2CC]'>計</td></tr><tr><td>A</td><td>10</td></tr></table>" & _
+        "<table address='A13'><tr class='bg-[#DDEBF7]'><td>A</td><td type='number' format='#,##0'>1000</td><td rule='status'>完了</td></tr>" & _
+        "<tr class='bg-[#FFF2CC]'><td>B</td><td type='number' format='#,##0'>2000</td><td rule='status'>完了</td></tr>" & _
+        "<tr class='bg-[#DDEBF7]'><td>C</td><td type='number' format='#,##0'>3000</td><td rule='status'>完了</td></tr></table>" & _
+        "<cell address='A17' class='bg-[#FFF2CC] font-bold'>前</cell><cell address='A17' class='font-normal'>後</cell>" & _
+        "<table address='A18'><tr class='text-[#C00000]'><td>赤</td><td link='https://example.com/a'>青</td></tr></table>", , _
+        "<rule name='status' type='list'><option>未着手</option><option>完了</option></rule>")
+    With sheet
+        CheckEqual "colspan と rowspan で、右と下に結合する", .Range("A1").MergeArea.Address, "$A$1:$B$2"
+        CheckEqual "表の見出しを縦に結合する", .Range("A4").MergeArea.Address, "$A$4:$A$5"
+        CheckEqual "表の見出しを横に結合する", .Range("B4").MergeArea.Address, "$B$4:$C$4"
+        CheckEqual "上から広がった分だけ、次の行のセルがずれる", .Range("B5").Value & " " & .Range("C5").Value, "税抜 税込"
+        CheckEqual "列の途中を縦に結合する", .Range("A7").MergeArea.Address, "$A$7:$A$8"
+        CheckEqual "途中の結合でも、次の行のセルがずれる", .Range("B8").Value & " " & .Range("C8").Value, "300 330"
+
+        CheckEqual "表の border は、行にクラスがあっても残る", .Range("A10").Borders(xlEdgeLeft).LineStyle, xlContinuous
+        CheckEqual "行のクラスは、行の全部のセルに付く", .Range("A10").Interior.Color, blue
+        CheckEqual "行よりセルを優先する", .Range("B10").Interior.Color, yellow
+        CheckEqual "ぶつからないクラスは、行のものも残る", .Range("B10").Font.Bold, True
+        CheckEqual "行のクラスは、次の行に付かない", .Range("A11").Font.Bold, False
+
+        CheckEqual "離れた行に、同じ背景色", .Range("A13").Interior.Color & " " & .Range("C15").Interior.Color, blue & " " & blue
+        CheckEqual "間の行は、別の背景色", .Range("A14:C14").Interior.Color, yellow
+        CheckEqual "同じ列に、同じ表示形式", .Range("B13:B15").NumberFormat, "#,##0"
+        CheckEqual "同じ列に、同じ入力規則", .Range("C13:C15").Validation.Formula1, "未着手,完了"
+
+        CheckEqual "同じセルに2回書くと、後の値", .Range("A17").Value, "後"
+        CheckEqual "同じセルに2回書くと、後の太字", .Range("A17").Font.Bold, False
+        CheckEqual "後に書いていない背景色は、前のまま", .Range("A17").Interior.Color, yellow
+
+        CheckEqual "行の文字の色", .Range("A18").Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "リンクのセルは、行の文字の色にならない", (.Range("B18").Font.Color = RGB(&HC0, 0, 0)), False
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestRuleCells()
+    Const OPTIONS_XML As String = "<option>未着手</option><option>対応中</option><option>完了</option></rule>"
+    Dim sheet As Worksheet
+
+    m_group = "入力規則のセル"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' rule='status'>未着手</cell><cell address='A2' rule='percent'>50</cell>" & _
+        "<cell address='A3' rule='positive'>0</cell><cell address='A4' rule='due' type='date'>2026-04-01</cell>" & _
+        "<table address='A5'><tr><td rule='status'>完了</td></tr></table>" & _
+        "<cell address='A6' rule='warn'>50</cell><cell address='A7' rule='info'>50</cell><cell address='A8' rule='free'>未着手</cell>", , _
+        "<rule name='status' type='list'>" & OPTIONS_XML & "<rule name='free' type='list' alert='none'>" & OPTIONS_XML & _
+        "<rule name='percent' type='number' min='0' max='100'/><rule name='positive' type='number' min='0'/>" & _
+        "<rule name='due' type='date' min='2026-01-01' max='2026-12-31'/>" & _
+        "<rule name='warn' type='number' min='0' max='100' alert='warn'/><rule name='info' type='number' min='0' max='100' alert='info'/>")
+    With sheet
+        CheckEqual "list は、一覧から選ぶ", .Range("A1").Validation.Type, xlValidateList
+        CheckEqual "list の中身", .Range("A1").Validation.Formula1, "未着手,対応中,完了"
+        CheckEqual "list は、▼を出す", .Range("A1").Validation.InCellDropdown, True
+        CheckEqual "合わない値は止める", .Range("A1").Validation.AlertStyle & " " & .Range("A1").Validation.ShowError, xlValidAlertStop & " True"
+        CheckEqual "min と max の間の数値", DescribeRule(.Range("A2")), xlValidateDecimal & " " & xlBetween & " 0 100"
+        CheckEqual "min だけなら、それ以上の数値", .Range("A3").Validation.Operator & " " & .Range("A3").Validation.Formula1, xlGreaterEqual & " 0"
+        CheckEqual "min と max の間の日付", .Range("A4").Validation.Type & " " & .Range("A4").Validation.Operator, xlValidateDate & " " & xlBetween
+        CheckEqual "表のセルに付ける", .Range("A5").Validation.Formula1, "未着手,対応中,完了"
+        CheckEqual "alert=warn は注意", .Range("A6").Validation.AlertStyle, xlValidAlertWarning
+        CheckEqual "alert=info は情報", .Range("A7").Validation.AlertStyle, xlValidAlertInformation
+        CheckEqual "alert=none は、エラー メッセージを出さない", .Range("A8").Validation.ShowError, False
+        CheckEqual "alert=none でも、一覧から選べる", .Range("A8").Validation.InCellDropdown, True
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Function DescribeRule(cell As Range) As String
+    With cell.Validation
+        DescribeRule = .Type & " " & .Operator & " " & .Formula1 & " " & .Formula2
+    End With
+End Function
+
+' 設定の読み取りは「印刷の設定」で確かめる。ここでは、Excelのページ設定に入ったかを確かめる
+Private Sub TestPageSetup()
+    Dim sheet As Worksheet
+
+    m_group = "ページ設定"
+    Set sheet = BuildSheet("<cell address='A1'>a</cell>", _
+        "<print area='A1:E20' orientation='landscape' paper='a4' fit-width='1' title-rows='1:4' title-columns='A:A' center='horizontal'" & _
+        " margin-top='2.5' margin-bottom='2' margin-left='1' margin-right='1.5' margin-header='1' margin-footer='0.5'>" & _
+        "<header><left>excellent &amp; テスト</left><center><sheetname/></center><right><printdate/>&#160;<printtime/></right></header>" & _
+        "<footer><left><filename/></left><center><pagenumber/> / <pagecount/> ページ</center><right><filepath/></right></footer></print>")
+    With sheet.PageSetup
+        CheckEqual "印刷の向き", .Orientation, xlLandscape
+        CheckEqual "用紙サイズ", .PaperSize, xlPaperA4
+        CheckEqual "横1ページ、縦は自動", .Zoom & " " & .FitToPagesWide & " " & .FitToPagesTall, "False 1 False"
+        CheckEqual "上と下の余白", ToCentimeters(.TopMargin) & " " & ToCentimeters(.BottomMargin), "2.5 2"
+        CheckEqual "左と右の余白", ToCentimeters(.LeftMargin) & " " & ToCentimeters(.RightMargin), "1 1.5"
+        CheckEqual "ヘッダーとフッターの位置", ToCentimeters(.HeaderMargin) & " " & ToCentimeters(.FooterMargin), "1 0.5"
+        CheckEqual "ページ中央は、水平だけ", .CenterHorizontally & " " & .CenterVertically, "True False"
+        CheckEqual "ヘッダーの左。& は && にする", .LeftHeader, "excellent && テスト"
+        CheckEqual "ヘッダーの中央はシート名", .CenterHeader, "&A"
+        CheckEqual "ヘッダーの右は日付と時刻", .RightHeader, "&D" & ChrW(160) & "&T"
+        CheckEqual "フッターの左はファイル名", .LeftFooter, "&F"
+        CheckEqual "フッターの中央はページ番号と総ページ数", .CenterFooter, "&P / &N ページ"
+        CheckEqual "フッターの右はファイルの場所", .RightFooter, "&Z"
+        CheckEqual "印刷範囲", .PrintArea, "$A$1:$E$20"
+        CheckEqual "タイトル行", .PrintTitleRows, "$1:$4"
+        CheckEqual "タイトル列", .PrintTitleColumns, "$A:$A"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Function ToCentimeters(points As Double) As Double
+    ToCentimeters = Round(points / Application.CentimetersToPoints(1), 1)
+End Function
+
+' address="A+1" で置いたセルに、書いた文字があるかで、置かれた場所を確かめる
+Private Sub TestBelow()
+    Dim sheet As Worksheet
+
+    m_group = "下に置く"
+    Set sheet = BuildSheet( _
+        "<cell address='A1'>上</cell><cell address='A+1'>すぐ下</cell><cell address='A+2'>1行空ける</cell>" & _
+        "<table address='A+1'><tr><td>表</td><td>2</td><td>3</td></tr><tr><td rowspan='2'>縦に結合</td><td>5</td></tr></table>" & _
+        "<cell address='C+1'>表の下</cell><cell address='A+1' colspan='3'>結合</cell>" & _
+        "<cell address='B10'>先に書いたセル</cell><table address='A+1'><tr><td>2列の表</td><td>2</td></tr></table>" & _
+        "<cell address='E+1'>1行目</cell>")
+    With sheet
+        CheckEqual "すぐ下", .Range("A2").Value, "すぐ下"
+        CheckEqual "1行空ける", .Range("A4").Value, "1行空ける"
+        CheckEqual "表も同じように置ける", .Range("A5").Value, "表"
+        CheckEqual "表は、セルが足りない所も含めた四角全体を数える", .Range("C8").Value, "表の下"
+        CheckEqual "結合するときは、広げる列の全部を見る", .Range("A9").MergeArea.Address & " " & .Range("A9").Value, "$A$9:$C$9 結合"
+        CheckEqual "表も、広がる列の全部を見る", .Range("A11").Value, "2列の表"
+        CheckEqual "何も書いていない列では、1行目から数える", .Range("E1").Value, "1行目"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' 条件付き書式で付いた色は、DisplayFormat で読む。値を変えて、色が変わることも確かめる
+Private Sub TestConditions()
+    Dim sheet As Worksheet
+    Dim green As Long
+    Dim red As Long
+    Dim yellow As Long
+
+    green = RGB(&HC6, &HEF, &HCE)
+    red = RGB(&HFF, &HC7, &HCE)
+    yellow = RGB(&HFF, &HEB, &H9C)
+
+    m_group = "条件付き書式のセル"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' condition='result'>OK</cell><cell address='A2' condition='result'>NG（再試験）</cell><cell address='A3' condition='result'>ok</cell>" & _
+        "<cell address='A4' condition='error'>通信エラーあり</cell><cell address='A5' condition='done'>確認済</cell><cell address='A6' condition='full'>100</cell>" & _
+        "<cell address='A7' condition='rate'>0.95</cell><cell address='A8' condition='rate'>0.7</cell>" & _
+        "<cell address='A9' condition='rate'>0.3</cell><cell address='A10' condition='rate'>0.9</cell>" & _
+        "<table address='A12'><tr><td condition='result'>NG</td></tr></table><cell address='A13' condition='overlap'>OK</cell>" & _
+        "<cell address='A14' condition='overdue' type='formula'>=TODAY()-1</cell><cell address='A15' condition='overdue' type='formula'>=TODAY()+1</cell>" & _
+        "<cell address='A16' condition='title'>a</cell><cell address='A17' condition='not-done'>対応中</cell>", , _
+        "<var name='--warn' value='#FFEB9C'/><class name='warn' value='bg-[--warn]'/>" & _
+        "<condition name='result'><highlight match='OK' class='bg-[#C6EFCE] text-[#006100]'/><highlight match='NG*' class='bg-[#FFC7CE] text-[#9C0006]'/></condition>" & _
+        "<condition name='error'><highlight match='*エラー*' class='warn'/></condition>" & _
+        "<condition name='done'><highlight match='*済' class='text-[#7F7F7F] line-through'/></condition>" & _
+        "<condition name='full'><highlight match='100' class='font-bold'/></condition>" & _
+        "<condition name='rate'><highlight min='0.9' class='bg-[#C6EFCE]'/><highlight min='0.5' max='0.9' class='bg-[#FFEB9C]'/><highlight max='0.5' class='bg-[#FFC7CE]'/></condition>" & _
+        "<condition name='overdue'><highlight formula-r1c1='=TODAY()&gt;RC' class='bg-[#FFC7CE]'/></condition>" & _
+        "<condition name='title'><highlight formula-r1c1='=R1C1=""OK""' class='font-bold'/></condition>" & _
+        "<condition name='not-done'><highlight formula-r1c1='=NOT(RC=""完了"")' class='bg-[#FFEB9C]'/></condition>" & _
+        "<condition name='overlap'><highlight match='OK' class='font-bold text-[#006100]'/><highlight match='O*' class='bg-[#FFEB9C] text-[#9C0006]'/></condition>")
+    With sheet
+        CheckEqual "同じ condition のセルは、1つのルールにまとめる", .Range("A1").FormatConditions(1).AppliesTo.Address, "$A$1:$A$3,$A$12"
+        CheckEqual "ルールの数は、<highlight> の数", .Range("A1").FormatConditions.Count, 2
+        CheckEqual "match に等しい", .Range("A1").DisplayFormat.Interior.Color, green
+        CheckEqual "文字の色も変わる", .Range("A1").DisplayFormat.Font.Color, RGB(0, &H61, 0)
+        CheckEqual "NG* は、で始まる", .Range("A2").DisplayFormat.Interior.Color, red
+        CheckEqual "大文字と小文字は区別しない", .Range("A3").DisplayFormat.Interior.Color, green
+        CheckEqual "*エラー* は、含む。<class> と <var> も使える", .Range("A4").DisplayFormat.Interior.Color, yellow
+        CheckEqual "*済 は、で終わる", .Range("A5").DisplayFormat.Font.Strikethrough, True
+        CheckEqual "数の match は、数として比べる", .Range("A6").DisplayFormat.Font.Bold, True
+        CheckEqual "min 以上", .Range("A7").DisplayFormat.Interior.Color, green
+        CheckEqual "min と max の間", .Range("A8").DisplayFormat.Interior.Color, yellow
+        CheckEqual "max 以下", .Range("A9").DisplayFormat.Interior.Color, red
+        CheckEqual "境目の値は、上に書いた <highlight> を優先する", .Range("A10").DisplayFormat.Interior.Color, green
+        CheckEqual "表のセルに付ける", .Range("A12").DisplayFormat.Interior.Color, red
+        CheckEqual "2つ当てはまると、書式を重ねる", .Range("A13").DisplayFormat.Font.Bold & " " & .Range("A13").DisplayFormat.Interior.Color, "True " & yellow
+        CheckEqual "ぶつかる所は、上を優先する", .Range("A13").DisplayFormat.Font.Color, RGB(0, &H61, 0)
+        CheckEqual "RC は、色を付けるセル自身", .Range("A14").DisplayFormat.Interior.Color, red
+        CheckEqual "同じ condition でも、それぞれ自分の値と比べる", .Range("A15").DisplayFormat.Interior.ColorIndex, xlColorIndexNone
+        CheckEqual "R1C1 は、決まったセル", .Range("A16").DisplayFormat.Font.Bold, True
+        CheckEqual "式の中に文字を書ける", .Range("A17").DisplayFormat.Interior.Color, yellow
+
+        .Range("A1").Value = "NG"
+        .Range("A6").Value = 99
+        .Range("A17").Value = "完了"
+        CheckEqual "値を変えると、色も変わる", .Range("A1").DisplayFormat.Interior.Color, red
+        CheckEqual "決まったセルを変えると、当てはまらなくなる", .Range("A16").DisplayFormat.Font.Bold, False
+        CheckEqual "数を変えると、当てはまらなくなる", .Range("A6").DisplayFormat.Font.Bold, False
+        CheckEqual "式に当てはまらない値にすると、色が消える", .Range("A17").DisplayFormat.Interior.ColorIndex, xlColorIndexNone
+        .Range("A1").ClearContents
+        CheckEqual "空にすると、色が消える", .Range("A1").DisplayFormat.Interior.ColorIndex, xlColorIndexNone
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' BuildSheet に渡すXMLで</sheet>を書いて、2枚目のシートを足す
+Private Sub TestNames()
+    Dim sheet As Worksheet
+
+    m_group = "名前"
+    Set sheet = BuildSheet( _
+        "<cell address='A1' name='unit_price'>1200</cell><cell address='A2' type='formula'>=unit_price*2</cell>" & _
+        "<cell address='A3' type='formula'>=later+1</cell><cell address='A4' name='later'>100</cell>" & _
+        "<cell address='A5' rowspan='2' name='merged'>50</cell><cell address='A7' type='formula'>=merged*2</cell>" & _
+        "<cell address='A8' type='formula'>='a'!unit_price</cell>" & _
+        "</sheet><sheet name='b'><cell address='A1' name='unit_price'>7</cell>" & _
+        "<cell address='A2' type='formula'>='a'!later</cell><cell address='A3' type='formula'>=unit_price</cell>")
+    With sheet
+        CheckEqual "セルに名前を付ける", .Names("unit_price").RefersToRange.Address, "$A$1"
+        CheckEqual "名前で指す", .Range("A2").Value, 2400
+        ' 名前の前に @ が付くかは、Excelが決める
+        CheckEqual "数式は、名前のまま", Replace(.Range("A2").Formula, "@", ""), "=unit_price*2"
+        CheckEqual "下にあるセルも、名前で指せる", .Range("A3").Value, 101
+        CheckEqual "結合したセルの名前は、左上のセルに付ける", .Names("merged").RefersToRange.Address, "$A$5"
+        CheckEqual "結合したセルを、名前で指す", .Range("A7").Value, 100
+        CheckEqual "シート名を付けて指す", .Range("A8").Value, 1200
+    End With
+    With sheet.Parent.Worksheets("b")
+        CheckEqual "前のシートの名前を指す", .Range("A2").Value, 100
+        CheckEqual "同じ名前は、シートごとに付けられる", .Range("A3").Value, 7
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestPageBreaks()
+    m_group = "改ページ"
+    CheckPageBreaks "改ページの位置", ""
+    CheckPageBreaks "fit-width があっても、改ページの位置は同じ", "<print fit-width='1'/>"
+End Sub
+
+' 1行目のセル、3行目のセル、6行目の<tr>、8行目からの<table>、12行目の<td>に、break-before-page を付ける
+Private Sub CheckPageBreaks(testName As String, headXml As String)
+    Dim sheet As Worksheet
+    Dim rowIndex As Long
+    Dim actual As String
+
+    Set sheet = BuildSheet( _
+        "<cell address='A1' class='break-before-page'>1</cell><cell address='A3' class='break-before-page'>3</cell>" & _
+        "<table address='A5'><tr><td>5</td></tr><tr class='break-before-page'><td>6</td></tr></table>" & _
+        "<table address='A8' class='break-before-page'><tr><td>8</td></tr><tr><td>9</td></tr></table>" & _
+        "<table address='A11'><tr><td>11</td></tr><tr><td class='break-before-page'>12</td></tr></table>", headXml)
+    For rowIndex = 1 To 13
+        If sheet.Rows(rowIndex).PageBreak = xlPageBreakManual Then actual = actual & " " & rowIndex
+    Next
+    CheckEqual testName, actual, " 3 6 8 12"
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestTabColor()
+    Dim sheet As Worksheet
+
+    m_group = "シート見出しの色"
+    Set sheet = BuildSheet( _
+        "</sheet><sheet name='b' class='tab-[#C00000]'></sheet><sheet name='c' class='gray'>", , _
+        "<var name='--muted' value='#A6A6A6'/><class name='gray' value='tab-[--muted]'/>")
+    With sheet.Parent
+        CheckEqual "tab-[…] で色を付ける", .Worksheets("b").Tab.Color, RGB(&HC0, 0, 0)
+        CheckEqual "別名と変数で書く", .Worksheets("c").Tab.Color, RGB(&HA6, &HA6, &HA6)
+        CheckEqual "書かないシートは、色を付けない", .Worksheets("a").Tab.ColorIndex, xlColorIndexNone
+        .Close SaveChanges:=False
+    End With
+End Sub
+
+Private Sub TestFilter()
+    Dim sheet As Worksheet
+
+    m_group = "フィルター"
+    Set sheet = BuildSheet( _
+        "<table address='A1'><tr><th colspan='2'>作業</th><th>時間</th></tr><tr filter='true'><th>作業名</th><th>担当</th><th>時間数</th></tr>" & _
+        "<tr><td>設計</td><td>佐藤</td><td>8</td></tr><tr><td>実装</td><td>鈴木</td><td>5</td></tr>" & _
+        "<tr><td>試験</td><td>佐藤</td><td>3</td></tr><tr><td>配布</td><td>高橋</td><td>4</td></tr></table>" & _
+        "<cell address='C+2' type='formula'>=SUBTOTAL(109,C3:C6)</cell>")
+    With sheet
+        CheckEqual "filter を書いた行から、表の一番下の行まで", .AutoFilter.Range.Address, "$A$2:$C$6"
+        CheckEqual "絞り込む前の合計", .Range("C8").Value, 20
+        .AutoFilter.Range.AutoFilter Field:=2, Criteria1:="佐藤"
+        CheckEqual "絞り込むと、合わない行が隠れる", .Rows(3).Hidden & " " & .Rows(4).Hidden & " " & .Rows(5).Hidden & " " & .Rows(6).Hidden, "False True False True"
+        CheckEqual "1行空けて下に置いた合計は隠れない", .Rows(8).Hidden, False
+        CheckEqual "絞り込んだ後の合計", .Range("C8").Value, 11
+        .Parent.Close SaveChanges:=False
+    End With
+
+    ' 表のすぐ下に書いたものを絞り込みに入れるのは、Excelの動き
+    Set sheet = BuildSheet("<table address='A1'><tr filter='true'><th>担当</th></tr><tr><td>佐藤</td></tr><tr><td>鈴木</td></tr></table><cell address='A+1'>すぐ下の行</cell>")
+    sheet.AutoFilter.Range.AutoFilter Field:=1, Criteria1:="佐藤"
+    CheckEqual "表のすぐ下に書いた行は、絞り込みに入る", sheet.Rows(2).Hidden & " " & sheet.Rows(3).Hidden & " " & sheet.Rows(4).Hidden, "False True True"
+    sheet.Parent.Close SaveChanges:=False
+
+    Set sheet = BuildSheet("<table address='A1'><tr filter='true'><th>作業名</th><th>担当</th><th>時間数</th></tr></table>")
+    CheckEqual "見出しの行だけでも付けられる", sheet.AutoFilter.Range.Address, "$A$1:$C$1"
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestCellImages()
+    Dim sheet As Worksheet
+    Dim image As Shape
+    Dim addresses As String
+
+    m_group = "セルの中の画像"
+    Set sheet = BuildSheet( _
+        "<cell address='A1'><img src='images/photo.png' width='3' height='3'/></cell>" & _
+        "<cell address='A2' class='h-100'><img src='images/photo.png' width='3' height='2'/></cell>" & _
+        "<cell address='A3' rowspan='2'><img src='images/photo.png' width='3' height='3'/></cell>" & _
+        "<cell address='A6'>AAA<img src='images/photo.png' width='2' height='2'/></cell>" & _
+        "<cell address='A7'><img src='images/photo.png' width='2' height='2'/>AAA</cell>" & _
+        "<cell address='A8'>AAA<img src='images/photo.png' width='2' height='2'/>BBB</cell>" & _
+        "<table address='A10'><tr><td><img src='images/photo.png' width='3' height='1'/></td><td><img src='images/photo-b.png' width='3' height='2'/></td></tr></table>" & _
+        "<cell address='B+2'><img src='images/photo.png' width='3' height='2'/></cell><cell address='B+1'>画像の下</cell>" & _
+        "<img address='A+2' src='images/photo.png' width='2'/>")
+    With sheet
+        For Each image In .Shapes
+            addresses = addresses & " " & image.TopLeftCell.Address(False, False)
+        Next
+        CheckEqual "画像は、書いたセルの左上に置く", addresses, " A1 A2 A3 A6 A7 A8 A10 B10 B12 A12"
+        CheckEqual "画像に合わせて、行の高さが広がる", .Shapes(1).BottomRightCell.Row, 1
+        CheckEqual "h- のほうが大きければ、そちらを使う", Round(.Rows(2).RowHeight), 100
+        CheckEqual "rowspan のセルでは、行の高さは広がらない", .Rows(3).RowHeight, .StandardHeight
+        CheckEqual "文字の後ろに画像", .Range("A6").Value, "AAA"
+        CheckEqual "文字の前に画像", .Range("A7").Value, "AAA"
+        CheckEqual "文字の間に画像", .Range("A8").Value, "AAABBB"
+        CheckEqual "同じ行に2つあるときは、高いほうに合わせる", .Shapes(8).BottomRightCell.Row, 10
+        CheckEqual "低いほうの画像は、伸びない", Round(.Shapes(7).Height / Application.CentimetersToPoints(1), 1), 1
+        CheckEqual "セルの中の画像の下に、続けて置ける", .Range("B13").Value, "画像の下"
+        CheckEqual "行を隠すと、画像も一緒に隠れる設定にする", .Shapes(8).Placement, xlMoveAndSize
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestDateCells()
+    Dim sheet As Worksheet
+
+    m_group = "日付の配列のセル"
+    Set sheet = BuildSheet(YamlTemplate.RenderText( _
+        "<table address='A1'>{{#each dates('2027-01-30', '2027-02-02') as day}}<tr><td type='date'>{{ day }}</td></tr>{{/each}}</table>", ""))
+    With sheet
+        CheckEqual "開始日から始まる", .Range("A1").Value, DateSerial(2027, 1, 30)
+        CheckEqual "月をまたぐ", .Range("A3").Value, DateSerial(2027, 2, 1)
+        CheckEqual "終了日も含む", .Range("A4").Value, DateSerial(2027, 2, 2)
+        CheckEqual "終了日で終わる", IsEmpty(.Range("A5").Value), True
+        .Parent.Close SaveChanges:=False
+    End With
+
+    Set sheet = BuildSheet(YamlTemplate.RenderText( _
+        "{{const days = dates('2027-01-28', '2027-02-09')}}" & _
+        "<table address='A4'><tr><th>作業</th><th>開始</th><th>終了</th>{{#each days as day}}<th type='date' condition='period'>{{ day }}</th>{{/each}}</tr>" & _
+        "<tr><td>設計</td><td type='date'>2027-01-28</td><td type='date'>2027-02-03</td>{{#each days as day}}<td condition='period'/>{{/each}}</tr>" & _
+        "<tr><td>実装</td><td type='date'>2027-02-04</td><td type='date'>2027-02-08</td>{{#each days as day}}<td condition='period'/>{{/each}}</tr></table>", ""), , _
+        "<condition name='period'><highlight formula-r1c1='=WEEKDAY(R4C,2)&gt;5' class='bg-[#D9D9D9]'/>" & _
+        "<highlight formula-r1c1='=AND(R4C&gt;=RC2,RC3&gt;=R4C)' class='bg-[#9BC2E6]'/></condition>")
+    With sheet
+        CheckEqual "日付を横に並べる", .Range("D4").Value & " " & .Range("P4").Value, DateSerial(2027, 1, 28) & " " & DateSerial(2027, 2, 9)
+        CheckEqual "見出しの土日を灰色にする", DescribeColors(.Range("D4:P4")), "--灰灰-----灰灰--"
+        CheckEqual "期間を青にする。土日は灰色のまま", DescribeColors(.Range("D5:P5")), "青青灰灰青青青--灰灰--"
+        CheckEqual "次の行は、その行の期間だけ", DescribeColors(.Range("D6:P6")), "--灰灰---青青灰灰青-"
+        .Range("C6").Value = DateSerial(2027, 2, 9)
+        CheckEqual "ブックで日付を直すと、色も変わる", DescribeColors(.Range("D6:P6")), "--灰灰---青青灰灰青青"
+        .Parent.Close SaveChanges:=False
+    End With
+End Sub
+
+Private Function DescribeColors(target As Range) As String
+    Dim cell As Range
+
+    For Each cell In target.Cells
+        Select Case cell.DisplayFormat.Interior.Color
+            Case RGB(&HD9, &HD9, &HD9): DescribeColors = DescribeColors & "灰"
+            Case RGB(&H9B, &HC2, &HE6): DescribeColors = DescribeColors & "青"
+            Case Else: DescribeColors = DescribeColors & "-"
+        End Select
+    Next
+End Function
+
+' グラフのテストで使う表。A1:E4 は店ごと、A6:B9 は1列目が数値、G1:J4 は横の表
+Private Function ChartTables() As String
+    ChartTables = _
+        "<table address='A1' name='stores'><tr><th>店</th><th>売上</th><th>経費</th><th>利益</th><th>利益率</th></tr>" & _
+        "<tr><td>駅前</td><td format='#,##0'>4000</td><td>3000</td><td>1000</td><td format='0%'>0.25</td></tr>" & _
+        "<tr><td>中央</td><td format='#,##0'>4200</td><td>3360</td><td>840</td><td format='0%'>0.2</td></tr>" & _
+        "<tr><td>港</td><td format='#,##0'>4500</td><td>3150</td><td>1350</td><td format='0%'>0.3</td></tr></table>" & _
+        "<table address='A6'><tr><th>年</th><th>件数</th></tr><tr><td>2024</td><td>12</td></tr><tr><td>2025</td><td>18</td></tr><tr><td>2026</td><td>25</td></tr></table>" & _
+        "<table address='G1'><tr><th>項目</th><th>駅前</th><th>中央</th><th>港</th></tr><tr><th>売上</th><td>4000</td><td>4200</td><td>4500</td></tr>" & _
+        "<tr><th>経費</th><td>3000</td><td>3360</td><td>3150</td></tr><tr><th>利益率</th><td>0.25</td><td>0.2</td><td>0.3</td></tr></table>"
+End Function
+
+' 店ごとの表のグラフのXML
+Private Function StoreChart(contentXml As String, Optional attributesXml As String) As String
+    StoreChart = "<chart address='L1' data='A1:E4' " & attributesXml & ">" & contentXml & "</chart>"
+End Function
+
+' 系列が使う範囲を、"見出し,項目の名前,値" の形で返す（例: B1,A2:A4,B2:B4）。シート a の名前は省く
+Private Function DescribeSeries(target As Series) As String
+    Dim formulaText As String
+
+    formulaText = Replace(Replace(Replace(target.Formula, "=SERIES(", ""), "$", ""), "a!", "")
+    DescribeSeries = Left(formulaText, InStrRev(formulaText, ",") - 1)
+End Function
+
+Private Sub TestChartData()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの表"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>") & _
+        "<chart address='L1' data='A6:B9'><bar header='件数'/></chart>" & _
+        "<chart address='L1' data='stores'><pie header='売上'/></chart>" & _
+        "<table address='A+2' name='late'><tr><th>店</th><th>人数</th></tr><tr><td>駅前</td><td>5</td></tr></table>" & _
+        "<chart address='L1' data='late'><bar header='人数'/></chart>" & _
+        "<chart address='L1' data='G1:J4' transposed='true'><bar header='売上'/><line header='利益率' axis='2'/></chart>")
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "書いた列だけを使う", .SeriesCollection.Count, 2
+        CheckEqual "見出しが系列の名前、1列目が項目の名前", DescribeSeries(.SeriesCollection("売上")), "B1,A2:A4,B2:B4"
+        CheckEqual "2つ目の列", DescribeSeries(.SeriesCollection("経費")), "C1,A2:A4,C2:C4"
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "1列目が数値でも、系列にしない", .SeriesCollection.Count, 1
+        CheckEqual "1列目が数値でも、項目の名前になる", DescribeSeries(.SeriesCollection(1)), "B6,A7:A9,B7:B9"
+    End With
+    CheckEqual "表の名前で、表の全部を使う", DescribeSeries(sheet.ChartObjects(3).Chart.SeriesCollection(1)), "B1,A2:A4,B2:B4"
+    CheckEqual "番地が分からない表も、名前で使う", DescribeSeries(sheet.ChartObjects(4).Chart.SeriesCollection(1)), "B11,A12,B12"
+    With sheet.ChartObjects(5).Chart
+        CheckEqual "transposed は、行を系列にする", DescribeSeries(.SeriesCollection("売上")), "G2,H1:J1,H2:J2"
+        CheckEqual "transposed でも、線と2つ目の目盛りを使える", .SeriesCollection("利益率").ChartType & " " & .SeriesCollection("利益率").AxisGroup, xlLine & " " & xlSecondary
+        CheckEqual "transposed でも、書いた行だけを使う", .SeriesCollection.Count, 2
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartOtherSheet()
+    Dim sheet As Worksheet
+
+    m_group = "別のシートの表のグラフ"
+    Set sheet = BuildSheet( _
+        "<table address='D1'><tr><th>月</th><th>数</th></tr><tr><td>a</td><td>1</td></tr></table>" & _
+        "<chart address='L1' data='データ!sales'><bar header='売上'/></chart>" & _
+        "<chart address='L1' data='データ!A1:B3'><bar header='売上'/></chart>" & _
+        "<chart address='L1' data=""'データ 2'!visitors""><line header='人数'/></chart>" & _
+        "</sheet><sheet name='データ'><table address='A1' name='sales'><tr><th>店</th><th>売上</th></tr>" & _
+        "<tr><td>駅前</td><td>400</td></tr><tr><td>中央</td><td>420</td></tr><tr><td>港</td><td>450</td></tr></table>" & _
+        "</sheet><sheet name='データ 2'><table address='A1' name='visitors'><tr><th>店</th><th>人数</th></tr><tr><td>駅前</td><td>120</td></tr></table>" & _
+        "<chart address='L1' data='a!D1:E2'><bar header='数'/></chart><cell address='G1'><chart data='データ!sales'><bar header='売上'/></chart></cell>")
+    With sheet
+        CheckEqual "後ろのシートの表を、名前で使う", DescribeSeries(.ChartObjects(1).Chart.SeriesCollection(1)), "データ!B1,データ!A2:A4,データ!B2:B4"
+        CheckEqual "範囲でも書ける", DescribeSeries(.ChartObjects(2).Chart.SeriesCollection(1)), "データ!B1,データ!A2:A3,データ!B2:B3"
+        CheckEqual "空白のあるシートの名前は、' で囲む", DescribeSeries(.ChartObjects(3).Chart.SeriesCollection(1)), "'データ 2'!B1,'データ 2'!A2,'データ 2'!B2"
+    End With
+    ' セルの中のグラフを、先に置く
+    With sheet.Parent.Worksheets("データ 2")
+        CheckEqual "セルの中のグラフでも使える", DescribeSeries(.ChartObjects(1).Chart.SeriesCollection(1)), "データ!B1,データ!A2:A4,データ!B2:B4"
+        CheckEqual "前のシートの表も使える", DescribeSeries(.ChartObjects(2).Chart.SeriesCollection(1)), "E1,D2,E2"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartKinds()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの種類"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>") & _
+        StoreChart("<line header='売上'/>") & _
+        StoreChart("<pie header='売上'/>") & _
+        StoreChart("<bar header='売上'/>", "horizontal='true'") & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>", "stacked='true'") & _
+        StoreChart("<bar header='売上'/><bar header='経費'/>", "stacked='true' horizontal='true'") & _
+        StoreChart("<bar header='売上'/><bar header='経費'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<line header='利益率' axis='2'/><bar header='売上'/>") & _
+        StoreChart("<line header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<legend hidden='false'/><bar header='売上'/><bar header='経費'/>", "horizontal='false' stacked='false' reversed='false' transposed='false'"))
+    CheckEqual "bar は縦棒", sheet.ChartObjects(1).Chart.SeriesCollection(1).ChartType, xlColumnClustered
+    CheckEqual "line は折れ線", sheet.ChartObjects(2).Chart.SeriesCollection(1).ChartType, xlLine
+    CheckEqual "pie は円", sheet.ChartObjects(3).Chart.SeriesCollection(1).ChartType, xlPie
+    CheckEqual "horizontal は横棒", sheet.ChartObjects(4).Chart.SeriesCollection(1).ChartType, xlBarClustered
+    CheckEqual "stacked は積み上げ", sheet.ChartObjects(5).Chart.SeriesCollection("経費").ChartType, xlColumnStacked
+    CheckEqual "積み上げた棒は、ずれずに重なる", sheet.ChartObjects(5).Chart.ChartGroups(1).Overlap, 100
+    CheckEqual "横棒の積み上げ", sheet.ChartObjects(6).Chart.SeriesCollection("経費").ChartType, xlBarStacked
+    CheckEqual "横棒の積み上げも、ずれずに重なる", sheet.ChartObjects(6).Chart.ChartGroups(1).Overlap, 100
+    With sheet.ChartObjects(7).Chart
+        CheckEqual "棒と折れ線を重ねる", .SeriesCollection("売上").ChartType & " " & .SeriesCollection("経費").ChartType & " " & .SeriesCollection("利益率").ChartType, xlColumnClustered & " " & xlColumnClustered & " " & xlLine
+        CheckEqual "axis=2 の列だけが、2つ目の目盛り", .SeriesCollection("売上").AxisGroup & " " & .SeriesCollection("経費").AxisGroup & " " & .SeriesCollection("利益率").AxisGroup, "1 1 2"
+    End With
+    With sheet.ChartObjects(8).Chart
+        CheckEqual "line を先に書いても重ねられる", .SeriesCollection("利益率").ChartType & " " & .SeriesCollection("売上").ChartType, xlLine & " " & xlColumnClustered
+        CheckEqual "line を先に書いても、目盛りは同じ", .SeriesCollection("利益率").AxisGroup & " " & .SeriesCollection("売上").AxisGroup, "2 1"
+    End With
+    With sheet.ChartObjects(9).Chart
+        CheckEqual "折れ線の片方だけを、2つ目の目盛りにする", .SeriesCollection("売上").AxisGroup & " " & .SeriesCollection("利益率").AxisGroup, "1 2"
+    End With
+    With sheet.ChartObjects(10).Chart
+        CheckEqual "false は、書かないときと同じ（種類）", .SeriesCollection(1).ChartType, xlColumnClustered
+        CheckEqual "false は、書かないときと同じ（表の向き）", DescribeSeries(.SeriesCollection("売上")), "B1,A2:A4,B2:B4"
+        CheckEqual "false は、書かないときと同じ（並び）", .Axes(xlCategory).ReversePlotOrder, False
+        CheckEqual "false は、書かないときと同じ（凡例）", .HasLegend, True
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartTitleAndLegend()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの題名・凡例・大きさ"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/>") & _
+        StoreChart("<title class='text-20 font-bold text-[#C00000]'>店の売上</title><legend position='right' class='text-14 font-bold'/><pie header='売上'/>", "width='14' height='10'") & _
+        StoreChart("<title></title><legend position='left'/><bar header='売上'/>", "width='18'") & _
+        StoreChart("<legend position='top'/><bar header='売上'/>") & _
+        StoreChart("<legend hidden='true'/><bar header='売上'/>") & _
+        StoreChart("<legend hidden='true'/><pie header='売上'/>") & _
+        StoreChart("<pie header='売上'/>"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "title がなければ、題名は出ない", .HasTitle, False
+        CheckEqual "legend がなければ、凡例は下", .HasLegend & " " & .Legend.Position, "True " & xlLegendPositionBottom
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "題名の文字", .ChartTitle.Text, "店の売上"
+        CheckEqual "題名の大きさと太字", .ChartTitle.Font.Size & " " & .ChartTitle.Font.Bold, "20 True"
+        CheckEqual "題名の色", .ChartTitle.Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "凡例を右に出す", .Legend.Position, xlLegendPositionRight
+        CheckEqual "凡例の大きさと太字", .Legend.Font.Size & " " & .Legend.Font.Bold, "14 True"
+    End With
+    CheckEqual "width と height は cm", ToCentimeters(sheet.ChartObjects(2).Width) & " " & ToCentimeters(sheet.ChartObjects(2).Height), "14 10"
+    CheckEqual "width だけなら、高さは Excel の初めのまま", ToCentimeters(sheet.ChartObjects(3).Width) & " " & ToCentimeters(sheet.ChartObjects(3).Height), "18 " & ToCentimeters(sheet.ChartObjects(1).Height)
+    CheckEqual "空の title では、題名は出ない", sheet.ChartObjects(3).Chart.HasTitle, False
+    CheckEqual "凡例を左に出す", sheet.ChartObjects(3).Chart.Legend.Position, xlLegendPositionLeft
+    CheckEqual "凡例を上に出す", sheet.ChartObjects(4).Chart.Legend.Position, xlLegendPositionTop
+    CheckEqual "hidden で、凡例を消す", sheet.ChartObjects(5).Chart.HasLegend, False
+    CheckEqual "hidden で、円の凡例も消す", sheet.ChartObjects(6).Chart.HasLegend, False
+    CheckEqual "円でも、凡例は下", sheet.ChartObjects(7).Chart.Legend.Position, xlLegendPositionBottom
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartLabels()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの数字"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'><label/></bar><bar header='経費'/><line header='利益率' axis='2' class='border-[#C00000]'><label class='text-[#C00000]'/></line>") & _
+        StoreChart("<pie header='売上'><label type='percent' position='outside' class='text-14 font-bold'/></pie>") & _
+        StoreChart("<pie header='売上'><label/></pie>") & _
+        StoreChart("<bar header='売上'><label position='inside'/></bar>") & _
+        StoreChart("<bar header='売上'><label position='outside'/></bar><bar header='経費'><label/></bar>", "stacked='true'") & _
+        StoreChart("<bar header='売上' class='text-[#C00000]'/>"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "label で値を出す", .SeriesCollection("売上").HasDataLabels, True
+        CheckEqual "値は、表と同じ表示形式", .SeriesCollection("売上").Points(1).DataLabel.Text, "4,000"
+        CheckEqual "label を書かない列には、出ない", .SeriesCollection("経費").HasDataLabels, False
+        CheckEqual "折れ線の値も、表と同じ表示形式", .SeriesCollection("利益率").Points(1).DataLabel.Text, "25%"
+        CheckEqual "数字の色", .SeriesCollection("利益率").DataLabels.Font.Color, RGB(&HC0, 0, 0)
+        CheckEqual "ほかの列の数字の色は、変わらない", (.SeriesCollection("売上").DataLabels.Font.Color = RGB(&HC0, 0, 0)), False
+    End With
+    With sheet.ChartObjects(2).Chart.SeriesCollection(1).DataLabels
+        CheckEqual "percent は、割合だけを出す", .ShowPercentage & " " & .ShowValue, "True False"
+        CheckEqual "円の外に出す", .Position, xlLabelPositionOutsideEnd
+        CheckEqual "数字の大きさと太字", .Font.Size & " " & .Font.Bold, "14 True"
+    End With
+    With sheet.ChartObjects(3).Chart.SeriesCollection(1).DataLabels
+        CheckEqual "円でも、type がなければ値を出す", .ShowPercentage & " " & .ShowValue, "False True"
+    End With
+    CheckEqual "棒の中に出す", sheet.ChartObjects(4).Chart.SeriesCollection(1).DataLabels.Position, xlLabelPositionInsideEnd
+    With sheet.ChartObjects(5).Chart
+        CheckEqual "積み上げにも値を出す", .SeriesCollection("売上").HasDataLabels & " " & .SeriesCollection("経費").HasDataLabels, "True True"
+        CheckEqual "置けない場所の position は、無視する", (.SeriesCollection("売上").DataLabels.Position = xlLabelPositionOutsideEnd), False
+    End With
+    CheckEqual "bar に文字のクラスを書いても、数字は出ない", sheet.ChartObjects(6).Chart.SeriesCollection(1).HasDataLabels, False
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartColors()
+    Dim sheet As Worksheet
+    Dim navy As Long
+    Dim red As Long
+
+    navy = RGB(&H1F, &H4E, &H79)
+    red = RGB(&HC0, 0, 0)
+
+    m_group = "グラフの色"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上' class='bg-[--main]'/><bar header='経費' class='bg-[#DDEBF7] border-[#1F4E79]'/><line header='利益率' axis='2' class='border-[#C00000]'/>") & _
+        StoreChart("<line header='売上' class='bg-[#C00000]'/><line header='経費' class='border-[#C00000]'/>"), , "<var name='--main' value='#1F4E79'/>")
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "棒の色を、変数で書く", .SeriesCollection("売上").Format.Fill.ForeColor.RGB, navy
+        CheckEqual "棒の色を、直接書く", .SeriesCollection("経費").Format.Fill.ForeColor.RGB, RGB(&HDD, &HEB, &HF7)
+        CheckEqual "棒の枠の色", .SeriesCollection("経費").Format.Line.ForeColor.RGB, navy
+        CheckEqual "折れ線の色", .SeriesCollection("利益率").Format.Line.ForeColor.RGB, red
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "折れ線には、bg- が効かない", (.SeriesCollection("売上").Format.Line.ForeColor.RGB = red), False
+        CheckEqual "もう1本の折れ線だけに、色が付く", .SeriesCollection("経費").Format.Line.ForeColor.RGB, red
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartAxes()
+    Dim sheet As Worksheet
+    Dim red As Long
+
+    red = RGB(&HC0, 0, 0)
+
+    m_group = "グラフの軸"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<axis>万円</axis><axis type='category' class='font-bold'>店</axis><axis class='text-[#C00000] font-bold'>利益率</axis><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<axis class='text-14'/><axis>利益率</axis><bar header='売上'/>") & _
+        StoreChart("<axis/><axis class='text-[#C00000]'>利益率</axis><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<axis>万円</axis><axis type='category' class='text-20'>店</axis><pie header='売上'/>") & _
+        StoreChart("<axis>万円</axis><axis type='category' class='font-bold'>店</axis><bar header='売上'/>", "horizontal='true'") & _
+        StoreChart("<axis type='category' class='text-8 text-[#C00000]'/><bar header='売上'/>"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "1つ目の axis は、1つ目の目盛りの単位", .Axes(xlValue, xlPrimary).AxisTitle.Text, "万円"
+        CheckEqual "項目の軸を間に書いても、2つ目の目盛りの単位は変わらない", .Axes(xlValue, xlSecondary).AxisTitle.Text, "利益率"
+        CheckEqual "目盛りの数字の見た目", .Axes(xlValue, xlSecondary).TickLabels.Font.Color & " " & .Axes(xlValue, xlSecondary).TickLabels.Font.Bold, red & " True"
+        CheckEqual "単位の見た目も同じ", .Axes(xlValue, xlSecondary).AxisTitle.Font.Color & " " & .Axes(xlValue, xlSecondary).AxisTitle.Font.Bold, red & " True"
+        CheckEqual "もう片方の目盛りは、変わらない", .Axes(xlValue, xlPrimary).TickLabels.Font.Bold, False
+        CheckEqual "項目の軸の題名", .Axes(xlCategory).AxisTitle.Text, "店"
+        CheckEqual "項目の名前の見た目", .Axes(xlCategory).TickLabels.Font.Bold, True
+    End With
+    With sheet.ChartObjects(2).Chart
+        CheckEqual "単位を書かずに、class だけを書く", .Axes(xlValue).TickLabels.Font.Size & " " & .Axes(xlValue).HasTitle, "14 False"
+        CheckEqual "項目の名前の大きさは、変わらない", (.Axes(xlCategory).TickLabels.Font.Size = 14), False
+        CheckEqual "2つ目の目盛りを使う列がなければ、無視する", .HasAxis(xlValue, xlSecondary), False
+    End With
+    With sheet.ChartObjects(3).Chart
+        CheckEqual "空の axis には、単位が出ない", .Axes(xlValue, xlPrimary).HasTitle, False
+        CheckEqual "空の axis の後ろが、2つ目の目盛り", .Axes(xlValue, xlSecondary).AxisTitle.Text, "利益率"
+    End With
+    CheckEqual "円グラフでは、axis を無視する", sheet.ChartObjects(4).Chart.HasAxis(xlValue) & " " & sheet.ChartObjects(4).Chart.HasAxis(xlCategory), "False False"
+    With sheet.ChartObjects(5).Chart
+        CheckEqual "横棒でも、単位は数字の目盛りに付く", .Axes(xlValue).AxisTitle.Text, "万円"
+        CheckEqual "横棒でも、項目の軸は名前の側", .Axes(xlCategory).AxisTitle.Text, "店"
+        CheckEqual "横棒でも、項目の名前だけの見た目を変える", .Axes(xlCategory).TickLabels.Font.Bold & " " & .Axes(xlValue).TickLabels.Font.Bold, "True False"
+    End With
+    With sheet.ChartObjects(6).Chart
+        CheckEqual "項目の名前だけを小さくする", .Axes(xlCategory).TickLabels.Font.Size & " " & .Axes(xlCategory).TickLabels.Font.Color, "8 " & red
+        CheckEqual "題名を書かなければ、項目の軸の題名は出ない", .Axes(xlCategory).HasTitle, False
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+' 数字の目盛りの場所は、項目の軸の Crosses（どこで交わるか）で決まる
+Private Sub TestChartAxisPosition()
+    Dim sheet As Worksheet
+
+    m_group = "グラフの軸の場所と範囲"
+    Set sheet = BuildSheet(ChartTables() & _
+        StoreChart("<bar header='売上'/>") & _
+        StoreChart("<axis position='right'>万円</axis><line header='売上'/>") & _
+        StoreChart("<axis position='top'>万円</axis><bar header='売上'/>", "horizontal='true'") & _
+        StoreChart("<axis position='right'>万円</axis><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<bar header='売上'/>", "horizontal='true' reversed='true'") & _
+        StoreChart("<axis position='top'>万円</axis><bar header='売上'/>", "horizontal='true' reversed='true'") & _
+        StoreChart("<bar header='売上'/><line header='利益率' axis='2'/>", "reversed='true'") & _
+        StoreChart("<pie header='売上'/>", "reversed='true'") & _
+        StoreChart("<axis min='0' max='6000'/><bar header='売上'/>") & _
+        StoreChart("<axis max='1'/><bar header='利益率'/>") & _
+        StoreChart("<axis min='0'/><line header='売上'/>") & _
+        StoreChart("<axis/><axis min='0' max='1'/><bar header='売上'/><line header='利益率' axis='2'/>") & _
+        StoreChart("<axis min='0' max='3000'/><bar header='売上'/>", "horizontal='true'"))
+    With sheet.ChartObjects(1).Chart
+        CheckEqual "書かなければ、目盛りは初めの側", .Axes(xlCategory).Crosses, xlAxisCrossesAutomatic
+        CheckEqual "書かなければ、範囲は Excel が決める", .Axes(xlValue).MinimumScaleIsAuto & " " & .Axes(xlValue).MaximumScaleIsAuto, "True True"
+    End With
+    CheckEqual "目盛りを右に出す", sheet.ChartObjects(2).Chart.Axes(xlCategory).Crosses, xlMaximum
+    CheckEqual "横棒の目盛りを上に出す", sheet.ChartObjects(3).Chart.Axes(xlCategory).Crosses, xlMaximum
+    CheckEqual "目盛りが2つなら、position を無視する", sheet.ChartObjects(4).Chart.Axes(xlCategory).Crosses, xlAxisCrossesAutomatic
+    With sheet.ChartObjects(5).Chart.Axes(xlCategory)
+        CheckEqual "reversed は、並びを逆にする", .ReversePlotOrder, True
+        CheckEqual "reversed でも、目盛りは元の側", .Crosses, xlMaximum
+    End With
+    With sheet.ChartObjects(6).Chart.Axes(xlCategory)
+        CheckEqual "reversed と position を一緒に書く", .ReversePlotOrder & " " & .Crosses, "True " & xlAxisCrossesAutomatic
+    End With
+    With sheet.ChartObjects(7).Chart
+        CheckEqual "目盛りが2つなら、両方の並びを逆にする", .Axes(xlCategory, xlPrimary).ReversePlotOrder & " " & .Axes(xlCategory, xlSecondary).ReversePlotOrder, "True True"
+        CheckEqual "項目の名前は、片方だけに出す", .Axes(xlCategory, xlSecondary).TickLabelPosition, xlTickLabelPositionNone
+    End With
+    CheckEqual "円グラフでは、reversed を無視する", sheet.ChartObjects(8).Chart.SeriesCollection(1).ChartType, xlPie
+    With sheet.ChartObjects(9).Chart.Axes(xlValue)
+        CheckEqual "min と max", .MinimumScale & " " & .MaximumScale, "0 6000"
+    End With
+    With sheet.ChartObjects(10).Chart.Axes(xlValue)
+        CheckEqual "max だけなら、min は Excel が決める", .MaximumScale & " " & .MinimumScaleIsAuto, "1 True"
+    End With
+    With sheet.ChartObjects(11).Chart.Axes(xlValue)
+        CheckEqual "min だけなら、max は Excel が決める", .MinimumScale & " " & .MaximumScaleIsAuto, "0 True"
+    End With
+    With sheet.ChartObjects(12).Chart
+        CheckEqual "2つ目の目盛りだけに書く", .Axes(xlValue, xlSecondary).MinimumScale & " " & .Axes(xlValue, xlSecondary).MaximumScale, "0 1"
+        CheckEqual "1つ目の目盛りは、Excel が決める", .Axes(xlValue, xlPrimary).MaximumScaleIsAuto, True
+    End With
+    CheckEqual "横棒でも書ける。棒より小さい max も使う", sheet.ChartObjects(13).Chart.Axes(xlValue).MaximumScale, 3000
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartInCell()
+    Dim sheet As Worksheet
+
+    m_group = "セルの中のグラフ"
+    Set sheet = BuildSheet( _
+        "<table address='E10'><tr><th>店</th><th>売上</th></tr><tr><td>駅前</td><td>400</td></tr></table>" & _
+        "<cell address='A1'><chart data='E10:F11'><title>店の売上</title><bar header='売上'/></chart></cell><cell address='A+1'>すぐ下</cell>" & _
+        "<table address='A4'><tr><td><img src='images/photo.png' width='3' height='1'/></td><td><chart data='E10:F11'><bar header='売上'/></chart></td><td><chart data='E10:F11'><pie header='売上'/></chart></td></tr></table>" & _
+        "<img address='A5' src='images/photo.png' width='2'/>")
+    With sheet
+        CheckEqual "書いたセルに置く", .Shapes(1).TopLeftCell.Address, "$A$1"
+        ' 画面の拡大率で、高さが少し丸められるので、1ポイントまでの差は許す
+        CheckEqual "行の高さが広がり、グラフが下の行にはみ出さない", (.Shapes(1).Top + .Shapes(1).Height < .Rows(2).Top + 1), True
+        CheckEqual "グラフの中の文字は、セルに入らない", .Range("A1").Value & "", ""
+        CheckEqual "グラフのすぐ下に置ける", .Range("A2").Value, "すぐ下"
+        CheckEqual "表のセルに、グラフを並べる", .Shapes(3).TopLeftCell.Address & " " & .Shapes(4).TopLeftCell.Address, "$B$4 $C$4"
+        CheckEqual "同じ行の画像は、伸びない", ToCentimeters(.Shapes(2).Height), 1
+        CheckEqual "行が広がっても、下の画像はずれない", .Shapes(5).TopLeftCell.Address, "$A$5"
+    End With
+    sheet.Parent.Close SaveChanges:=False
+End Sub
+
+Private Sub TestChartSheets()
+    Dim book As Workbook
+    Dim sheet As Object
+    Dim names As String
+    Dim chartCount As Long
+
+    m_group = "グラフシート"
+    Set book = BuildTestBook("<book><sheet name='売上' type='chart' class='tab-[#C00000]'><chart data='データ!sales'><title class='text-20'>店の売上</title>" & _
+        "<bar header='売上'/><line header='利益率' axis='2'/></chart></sheet>" & _
+        "<sheet name='データ'><table address='A1' name='sales'><tr><th>店</th><th>売上</th><th>利益率</th></tr>" & _
+        "<tr><td>駅前</td><td>400</td><td>0.25</td></tr><tr><td>中央</td><td>420</td><td>0.2</td></tr></table></sheet>" & _
+        "<sheet name='店 比較' type='chart'><chart data='データ!sales' horizontal='true'><legend hidden='true'/><bar header='売上'/></chart></sheet></book>")
+    For Each sheet In book.Sheets
+        names = names & "/" & sheet.Name
+    Next
+    CheckEqual "書いた順に並び、余計なシートが残らない", names, "/売上/データ/店 比較"
+    CheckEqual "グラフシートを2枚作る", book.Charts.Count, 2
+    CheckEqual "1枚目に書くと、開いたときに出る", book.ActiveSheet.Name, "売上"
+    chartCount = book.Worksheets("データ").ChartObjects.Count
+    CheckEqual "ほかのシートに、グラフが残らない", chartCount, 0
+    With book.Charts("売上")
+        CheckEqual "シート見出しの色", .Tab.Color, RGB(&HC0, 0, 0)
+        CheckEqual "後ろのシートの表を使う", DescribeSeries(.SeriesCollection("売上")), "データ!B1,データ!A2:A3,データ!B2:B3"
+        CheckEqual "棒と折れ線を重ねる", .SeriesCollection("利益率").ChartType & " " & .SeriesCollection("利益率").AxisGroup, xlLine & " " & xlSecondary
+        CheckEqual "題名", .ChartTitle.Text & " " & .ChartTitle.Font.Size, "店の売上 20"
+        book.Worksheets("データ").Range("B2").Value = 800
+        CheckEqual "表を直すと、グラフも変わる", WorksheetFunction.Index(.SeriesCollection("売上").Values, 1), 800
+    End With
+    With book.Charts("店 比較")
+        CheckEqual "横棒のグラフシート", .SeriesCollection(1).ChartType, xlBarClustered
+        CheckEqual "凡例を消す", .HasLegend, False
+    End With
+    book.Close SaveChanges:=False
+End Sub
+
+' <sheet>に書くXMLからブックを作り、その1枚目のシートを返す。ログに問題が出ないことも確かめる
+' headXmlは<sheet>の<head>、bookHeadXmlは<book>の<head>に書くXML。使い終わったら、呼んだ側でブックを閉じる
+Private Function BuildSheet(sheetXml As String, Optional headXml As String, Optional bookHeadXml As String) As Worksheet
+    Set BuildSheet = BuildTestBook("<book><head>" & bookHeadXml & "</head><sheet name='a'><head>" & headXml & "</head>" & sheetXml & "</sheet></book>").Worksheets(1)
+End Function
+
+Private Function BuildTestBook(bookXml As String) As Workbook
+    Dim problemCount As Long
+
+    problemCount = Common.ProblemCount()
+    Set BuildTestBook = XmlToBook.BuildBook(bookXml, Environ("TEMP") & "\excellent単体テスト.xlsx", ThisWorkbook.Path & "\test\book\", True)
+    CheckEqual "ログに問題が出ない", Common.ProblemCount() - problemCount, 0
+    If BuildTestBook Is Nothing Then Err.Raise vbObjectError + 1, , m_group & " のブックを作れません。"
+End Function
+
+' 範囲の上、下、左、右と、内側（縦と横）の線を比べる。線は LineText の形で、線がなければ空にする
+Private Sub CheckLines(testName As String, target As Range, topLine As String, bottomLine As String, leftLine As String, rightLine As String, Optional innerLine As String)
+    Dim actual As String
+    Dim expected As String
+
+    actual = "上 " & ReadLine(target, xlEdgeTop) & "、下 " & ReadLine(target, xlEdgeBottom) & "、左 " & ReadLine(target, xlEdgeLeft) & "、右 " & ReadLine(target, xlEdgeRight)
+    expected = "上 " & topLine & "、下 " & bottomLine & "、左 " & leftLine & "、右 " & rightLine
+    If target.Columns.Count > 1 Then
+        actual = actual & "、縦 " & ReadLine(target, xlInsideVertical)
+        expected = expected & "、縦 " & innerLine
+    End If
+    If target.Rows.Count > 1 Then
+        actual = actual & "、横 " & ReadLine(target, xlInsideHorizontal)
+        expected = expected & "、横 " & innerLine
+    End If
+    CheckEqual testName, actual, expected
+End Sub
+
+Private Function ReadLine(target As Range, side As Long) As String
+    With target.Borders(side)
+        If IsNull(.LineStyle) Or IsNull(.Weight) Or IsNull(.Color) Then
+            ReadLine = "混在"
+        ElseIf .LineStyle <> xlLineStyleNone Then
+            ReadLine = LineText(.LineStyle, .Weight, .Color)
+        End If
+    End With
+End Function
+
+' 線を「種類,太さ,色」にする。二重線は太さを選べないので、太さを入れない
+Private Function LineText(ByVal lineStyle As Long, ByVal weight As Long, ByVal color As Long) As String
+    If lineStyle = xlDouble Then LineText = lineStyle & "," & color Else LineText = lineStyle & "," & weight & "," & color
+End Function
 
 ' B列からの表に1つずつ、L列からの表にまとめて同じ罫線を引き、比べる。5行目は空けて、離れた範囲も作る
 ' まとめるのは列ごと。allColumnsがTrueのときは、隣り合う2列も一度に引く
