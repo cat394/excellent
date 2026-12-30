@@ -1,11 +1,11 @@
 # \<import>
 
-コンポーネントのファイルに、タグの名前を付けます。`<book>` か `<component>` の [`<head>`](/tags/head) に書きます。
+[コンポーネント](/tags/component)のファイルを読み込み、タグとして使えるようにします。ファイルの名前が、タグの名前になります。`<book>` か `<component>` の [`<head>`](/tags/head) に書きます。
 
 ```xml
 <book>
   <head>
-    <import name="list-sheet" src="components/list-sheet.xml" />
+    <import src="components/list-sheet.xml" />
   </head>
   <list-sheet title="sheet1" items="{{ items }}" />
 </book>
@@ -15,14 +15,15 @@
 
 | 属性 | 値 | 必須 | 内容 |
 |---|---|---|---|
-| `name` | `list-sheet` | はい | タグの名前。`-` を入れる |
-| [`src`](/attributes/src) | パス | はい | [コンポーネント](/tags/component)のファイルの場所。書いたファイルのフォルダーから見る |
+| [`src`](/attributes/src) | パス | はい | コンポーネントのファイルの場所。書いたファイルのフォルダーから見る |
+| `name` | `other-sheet` | | タグの名前。省略すると、ファイルの名前（`list-sheet.xml` なら `list-sheet`） |
 
 ## メモ
 
-- `-` は、`<table>` のような、もとからあるタグと見分けるために入れます。
+- タグの名前には、`-` を入れます。`<table>` のような、もとからあるタグと見分けるためです。使えるのは、半角の英数字と `-`、`_` で、英字で始めます。
+- `name` は、同じ名前のファイルを2つ読み込むときに書きます。同じコンポーネントが別々の名前で呼ばれると分かりにくいので、ふつうは省略します。
 - 使えるのは、`<import>` を書いたファイルの中だけです。コンポーネントの中で別のコンポーネントを使うときは、そのコンポーネントの `<head>` にも書きます。
-- `name` や `src` がないとき、`-` がないとき、同じ `name` が2つあるとき、ファイルが見つからないときは、ブックを作らずに中止します。`<import>` のないコンポーネントを使ったときも同じです。
+- `src` がないとき、タグの名前に `-` がないとき、同じ名前が2つあるとき、ファイルが見つからないときは、ブックを作らずに中止します。`<import>` のないコンポーネントを使ったときも同じです。
 
 ## 例
 
@@ -33,7 +34,7 @@
 <component>
   <head>
     <!-- list-sheet.xml と同じフォルダーにある -->
-    <import name="list-row" src="list-row.xml" />
+    <import src="list-row.xml" />
     <param name="items" type="list" />
   </head>
   <sheet name="sheet1">
@@ -54,4 +55,17 @@
   </head>
   <tr><td>{{ name }}</td></tr>
 </component>
+```
+
+同じ名前のファイルを、2つ使います。
+
+```xml
+<book>
+  <head>
+    <import src="components/list-sheet.xml" />
+    <import name="other-sheet" src="other/list-sheet.xml" />
+  </head>
+  <list-sheet items="{{ items }}" />
+  <other-sheet items="{{ items }}" />
+</book>
 ```

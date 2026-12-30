@@ -64,7 +64,7 @@
 <!-- 使う側 -->
 <book>
   <head>
-    <import name="list-sheet" src="components/list-sheet.xml" />
+    <import src="components/list-sheet.xml" />
     <var name="--list-accent" value="#DDEBF7" />
   </head>
   <list-sheet />

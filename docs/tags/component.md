@@ -23,7 +23,7 @@
 <!-- 使う側 -->
 <book>
   <head>
-    <import name="list-sheet" src="components/list-sheet.xml" />
+    <import src="components/list-sheet.xml" />
   </head>
   <list-sheet title="sheet1" items="{{ list1 }}" />
   <list-sheet title="sheet2" items="{{ list2 }}" />
@@ -84,7 +84,7 @@
 <!-- 使う側 -->
 <book>
   <head>
-    <import name="list-row" src="components/list-row.xml" />
+    <import src="components/list-row.xml" />
   </head>
   <sheet name="sheet1">
     <table address="A1">

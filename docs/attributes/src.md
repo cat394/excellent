@@ -4,7 +4,7 @@
 
 ```xml
 <img address="E1" src="images/logo.png"/>
-<import name="company-header" src="components/company-header.xml" />
+<import src="components/company-header.xml" />
 ```
 
 [`<img>`](/tags/img) と [`<import>`](/tags/import) に書けます。YAML の [`template`](/template/yaml) も、同じ決まりです。

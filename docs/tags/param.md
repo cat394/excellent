@@ -99,7 +99,7 @@
 <!-- 使う側。unit は unit1、items は空のリストになる -->
 <book>
   <head>
-    <import name="list-sheet" src="components/list-sheet.xml" />
+    <import src="components/list-sheet.xml" />
   </head>
   <list-sheet title="sheet1" />
 </book>

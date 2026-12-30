@@ -16,7 +16,7 @@
 <!-- 使う側。<cell address="A2"> が、<slot /> の所に入る -->
 <book>
   <head>
-    <import name="slot-sheet" src="components/slot-sheet.xml" />
+    <import src="components/slot-sheet.xml" />
   </head>
   <slot-sheet>
     <cell address="A2">cell2</cell>
@@ -43,7 +43,7 @@
 <!-- components/list-sheet.xml -->
 <component>
   <head>
-    <import name="list-rows" src="list-rows.xml" />
+    <import src="list-rows.xml" />
   </head>
   <sheet name="sheet1">
     <table address="A1">
@@ -65,7 +65,7 @@
 <!-- 使う側 -->
 <book>
   <head>
-    <import name="list-sheet" src="components/list-sheet.xml" />
+    <import src="components/list-sheet.xml" />
   </head>
   <list-sheet>
     <tr><td>cell1</td></tr>
