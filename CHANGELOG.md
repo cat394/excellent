@@ -21,6 +21,11 @@
   ```xml
   <axis type="category" class="text-8">月</axis>
   ```
+- グラフの `<axis>` に `min` と `max` を足しました。数字の目盛りの、最小と最大を決められます。書かないほうは、今までと同じく Excel が決めます。
+
+  ```xml
+  <axis min="0" max="100">点</axis>
+  ```
 
 ## [7.0.0] - 2026-12-30
 

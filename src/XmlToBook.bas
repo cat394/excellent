@@ -2418,7 +2418,7 @@ Private Sub ApplyLabel(ByVal target As Series, ByVal node As Object)
     If node.getAttribute("position") & "" = "outside" Then target.DataLabels.Position = xlLabelPositionOutsideEnd
 End Sub
 
-' <axis>の題名（単位）と、文字のクラスと、出す場所を設定する。axisTypeは、数字の目盛りならxlValue、項目の軸ならxlCategory。その軸がグラフになければ、何もしない
+' <axis>の題名（単位）と、文字のクラスと、出す場所と、最小と最大を設定する。axisTypeは、数字の目盛りならxlValue、項目の軸ならxlCategory。その軸がグラフになければ、何もしない
 Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisType As Long, ByVal axisNumber As Long)
     Dim titleFont As Object
 
@@ -2435,6 +2435,10 @@ Private Sub ApplyAxis(ByVal target As Chart, ByVal node As Object, ByVal axisTyp
     End If
 
     With target.Axes(axisType, axisNumber)
+        If axisType = xlValue Then
+            If node.getAttribute("min") & "" <> "" Then .MinimumScale = ReadNumber(node, "min")
+            If node.getAttribute("max") & "" <> "" Then .MaximumScale = ReadNumber(node, "max")
+        End If
         If node.Text <> "" Then
             .HasTitle = True
             .AxisTitle.Text = node.Text
