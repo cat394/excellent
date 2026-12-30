@@ -11,13 +11,11 @@
       </footer>
     </print>
   </head>
-  …
+  <cell address="A1">cell1</cell>
 </sheet>
 ```
 
 ## 属性
-
-どれも省略できます。書かないものは、Excel の初めの設定のままです。
 
 | 属性 | 値 | 例 | 内容 |
 |---|---|---|---|
@@ -35,6 +33,8 @@
 | `margin-header` | 0以上の[数](/attributes/values#number)（cm） | `0.8` | 紙の上の端から、ヘッダーまで |
 | `margin-footer` | 0以上の[数](/attributes/values#number)（cm） | `0.8` | 紙の下の端から、フッターまで |
 
+どれも省略できます。書かないものは、Excel の初めの設定のままです。
+
 ## 許可する内容
 
 - 1つの [`<header>`](/tags/header)（省略可）
@@ -44,9 +44,9 @@
 
 - `fit-width` と `fit-height` の片方だけを書くと、もう片方は自動です。一覧表には `fit-width="1"`、1枚に収めるものには `fit-width="1" fit-height="1"` が向いています。
 - `scale` は、`fit-width` や `fit-height` と一緒に書けません。Excel でも、どちらか一方を選ぶためです。
+- 改ページは、`<print>` ではなく、行やセルのクラス [`break-before-page`](/attributes/class#break) で入れます。
 - 値に1つでも誤りがあると、その `<print>` の設定を全部使わずに、ログに残します。
 - プリンターが用紙に対応していないときも、ログに残します。
-- 改ページは、`<print>` ではなく、行やセルのクラス [`break-before-page`](/attributes/class#break) で入れます。
 
 ## 例
 
@@ -54,8 +54,9 @@
 <sheet name="sheet1">
   <head>
     <!-- 横向きの A4 で、幅を1ページに収め、1行目をどのページにも出す -->
-    <print orientation="landscape" paper="a4" fit-width="1" title-rows="1:1"
-           center="horizontal" margin-left="1" margin-right="1">
+    <print orientation="landscape" paper="a4"
+           fit-width="1" title-rows="1:1" center="horizontal"
+           margin-left="1" margin-right="1">
       <header>
         <right><printdate/></right>
       </header>
@@ -66,9 +67,7 @@
   </head>
   <table address="A1">
     <tr><th>header1</th><th>header2</th></tr>
-    {{#each items as item}}
-    <tr><td>{{ item.name }}</td><td>{{ item.value }}</td></tr>
-    {{/each}}
+    <tr><td>cell1</td><td>cell2</td></tr>
   </table>
 </sheet>
 ```

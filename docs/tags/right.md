@@ -11,7 +11,7 @@
       </header>
     </print>
   </head>
-  …
+  <cell address="A1">cell1</cell>
 </sheet>
 ```
 
@@ -39,6 +39,6 @@
       </footer>
     </print>
   </head>
-  …
+  <cell address="A1">cell1</cell>
 </sheet>
 ```
