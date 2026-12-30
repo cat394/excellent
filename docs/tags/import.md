@@ -13,12 +13,10 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 内容 |
-|---|---|---|---|
-| [`src`](/attributes/src) | [パス](/attributes/src) | `components/list-sheet.xml` | コンポーネントのファイルの場所。書いたファイルのフォルダーから見る |
-| `name` | [文字](/attributes/values#text) | `other-sheet` | タグの名前。省略すると、ファイルの名前（`list-sheet.xml` なら `list-sheet`） |
-
-`src` は必須です。
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| [`src`](/attributes/src) | [パス](/attributes/src) | `components/list-sheet.xml` | はい | コンポーネントのファイルの場所。書いたファイルのフォルダーから見る |
+| `name` | [文字](/attributes/values#text) | `other-sheet` | いいえ | タグの名前。省略すると、ファイルの名前（`list-sheet.xml` なら `list-sheet`） |
 
 ## メモ
 

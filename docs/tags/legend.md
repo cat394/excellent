@@ -15,13 +15,11 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 内容 |
-|---|---|---|---|
-| `position` | `top`、`left`、`right` | | 場所。省略すると下 |
-| `hidden` | `true` | | 凡例を消す |
-| `class` | [文字のクラス](/attributes/class#text) | `text-9` | 凡例の文字の見た目 |
-
-どれも省略できます。
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| `position` | `top`、`left`、`right` | | いいえ | 場所。省略すると下 |
+| `hidden` | `true` | | いいえ | 凡例を消す |
+| `class` | [文字のクラス](/attributes/class#text) | `text-9` | いいえ | 凡例の文字の見た目 |
 
 ## メモ
 

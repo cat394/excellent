@@ -13,14 +13,14 @@
 
 ## 属性
 
-`src` は必須です。シートに直接書くときは、`address` も必須です。
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| [`src`](/attributes/src) | [パス](/attributes/src) | `images/logo.png` | はい | 画像のファイル |
+| [`address`](/attributes/address#place) | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | `A1`、`A+2` | 場合による | 左上を合わせるセル |
+| `width` | [数](/attributes/values#number)（cm） | `3` | いいえ | 幅 |
+| `height` | [数](/attributes/values#number)（cm） | `1.5` | いいえ | 高さ |
 
-| 属性 | 値 | 例 | 内容 |
-|---|---|---|---|
-| [`src`](/attributes/src) | [パス](/attributes/src) | `images/logo.png` | 画像のファイル |
-| [`address`](/attributes/address#place) | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | `A1`、`A+2` | 左上を合わせるセル |
-| `width` | [数](/attributes/values#number)（cm） | `3` | 幅 |
-| `height` | [数](/attributes/values#number)（cm） | `1.5` | 高さ |
+`address` は、シートに直接書くときに必須です。
 
 ## メモ
 

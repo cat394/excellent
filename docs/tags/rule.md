@@ -20,15 +20,15 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 内容 |
-|---|---|---|---|
-| `name` | [文字](/attributes/values#text) | `rule1` | 名前。セルの `rule` に書く |
-| [`type`](#type) | `list`、`number`、`date` | | 値の種類 |
-| `min` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `0`、`2027-01-01` | この値以上 |
-| `max` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `100`、`2027-12-31` | この値以下 |
-| [`alert`](#alert) | `stop`、`warn`、`info`、`none` | | 合わない値を入れたときの動き。省略すると `stop` |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| `name` | [文字](/attributes/values#text) | `rule1` | はい | 名前。セルの `rule` に書く |
+| [`type`](#type) | `list`、`number`、`date` | | はい | 値の種類 |
+| `min` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `0`、`2027-01-01` | 場合による | この値以上 |
+| `max` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `100`、`2027-12-31` | 場合による | この値以下 |
+| [`alert`](#alert) | `stop`、`warn`、`info`、`none` | | いいえ | 合わない値を入れたときの動き。省略すると `stop` |
 
-`name` と `type` は必須です。`number` と `date` では、`min` と `max` のどちらかも必須です。
+`number` と `date` では、`min` と `max` のどちらかが必須です。
 
 ### type {#type}
 

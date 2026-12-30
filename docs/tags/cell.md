@@ -10,11 +10,9 @@
 
 ## 属性
 
-`address` は必須です。ほかは省略できます。
-
-| 属性 | 値 | 例 | 内容 |
-|---|---|---|---|
-| [`address`](/attributes/address) | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | `A1`、`A+2` | 値を入れるセル |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| [`address`](/attributes/address) | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | `A1`、`A+2` | はい | 値を入れるセル |
 <!--@include: ../parts/cell-attributes.md-->
 
 ## 許可する内容

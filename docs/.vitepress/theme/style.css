@@ -241,6 +241,22 @@ body {
   word-break: keep-all;
 }
 
+/* 属性の表（5列）。「必須」の列は折り返さず、余白を詰めて「内容」の列を広く取る */
+.vp-doc tr > :nth-last-child(5):first-child,
+.vp-doc tr > :nth-last-child(5):first-child ~ * {
+  padding: 8px 12px;
+}
+
+.vp-doc tr > :nth-child(4):nth-last-child(2) {
+  white-space: nowrap;
+}
+
+@media (min-width: 960px) {
+  .vp-doc tr > :nth-child(5):last-child {
+    min-width: 11em;
+  }
+}
+
 /* 表の中の、コードとリンクは、言葉の途中で改行しない。狭い画面では、表が横に長くなるので改行する */
 @media (min-width: 960px) {
   /* wrap-code は、ログの文のような長いコードがあるページに付ける */

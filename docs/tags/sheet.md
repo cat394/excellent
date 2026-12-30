@@ -17,7 +17,7 @@
 | 属性 | 値 | 例 | 必須 | 内容 |
 |---|---|---|---|---|
 | `name` | [文字](/attributes/values#text) | `sheet1` | はい | シートの名前 |
-| `class` | `tab-[…]`（中は[色](/attributes/values#color)） | `tab-[#C00000]` | | シート見出しの色 |
+| `class` | `tab-[…]`（中は[色](/attributes/values#color)） | `tab-[#C00000]` | いいえ | シート見出しの色 |
 
 ## 許可する内容
 
