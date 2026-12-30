@@ -34,14 +34,17 @@
 
 ## 例
 
-リストの項目ごとに、シートを1枚ずつ作ります。
-
 ```xml
 <book>
-  {{#each items as item}}
-  <sheet name="{{ item.name }}">
-    <cell address="A1">{{ item.value }}</cell>
+  <sheet name="sheet1">
+    <head>
+      <column address="A:B" width="14"/>
+    </head>
+    <cell address="A1">cell1</cell>
+    <table address="A3">
+      <tr><th>header1</th><th>header2</th></tr>
+      <tr><td>cell2</td><td>cell3</td></tr>
+    </table>
   </sheet>
-  {{/each}}
 </book>
 ```
