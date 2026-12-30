@@ -49,7 +49,6 @@
 
 - 両方に同じ名前があると、コンポーネントのほうを使います。
 - [`<import>`](/tags/import) は、書いたファイルの中だけで使えます。`<book>` に書いても、コンポーネントの中には届きません。
-- 「XMLを作る」で保存した XML では、コンポーネントの `<rule>` と `<condition>` は `<book>` の `<head>` に移り、`rule1@1` のような名前になります。
 
 ## 例
 
@@ -69,3 +68,26 @@
   </sheet>
 </book>
 ```
+
+## 内部の動作
+
+コンポーネントの `<rule>` と `<condition>` は、名前を変えて `<book>` に移してから、ブックを作ります。`XmlToBook` モジュールが、`<book>` の `<head>` にあるものだけを読むためです。「XMLを作る」で保存した XML では、次のようになります。
+
+```xml
+<book>
+  <head>
+    <rule name="rule1@1" type="number" min="0"/>
+    <rule name="rule1@2" type="number" min="0"/>
+  </head>
+  <head>…</head>
+  <sheet name="sheet1">
+    <cell address="A1" rule="rule1@1">1</cell>
+  </sheet>
+  <sheet name="sheet2">
+    <cell address="A1" rule="rule1@2">2</cell>
+  </sheet>
+</book>
+```
+
+- `@` の後ろは、`<rule>` か `<condition>` のあるコンポーネントを使った順の番号です。同じコンポーネントでも、使うたびに変わります。
+- コンポーネントの `<class>` と `<var>` は移しません。使った所で、中身に置き換えます。
