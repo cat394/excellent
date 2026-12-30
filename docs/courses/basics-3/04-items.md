@@ -20,9 +20,8 @@ outline: 2
 
 1つの行を、1つのオブジェクトにします。買う物は `name`、値段は `price`、数は `amount` というキーにします。5つのオブジェクトを並べた配列に、`items` という名前を付けます。
 
-`dishes` を見本にして、`steps` の下に、自分で書いてみてください。
+`dishes` と同じ形で、`steps` の下に書きます。
 
-::: details 答え
 ```xml
 {{const steps = ['ごはんを炊く', '味噌汁を作る', '鮭を焼く', '菜の花をゆでる', '卵を焼く']}}
 {{const items = [ // [!code ++]
@@ -34,7 +33,6 @@ outline: 2
 ]}} // [!code ++]
 <sheet name="{{ title }}">
 ```
-:::
 
 ## 配列を、表にする {#step2}
 
@@ -46,9 +44,8 @@ outline: 2
 - 値段の `format` は、`#,##0"円"` です。3桁ごとに `,` を入れて、「円」を足す見せ方です。
 - 数は、`text-center` で真ん中にそろえます。
 
-これも、先に自分で書いてみてください。思い出せないときは、[基礎②の8章](/courses/basics-2/08-rows)を見てかまいません。
+行の書き方は、[基礎②の8章](/courses/basics-2/08-rows)と同じです。
 
-::: details 答え
 ```xml
   <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
   <table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code ++]
@@ -65,11 +62,8 @@ outline: 2
   </table> // [!code ++]
 </sheet>
 ```
-:::
 
 作ってみると、5つの買う物に、値段と数が並びます。
-
-自分で書いたものと答えが少し違っていても、ブックが同じなら大丈夫です。次の章からは、下の「ここまでのコード」に書き足していきます。
 
 次は、[1行ずつ金額を計算します](/courses/basics-3/05-formula)。
 

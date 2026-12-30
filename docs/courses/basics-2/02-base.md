@@ -81,13 +81,13 @@ outline: 2
 
 ## 書き換えてみる {#play}
 
-手を動かすと、早く思い出せます。次の3つを、上から順に試してみてください。
+手を動かすと、早く思い出せます。次の3つを、上から順に書き換えます。
 
 - 題名を、「わが家の献立」に変える。
 - 焼き鮭の時間を、`20` から `25` に変える。合計が「100分」になります。
 - 見出しの背景を、`#F1E2E0` に変える。
 
-::: details 答え
+::: details 書き換えるコード
 ```xml
 <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">今日の献立</cell> // [!code --]
 <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">わが家の献立</cell> // [!code ++]
