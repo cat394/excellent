@@ -44,9 +44,9 @@ outline: 2
 |---|---|
 | [2. もとになるメモを用意する](/courses/intermediate/02-base) | （準備） |
 | [3. 同じ値に名前を付ける](/courses/intermediate/03-const) | 変数 |
-| [4. 買う物をくり返す](/courses/intermediate/04-list) | リスト（配列）と、くり返し |
-| [5. 日にちと店をまとめる](/courses/intermediate/05-object) | まとまり（オブジェクト） |
-| [6. 値段と数を付ける](/courses/intermediate/06-items) | まとまりのリスト |
+| [4. 買う物をくり返す](/courses/intermediate/04-list) | リストと、くり返し |
+| [5. 日にちと店をまとめる](/courses/intermediate/05-object) | オブジェクト |
+| [6. 値段と数を付ける](/courses/intermediate/06-items) | オブジェクトのリスト |
 | [7. 1行ずつ金額を計算する](/courses/intermediate/07-formula) | どの行でも同じ式 |
 | [8. 合計を出す](/courses/intermediate/08-total) | 行が増えても直さなくてよい式 |
 | [9. 旬の物だけに印を付ける](/courses/intermediate/09-if) | 条件 |

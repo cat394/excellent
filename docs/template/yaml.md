@@ -34,7 +34,7 @@ items:
 ```yaml
 template: book.xml   # 使うテンプレート
 name1: item1         # キー: 値
-object1:             # まとまり。{{ object1.name }}
+object1:             # オブジェクト。{{ object1.name }}
   name: item1
   value: 10
 items:               # リスト。{{#each items as item}}
@@ -69,7 +69,7 @@ name1: "item: 1"
 | `name1: ""` | 空の文字 |
 | `items:` | 空のリスト |
 
-まとまりやリストの項目の中では、`name:` とだけ書いても、空の文字になります。
+オブジェクトやリストの項目の中では、`name:` とだけ書いても、空の文字になります。
 
 ## 何行もある値 {#multiline}
 
