@@ -31,6 +31,15 @@
   ```xml
   <chart address="A3" data="データ!sales">
   ```
+- Excel のグラフシートを作れるようにしました。`<sheet>` に `type="chart"` と書き、中に `<chart>` を1つ書きます。
+
+  ```xml
+  <sheet name="売上グラフ" type="chart">
+    <chart data="データ!sales">
+      <bar header="売上"/>
+    </chart>
+  </sheet>
+  ```
 
 ## [7.0.0] - 2026-12-30
 

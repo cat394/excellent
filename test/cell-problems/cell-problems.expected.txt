@@ -36,3 +36,6 @@ dataの表が見つかりません: 冊数!J1:K2
 不正な値です: [red]
 変数「--none」は<var>で定義されていません: bg-[--none]
 不正な値です: [red]
+<sheet type="chart">に<chart>がありません。
+<sheet type="chart">のdataは、データ!sales のように、シートの名前を付けて書いてください: J1:K2
+<cell>はここには書けません。

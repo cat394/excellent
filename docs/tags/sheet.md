@@ -17,12 +17,37 @@
 | 属性 | 内容 | 値 | 必須 |
 |---|---|---|---|
 | `name` | シートの名前 | [文字](/attributes/values#text) | はい |
+| [`type`](#chart) | グラフシートにする。省略すると、ふつうのシート | `chart` | いいえ |
 | `class` | シート見出しの色 | `tab-[…]`（中は[色](/attributes/values#color)） | いいえ |
+
+### type="chart" {#chart}
+
+Excel のグラフシートです。セルがなく、1つのグラフが全体に広がります。
+
+```xml
+<book>
+  <sheet name="sheet1" type="chart">
+    <chart data="sheet2!table1">
+      <bar header="data1"/>
+    </chart>
+  </sheet>
+  <sheet name="sheet2">
+    <table address="A1" name="table1">…</table>
+  </sheet>
+</book>
+```
+
+- `<chart>` の `data` には、シートの名前を付けます。
+- `<chart>` の `address`、`width`、`height` は使いません。
+- 文字の大きさは、グラフが広がっても変わりません。`<title>` や `<axis>` の `class` で決めます。
+- グラフにできないときは、そのシートを作らずに、ログに残します。
 
 ## 許可する内容
 
 - 1つの [`<head>`](/tags/head)（省略可）
 - 0個以上の [`<cell>`](/tags/cell)、[`<table>`](/tags/table)、[`<img>`](/tags/img)、[`<chart>`](/tags/chart)
+
+`type="chart"` のときは、1つの [`<chart>`](/tags/chart) だけです。
 
 ## メモ
 
