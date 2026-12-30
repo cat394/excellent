@@ -31,4 +31,4 @@
 
 日付は、いつも `2027-01-01` の形の文字です。日数は、`{{ days.length }}` です。[`{{#each}}`](/template/each) でくり返せます。
 
-予定表のシートを作る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
+予定表のシートを作る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) を参照してください。

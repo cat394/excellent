@@ -32,7 +32,7 @@ excellent は、XML を読んで Excel のブックを作るマクロです。�
 | もう一度作る（`RebuildBook`、Ctrl+Shift+R） | 前に選んだファイルで、前に作ったブックを更新する |
 | XMLを作る（`CreateXml`） | ブックは作らず、値を入れた後の XML を `名前.rendered.xml` に保存する |
 
-うまくいかなかった所は、「ログ」シートに残ります。書き方の誤りがあると、ブックは作りません。値や見た目の誤りなら、ログに残して続けます。直し方は、[困ったとき](/guide/troubleshooting)にあります。
+うまくいかなかった所は、「ログ」シートに残ります。書き方の誤りがあると、ブックは作りません。値や見た目の誤りなら、ログに残して続けます。直し方は、[困ったとき](/guide/troubleshooting)を参照してください。
 
 ## 直しながら試す {#rebuild}
 
@@ -54,7 +54,7 @@ excellent は、XML を読んで Excel のブックを作るマクロです。�
 
 VBE で古いモジュールを削除してから、新しい `.bas` を取り込み直します。自分で `.bas` を直したときも同じです。
 
-変わったことは、[変更履歴](https://github.com/cat394/excellent/blob/main/CHANGELOG.md)にあります。
+変わったことは、[変更履歴](https://github.com/cat394/excellent/blob/main/CHANGELOG.md)を参照してください。
 
 ## VS Code で書く {#vscode}
 

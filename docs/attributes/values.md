@@ -7,7 +7,7 @@
 | `portrait`、`landscape` | 書いてあるものから、1つを選んで書く |
 | [列の番地](#column) | リンク先の決まりで、自由に書く |
 
-[パス](/attributes/src)、[クラス](/attributes/class)、[R1C1 形式の式](/attributes/formula-r1c1)は、それぞれのページにあります。
+[パス](/attributes/src)、[クラス](/attributes/class)、[R1C1 形式の式](/attributes/formula-r1c1)は、それぞれのページを参照してください。
 
 ## 文字 {#text}
 

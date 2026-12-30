@@ -1,9 +1,9 @@
 # 注意点
 
-うまくいかないときの調べ方は、[困ったとき](/guide/troubleshooting)にあります。
+うまくいかないときの調べ方は、[困ったとき](/guide/troubleshooting)を参照してください。
 
 - XML と YAML は、UTF-8 で保存します。
-- パスは、それを書いたファイルのフォルダーから見て書きます（[`src`](/attributes/src)）。
+- パスは、それを書いたファイルのフォルダーから見て書きます。[`src`](/attributes/src) を参照してください。
 
 ## XML で使えない書き方 {#xml}
 

@@ -57,7 +57,7 @@
 ## メモ
 
 - 行ごと色を変えるときは、行の全部のセルに同じ `condition` を付けます。
-- ガントチャートのように塗る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
+- ガントチャートのように塗る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) を参照してください。
 - 2種類以上を書くと、`formula-r1c1`、`match`、`min` と `max` の順に、先にあるものだけを使います。
 - 書き方に誤りがあるときと、Excel が受け付けない式のときは、その `<highlight>` だけを使わずに、ログに残します。
 

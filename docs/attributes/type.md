@@ -17,7 +17,7 @@
 | [`formula`](#formula) | Excel の式。番地は `A1` の形 |
 | [`formula-r1c1`](/attributes/formula-r1c1) | Excel の式。番地は、自分のセルから何行・何列離れているか |
 
-`<param>` と `<label>` の `type` は、[`<param>`](/tags/param#type) と [`<label>`](/tags/label) にあります。
+`<param>` と `<label>` の `type` は、[`<param>`](/tags/param#type) と [`<label>`](/tags/label) を参照してください。
 
 ## formula
 
