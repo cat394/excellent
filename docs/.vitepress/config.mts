@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 // 日本語の文は単語の間にスペースがないので、ブラウザーの機能で単語に区切って検索する
@@ -27,6 +28,12 @@ export default defineConfig({
   cleanUrls: true,
   // ほかのページに取り込む部分
   srcExclude: ['parts/**'],
+  // examples の絵や写真を、ページから @examples/… と書いて使う
+  // （docs の外にあるので、../ で書くと npm run dev で出ない）
+  vite: {
+    resolve: { alias: { '@examples': fileURLToPath(new URL('../../examples', import.meta.url)) } },
+    server: { fs: { allow: ['..'] } }
+  },
   markdown: {
     // コードに色を付けない
     theme: 'none',
