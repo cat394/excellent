@@ -4,13 +4,9 @@
 
 ```xml
 <book>
-  <head>
-    <class name="t-head" value="font-bold border" />
-  </head>
+  <head>…</head>
   <sheet name="sheet1">
-    <head>
-      <column address="A" width="14"/>
-    </head>
+    <head>…</head>
     …
   </sheet>
 </book>
@@ -48,16 +44,19 @@
 
 ## 例
 
-コンポーネントの中だけで使う `<var>` です。
-
 ```xml
-<!-- components/list-sheet.xml -->
-<component>
+<book>
   <head>
-    <var name="--main" value="#DDEBF7" />
+    <!-- ブック全体で使う設定 -->
+    <class name="t-head" value="font-bold border" />
   </head>
-  <sheet name="sheet2">
-    <cell address="A1" class="bg-[--main]">cell1</cell>
+  <sheet name="sheet1">
+    <head>
+      <!-- このシートの設定 -->
+      <column address="A" width="14"/>
+      <freeze address="A2"/>
+    </head>
+    <cell address="A1" class="t-head">cell1</cell>
   </sheet>
-</component>
+</book>
 ```
