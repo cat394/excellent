@@ -13,11 +13,11 @@
 
 ## 属性
 
-| 属性 | 値 | 必須 | 内容 |
-|---|---|---|---|
-| [`address`](/attributes/address) | `A1`、`A+2` | はい | 左上のセル |
-| [`class`](/attributes/class) | クラス | | 表の全部のセルの見た目 |
-| [`name`](/attributes/name) | 文字 | | 表の全体に付ける名前。[`<chart>`](/tags/chart) の `data` に使える |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| [`address`](/attributes/address) | [セルの番地](/attributes/values#cell)、[`A+2` の形](/attributes/address#below) | `A1`、`A+2` | はい | 左上のセル |
+| [`class`](/attributes/class) | [クラス](/attributes/class) | `border` | | 表の全部のセルの見た目 |
+| [`name`](/attributes/name) | [文字](/attributes/values#text) | `table1` | | 表の全体に付ける名前。[`<chart>`](/tags/chart) の `data` に使える |
 
 ## 許可する内容
 

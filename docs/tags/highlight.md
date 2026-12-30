@@ -19,13 +19,13 @@
 
 `match`、`min` と `max`、`formula-r1c1` のどれかを書きます。
 
-| 属性 | 値 | 必須 | 内容 |
-|---|---|---|---|
-| [`match`](#match) | 文字、数 | どれか1つ | この値のとき |
-| `min` | 数 | 同上 | これ以上のとき |
-| `max` | 数 | 同上 | これ以下のとき。`min` と両方書くと、その間 |
-| [`formula-r1c1`](#formula) | [R1C1 形式](/attributes/formula-r1c1)の式 | 同上 | 式が TRUE のとき |
-| [`class`](#class) | クラス | | 見た目 |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| [`match`](#match) | [文字](/attributes/values#text)、[数](/attributes/values#number) | `item1`、`100` | どれか1つ | この値のとき |
+| `min` | [数](/attributes/values#number) | `0` | 同上 | これ以上のとき |
+| `max` | [数](/attributes/values#number) | `100` | 同上 | これ以下のとき。`min` と両方書くと、その間 |
+| [`formula-r1c1`](#formula) | [R1C1 形式](/attributes/formula-r1c1)の式 | `=RC1>100` | 同上 | 式が TRUE のとき |
+| [`class`](#class) | [クラス](#class) | `bg-[#FFE699]` | | 見た目 |
 
 ### match {#match}
 

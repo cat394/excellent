@@ -185,6 +185,7 @@ export default defineConfig({
         {
           text: '共通の属性',
           items: [
+            { text: '値の種類', link: '/attributes/values' },
             { text: 'address', link: '/attributes/address' },
             { text: 'class', link: '/attributes/class' },
             { text: 'type', link: '/attributes/type' },

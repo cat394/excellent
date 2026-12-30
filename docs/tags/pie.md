@@ -13,9 +13,9 @@
 
 ## 属性
 
-| 属性 | 値 | 必須 | 内容 |
-|---|---|---|---|
-| [`header`](/tags/chart#header) | 文字 | はい | 使う列の見出し |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| [`header`](/tags/chart#header) | [文字](/attributes/values#text) | `header2` | はい | 使う列の見出し |
 
 ## 許可する内容
 

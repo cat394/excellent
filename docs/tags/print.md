@@ -19,21 +19,21 @@
 
 どれも省略できます。書かないものは、Excel の初めの設定のままです。
 
-| 属性 | 値 | 内容 |
-|---|---|---|
-| `orientation` | `portrait`、`landscape` | 縦、横 |
-| `paper` | `a3`、`a4`、`a5`、`b4`、`b5`、`letter`、`legal` | 用紙。`b4` と `b5` は JIS |
-| `fit-width` | 1以上の整数 | 横を、何ページに収めるか |
-| `fit-height` | 1以上の整数 | 縦を、何ページに収めるか |
-| `scale` | `10` から `400` の整数 | 拡大・縮小（%） |
-| `area` | `A1:F40` | 印刷する範囲 |
-| `title-rows` | `1:3` | どのページにも出す行 |
-| `title-columns` | `A:B` | どのページにも出す列 |
-| `center` | `horizontal`、`vertical` | ページの中央に置く。両方はスペースで区切る |
-| `margin-top`、`margin-bottom` | 0以上の数（cm） | 上、下の余白 |
-| `margin-left`、`margin-right` | 0以上の数（cm） | 左、右の余白 |
-| `margin-header` | 0以上の数（cm） | 紙の上の端から、ヘッダーまで |
-| `margin-footer` | 0以上の数（cm） | 紙の下の端から、フッターまで |
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| `orientation` | `portrait`、`landscape` | | 縦、横 |
+| `paper` | `a3`、`a4`、`a5`、`b4`、`b5`、`letter`、`legal` | | 用紙。`b4` と `b5` は JIS |
+| `fit-width` | 1以上の[整数](/attributes/values#number) | `1` | 横を、何ページに収めるか |
+| `fit-height` | 1以上の[整数](/attributes/values#number) | `1` | 縦を、何ページに収めるか |
+| `scale` | 10から400の[整数](/attributes/values#number) | `80` | 拡大・縮小（%） |
+| `area` | [範囲](/attributes/values#range) | `A1:F40` | 印刷する範囲 |
+| `title-rows` | [行の番地](/attributes/values#row) | `1:3` | どのページにも出す行 |
+| `title-columns` | [列の番地](/attributes/values#column) | `A:B` | どのページにも出す列 |
+| `center` | `horizontal`、`vertical` | | ページの中央に置く。両方はスペースで区切る |
+| `margin-top`、`margin-bottom` | 0以上の[数](/attributes/values#number)（cm） | `1.5` | 上、下の余白 |
+| `margin-left`、`margin-right` | 0以上の[数](/attributes/values#number)（cm） | `1` | 左、右の余白 |
+| `margin-header` | 0以上の[数](/attributes/values#number)（cm） | `0.8` | 紙の上の端から、ヘッダーまで |
+| `margin-footer` | 0以上の[数](/attributes/values#number)（cm） | `0.8` | 紙の下の端から、フッターまで |
 
 ## 許可する内容
 

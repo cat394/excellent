@@ -20,10 +20,10 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 ## 属性
 
-| 属性 | 値 | 必須 | 内容 |
-|---|---|---|---|
-| `position` | `right`、`top` | | 目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` |
-| `class` | [文字のクラス](/attributes/class#text) | | 単位と、目盛りの数字の見た目 |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| `position` | `right`、`top` | | | 目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` |
+| `class` | [文字のクラス](/attributes/class#text) | `text-9` | | 単位と、目盛りの数字の見た目 |
 
 ## 許可する内容
 

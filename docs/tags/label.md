@@ -21,11 +21,11 @@ import LabelPosition from '../figures/LabelPosition.vue'
 
 ## 属性
 
-| 属性 | 値 | 必須 | 内容 |
-|---|---|---|---|
-| `type` | `percent` | | 円グラフの割合を出す。省略すると、表の数字 |
-| `position` | `inside`、`outside` | | 中か、外か。省略すると、Excel の初めの場所 |
-| `class` | [文字のクラス](/attributes/class#text) | | 数字の見た目 |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| `type` | `percent` | | | 円グラフの割合を出す。省略すると、表の数字 |
+| `position` | `inside`、`outside` | | | 中か、外か。省略すると、Excel の初めの場所 |
+| `class` | [文字のクラス](/attributes/class#text) | `text-9` | | 数字の見た目 |
 
 ## メモ
 

@@ -1,21 +1,27 @@
 # address
 
-置く場所を、セルの番地で書きます。
+場所を、番地で書きます。書ける形は、タグで違います。
 
 ```xml
-<cell address="A1">見積書</cell>
-<table address="A3">…</table>
-<cell address="A+2">表の下に、1行空けて置く</cell>
+<sheet name="sheet1">
+  <head>
+    <column address="A" width="14"/>
+  </head>
+  <cell address="A1">cell1</cell>
+  <table address="A3">…</table>
+  <!-- 表の下に、1行空けて置く -->
+  <cell address="A+2">cell2</cell>
+</sheet>
 ```
 
-| 書き方 | 場所 | 書けるタグ |
-|---|---|---|
-| `A3` | そのセル | `<cell>`、`<table>`、`<img>`、`<chart>`、`<freeze>` |
-| [`A+2`](#below) | 先に書いたものの下 | `<cell>`、`<table>`、`<img>`、`<chart>` |
-| `A`、`B:D` | 列 | [`<column>`](/tags/column) |
-| `1`、`3:5` | 行 | [`<row>`](/tags/row) |
-
-`<table>`、`<img>`、`<chart>` は、左上をそのセルに合わせます。
+| タグ | 値 | 例 | 内容 |
+|---|---|---|---|
+| [`<cell>`](/tags/cell) | [セルの番地](/attributes/values#cell)、[`A+2` の形](#below) | `A1`、`A+2` | 値を入れるセル |
+| [`<table>`](/tags/table) | 同上 | `A3`、`A+2` | 表の左上のセル |
+| [`<img>`](/tags/img)、[`<chart>`](/tags/chart) | 同上 | `E3`、`A+2` | 左上を合わせるセル。[シートに直接書くとき](#place)だけ書く |
+| [`<freeze>`](/tags/freeze) | [セルの番地](/attributes/values#cell) | `B2` | このセルより上の行と、左の列を固定する |
+| [`<column>`](/tags/column) | [列の番地](/attributes/values#column) | `A`、`B:D` | 幅を決める列 |
+| [`<row>`](/tags/row) | [行の番地](/attributes/values#row) | `1`、`3:5` | 高さを決める行 |
 
 ## A+2 {#below}
 

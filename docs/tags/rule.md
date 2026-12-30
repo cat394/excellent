@@ -20,13 +20,13 @@
 
 ## 属性
 
-| 属性 | 値 | 必須 | 内容 |
-|---|---|---|---|
-| `name` | 文字 | はい | 名前 |
-| [`type`](#type) | `list`、`number`、`date` | はい | 値の種類 |
-| `min` | 数、日付 | `number` と `date` では、どちらか | これ以上 |
-| `max` | 数、日付 | 同上 | これ以下 |
-| [`alert`](#alert) | `stop`、`warn`、`info`、`none` | | 合わない値を入れたときに、どうするか。省略すると `stop` |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| `name` | [文字](/attributes/values#text) | `rule1` | はい | 名前 |
+| [`type`](#type) | `list`、`number`、`date` | | はい | 値の種類 |
+| `min` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `0`、`2027-01-01` | `number` と `date` では、どちらか | これ以上 |
+| `max` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `100`、`2027-12-31` | 同上 | これ以下 |
+| [`alert`](#alert) | `stop`、`warn`、`info`、`none` | | | 合わない値を入れたときに、どうするか。省略すると `stop` |
 
 ### type {#type}
 

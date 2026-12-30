@@ -31,16 +31,16 @@ import ReadDirection from '../figures/ReadDirection.vue'
 
 ## 属性
 
-| 属性 | 値 | 必須 | 内容 |
-|---|---|---|---|
-| `data` | 表の [`name`](/attributes/name)、`A3:C6` | はい | グラフにする表。範囲で書くときは、見出しの行と列も入れる |
-| [`address`](/attributes/address#place) | `E3`、`A+2` | シートに直接書くとき | 左上を合わせるセル |
-| `width` | 数（cm） | | 幅。省略すると、Excel の初めの大きさ |
-| `height` | 数（cm） | | 高さ。省略すると、Excel の初めの大きさ |
-| [`horizontal`](#horizontal) | `true` | | 棒を横に伸ばす |
-| [`reversed`](#reversed) | `true` | | 項目の並びを逆にする |
-| [`stacked`](#stacked) | `true` | | 棒を積み上げる |
-| [`transposed`](#transposed) | `true` | | 表の行と列を入れ替えて読む |
+| 属性 | 値 | 例 | 必須 | 内容 |
+|---|---|---|---|---|
+| `data` | 表の [`name`](/attributes/name)、[範囲](/attributes/values#range) | `table1`、`A3:C6` | はい | グラフにする表。範囲で書くときは、見出しの行と列も入れる |
+| [`address`](/attributes/address#place) | [セルの番地](/attributes/values#cell)、[`A+2` の形](/attributes/address#below) | `E3`、`A+2` | シートに直接書くとき | 左上を合わせるセル |
+| `width` | [数](/attributes/values#number)（cm） | `12` | | 幅。省略すると、Excel の初めの大きさ |
+| `height` | [数](/attributes/values#number)（cm） | `7.5` | | 高さ。省略すると、Excel の初めの大きさ |
+| [`horizontal`](#horizontal) | `true` | | | 棒を横に伸ばす |
+| [`reversed`](#reversed) | `true` | | | 項目の並びを逆にする |
+| [`stacked`](#stacked) | `true` | | | 棒を積み上げる |
+| [`transposed`](#transposed) | `true` | | | 表の行と列を入れ替えて読む |
 
 ## 許可する内容
 
