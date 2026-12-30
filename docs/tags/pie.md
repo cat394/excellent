@@ -28,8 +28,6 @@
 
 ## 例
 
-割合を出します。
-
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">
@@ -41,6 +39,7 @@
   <chart address="D3" data="table1">
     <title>title1</title>
     <pie header="data1">
+      <!-- 割合を出す -->
       <label type="percent"/>
     </pie>
   </chart>

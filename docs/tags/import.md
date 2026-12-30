@@ -27,8 +27,6 @@
 
 ## 例
 
-コンポーネントの中で、別のコンポーネントを使います。
-
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
@@ -57,12 +55,11 @@
 </component>
 ```
 
-同じ名前のファイルを、2つ使います。
-
 ```xml
 <book>
   <head>
     <import src="components/list-sheet.xml" />
+    <!-- 上と同じファイル名なので、別の名前を付ける -->
     <import name="other-sheet" src="other/list-sheet.xml" />
   </head>
   <list-sheet items="{{ items }}" />

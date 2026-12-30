@@ -33,12 +33,11 @@
 
 ## 例
 
-色と、数字を付けます。
-
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="E3" data="table1">
+    <!-- 色と、数字を付ける -->
     <bar header="data1" class="bg-[#1F4E79]">
       <label/>
     </bar>

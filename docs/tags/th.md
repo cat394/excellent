@@ -31,11 +31,10 @@
 
 ## 例
 
-2行の見出しです。
-
 ```xml
 <sheet name="sheet1">
   <table address="A1" class="border text-center">
+    <!-- 見出しを2行にする -->
     <tr>
       <th rowspan="2">header1</th>
       <th colspan="2">header2</th>

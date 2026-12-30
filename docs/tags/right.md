@@ -29,13 +29,12 @@
 
 ## 例
 
-`2027/1/31 9:30` のように出します。
-
 ```xml
 <sheet name="sheet1">
   <head>
     <print>
       <footer>
+        <!-- 2027/1/31 9:30 のように出す -->
         <right><printdate/>&#160;<printtime/></right>
       </footer>
     </print>

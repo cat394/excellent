@@ -50,11 +50,10 @@
 
 ## 例
 
-横向きの A4 で、幅を1ページに収めます。見出しの行を、どのページにも出します。
-
 ```xml
 <sheet name="sheet1">
   <head>
+    <!-- 横向きの A4 で、幅を1ページに収め、1行目をどのページにも出す -->
     <print orientation="landscape" paper="a4" fit-width="1" title-rows="1:1"
            center="horizontal" margin-left="1" margin-right="1">
       <header>

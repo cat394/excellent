@@ -29,13 +29,12 @@
 
 ## 例
 
-`C:\folder1\book1.xlsx` のように、ファイル名とつなげます。
-
 ```xml
 <sheet name="sheet1">
   <head>
     <print>
       <footer>
+        <!-- C:\folder1\book1.xlsx のように出す -->
         <left><filepath/><filename/></left>
       </footer>
     </print>

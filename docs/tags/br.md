@@ -19,8 +19,6 @@
 
 ## 例
 
-見出しの途中で改行します。
-
 ```xml
 <sheet name="sheet1">
   <table address="A1">

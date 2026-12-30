@@ -29,8 +29,6 @@
 
 ## 例
 
-シート名を出します。
-
 ```xml
 <sheet name="sheet1">
   <head>

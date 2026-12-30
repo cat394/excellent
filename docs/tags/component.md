@@ -67,8 +67,6 @@
 
 ## 例
 
-行だけのコンポーネントを、`<table>` の中で使います。
-
 ```xml
 <!-- components/list-row.xml -->
 <component>

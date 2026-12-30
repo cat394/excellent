@@ -32,13 +32,12 @@
 
 ## 例
 
-棒に折れ線を重ねます。
-
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="E3" data="table1">
     <bar header="data1"/>
+    <!-- 棒に重ねる -->
     <line header="data2" class="border-[#C00000]"/>
   </chart>
 </sheet>

@@ -29,13 +29,12 @@
 
 ## 例
 
-`2027/1/31 9:30` のように、日付と並べます。間のスペースは、`&#160;` と書きます。
-
 ```xml
 <sheet name="sheet1">
   <head>
     <print>
       <footer>
+        <!-- 2027/1/31 9:30 のように出す -->
         <right><printdate/>&#160;<printtime/></right>
       </footer>
     </print>

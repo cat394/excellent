@@ -35,13 +35,12 @@ import LabelPosition from '../figures/LabelPosition.vue'
 
 ## 例
 
-割合を、円の外に太字で出します。扇が小さくても読めます。
-
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="D3" data="table1">
     <pie header="data1">
+      <!-- 割合を、円の外に太字で出す -->
       <label type="percent" position="outside" class="font-bold"/>
     </pie>
   </chart>

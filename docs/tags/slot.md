@@ -37,8 +37,6 @@
 
 ## 例
 
-受け取った中身を、中で使うコンポーネントに渡します。
-
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
@@ -47,6 +45,7 @@
   </head>
   <sheet name="sheet1">
     <table address="A1">
+      <!-- 受け取った中身を、list-rows に渡す -->
       <list-rows><slot /></list-rows>
     </table>
   </sheet>

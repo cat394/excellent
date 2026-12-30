@@ -33,8 +33,6 @@
 
 ## 例
 
-左と右に出します。
-
 ```xml
 <sheet name="sheet1">
   <head>

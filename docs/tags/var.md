@@ -46,8 +46,6 @@
 
 ## 例
 
-`list-sheet` の色を、`<book>` で変えます。
-
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
@@ -65,6 +63,7 @@
 <book>
   <head>
     <import src="components/list-sheet.xml" />
+    <!-- list-sheet の色を変える -->
     <var name="--list-accent" value="#DDEBF7" />
   </head>
   <list-sheet />

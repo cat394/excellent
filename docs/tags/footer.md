@@ -33,14 +33,13 @@
 
 ## 例
 
-左と中央に出します。`1 / 3` のようになります。
-
 ```xml
 <sheet name="sheet1">
   <head>
     <print>
       <footer>
         <left><sheetname/></left>
+        <!-- 1 / 3 のように出す -->
         <center><pagenumber/> / <pagecount/></center>
       </footer>
     </print>

@@ -33,12 +33,11 @@
 
 ## 例
 
-YAML のリストから作ります。
-
 ```xml
 <book>
   <head>
     <rule name="rule1" type="list">
+      <!-- YAML の items から作る -->
       {{#each items as item}}<option>{{ item }}</option>{{/each}}
     </rule>
   </head>

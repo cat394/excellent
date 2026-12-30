@@ -29,13 +29,12 @@
 
 ## 例
 
-`1 / 3` のように出します。
-
 ```xml
 <sheet name="sheet1">
   <head>
     <print>
       <footer>
+        <!-- 1 / 3 のように出す -->
         <center><pagenumber/> / <pagecount/></center>
       </footer>
     </print>

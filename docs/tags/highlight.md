@@ -56,17 +56,18 @@
 
 ## メモ
 
+- 行ごと色を変えるときは、行の全部のセルに同じ `condition` を付けます。
+- ガントチャートのように塗る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
 - 2種類以上を書くと、`formula-r1c1`、`match`、`min` と `max` の順に、先にあるものだけを使います。
 - 書き方に誤りがあるときと、Excel が受け付けない式のときは、その `<highlight>` だけを使わずに、ログに残します。
 
 ## 例
 
-D 列の日付を過ぎて、E 列が OK でない行の色を変えます。行の全部のセルに付けると、行ごと変わります。
-
 ```xml
 <book>
   <head>
     <condition name="condition1">
+      <!-- 4列目の日付を過ぎて、5列目が OK でないとき -->
       <highlight formula-r1c1='=AND(TODAY()>RC4,NOT(RC5="OK"))' class="bg-[#FFC7CE]" />
     </condition>
   </head>
@@ -83,12 +84,11 @@ D 列の日付を過ぎて、E 列が OK でない行の色を変えます。行
 </book>
 ```
 
-1行目の日付が、B 列から C 列までの間にあるセルを塗ります。動く例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) にあります。
-
 ```xml
 <book>
   <head>
     <condition name="condition2">
+      <!-- 1行目の日付が、2列目から3列目までの間にあるとき -->
       <highlight formula-r1c1="=AND(R1C>=RC2,RC3>=R1C)" class="bg-[#9BC2E6]" />
     </condition>
   </head>

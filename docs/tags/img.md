@@ -28,21 +28,21 @@
 - 余白が欲しいときは、`h-65` のように、画像より大きい高さをセルに付けます。
 - [フィルター](/tags/tr#filter)で行を隠すと、セルの中に書いた画像も隠れます。
 - ファイルが見つからないとき、`width` や `height` が数でないときは、画像を置かずにログに残します。
+- 画像の場所を、属性や YAML で渡すときは、`<param type="path">` で受け取ります（[`src`](/attributes/src#path)）。
 - 元のファイルのままブックに入ります。大きい写真は、先に縮小しておきます。
 
 ## 例
 
-行ごとに画像を並べます。`photo` は、`<param type="path">` で受け取った場所です（[`src`](/attributes/src#yaml)）。
-
 ```xml
 <sheet name="sheet1">
-  <head>
-    <column address="B" width="20"/>
-  </head>
   <table address="A1">
-    {{#each items as item}}
-    <tr><td>{{ item.name }}</td><td><img src="{{ item.photo }}" height="2"/></td></tr>
-    {{/each}}
+    <tr>
+      <td>cell1</td>
+      <!-- セルの中に置く。行の高さが広がる -->
+      <td><img src="images/image1.png" height="2"/></td>
+    </tr>
   </table>
+  <!-- シートに直接置く。行の高さは変わらない -->
+  <img address="E1" src="images/image2.png" width="3"/>
 </sheet>
 ```

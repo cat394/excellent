@@ -76,13 +76,12 @@
 
 ## 例
 
-省略できる値のある、コンポーネントです。
-
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
   <head>
     <param name="title" />
+    <!-- value があるので、省略できる -->
     <param name="unit" value="unit1" />
     <param name="items" type="list" value="" />
   </head>

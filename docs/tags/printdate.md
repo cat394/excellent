@@ -29,8 +29,6 @@
 
 ## 例
 
-文字の後ろに出します。
-
 ```xml
 <sheet name="sheet1">
   <head>

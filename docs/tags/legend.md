@@ -27,13 +27,12 @@
 
 ## 例
 
-列が1つのグラフで、凡例を消します。
-
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="E3" data="table1">
     <title>data1</title>
+    <!-- 棒が1種類だけなので、凡例を消す -->
     <legend hidden="true"/>
     <bar header="data1"/>
   </chart>

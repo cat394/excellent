@@ -28,8 +28,6 @@
 
 ## 例
 
-大きさと色を付けます。
-
 ```xml
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>

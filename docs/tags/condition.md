@@ -37,13 +37,13 @@
 
 ## 例
 
-80以上を緑、50以下を赤にします。
-
 ```xml
 <book>
   <head>
     <condition name="condition1">
+      <!-- 80以上は緑 -->
       <highlight min="80" class="bg-[#C6EFCE]" />
+      <!-- 50以下は赤の太字 -->
       <highlight max="50" class="bg-[#FFC7CE] font-bold" />
     </condition>
   </head>

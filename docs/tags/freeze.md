@@ -25,11 +25,10 @@
 
 ## 例
 
-見出しの行と、1列目を固定します。
-
 ```xml
 <sheet name="sheet1">
   <head>
+    <!-- 1行目と A 列を固定する -->
     <freeze address="B2"/>
   </head>
   <table address="A1">
