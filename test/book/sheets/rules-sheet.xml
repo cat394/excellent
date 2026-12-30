@@ -16,10 +16,11 @@
   </head>
   <sheet name="6.入力規則">
     <head>
-      <column address="A" width="49"/>
-      <column address="B" width="28"/>
-      <column address="C" width="18"/>
-      <column address="D" width="39"/>
+      <column address="A" width="6"/>
+      <column address="B" width="49"/>
+      <column address="C" width="28"/>
+      <column address="D" width="18"/>
+      <column address="E" width="39"/>
       <row address="5" height="18"/>
       <row address="6" height="33"/>
       <row address="7" height="33"/>
@@ -32,46 +33,55 @@
       <row address="14" height="33"/>
     </head>
 
-    <cell address="A1" colspan="4" class="font-bold text-12">6. 入力規則</cell>
-    <cell address="A2" colspan="4" class="wrap h-40">&lt;rule&gt; と rule 属性（入力規則）を確かめる。status は book.xml の &lt;head&gt; に、ほかの &lt;rule&gt; はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルに、期待する結果の値を入れてみる</cell>
-    <cell address="A4" class="t-head">書き方</cell>
-    <cell address="B4" class="t-head">確かめること</cell>
-    <cell address="C4" class="t-head">結果</cell>
-    <cell address="D4" class="t-head">期待する結果</cell>
+    <cell address="A1" colspan="5" class="font-bold text-12">6. 入力規則</cell>
+    <cell address="A2" colspan="5" class="wrap h-40">&lt;rule&gt; と rule 属性（入力規則）を確かめる。status は book.xml の &lt;head&gt; に、ほかの &lt;rule&gt; はこのシートのコンポーネントの &lt;head&gt; に書いている。結果の列のセルに、期待する結果の値を入れてみる</cell>
+    <cell address="A4" class="t-head">番号</cell>
+    <cell address="B4" class="t-head">書き方</cell>
+    <cell address="C4" class="t-head">確かめること</cell>
+    <cell address="D4" class="t-head">結果</cell>
+    <cell address="E4" class="t-head">期待する結果</cell>
 
-    <cell address="A5" colspan="4" class="section">rule 属性</cell>
-    <cell address="A6" type="text" class="code">&lt;cell address="C6" rule="status"&gt;未着手&lt;/cell&gt;</cell>
-    <cell address="B6" type="text" class="cell">6-1　type="list" の &lt;option&gt; から選ぶ</cell>
-    <cell address="C6" rule="status">未着手</cell>
-    <cell address="D6" type="text" class="cell">セルを選ぶと▼が出て、「未着手」「対応中」「完了」から選べる。ほかの文字を入れると止まる</cell>
-    <cell address="A7" type="text" class="code">&lt;cell address="C7" rule="percent" type="number"&gt;50&lt;/cell&gt;</cell>
-    <cell address="B7" type="text" class="cell">6-2　min と max の間の数値</cell>
-    <cell address="C7" rule="percent" type="number">50</cell>
-    <cell address="D7" type="text" class="cell">0〜100 の数値は入れられる。101、-1、文字を入れると止まる</cell>
-    <cell address="A8" type="text" class="code">&lt;cell address="C8" rule="positive" type="number"&gt;0&lt;/cell&gt;</cell>
-    <cell address="B8" type="text" class="cell">6-3　min だけ書くと、それ以上の数値</cell>
-    <cell address="C8" rule="positive" type="number">0</cell>
-    <cell address="D8" type="text" class="cell">0 以上の数値は入れられる。-1 を入れると止まる</cell>
-    <cell address="A9" type="text" class="code">&lt;cell address="C9" rule="due" type="date" format="yyyy/m/d"&gt;2026-04-01&lt;/cell&gt;</cell>
-    <cell address="B9" type="text" class="cell">6-4　min と max の間の日付</cell>
-    <cell address="C9" rule="due" type="date" format="yyyy/m/d">2026-04-01</cell>
-    <cell address="D9" type="text" class="cell">2026/1/1〜2026/12/31 の日付は入れられる。2027/1/1 を入れると止まる</cell>
-    <cell address="A10" type="text" class="code">&lt;table address="C10"&gt;&lt;tr&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
-    <cell address="B10" type="text" class="cell">6-5　表のセルに付ける</cell>
-    <table address="C10"><tr><td rule="status">完了</td></tr></table>
-    <cell address="D10" type="text" class="cell">6-1 と同じく、「未着手」「対応中」「完了」から選べる</cell>
-    <cell address="A11" colspan="4" class="section">alert 属性（合わない値を入れたときのエラー メッセージ）</cell>
-    <cell address="A12" type="text" class="code">&lt;cell address="C12" rule="percent-warn" type="number"&gt;50&lt;/cell&gt;</cell>
-    <cell address="B12" type="text" class="cell">6-6　alert="warn"（注意）</cell>
-    <cell address="C12" rule="percent-warn" type="number">50</cell>
-    <cell address="D12" type="text" class="cell">101 を入れると「続けますか？」と聞かれ、「はい」で入れられる</cell>
-    <cell address="A13" type="text" class="code">&lt;cell address="C13" rule="percent-info" type="number"&gt;50&lt;/cell&gt;</cell>
-    <cell address="B13" type="text" class="cell">6-7　alert="info"（情報）</cell>
-    <cell address="C13" rule="percent-info" type="number">50</cell>
-    <cell address="D13" type="text" class="cell">101 を入れると知らせが出て、「OK」でそのまま入れられる</cell>
-    <cell address="A14" type="text" class="code">&lt;cell address="C14" rule="status-free"&gt;未着手&lt;/cell&gt;</cell>
-    <cell address="B14" type="text" class="cell">6-8　alert="none"（エラー メッセージを出さない）</cell>
-    <cell address="C14" rule="status-free">未着手</cell>
-    <cell address="D14" type="text" class="cell">▼ から「未着手」「対応中」「完了」を選べる。ほかの文字も、何も言われずに入れられる</cell>
+    <cell address="A5" colspan="5" class="section">rule 属性</cell>
+    <cell address="A6" type="text" class="cell">6-1</cell>
+    <cell address="B6" type="text" class="code">&lt;cell address="D6" rule="status"&gt;未着手&lt;/cell&gt;</cell>
+    <cell address="C6" type="text" class="cell">type="list" の &lt;option&gt; から選ぶ</cell>
+    <cell address="D6" rule="status">未着手</cell>
+    <cell address="E6" type="text" class="cell">セルを選ぶと▼が出て、「未着手」「対応中」「完了」から選べる。ほかの文字を入れると止まる</cell>
+    <cell address="A7" type="text" class="cell">6-2</cell>
+    <cell address="B7" type="text" class="code">&lt;cell address="D7" rule="percent" type="number"&gt;50&lt;/cell&gt;</cell>
+    <cell address="C7" type="text" class="cell">min と max の間の数値</cell>
+    <cell address="D7" rule="percent" type="number">50</cell>
+    <cell address="E7" type="text" class="cell">0〜100 の数値は入れられる。101、-1、文字を入れると止まる</cell>
+    <cell address="A8" type="text" class="cell">6-3</cell>
+    <cell address="B8" type="text" class="code">&lt;cell address="D8" rule="positive" type="number"&gt;0&lt;/cell&gt;</cell>
+    <cell address="C8" type="text" class="cell">min だけ書くと、それ以上の数値</cell>
+    <cell address="D8" rule="positive" type="number">0</cell>
+    <cell address="E8" type="text" class="cell">0 以上の数値は入れられる。-1 を入れると止まる</cell>
+    <cell address="A9" type="text" class="cell">6-4</cell>
+    <cell address="B9" type="text" class="code">&lt;cell address="D9" rule="due" type="date" format="yyyy/m/d"&gt;2026-04-01&lt;/cell&gt;</cell>
+    <cell address="C9" type="text" class="cell">min と max の間の日付</cell>
+    <cell address="D9" rule="due" type="date" format="yyyy/m/d">2026-04-01</cell>
+    <cell address="E9" type="text" class="cell">2026/1/1〜2026/12/31 の日付は入れられる。2027/1/1 を入れると止まる</cell>
+    <cell address="A10" type="text" class="cell">6-5</cell>
+    <cell address="B10" type="text" class="code">&lt;table address="D10"&gt;&lt;tr&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="C10" type="text" class="cell">表のセルに付ける</cell>
+    <table address="D10"><tr><td rule="status">完了</td></tr></table>
+    <cell address="E10" type="text" class="cell">6-1 と同じく、「未着手」「対応中」「完了」から選べる</cell>
+    <cell address="A11" colspan="5" class="section">alert 属性（合わない値を入れたときのエラー メッセージ）</cell>
+    <cell address="A12" type="text" class="cell">6-6</cell>
+    <cell address="B12" type="text" class="code">&lt;cell address="D12" rule="percent-warn" type="number"&gt;50&lt;/cell&gt;</cell>
+    <cell address="C12" type="text" class="cell">alert="warn"（注意）</cell>
+    <cell address="D12" rule="percent-warn" type="number">50</cell>
+    <cell address="E12" type="text" class="cell">101 を入れると「続けますか？」と聞かれ、「はい」で入れられる</cell>
+    <cell address="A13" type="text" class="cell">6-7</cell>
+    <cell address="B13" type="text" class="code">&lt;cell address="D13" rule="percent-info" type="number"&gt;50&lt;/cell&gt;</cell>
+    <cell address="C13" type="text" class="cell">alert="info"（情報）</cell>
+    <cell address="D13" rule="percent-info" type="number">50</cell>
+    <cell address="E13" type="text" class="cell">101 を入れると知らせが出て、「OK」でそのまま入れられる</cell>
+    <cell address="A14" type="text" class="cell">6-8</cell>
+    <cell address="B14" type="text" class="code">&lt;cell address="D14" rule="status-free"&gt;未着手&lt;/cell&gt;</cell>
+    <cell address="C14" type="text" class="cell">alert="none"（エラー メッセージを出さない）</cell>
+    <cell address="D14" rule="status-free">未着手</cell>
+    <cell address="E14" type="text" class="cell">▼ から「未着手」「対応中」「完了」を選べる。ほかの文字も、何も言われずに入れられる</cell>
   </sheet>
 </component>

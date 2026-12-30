@@ -4,12 +4,13 @@
 <component>
   <sheet name="5.表と結合">
     <head>
-      <column address="A" width="49"/>
-      <column address="B" width="28"/>
-      <column address="C" width="8"/>
+      <column address="A" width="6"/>
+      <column address="B" width="49"/>
+      <column address="C" width="28"/>
       <column address="D" width="8"/>
       <column address="E" width="8"/>
-      <column address="F" width="39"/>
+      <column address="F" width="8"/>
+      <column address="G" width="39"/>
       <row address="5" height="18"/>
       <row address="6" height="17"/>
       <row address="7" height="17"/>
@@ -31,55 +32,62 @@
       <row address="25" height="48"/>
     </head>
 
-    <cell address="A1" colspan="6" class="font-bold text-12">5. 表と結合</cell>
-    <cell address="A2" colspan="6" class="wrap h-40">&lt;cell&gt; と表の colspan / rowspan（結合）と、表のスタイルが付く順番を確かめる。C〜E の範囲を、期待する結果と見比べる</cell>
-    <cell address="A4" class="t-head">書き方</cell>
-    <cell address="B4" class="t-head">確かめること</cell>
-    <cell address="C4" colspan="3" class="t-head">結果</cell>
-    <cell address="F4" class="t-head">期待する結果</cell>
+    <cell address="A1" colspan="7" class="font-bold text-12">5. 表と結合</cell>
+    <cell address="A2" colspan="7" class="wrap h-40">&lt;cell&gt; と表の colspan / rowspan（結合）と、表のスタイルが付く順番を確かめる。D〜F の範囲を、期待する結果と見比べる</cell>
+    <cell address="A4" class="t-head">番号</cell>
+    <cell address="B4" class="t-head">書き方</cell>
+    <cell address="C4" class="t-head">確かめること</cell>
+    <cell address="D4" colspan="3" class="t-head">結果</cell>
+    <cell address="G4" class="t-head">期待する結果</cell>
 
-    <cell address="A5" colspan="6" class="section">&lt;cell&gt; の結合</cell>
-    <cell address="A6" rowspan="2" type="text" class="code">&lt;cell address="C6" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]"&gt;結合&lt;/cell&gt;</cell>
-    <cell address="B6" rowspan="2" type="text" class="cell">5-1　右と下に広げて結合する</cell>
-    <cell address="C6" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]">結合</cell>
-    <cell address="F6" rowspan="2" type="text" class="cell">C6〜D7が1つのセルになり、まん中に「結合」</cell>
-    <cell address="A9" colspan="6" class="section">表の中の結合</cell>
-    <cell address="A10" rowspan="5" type="text" class="code">&lt;table address="C10" class="border text-center"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;th rowspan="2"&gt;品名&lt;/th&gt;&lt;th colspan="2"&gt;金額&lt;/th&gt;&lt;/tr&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;th&gt;税抜&lt;/th&gt;&lt;th&gt;税込&lt;/th&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;部品A&lt;/td&gt;&lt;td type="number"&gt;1000&lt;/td&gt;&lt;td type="number"&gt;1100&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td rowspan="2"&gt;部品B&lt;/td&gt;&lt;td type="number"&gt;500&lt;/td&gt;&lt;td type="number"&gt;550&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td type="number"&gt;300&lt;/td&gt;&lt;td type="number"&gt;330&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
-    <cell address="B10" rowspan="5" type="text" class="cell">5-2　見出しと、列の途中を結合する。広がった分だけ、後ろのセルがずれる</cell>
-    <table address="C10" class="border text-center">
+    <cell address="A5" colspan="7" class="section">&lt;cell&gt; の結合</cell>
+    <cell address="A6" rowspan="2" type="text" class="cell">5-1</cell>
+    <cell address="B6" rowspan="2" type="text" class="code">&lt;cell address="D6" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]"&gt;結合&lt;/cell&gt;</cell>
+    <cell address="C6" rowspan="2" type="text" class="cell">右と下に広げて結合する</cell>
+    <cell address="D6" colspan="2" rowspan="2" class="text-center align-middle border bg-[#FFF2CC]">結合</cell>
+    <cell address="G6" rowspan="2" type="text" class="cell">D6〜E7が1つのセルになり、まん中に「結合」</cell>
+    <cell address="A9" colspan="7" class="section">表の中の結合</cell>
+    <cell address="A10" rowspan="5" type="text" class="cell">5-2</cell>
+    <cell address="B10" rowspan="5" type="text" class="code">&lt;table address="D10" class="border text-center"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;th rowspan="2"&gt;品名&lt;/th&gt;&lt;th colspan="2"&gt;金額&lt;/th&gt;&lt;/tr&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;th&gt;税抜&lt;/th&gt;&lt;th&gt;税込&lt;/th&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;部品A&lt;/td&gt;&lt;td type="number"&gt;1000&lt;/td&gt;&lt;td type="number"&gt;1100&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td rowspan="2"&gt;部品B&lt;/td&gt;&lt;td type="number"&gt;500&lt;/td&gt;&lt;td type="number"&gt;550&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td type="number"&gt;300&lt;/td&gt;&lt;td type="number"&gt;330&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="C10" rowspan="5" type="text" class="cell">見出しと、列の途中を結合する。広がった分だけ、後ろのセルがずれる</cell>
+    <table address="D10" class="border text-center">
       <tr class="font-bold bg-[#DDEBF7]"><th rowspan="2">品名</th><th colspan="2">金額</th></tr>
       <tr class="font-bold bg-[#DDEBF7]"><th>税抜</th><th>税込</th></tr>
       <tr><td>部品A</td><td type="number">1000</td><td type="number">1100</td></tr>
       <tr><td rowspan="2">部品B</td><td type="number">500</td><td type="number">550</td></tr>
       <tr><td type="number">300</td><td type="number">330</td></tr>
     </table>
-    <cell address="F10" rowspan="5" type="text" class="cell">C10〜C11の「品名」と、D10〜E10の「金額」が結合される<br/>「税抜」「税込」は D11 と E11 に入る<br/>C13〜C14の「部品B」が結合され、300 と 330 は D14 と E14 に入る</cell>
-    <cell address="A16" colspan="6" class="section">表のスタイルが付く順番</cell>
-    <cell address="A17" rowspan="2" type="text" class="code">&lt;table address="C17" class="border"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;td&gt;品&lt;/td&gt;&lt;td&gt;数&lt;/td&gt;&lt;td class="bg-[#FFF2CC]"&gt;計&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number"&gt;1&lt;/td&gt;&lt;td type="number"&gt;10&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
-    <cell address="B17" rowspan="2" type="text" class="cell">5-3　表全体 → 行 → セル の順に付き、内側が優先</cell>
-    <table address="C17" class="border">
+    <cell address="G10" rowspan="5" type="text" class="cell">D10〜D11の「品名」と、E10〜F10の「金額」が結合される<br/>「税抜」「税込」は E11 と F11 に入る<br/>D13〜D14の「部品B」が結合され、300 と 330 は E14 と F14 に入る</cell>
+    <cell address="A16" colspan="7" class="section">表のスタイルが付く順番</cell>
+    <cell address="A17" rowspan="2" type="text" class="cell">5-3</cell>
+    <cell address="B17" rowspan="2" type="text" class="code">&lt;table address="D17" class="border"&gt;<br/>  &lt;tr class="font-bold bg-[#DDEBF7]"&gt;&lt;td&gt;品&lt;/td&gt;&lt;td&gt;数&lt;/td&gt;&lt;td class="bg-[#FFF2CC]"&gt;計&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number"&gt;1&lt;/td&gt;&lt;td type="number"&gt;10&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="C17" rowspan="2" type="text" class="cell">表全体 → 行 → セル の順に付き、内側が優先</cell>
+    <table address="D17" class="border">
       <tr class="font-bold bg-[#DDEBF7]"><td>品</td><td>数</td><td class="bg-[#FFF2CC]">計</td></tr>
       <tr><td>A</td><td type="number">1</td><td type="number">10</td></tr>
     </table>
-    <cell address="F17" rowspan="2" type="text" class="cell">表全体に格子。1行目は太字で青い背景、1行目の「計」だけ黄色の背景</cell>
-    <cell address="A19" colspan="6" class="section">まとめて付けるスタイル</cell>
-    <cell address="A20" rowspan="4" type="text" class="code">&lt;table address="C20"&gt;<br/>  &lt;tr class="bg-[#DDEBF7]"&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;1000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#FFF2CC]"&gt;&lt;td&gt;B&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;2000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#DDEBF7]"&gt;&lt;td&gt;C&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;3000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#FFF2CC]"&gt;&lt;td&gt;D&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;4000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
-    <cell address="B20" rowspan="4" type="text" class="cell">5-4　離れた行に同じ背景色、同じ列に同じ表示形式と入力規則</cell>
-    <table address="C20">
+    <cell address="G17" rowspan="2" type="text" class="cell">表全体に格子。1行目は太字で青い背景、1行目の「計」だけ黄色の背景</cell>
+    <cell address="A19" colspan="7" class="section">まとめて付けるスタイル</cell>
+    <cell address="A20" rowspan="4" type="text" class="cell">5-4</cell>
+    <cell address="B20" rowspan="4" type="text" class="code">&lt;table address="D20"&gt;<br/>  &lt;tr class="bg-[#DDEBF7]"&gt;&lt;td&gt;A&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;1000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#FFF2CC]"&gt;&lt;td&gt;B&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;2000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#DDEBF7]"&gt;&lt;td&gt;C&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;3000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>  &lt;tr class="bg-[#FFF2CC]"&gt;&lt;td&gt;D&lt;/td&gt;&lt;td type="number" format="#,##0"&gt;4000&lt;/td&gt;&lt;td rule="status"&gt;完了&lt;/td&gt;&lt;/tr&gt;<br/>&lt;/table&gt;</cell>
+    <cell address="C20" rowspan="4" type="text" class="cell">離れた行に同じ背景色、同じ列に同じ表示形式と入力規則</cell>
+    <table address="D20">
       <tr class="bg-[#DDEBF7]"><td>A</td><td type="number" format="#,##0">1000</td><td rule="status">完了</td></tr>
       <tr class="bg-[#FFF2CC]"><td>B</td><td type="number" format="#,##0">2000</td><td rule="status">完了</td></tr>
       <tr class="bg-[#DDEBF7]"><td>C</td><td type="number" format="#,##0">3000</td><td rule="status">完了</td></tr>
       <tr class="bg-[#FFF2CC]"><td>D</td><td type="number" format="#,##0">4000</td><td rule="status">完了</td></tr>
     </table>
-    <cell address="F20" rowspan="4" type="text" class="cell">C〜E が、20・22行目は青、21・23行目は黄色の背景<br/>D列は 1,000 のように桁区切りが付く<br/>E列の4つのセルは、どれも▼から「未着手」「対応中」「完了」を選べる</cell>
-    <cell address="A24" type="text" class="code">&lt;cell address="C24" class="bg-[#FFF2CC] font-bold"&gt;前&lt;/cell&gt;<br/>&lt;cell address="C24" class="font-normal"&gt;後&lt;/cell&gt;</cell>
-    <cell address="B24" type="text" class="cell">5-5　同じセルに2回書く</cell>
-    <cell address="C24" class="bg-[#FFF2CC] font-bold">前</cell>
-    <cell address="C24" class="font-normal">後</cell>
-    <cell address="F24" type="text" class="cell">「後」と表示され、太字にならない。背景は先に書いた黄色のまま</cell>
-    <cell address="A25" type="text" class="code">&lt;table address="C25"&gt;&lt;tr class="text-[#C00000]"&gt;&lt;td&gt;赤&lt;/td&gt;&lt;td link="https://example.com"&gt;青&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
-    <cell address="B25" type="text" class="cell">5-6　文字の色を付けた行にリンクを書く</cell>
-    <table address="C25"><tr class="text-[#C00000]"><td>赤</td><td link="https://example.com">青</td></tr></table>
-    <cell address="F25" type="text" class="cell">「赤」は赤い文字。「青」はリンクの色（青）と下線になる</cell>
+    <cell address="G20" rowspan="4" type="text" class="cell">D〜F が、20・22行目は青、21・23行目は黄色の背景<br/>E列は 1,000 のように桁区切りが付く<br/>F列の4つのセルは、どれも▼から「未着手」「対応中」「完了」を選べる</cell>
+    <cell address="A24" type="text" class="cell">5-5</cell>
+    <cell address="B24" type="text" class="code">&lt;cell address="D24" class="bg-[#FFF2CC] font-bold"&gt;前&lt;/cell&gt;<br/>&lt;cell address="D24" class="font-normal"&gt;後&lt;/cell&gt;</cell>
+    <cell address="C24" type="text" class="cell">同じセルに2回書く</cell>
+    <cell address="D24" class="bg-[#FFF2CC] font-bold">前</cell>
+    <cell address="D24" class="font-normal">後</cell>
+    <cell address="G24" type="text" class="cell">「後」と表示され、太字にならない。背景は先に書いた黄色のまま</cell>
+    <cell address="A25" type="text" class="cell">5-6</cell>
+    <cell address="B25" type="text" class="code">&lt;table address="D25"&gt;&lt;tr class="text-[#C00000]"&gt;&lt;td&gt;赤&lt;/td&gt;&lt;td link="https://example.com"&gt;青&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</cell>
+    <cell address="C25" type="text" class="cell">文字の色を付けた行にリンクを書く</cell>
+    <table address="D25"><tr class="text-[#C00000]"><td>赤</td><td link="https://example.com">青</td></tr></table>
+    <cell address="G25" type="text" class="cell">「赤」は赤い文字。「青」はリンクの色（青）と下線になる</cell>
   </sheet>
 </component>

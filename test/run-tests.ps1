@@ -48,12 +48,12 @@ foreach ($attempt in 1, 2) {
         $ngCount = 0
         $row = 5
         while ($sheet.Cells.Item($row, 1).Text -ne "") {
-            $status = $sheet.Cells.Item($row, 3).Text
-            $line = "{0,-4} {1} / {2}" -f $status, $sheet.Cells.Item($row, 1).Text, $sheet.Cells.Item($row, 2).Text
+            $status = $sheet.Cells.Item($row, 4).Text
+            $line = "{0,-4} {1,-6} {2} / {3}" -f $status, $sheet.Cells.Item($row, 1).Text, $sheet.Cells.Item($row, 2).Text, $sheet.Cells.Item($row, 3).Text
             if ($status -eq "NG") {
                 $ngCount++
                 Write-Host $line -ForegroundColor Red
-                Write-Host ("     " + ($sheet.Cells.Item($row, 4).Text -replace "`n", "`n     "))
+                Write-Host ("     " + ($sheet.Cells.Item($row, 5).Text -replace "`n", "`n     "))
             } else {
                 Write-Host $line
             }
