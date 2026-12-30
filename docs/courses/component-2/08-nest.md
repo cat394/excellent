@@ -20,7 +20,7 @@ outline: 2
 
 ## 色が届く順番 {#order}
 
-`recipe-sheet.xml` の中に、`<page-title>` はありません。`<page-title>` を使っているのは、`page-sheet.xml` です。3つのファイルは、次のように重なっています。
+`recipe-sheet.xml` の中に、`<page-title>` はありません。`<page-title>` を使っているのは、`page-sheet.xml` です。4つのファイルは、次のように重なっています。
 
 ```text
 今日の献立.xml
