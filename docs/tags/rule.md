@@ -20,21 +20,23 @@
 
 ## 属性
 
-| 属性 | 値 | 例 | 必須 | 内容 |
-|---|---|---|---|---|
-| `name` | [文字](/attributes/values#text) | `rule1` | はい | 名前 |
-| [`type`](#type) | `list`、`number`、`date` | | はい | 値の種類 |
-| `min` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `0`、`2027-01-01` | `number` と `date` では、どちらか | これ以上 |
-| `max` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `100`、`2027-12-31` | 同上 | これ以下 |
-| [`alert`](#alert) | `stop`、`warn`、`info`、`none` | | | 合わない値を入れたときに、どうするか。省略すると `stop` |
+| 属性 | 値 | 例 | 内容 |
+|---|---|---|---|
+| `name` | [文字](/attributes/values#text) | `rule1` | 名前。セルの `rule` に書く |
+| [`type`](#type) | `list`、`number`、`date` | | 値の種類 |
+| `min` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `0`、`2027-01-01` | この値以上 |
+| `max` | [数](/attributes/values#number)、[日付](/attributes/values#date) | `100`、`2027-12-31` | この値以下 |
+| [`alert`](#alert) | `stop`、`warn`、`info`、`none` | | 合わない値を入れたときの動き。省略すると `stop` |
+
+`name` と `type` は必須です。`number` と `date` では、`min` と `max` のどちらかも必須です。
 
 ### type {#type}
 
 | 値 | 書くもの | 入れられる値 |
 |---|---|---|
 | `list` | [`<option>`](/tags/option) | `<option>` のどれか。▼ から選べる |
-| `number` | `min`、`max` | その間の数値。小数も入れられる |
-| `date` | `min`、`max`（`2027-01-31`） | その間の日付 |
+| `number` | `min`、`max` | その間の数。小数も入れられる |
+| `date` | `min`、`max` | その間の日付 |
 
 ### alert {#alert}
 
@@ -52,7 +54,7 @@
 
 ## メモ
 
-- 調べるのは、Excel で人が入力した値だけです。テンプレートで書いた値は、合わなくてもそのまま入ります。
+- 調べるのは、Excel で人が入力した値だけです。テンプレートで書いた値と、貼り付けた値は、合わなくてもそのまま入ります。
 - 空のセルは、いつでも許します。
 - 書き方に誤りのある `<rule>`（`min` が `max` より大きいなど）は、使わずにログに残します。`<head>` にない名前を使ったセルも、ログに残します。
 - 同じ名前を2回書くと、後に書いたほうを使い、ログに残します。
@@ -63,14 +65,18 @@
 ```xml
 <book>
   <head>
+    <!-- 1以上の数。合わない値は入れられない -->
     <rule name="rule1" type="number" min="1" />
-    <rule name="rule2" type="date" min="2027-01-01" max="2027-12-31" alert="warn" />
+    <!-- 2027年の日付。合わない値は、確認してから入れる -->
+    <rule name="rule2" type="date" alert="warn"
+          min="2027-01-01" max="2027-12-31" />
   </head>
   <sheet name="sheet1">
     <table address="A1">
-      <tr><th>1以上の数</th><th>2027年の日付</th></tr>
-      <tr><td rule="rule1">10</td><td rule="rule2" type="date">2027-01-31</td></tr>
-      <tr><td rule="rule1"></td><td rule="rule2"></td></tr>
+      <tr>
+        <td rule="rule1">10</td>
+        <td rule="rule2" type="date">2027-01-31</td>
+      </tr>
     </table>
   </sheet>
 </book>
