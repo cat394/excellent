@@ -34,11 +34,14 @@
 ```xml
 <sheet name="sheet1">
   <table address="A1">
-    <tr><th>header1</th><th>header2</th><th>header3</th></tr>
-    <!-- 1,200 と表示する -->
-    <tr><td>cell1</td><td type="number" format="#,##0">1200</td><td type="date">2027-01-31</td></tr>
+    <tr><th>header1</th><th>header2</th></tr>
+    <tr>
+      <td>cell1</td>
+      <!-- 1,200 と表示する -->
+      <td type="number" format="#,##0">1200</td>
+    </tr>
     <!-- 2つの列を結合する -->
-    <tr><td colspan="2">cell2</td><td type="formula">=B2*2</td></tr>
+    <tr><td colspan="2">cell2</td></tr>
   </table>
 </sheet>
 ```

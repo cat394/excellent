@@ -36,7 +36,10 @@
 ```xml
 <sheet name="sheet1">
   <table address="A1" class="border text-center">
-    <tr><th rowspan="2">header1</th><th colspan="2">header2</th></tr>
+    <tr>
+      <th rowspan="2">header1</th>
+      <th colspan="2">header2</th>
+    </tr>
     <tr><th>header3</th><th>header4</th></tr>
     <tr><td>cell1</td><td>cell2</td><td>cell3</td></tr>
   </table>
