@@ -279,7 +279,6 @@ export default defineConfig({
           text: 'くり返しの機能',
           link: '/courses/loop/',
           items: [
-            { text: '決まった回数くり返す', link: '/courses/loop/count' },
             { text: '空の行を足して、行数をそろえる', link: '/courses/loop/fill' },
             { text: '番号を付ける', link: '/courses/loop/number' },
             { text: '1行おきに色を付ける', link: '/courses/loop/stripe' },

@@ -17,9 +17,23 @@
 | `{{#each items as item}}` | 配列の項目 |
 | `{{#each items as item, i}}` | 同じ。`i` に、0からの番号が入る |
 | `{{#each ['item1', 'item2'] as name}}` | [直接書いた配列](/template/const#literal)の項目 |
-| `{{#each 3 as n}}` | 決まった回数。`n` は 1、2、3 |
+| `{{#each 3 as n}}` | [決まった回数](#count)。`n` は 1、2、3 |
 | `{{#each 10 - items.length as n}}` | [式](/template/expression)の数だけ。0以下なら何も出さない |
 | `{{#each dates(start, end) as day}}` | [関数](/template/expression#function)が返す配列 |
+
+## 決まった回数くり返す {#count}
+
+配列の代わりに回数を書くと、その数だけくり返します。手で書き込む表に、番号の付いた空の行を並べるときなどに使えます。
+
+```xml
+<table address="A1">
+  <tr><th>番号</th><th>名前</th></tr>
+  <!-- 番号が1から5までの、5行 -->
+  {{#each 5 as n}}
+  <tr><td>{{ n }}</td><td></td></tr>
+  {{/each}}
+</table>
+```
 
 ## メモ
 

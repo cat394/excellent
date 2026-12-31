@@ -8,7 +8,6 @@ next: false
 
 | 機能 | 使うもの |
 |---|---|
-| [決まった回数くり返す](/courses/loop/count) | `{{#each 3 as n}}` |
 | [空の行を足して、行数をそろえる](/courses/loop/fill) | `{{#each 10 - items.length as n}}` |
 | [番号を付ける](/courses/loop/number) | `{{#each items as item, i}}` |
 | [1行おきに色を付ける](/courses/loop/stripe) | `{{ i % 2 == 1 ? … : … }}` |
