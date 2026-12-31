@@ -235,7 +235,17 @@ Private Sub TestIndex()
     CheckRenderProblem "番号でない値は空にする", MEMBERS & "{{const k = 'x'}}[{{ a[k] }}]", "", "[]", "「a[k]」の値がない"
     CheckRenderProblem "まとまりは、番号で取り出せない", "{{const a = {b: 1}}}[{{ a[0] }}]", "", "[]", "「a[0]」の値がない"
     CheckRenderProblem "a.0 とは書けない", MEMBERS & "[{{ a.0 }}]", "", "[]", "「a.0」の値がない"
-    CheckRenderError "[ ] の中に計算を書くとエラー", MEMBERS & "{{const i = 0}}{{ a[i + 1] }}", "", "書き方が分かりません"
+    CheckRender "番号に計算を書く", MEMBERS & "{{const i = 0}}{{ a[i + 1] }}{{ a[a.length - 1] }}", "", "鈴木高橋"
+    CheckRender "番号の計算で、順番にくり返す", MEMBERS & "{{#each 5 as n, i}}{{ a[i % a.length] }}{{/each}}", "", "佐藤鈴木高橋佐藤鈴木"
+    CheckRender "番号の計算の後ろに、キーを続ける", "{{const i = 0}}{{ items[i + 1].name }}{{ items[i + 1].price - items[i].price }}", items, "B100"
+    CheckRender "番号の計算の中の番号", MEMBERS & "{{const b = [0, 1]}}{{ a[b[0 + 1] + 1] }}", "", "高橋"
+    CheckRender "番号に ? : を書く", MEMBERS & "{{const i = 2}}{{ a[i == 2 ? 0 : i + 1] }}", "", "佐藤"
+    CheckRender "配列の中で、計算した番号を使う", MEMBERS & "{{const b = [a[1 + 1], 'x']}}{{ b[0] }}{{ b[1] }}", "", "高橋x"
+    CheckRender "使わない側の番号は計算しない（0で割らない）", MEMBERS & "{{ 1 == 1 ? 'y' : a[1 / 0] }}", "", "y"
+    CheckRenderProblem "計算した番号がなければ空にする", MEMBERS & "{{const i = 2}}[{{ a[i + 1] }}]", "", "[]", "「a[i + 1]」の値がない"
+    CheckRenderProblem "番号を計算できなければ空にする", MEMBERS & "[{{ a[x + 1] }}]", "x: b", "[]", "数字でない値"
+    CheckRenderProblem "番号の名前に値がなければ空にする（最初の値にしない）", MEMBERS & "[{{ a[k] }}]", "", "[]", "「a[k]」の値がない"
+    CheckRenderProblem "[ ] の中が空なら空にする", MEMBERS & "[{{ a[] }}]", "", "[]", "「a[]」の値がない"
 End Sub
 
 Private Sub TestDates()

@@ -44,14 +44,13 @@
   <cell address="A1">{{ items[0].name }}</cell>
   {{#each 4 as n, i}}
   <!-- 0、1、0、1 と、順番にくり返す -->
-  {{const k = i % items.length}}
-  <cell address="B{{ n }}">{{ items[k].name }}</cell>
+  <cell address="B{{ n }}">{{ items[i % items.length].name }}</cell>
   {{/each}}
 </sheet>
 ```
 
 - 番号は、0から数えます。`{{#each}}` の[番号](/template/each)も同じです。
-- `[ ]` の中には、数か名前を書きます。計算は書けません。`{{const}}` で名前を付けてから使います。
+- `[ ]` の中には、数、名前、計算を書けます。`items[i + 1]` は次の値、`items[items.length - 1]` は最後の値です。
 - 取り出した値がオブジェクトなら `items[0].name`、配列なら `items[0][1]` と続けられます。
 - ない番号は、[値がないとき](#missing)と同じです。
 

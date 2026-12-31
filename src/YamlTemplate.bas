@@ -1975,26 +1975,61 @@ Private Function ResolveValue(path As String, data As Object, scope As Object, v
     End If
 End Function
 
-' items[0] や items[i] の [ ] を、「.」と番号に直す。番号の前にタブを付けて、キーと区別する。直せないときは、空の文字を返す
-' いちばん後ろの [ から直すので、a[b[0]] のように入れ子でもよい
+' items[0] や items[i + 1] の [ ] を、「.」と番号に直す。番号の前にタブを付けて、キーと区別する。直せないときは、空の文字を返す
 Private Function ReplaceIndexes(path As String, data As Object, scope As Object) As String
     Dim result As String
     Dim openPosition As Long
     Dim closePosition As Long
-    Dim value As Variant
+    Dim itemNumber As String
 
     result = path
-    openPosition = InStrRev(result, "[")
+    If InStr(path, "[") > 0 And Not IsPlainName(path) Then Exit Function
+    openPosition = InStr(result, "[")
     Do While openPosition > 0
-        closePosition = InStr(openPosition, result, "]")
+        closePosition = FindBracketEnd(result, openPosition)
         If closePosition = 0 Then Exit Function
-        value = Mid(result, openPosition + 1, closePosition - openPosition - 1)
-        If Not IsWholeNumber(value) Then ResolveValue CStr(value), data, scope, value
-        If Not IsWholeNumber(value) Then Exit Function
-        result = Left(result, openPosition - 1) & "." & vbTab & CDbl(value) & Mid(result, closePosition + 1)
-        openPosition = InStrRev(result, "[")
+        itemNumber = ReadIndex(Trim(Mid(result, openPosition + 1, closePosition - openPosition - 1)), data, scope)
+        If itemNumber = "" Then Exit Function
+        result = Left(result, openPosition - 1) & "." & vbTab & itemNumber & Mid(result, closePosition + 1)
+        openPosition = InStr(result, "[")
     Loop
     ReplaceIndexes = result
+End Function
+
+' [ ] の中の式を計算し、番号を文字で返す。番号にならないときは、空の文字を返す
+' 式の途中で呼ばれることもあるので、読んでいる途中の式を後で戻す
+Private Function ReadIndex(expression As String, data As Object, scope As Object) As String
+    Dim value As Variant
+    Dim savedExpression As String
+    Dim savedPosition As Long
+    Dim savedFailed As Boolean
+
+    If expression = "" Then Exit Function
+    savedExpression = m_expression
+    savedPosition = m_position
+    savedFailed = m_calculationFailed
+    ' 値がないときの Empty は、数字の0とみなされるので、番号にしない
+    If EvaluateExpression(expression, data, scope, value) Then
+        If IsWholeNumber(value) Then ReadIndex = CStr(CDbl(value))
+    End If
+    m_expression = savedExpression
+    m_position = savedPosition
+    m_calculationFailed = savedFailed
+End Function
+
+' openPosition の [ に対応する ] の位置を返す。なければ0
+Private Function FindBracketEnd(text As String, openPosition As Long) As Long
+    Dim position As Long
+    Dim depth As Long
+
+    For position = openPosition To Len(text)
+        If Mid(text, position, 1) = "[" Then depth = depth + 1
+        If Mid(text, position, 1) = "]" Then depth = depth - 1
+        If depth = 0 Then
+            FindBracketEnd = position
+            Exit Function
+        End If
+    Next
 End Function
 
 ' source から、names の index 番目からのキーを1つずつたどり、値を value に入れる。最後の .length は配列の件数
@@ -2132,14 +2167,29 @@ Private Function GroupItems(expression As String, data As Object, scope As Objec
 End Function
 
 Private Function IsPlainName(expression As String) As Boolean
-    Dim position As Long
-
     If expression = "" Then Exit Function
     If Left(expression, 1) Like "[[{0-9]" Then Exit Function
-    For position = 1 To Len(expression)
-        If Not IsNameCharacter(Mid(expression, position, 1)) Then Exit Function
-    Next
-    IsPlainName = True
+    IsPlainName = (FindNameEnd(expression, 1, "") > Len(expression))
+End Function
+
+' startPosition から始まる名前の、次の文字の位置を返す。items[i + 1] の [ ] は、中の計算も名前に入れる
+' stopCharacters は、名前の終わりにする文字
+Private Function FindNameEnd(text As String, startPosition As Long, stopCharacters As String) As Long
+    Dim position As Long
+    Dim character As String
+
+    position = startPosition
+    Do While position <= Len(text)
+        character = Mid(text, position, 1)
+        If character = "[" Then
+            position = FindBracketEnd(text, position)
+            If position = 0 Then position = Len(text)
+        ElseIf character = "]" Or Not IsNameCharacter(character) Or InStr(stopCharacters, character) > 0 Then
+            Exit Do
+        End If
+        position = position + 1
+    Loop
+    FindNameEnd = position
 End Function
 
 Private Function IsNameCharacter(character As String) As Boolean
@@ -2326,7 +2376,6 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
     Dim character As String
     Dim startPosition As Long
     Dim closePosition As Long
-    Dim depth As Long
     Dim path As String
     Dim value As Variant
     Dim savedExpression As String
@@ -2360,15 +2409,8 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
     ElseIf character = "[" Or character = "{" Then
         Set ParseTerm = ParseLiteral(data, scope)
     ElseIf character <> "" And IsNameCharacter(character) Then
-        ' [a, b] の中の「,」や「]」は、名前の終わり。items[0] の [ ] は、名前に入れる
-        Do While m_position <= Len(m_expression)
-            character = Mid(m_expression, m_position, 1)
-            If Not IsNameCharacter(character) Or InStr(",{}", character) > 0 Then Exit Do
-            If character = "[" Then depth = depth + 1
-            If character = "]" Then depth = depth - 1
-            If depth < 0 Then Exit Do
-            m_position = m_position + 1
-        Loop
+        ' [a, b] や {c: a} の中では、「,」や「}」も名前の終わり
+        m_position = FindNameEnd(m_expression, m_position, ",{}")
         path = Mid(m_expression, startPosition, m_position - startPosition)
 
         ' 式の中で使える関数は、dates(…).length と group(…).length だけ
@@ -2387,11 +2429,10 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
             Exit Function
         End If
 
-        ' 値がない名前は空として扱う
+        ' 値がない名前は空として扱う。使わない側では、[ ] の中の計算もしない
+        If m_skipDepth > 0 Then Exit Function
         If ResolveValue(path, data, scope, value) Then
             If IsObject(value) Then Set ParseTerm = value Else ParseTerm = value
-        Else
-            ParseTerm = ""
         End If
     ElseIf character = "" Then
         RaiseExpressionError "最後に値が足りません。"
