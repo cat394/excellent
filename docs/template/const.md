@@ -23,8 +23,9 @@
 
 - 文字と日付は、`'` か `"` で囲みます。数、`true`、`false` はそのまま書きます。
 - ほかの名前や計算は書けません。
-- `[ ]` は、[コンポーネントの属性](/tags/component#attributes)と、[`<param>` の `value`](/tags/param#value) にも書けます。`{ }` から始められるのは、`{{const}}` だけです。
-- オブジェクトの途中で `}` が2つ続くときは、`} }` と間を空けます。`}}` は、`{{const}}` の終わりの印だからです。
+- [`{{#each}}`](/template/each) と [`? :`](/template/expression#logic) にも、直接書けます。
+- `[ ]` は、[コンポーネントの属性](/tags/component#attributes)と、[`<param>` の `value`](/tags/param#value) にも書けます。`{ }` からは始められません。
+- オブジェクトの途中で `}` が2つ続くときは、`} }` と間を空けます。`}}` は、`{{const}}` や `{{#each}}` の終わりの印だからです。
 
 ## メモ
 
