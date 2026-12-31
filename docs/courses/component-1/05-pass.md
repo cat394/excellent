@@ -59,7 +59,38 @@ outline: 2
 
 作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入ります。
 
-`type="path"` を書かないと、`picture` は、ただの文字として渡ります。場所を受け取る `<param>` には、`type="path"` を書きます。
+## type="path" を書き忘れたとき {#without}
+
+`recipe-sheet.xml` の `<param>` に、`type="path"` を書かなかったとします。
+
+```xml
+<param name="picture"/>
+```
+
+`picture` は、場所ではなく、ただの文字として渡ります。`<img>` の `src` には、渡した文字がそのまま入ります。
+
+```xml
+<img src="images/gohan.png" height="6"/>
+```
+
+これは、`recipe-sheet.xml` に `images/gohan.png` と直接書いたのと同じです。3章と4章のとおり、`src` を書いた `recipe-sheet.xml` のある、`components` フォルダーから探します。
+
+```text
+コンポーネント①の練習
+├─ images
+│  └─ gohan.png  ← 入れたい写真
+└─ components  ← この中で、images/gohan.png を探す
+   └─ recipe-sheet.xml  ← src を書いたファイル
+```
+
+`components` フォルダーの中に、`images` フォルダーはありません。写真が見つからないので、作り方のシートに写真が入りません。「ログ」シートには、「画像が見つかりません」と、探した場所が残ります。
+
+| `recipe-sheet.xml` の `<param>` | `images/gohan.png` を探し始める所 | 写真 |
+|---|---|---|
+| `<param name="picture" type="path"/>` | 渡した `今日の献立.xml` のあるフォルダー | 入る |
+| `<param name="picture"/>` | `recipe-sheet.xml` のある `components` フォルダー | 見つからない |
+
+渡した写真が見つからないときは、受け取る `<param>` に `type="path"` があるかを確かめます。
 
 次は、[YAML を別のフォルダーに移します](/courses/component-1/06-folder)。
 
