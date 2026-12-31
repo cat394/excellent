@@ -43,6 +43,7 @@ const courseList = [
     text: '機能から探す',
     items: [
       { text: 'くり返しの機能', link: '/courses/loop/' },
+      { text: '条件と計算の機能', link: '/courses/expression/ternary' },
       { text: 'コンポーネントの機能', link: '/courses/component/' }
     ]
   }
@@ -288,6 +289,14 @@ export default defineConfig({
             { text: '同じ種類ごとにまとめる', link: '/courses/loop/group' },
             { text: '日付を並べる', link: '/courses/loop/dates' },
             { text: '配列が空のときに、別の行を書く', link: '/courses/loop/empty' }
+          ]
+        }
+      ],
+      '/courses/expression/': [
+        {
+          text: '条件と計算の機能',
+          items: [
+            { text: '三項演算子 ? : で値を選ぶ', link: '/courses/expression/ternary' }
           ]
         }
       ],
