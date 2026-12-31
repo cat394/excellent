@@ -31,7 +31,7 @@
 
 ## 注意事項 {#notes}
 
-キーは、`'…'` で囲みます。囲まないと、エラーで止まります。
+キーは、`'…'` で囲みます。囲まないと、何も書かずに、ログに残ります。
 
 ```xml
 <!-- book.xml -->
@@ -39,7 +39,7 @@
   {{const items = [{name: 'item1', type: 'type1'}]}}
   <sheet name="sheet1">
     <table address="A1">
-      <!-- type を '…' で囲んでいない -->
+      <!-- type を '…' で囲んでいないので、この行は書かれない -->
       {{#each group(items, type) as g}}
       <tr><th>{{ g.key }}</th></tr>
       {{/each}}
@@ -49,7 +49,7 @@
 ```
 
 ```text
-group(items, type)は、group(配列, 'キー') の形で書いてください。
+式「group(items, type)」: group(配列, 'キー') の形で書いてください。
 ```
 
 キーの打ち間違いは、ログに残りません。全部の項目が、`g.key` が空の1つのグループになります。
