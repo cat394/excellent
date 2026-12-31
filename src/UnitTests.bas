@@ -364,6 +364,11 @@ Private Sub TestYaml()
     CheckRenderError "「:」の後ろにスペースがないとエラー", "{{v}}", "v:1", "「キー: 値」の形"
     CheckRenderError "「-」の後ろにスペースがないとエラー", "{{v}}", "items:" & vbLf & "  -a", "半角スペースが必要"
     CheckRenderError "キーのない配列はエラー", "{{v}}", "- a", "配列の上に"
+    CheckRender "TRUE は true と同じ", "{{ v }}{{#if v == true}}y{{:else}}n{{/if}}", "v: TRUE", "truey"
+    CheckRender "False は false と同じ", "{{ v }}{{#if v == false}}y{{:else}}n{{/if}}", "v: False # c", "falsey"
+    CheckRender "配列の項目の TRUE も true と同じ", "{{#each items as item}}{{ item }},{{/each}}", "items:" & vbLf & "  - TRUE" & vbLf & "  - 'TRUE'", "true,TRUE,"
+    CheckRender "引用符で囲んだ TRUE は文字", "{{ v }}{{#if v == true}}y{{:else}}n{{/if}}", "v: 'TRUE'", "TRUEn"
+    CheckRender "TRUE で始まる値は文字", "{{ v }}", "v: TRUE COLOR", "TRUE COLOR"
 End Sub
 
 Private Sub TestColor()
