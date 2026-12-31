@@ -37,6 +37,7 @@ Public Sub RunUnitTests()
     TestConst
     TestLiteral
     TestMistakes
+    TestPlaces
     TestText
     TestYaml
     TestColor
@@ -412,6 +413,78 @@ Private Sub TestMistakes()
     CheckRender "{{#if}} のどこで改行してもよい", "{{" & vbLf & "#if" & vbLf & "a}}A{{:else" & vbLf & "if" & vbLf & "b}}B{{:else" & vbLf & "}}C{{/if}}", "b: true", "B"
     CheckRender "{{const}} のどこで改行してもよい", "{{" & vbLf & "const" & vbLf & "a" & vbLf & "=" & vbLf & "1" & vbLf & "}}{{ a }}", "", "1"
 End Sub
+
+' 同じ式は、どこに書いても同じ結果になる。書き方を増やしたら、ここに式を足す
+Private Sub TestPlaces()
+    m_group = "どこに書いても同じ"
+    CheckPlaces "a + b * 2"
+    CheckPlaces "(a + b) * 2"
+    CheckPlaces "7 / 2"
+    CheckPlaces "-7 % 3"
+    CheckPlaces "0.1 + 0.2 == 0.3"
+    CheckPlaces "s"
+    CheckPlaces "s == '佐藤'"
+    CheckPlaces "a > b or flag"
+    CheckPlaces "flag and list"
+    CheckPlaces "flag ? s : a"
+    CheckPlaces "off ? s : off ? 1 : b"
+    CheckPlaces "list"
+    CheckPlaces "list.length"
+    CheckPlaces "list[0]"
+    CheckPlaces "list[list.length - 1]"
+    CheckPlaces "list[a - 1] == 'p' ? b : a"
+    CheckPlaces "list[9]"
+    CheckPlaces "o.k"
+    CheckPlaces "o.none"
+    CheckPlaces "none"
+    CheckPlaces "none == ''"
+    CheckPlaces "none + 1"
+    CheckPlaces "s + 1"
+    CheckPlaces "1 / 0"
+    CheckPlaces "1 / 0 == 0 ? 'A' : 'B'"
+    CheckPlaces "1 / 0 or flag"
+    CheckPlaces "list[1 / 0]"
+    CheckPlaces "[a, b]"
+    CheckPlaces "{k: a}"
+    CheckPlaces "'}}'"
+    CheckPlaces "dates('2027-01-01', '2027-01-03').length"
+    CheckPlaces "dates('2027-01-01', '2027-01-03')[1]"
+    CheckPlaces "dates(s, s).length"
+    CheckPlaces "dates(s)"
+    CheckPlaces "group([{t: 1}, {t: 1}], 't')[0].items.length"
+    CheckPlaces "(a + b"
+    CheckPlaces "a +"
+    CheckPlaces "a && b"
+    CheckPlaces "!a"
+    CheckPlaces "1.2.3"
+    CheckPlaces "list[0"
+End Sub
+
+Private Sub CheckPlaces(expression As String)
+    Dim places As Variant
+    Dim place As Variant
+    Dim expected As String
+    Dim actual As String
+    Dim differences As String
+
+    expected = RenderPlace("{{ 式 }}", expression)
+    places = Array("{{const z = 式}}{{ z }}", "{{const z = [式]}}{{ z[0] }}", "{{const z = {k: 式}}}{{ z.k }}", "{{ (式) }}", "{{ true ? 式 : 0 }}")
+    For Each place In places
+        actual = RenderPlace(CStr(place), expression)
+        If actual <> expected Then differences = differences & place & " は「" & actual & "」" & vbLf
+    Next
+    AddResult expression, (differences = ""), "{{ 式 }} は「" & expected & "」" & vbLf & differences
+End Sub
+
+' place の「式」を expression に置き換えて、結果を返す。エラーになったときは、その説明を返す
+Private Function RenderPlace(place As String, expression As String) As String
+    Dim actual As String
+    Dim problems As String
+    Dim reason As String
+
+    TryRender Replace(place, "式", expression), "a: 1" & vbLf & "b: 5" & vbLf & "s: 佐藤" & vbLf & "flag: true" & vbLf & "off: false" & vbLf & "list:" & vbLf & "  - p" & vbLf & "  - q" & vbLf & "o:" & vbLf & "  k: v", actual, problems, reason
+    RenderPlace = actual & reason
+End Function
 
 Private Sub TestText()
     m_group = "文字"
