@@ -1,0 +1,93 @@
+<!-- 旅のしおり.xml -->
+<book>
+  <sheet name="予定" class="tab-[#316745]">
+    <head>
+      <column address="A" width="18"/>
+      <column address="B" width="10"/>
+      <column address="C" width="30"/>
+      <column address="D" width="20"/>
+      <column address="E" width="40"/>
+      <print orientation="landscape" paper="a4" fit-width="1" fit-height="1" center="horizontal">
+        <header>
+          <left>宿の電話 {{ inn.phone }}</left>
+          <right><printdate/> に印刷</right>
+        </header>
+      </print>
+    </head>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A2" link="#'持ち物'!A1">持ち物へ</cell>
+    <table address="A3" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th>
+      </tr>
+      {{#each days as day}}
+      {{#each day.plans as plan, i}}
+      <tr class="{{ plan.kind == '移動' or plan.kind == '宿' ? 'bg-[#F7F6F1]' : '' }}">
+        {{#if i == 0}}
+        <td rowspan="{{ day.plans.length }}" class="text-center bg-[#FFFFFF]">
+          {{ day.name }}<br/><span class="text-9 text-[#8C8C8C]">{{ day.area }}</span>
+        </td>
+        {{/if}}
+        <td class="text-center">{{ plan.time }}</td>
+        {{#if plan.kind == '移動'}}
+        <td>{{ plan.from }} → {{ plan.to }}</td>
+        {{:else if plan.kind == '宿'}}
+        <td link="#'宿'!A1">{{ plan.place }}に泊まる</td>
+        {{:else}}
+        <td link="https://www.google.com/maps/search/{{ plan.place }}">{{ plan.place }}</td>
+        {{/if}}
+        <td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
+        <td class="wrap">
+          {{#if plan.reserve}}<span class="font-bold text-[#B4532A]">要予約</span>{{/if}}
+          {{#if plan.memo}}{{ plan.memo }}{{/if}}
+        </td>
+      </tr>
+      {{/each}}
+      {{/each}}
+    </table>
+  </sheet>
+  <sheet name="宿" class="tab-[#B8860B]">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="20"/>
+      <column address="C" width="30"/>
+    </head>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">宿</cell>
+    <cell address="A2" link="#'予定'!A1">予定へ</cell>
+    <table address="A3" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>名前</th><th>電話</th><th>時間</th>
+      </tr>
+      <tr class="h-48">
+        <td>{{ inn.name }}</td>
+        <td class="text-center">{{ inn.phone }}</td>
+        <td>{{ inn.check_in }} から入れる<br/>{{ inn.check_out }} までに出る</td>
+      </tr>
+    </table>
+  </sheet>
+  <sheet name="持ち物" class="tab-[#8C8C8C]">
+    <head>
+      <column address="A" width="18"/>
+      <column address="B" width="40"/>
+      <column address="C" width="10"/>
+    </head>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">持ち物</cell>
+    <cell address="A2" link="#'予定'!A1">予定へ</cell>
+    <table address="A3" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>種類</th><th>持ち物</th><th>確認</th>
+      </tr>
+      {{#each bags as bag}}
+      {{#each bag.items as item, i}}
+      <tr class="h-24 {{ i % 2 == 1 ? 'bg-[#F7F6F1]' : '' }}">
+        {{#if i == 0}}
+        <td rowspan="{{ bag.items.length }}" class="text-center">{{ bag.name }}</td>
+        {{/if}}
+        <td>{{ item }}</td>
+        <td class="text-center">□</td>
+      </tr>
+      {{/each}}
+      {{/each}}
+    </table>
+  </sheet>
+</book>

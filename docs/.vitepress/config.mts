@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 // 日本語の文は単語の間にスペースがないので、ブラウザーの機能で単語に区切って検索する
@@ -27,6 +28,12 @@ export default defineConfig({
   cleanUrls: true,
   // ほかのページに取り込む部分
   srcExclude: ['parts/**'],
+  // examples の絵や写真を、ページから @examples/… と書いて使う
+  // （docs の外にあるので、../ で書くと npm run dev で出ない）
+  vite: {
+    resolve: { alias: { '@examples': fileURLToPath(new URL('../../examples', import.meta.url)) } },
+    server: { fs: { allow: ['..'] } }
+  },
   markdown: {
     // コードに色を付けない
     theme: 'none',
@@ -125,6 +132,23 @@ export default defineConfig({
             { text: '7. 予算の線を重ねる', link: '/courses/chart/07-line' },
             { text: '8. 割合を円グラフにする', link: '/courses/chart/08-pie' },
             { text: '9. 印刷する', link: '/courses/chart/09-print' }
+          ]
+        }
+      ],
+      '/courses/layout/': [
+        {
+          text: '見せ方：旅のしおり',
+          items: [
+            { text: '1. できあがりを見る', link: '/courses/layout/01-open' },
+            { text: '2. もとになるブックを用意する', link: '/courses/layout/02-base' },
+            { text: '3. 1日の予定を並べる', link: '/courses/layout/03-plans' },
+            { text: '4. 日にちのセルをつなげる', link: '/courses/layout/04-rowspan' },
+            { text: '5. 種類によって書き方を変える', link: '/courses/layout/05-else' },
+            { text: '6. 移動と宿の行に色を付ける', link: '/courses/layout/06-choose' },
+            { text: '7. メモを読みやすくする', link: '/courses/layout/07-memo' },
+            { text: '8. 宿と持ち物のシートを足す', link: '/courses/layout/08-sheets' },
+            { text: '9. リンクを付ける', link: '/courses/layout/09-link' },
+            { text: '10. 横向きに印刷する', link: '/courses/layout/10-print' }
           ]
         }
       ],
