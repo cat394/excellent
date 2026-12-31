@@ -2,8 +2,10 @@
 # CreateXml でこのファイルを選ぶと list-attribute.rendered.xml ができるので、list-attribute.expected.xml と比べる
 # 確かめること: tags="{{ ['未着手', '1,000円', 1] }}" のように書くと、配列になる（項目の中のカンマは、ただの文字）。
 #               {{ [] }} は空の配列。{{ 名前 }} で渡したYAMLの配列は、そのまま。type="array" でない属性のカンマは文字のまま
+# 名前や計算の入った配列、? : で選んだ配列、関数が返した配列、直接書いたオブジェクトも渡せる
 # ログの最後は「終了 …（問題 0 件）」になる
 template: list-attribute.xml
+show: true
 yaml_tags:
   - 赤
   - 青

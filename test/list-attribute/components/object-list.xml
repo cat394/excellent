@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- data をオブジェクトで受け取るコンポーネント -->
+<component>
+  <head>
+    <param name="data" type="object">
+      <param name="title" />
+      <param name="tags" type="array" />
+    </param>
+  </head>
+
+  <sheet name="{{ data.title }}">
+    <cell address="A1">{{ data.tags.length }} 件</cell>
+  </sheet>
+</component>

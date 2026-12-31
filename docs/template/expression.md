@@ -98,9 +98,9 @@
 |---|---|
 | [`{{const}}`](/template/const) | `{{const days = dates(start, end)}}` |
 | [`{{#each}}`](/template/each) | `{{#each dates(start, end) as day}}` |
+| [コンポーネントの属性](/tags/component#attributes) | `items="{{ dates(start, end) }}"` |
 | `.length` を付けて、式の中 | `{{ dates(start, end).length }}` |
 
-- コンポーネントには、`{{const}}` で名前を付けてから渡します。
 - `{{#each}}` の中で何度使っても、同じ配列は作り直しません。
 - YAML に同じ名前のキーがあっても、ぶつかりません。すぐ後ろに `(` があるものだけを、関数として読みます。
 
