@@ -1241,9 +1241,11 @@ Private Function IsScalarItem(content As String) As Boolean
 End Function
 
 ' "…" か '…' で囲んだ値の引用符を外す。囲んでいなければ、そのまま返す
+' 囲んでいない TRUE や False は、Excel と同じく真偽値なので、小文字の true・false にそろえる
 ' 引用符の中は書いたとおりの文字にする。ただし "…" の中の \" だけは " にする（ほかの \ はそのまま）
 Private Function ReadQuoted(text As String) As String
     ReadQuoted = text
+    If LCase(text) = "true" Or LCase(text) = "false" Then ReadQuoted = LCase(text)
     If Len(text) >= 2 Then
         If Left(text, 1) = """" And Right(text, 1) = """" Then
             ReadQuoted = Replace(Mid(text, 2, Len(text) - 2), "\""", """")
