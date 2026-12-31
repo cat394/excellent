@@ -35,6 +35,13 @@ const courses = [
     link: '/courses/chart/01-open',
     make: '1か月に使ったお金から、分類ごとの合計と、3つのグラフを作ります。',
     learn: 'グラフ、分類ごとの集計、絞り込み、長い表の印刷'
+  },
+  {
+    level: '見せ方',
+    title: '旅のしおり',
+    link: '/courses/layout/01-open',
+    make: '3日間の予定を写真と一緒に並べ、宿と持ち物も1冊にまとめます。',
+    learn: '縦につなげるセル、条件による書き分け、文字の一部の色、リンク、横向きの印刷'
   }
 ]
 </script>
@@ -43,7 +50,7 @@ const courses = [
 
 身近なものを作りながら、excellent の書き方を覚えます。どのコースも、10章までで1つのブックが完成します。
 
-初めてのときは、初級から始めてください。中級は初級を、上級は初級と中級を読んだ人に向けて書いています。グラフは、上級の3章まで読めば始められます。
+初めてのときは、初級から始めてください。中級は初級を、上級は初級と中級を読んだ人に向けて書いています。グラフと見せ方は、上級の3章まで読めば、どちらからでも始められます。
 
 <a v-for="course in courses" :key="course.link" class="course" :href="withBase(course.link)">
   <span class="course-title">{{ course.level }}：{{ course.title }}</span>

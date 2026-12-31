@@ -1,0 +1,70 @@
+# 春の京都.yaml
+template: 旅のしおり.xml
+title: 春の京都
+days:
+  - name: 4月9日（金）
+    area: 東山
+    plans:
+      - time: 9:00
+        kind: 移動
+        from: 東京駅
+        to: 京都駅
+        photo: images/fuji.jpg
+        reserve: true
+        memo: 新幹線。富士山の見える席
+      - time: 12:00
+        place: 鴨川
+        photo: images/kamogawa.jpg
+        memo: 川べりでお弁当を食べる
+      - time: 14:00
+        place: 清水寺
+        photo: images/kiyomizu.jpg
+        memo: 坂が多いので、歩きやすい靴で行く。雨が降ったら、先に三十三間堂へ行く
+      - time: 17:00
+        kind: 宿
+        place: 東山の宿
+  - name: 4月10日（土）
+    area: 嵐山
+    plans:
+      - time: 9:30
+        kind: 移動
+        from: 京都駅
+        to: 嵯峨嵐山駅
+      - time: 10:00
+        place: 渡月橋
+        photo: images/togetsukyo.jpg
+        memo: 橋を渡った先の公園で休む
+      - time: 12:00
+        place: 天龍寺
+        photo: images/tenryuji.jpg
+      - time: 17:00
+        kind: 宿
+        place: 東山の宿
+  - name: 4月11日（日）
+    area: 京都駅の近く
+    plans:
+      - time: 10:00
+        place: 東寺
+        photo: images/toji.jpg
+      - time: 14:00
+        kind: 移動
+        from: 京都駅
+        to: 東京駅
+        reserve: true
+        memo: 乗る前に、駅でお土産を買う
+inn:
+  name: 東山の宿
+  phone: 075-000-0000
+  check_in: 15:00
+  check_out: 10:00
+bags:
+  - name: 着る物
+    items:
+      - 上着
+      - 着がえ 2日分
+      - 帽子
+      - 歩きやすい靴
+  - name: 小物
+    items:
+      - 充電器
+      - 折りたたみ傘

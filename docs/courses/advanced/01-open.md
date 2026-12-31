@@ -8,11 +8,11 @@ outline: 2
 
 | 絵 | 料理 | 時間 |
 |---|---|---|
-| <img src="../../../examples/advanced/images/gohan.png" width="130" alt="ごはんの絵"> | ごはん | 60&#8288;分 |
-| <img src="../../../examples/advanced/images/misoshiru.png" width="130" alt="豆腐の味噌汁の絵"> | 豆腐の味噌汁 | 15&#8288;分 |
-| <img src="../../../examples/advanced/images/yakizake.png" width="130" alt="焼き鮭の絵"> | 焼き鮭 | 20&#8288;分 |
-| <img src="../../../examples/advanced/images/nanohana.png" width="130" alt="菜の花のおひたしの絵"> | 菜の花のおひたし | 10&#8288;分 |
-| <img src="../../../examples/advanced/images/dashimaki.png" width="130" alt="だし巻き卵の絵"> | だし巻き卵 | 15&#8288;分 |
+| <img src="@examples/advanced/images/gohan.png" width="130" alt="ごはんの絵"> | ごはん | 60&#8288;分 |
+| <img src="@examples/advanced/images/misoshiru.png" width="130" alt="豆腐の味噌汁の絵"> | 豆腐の味噌汁 | 15&#8288;分 |
+| <img src="@examples/advanced/images/yakizake.png" width="130" alt="焼き鮭の絵"> | 焼き鮭 | 20&#8288;分 |
+| <img src="@examples/advanced/images/nanohana.png" width="130" alt="菜の花のおひたしの絵"> | 菜の花のおひたし | 10&#8288;分 |
+| <img src="@examples/advanced/images/dashimaki.png" width="130" alt="だし巻き卵の絵"> | だし巻き卵 | 15&#8288;分 |
 
 シートは、全部で7枚あります。
 
