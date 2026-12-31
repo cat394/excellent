@@ -212,7 +212,7 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             If HasEmptyValue(paramNode) Then
                 values.Add paramName, New Collection
             ElseIf Left(paramNode.getAttribute("value"), 1) = "[" Then
-                values.Add paramName, ReadLiteral(CStr(paramNode.getAttribute("value")))
+                values.Add paramName, ReadLiteral(CStr(paramNode.getAttribute("value")), NewDictionary(), NewDictionary())
             Else
                 values.Add paramName, CStr(paramNode.getAttribute("value"))
             End If
@@ -918,7 +918,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
             valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
             If Left(valueName, 1) = "[" Then
-                values.Add attributeName, ReadLiteral(valueName)
+                values.Add attributeName, ReadLiteral(valueName, data, scope)
             ElseIf ResolveValue(valueName, data, scope, value) Then
                 ' {{const}}で計算した値も、YAMLの値と同じように文字で渡す
                 If IsObject(value) Then values.Add attributeName, value Else values.Add attributeName, ToText(value)
@@ -1644,7 +1644,7 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     End If
 
     If Left(expression, 1) = "[" Or Left(expression, 1) = "{" Then
-        Set value = ReadLiteral(expression)
+        Set value = ReadLiteral(expression, data, scope)
     ' 名前だけなら、配列やまとまりにも名前を付けられる
     ElseIf Not ResolveValue(expression, data, scope, value) Then
         If IsPlainName(expression) Then
@@ -1660,38 +1660,33 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     AddConst = constName
 End Function
 
-' [値, 値] を配列（Collection）に、{キー: 値, キー: 値} をまとまり（Dictionary）にする
-' 数値と true・false も、YAMLの値と同じように文字で持つ
-Private Function ReadLiteral(expression As String) As Object
+' [値, 値] を配列（Collection）に、{キー: 値, キー: 値} をまとまり（Dictionary）にする。値には式を書ける
+Private Function ReadLiteral(expression As String, data As Object, scope As Object) As Object
     m_expression = UnescapeXml(expression)
     m_position = 1
-    Set ReadLiteral = ParseLiteral()
-    SkipWhiteSpace
+    m_skipDepth = 0
+    Set ReadLiteral = ParseLiteral(data, scope)
+    SkipSpaces
     If m_position <= Len(m_expression) Then RaiseLiteralError "閉じるカッコの後ろに、余分な文字があります。"
 End Function
 
-' m_position から、値を1つ読む
-Private Function ParseLiteral() As Variant
-    Dim character As String
+' m_position の [ か { から、閉じるカッコまでを読む
+Private Function ParseLiteral(data As Object, scope As Object) As Object
     Dim closePosition As Long
     Dim list As Collection
     Dim map As Object
     Dim key As String
-    Dim word As String
 
-    SkipWhiteSpace
-    character = Mid(m_expression, m_position, 1)
-    If character = "[" Then
+    m_position = m_position + 1
+    If Mid(m_expression, m_position - 1, 1) = "[" Then
         Set list = New Collection
-        m_position = m_position + 1
         Do Until IsLiteralEnd("]")
-            list.Add ParseLiteral()
+            list.Add ParseLiteralValue(data, scope)
             ReadLiteralComma "]"
         Loop
         Set ParseLiteral = list
-    ElseIf character = "{" Then
+    Else
         Set map = NewDictionary()
-        m_position = m_position + 1
         Do Until IsLiteralEnd("}")
             closePosition = InStr(m_position, m_expression, ":")
             If closePosition = 0 Then RaiseLiteralError "「キー: 値」の形で書いてください。"
@@ -1699,33 +1694,48 @@ Private Function ParseLiteral() As Variant
             If Not IsPlainName(key) Or key Like "*[.,{}]*" Then RaiseLiteralError "「キー: 値」の形で書いてください。"
             If map.Exists(key) Then RaiseLiteralError "キー「" & key & "」が2回あります。"
             m_position = closePosition + 1
-            map.Add key, ParseLiteral()
+            map.Add key, ParseLiteralValue(data, scope)
             ReadLiteralComma "}"
         Loop
         Set ParseLiteral = map
-    ElseIf character = "'" Or character = """" Then
-        closePosition = InStr(m_position + 1, m_expression, character)
-        If closePosition = 0 Then RaiseLiteralError "文字を閉じる " & character & " がありません。"
-        ParseLiteral = Mid(m_expression, m_position + 1, closePosition - m_position - 1)
-        m_position = closePosition + 1
-    Else
-        closePosition = m_position
-        Do While InStr(",]}" & WHITE_SPACE, Mid(m_expression, closePosition, 1)) = 0
-            closePosition = closePosition + 1
-        Loop
-        word = Mid(m_expression, m_position, closePosition - m_position)
-        If word = "" Then RaiseLiteralError "値が足りません。"
-        If word <> "true" And word <> "false" And Not (word Like "[-0-9]*" And IsNumeric(word)) Then
-            RaiseLiteralError "文字は '" & word & "' のように引用符で囲んでください。"
-        End If
-        ParseLiteral = word
-        m_position = closePosition
     End If
+End Function
+
+' 配列かまとまりの中の値を1つ、式として計算する。計算できない値と、値がない名前は、そこだけを空にする
+Private Function ParseLiteralValue(data As Object, scope As Object) As Variant
+    Dim startPosition As Long
+    Dim savedFailed As Boolean
+    Dim text As String
+    Dim value As Variant
+    Dim namedValue As Variant
+
+    SkipSpaces
+    If InStr(",]}", Mid(m_expression, m_position, 1)) > 0 Then RaiseLiteralError "値が足りません。"
+    startPosition = m_position
+    savedFailed = m_calculationFailed
+    m_calculationFailed = False
+    AssignValue value, ParseConditional(data, scope)
+    text = TrimWhiteSpace(Mid(m_expression, startPosition, m_position - startPosition))
+
+    If IsObject(value) Then
+        Set ParseLiteralValue = value
+    ElseIf m_calculationFailed Then
+        ParseLiteralValue = ""
+    ElseIf text Like "[-0-9]*" And IsNumeric(text) Then
+        ' 数だけのときは、YAMLの値と同じように、007 や 1.50 を書いたとおりに残す
+        ParseLiteralValue = text
+    Else
+        ParseLiteralValue = value
+        If IsPlainName(text) And m_skipDepth = 0 Then
+            If Not ResolveValue(text, data, scope, namedValue) Then Common.LogProblem "「" & text & "」の値がないため、空にしました。", ""
+        End If
+    End If
+    m_calculationFailed = savedFailed
 End Function
 
 ' 配列かまとまりの終わりか。終わりなら、閉じるカッコの後ろへ進む
 Private Function IsLiteralEnd(closing As String) As Boolean
-    SkipWhiteSpace
+    SkipSpaces
     If m_position > Len(m_expression) Then RaiseLiteralError "「" & closing & "」が足りません。"
     IsLiteralEnd = (Mid(m_expression, m_position, 1) = closing)
     If IsLiteralEnd Then m_position = m_position + 1
@@ -1733,7 +1743,7 @@ End Function
 
 ' 値の後ろの「,」を読む。最後の値の後ろの「,」は、あってもなくてもよい
 Private Sub ReadLiteralComma(closing As String)
-    SkipWhiteSpace
+    SkipSpaces
     Select Case Mid(m_expression, m_position, 1)
         Case ","
             m_position = m_position + 1
@@ -1741,12 +1751,6 @@ Private Sub ReadLiteralComma(closing As String)
         Case Else
             RaiseLiteralError "値と値の間に「,」が足りません。"
     End Select
-End Sub
-
-Private Sub SkipWhiteSpace()
-    Do While Mid(m_expression, m_position, 1) Like "[" & WHITE_SPACE & "]"
-        m_position = m_position + 1
-    Loop
 End Sub
 
 ' 長い配列でもどこが悪いか分かるように、読んでいた所の文字を入れる
@@ -2113,7 +2117,7 @@ Private Function GroupItems(expression As String, data As Object, scope As Objec
     For Each item In list
         value = ""
         FollowKeys item, Split(key, "."), 0, value
-        If IsObject(value) Then value = ""
+        value = ToText(value)
         If Not groups.Exists(value) Then
             Set group = NewDictionary()
             group.Add "key", value
@@ -2138,7 +2142,7 @@ Private Function IsPlainName(expression As String) As Boolean
 End Function
 
 Private Function IsNameCharacter(character As String) As Boolean
-    IsNameCharacter = Not (character Like "[-+*/%()=!<> ""'&?:]")
+    IsNameCharacter = Not (character Like "[-+*/%()=!<>""'&?:" & WHITE_SPACE & "]")
 End Function
 
 ' 条件 ? a : b: 条件が成り立てば a、成り立たなければ b。使わない方は読むだけにする
@@ -2321,6 +2325,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
     Dim character As String
     Dim startPosition As Long
     Dim closePosition As Long
+    Dim depth As Long
     Dim path As String
     Dim value As Variant
     Dim savedExpression As String
@@ -2352,10 +2357,15 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         Loop
         ParseTerm = Val(Mid(m_expression, startPosition, m_position - startPosition))
     ElseIf character = "[" Or character = "{" Then
-        Set ParseTerm = ParseLiteral()
+        Set ParseTerm = ParseLiteral(data, scope)
     ElseIf character <> "" And IsNameCharacter(character) Then
+        ' [a, b] の中の「,」や「]」は、名前の終わり。items[0] の [ ] は、名前に入れる
         Do While m_position <= Len(m_expression)
-            If Not IsNameCharacter(Mid(m_expression, m_position, 1)) Then Exit Do
+            character = Mid(m_expression, m_position, 1)
+            If Not IsNameCharacter(character) Or InStr(",{}", character) > 0 Then Exit Do
+            If character = "[" Then depth = depth + 1
+            If character = "]" Then depth = depth - 1
+            If depth < 0 Then Exit Do
             m_position = m_position + 1
         Loop
         path = Mid(m_expression, startPosition, m_position - startPosition)
@@ -2476,7 +2486,7 @@ Private Function ReadSign(signs As String) As String
 End Function
 
 Private Sub SkipSpaces()
-    Do While Mid(m_expression, m_position, 1) = " "
+    Do While Mid(m_expression, m_position, 1) Like "[" & WHITE_SPACE & "]"
         m_position = m_position + 1
     Loop
 End Sub
