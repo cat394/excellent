@@ -22,14 +22,14 @@ outline: 2
 
 ```text
 コンポーネント①の練習
-├─ 今日の献立.xml ★
+├─ 今日の献立.xml  ← 場所を渡すファイル
 ├─ images
-│  └─ gohan.png
+│  └─ gohan.png  ← 入れたい写真
 └─ components
-   └─ recipe-sheet.xml
+   └─ recipe-sheet.xml  ← 場所を受け取るファイル
 ```
 
-場所を渡すのは、★ の `今日の献立.xml` です。★ から見た写真の場所は、`images/gohan.png` です。YAML の `picture` に書いてあるのも、この場所です。これを、そのまま渡せるようにします。
+`今日の献立.xml` から見た写真の場所は、`images/gohan.png` です。YAML の `picture` に書いてあるのも、この場所です。これを、そのまま渡せるようにします。
 
 受け取る側の `<param>` に `type="path"` と書くと、**渡した側のファイルから見た場所**になります。`path`（パス）は、ファイルの場所という意味です。
 

@@ -28,12 +28,12 @@ outline: 2
 
 ```text
 コンポーネント①の練習
-├─ 今日の献立.xml ★
+├─ 今日の献立.xml  ← value を書くファイル
 └─ images
-   └─ no-picture.png
+   └─ no-picture.png  ← 入れたい絵
 ```
 
-★ から見た絵の場所は、`images/no-picture.png` です。`../` は付けません。
+`今日の献立.xml` から見た絵の場所は、`images/no-picture.png` です。`../` は付けません。
 
 ## りんごを足す {#step2}
 

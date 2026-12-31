@@ -10,17 +10,17 @@ outline: 2
 
 ## 写真の場所を調べる {#where}
 
-`src` を書くのは、★ の `recipe-sheet.xml` です。
+`src` を書くのは、`recipe-sheet.xml` です。
 
 ```text
 コンポーネント①の練習
 ├─ images
-│  └─ gohan.png
+│  └─ gohan.png  ← 入れたい写真
 └─ components
-   └─ recipe-sheet.xml ★
+   └─ recipe-sheet.xml  ← src を書くファイル
 ```
 
-今度は、写真が別のフォルダーにあります。★ のある `components` フォルダーから1つ上に戻って、`images` フォルダーに入ります。
+今度は、写真が別のフォルダーにあります。`recipe-sheet.xml` のある `components` フォルダーから1つ上に戻って、`images` フォルダーに入ります。
 
 「1つ上のフォルダー」は、`..` と書きます。
 

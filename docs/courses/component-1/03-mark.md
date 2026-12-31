@@ -45,15 +45,15 @@ outline: 2
 
 ## components/ は付けない {#why}
 
-場所は、**`src` を書くファイルから見て**書きます。`src` を書くファイルに、★ を付けました。
+場所は、**`src` を書くファイルから見て**書きます。
 
 ```text
 components
-├─ mark.png
-└─ page-title.xml ★
+├─ mark.png        ← 入れたい絵
+└─ page-title.xml  ← src を書くファイル
 ```
 
-`mark.png` は、★ と同じフォルダーにあります。だから、`components/` を付けずに、`mark.png` とだけ書きます。
+`mark.png` は、`page-title.xml` と同じフォルダーにあります。だから、`components/` を付けずに、`mark.png` とだけ書きます。
 
 `page-sheet.xml` の `<import src="page-title.xml"/>` に `components/` を付けていないのも、同じ理由です。
 
