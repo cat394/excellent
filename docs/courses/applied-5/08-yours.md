@@ -2,68 +2,45 @@
 outline: 2
 ---
 
-# 8. 作り方の題名の色を変える
+# 8. 自分の写真に変える
 
-作り方のシートの題名だけを、茶色に変えます。ほかの4枚の題名は、緑のままです。
+自分で撮った写真を使って、ブックを作ります。XML は直しません。
 
-## recipe-sheet.xml に書く {#step1}
+1. 写真を `images` フォルダーに入れます。スマートフォンで撮った写真は大きいので、先に小さくしておくと、ブックが重くなりません。
+2. `献立` フォルダーの `春の献立.yaml` をコピーして、名前を `わが家の献立.yaml` に変えます。
+3. `わが家の献立.yaml` の `dishes` を、自分の家の料理に書き換えます。`picture` には、`../images/写真の名前.png` のように書きます。写真がない料理では、`picture` を書きません。
 
-前の章で決めた `--title-color` を、`recipe-sheet.xml` に書きます。
+「ブックを作る」で `わが家の献立.yaml` を選ぶと、`献立` フォルダーに `わが家の献立.xlsx` ができます。
 
-```xml
-<var name="--main" value="#FBEBD3"/>
-<var name="--title-color" value="#8A4B12"/> // [!code ++]
-<class name="t-number" value="text-center font-bold text-[--step]"/>
-```
+題名の印を変えるときは、`components` フォルダーの `mark.png` を、好きな絵に置き換えます。
 
-作ってみると、作り方の6枚のシートの題名が、茶色になります。
+## 絵が入らないとき {#missing}
 
-## 色が届く順番 {#order}
+絵が見つからないと、excellent は、その絵を入れずにブックを作り、探した場所を「ログ」シートに書きます。その場所と、絵を置いた場所を見比べると、`../` の付け忘れなどが分かります。
 
-`recipe-sheet.xml` の中に、`<page-title>` はありません。`<page-title>` を使っているのは、`page-sheet.xml` です。4つのファイルは、次のように重なっています。
+## できあがり {#done}
 
-```text
-今日の献立.xml
-└─ recipe-sheet.xml（--title-color は茶色）
-   └─ page-sheet.xml（--title-color はない）
-      └─ page-title.xml（--title-color を探す）
-```
+**どのフォルダーに置いたファイルからでも、絵を入れられるブックになりました。**
 
-`page-title.xml` は、`--title-color` を、すぐ外側のファイルから順に探します。
+覚えた決まりは、1つだけです。**場所は、それを書くファイルから見て書きます。**
 
-1. `page-sheet.xml` を見る。`--title-color` はないので、その外側に進む
-2. `recipe-sheet.xml` を見る。茶色があるので、これを使う
-
-間の `page-sheet.xml` には、何も書かなくても届きます。
-
-「買う物」のシートでは、`今日の献立.xml` が直接 `<page-sheet>` を使っています。どこにも `--title-color` がないので、題名は緑になります。
-
-| シート | 重なっているファイル | 題名の色 |
+| 書く所 | どのファイルから見た場所か | 章 |
 |---|---|---|
-| 今日の献立、買う物、一週間の予定、メモ | `今日の献立.xml` → `page-sheet.xml` → `page-title.xml` | 緑 |
-| 作り方の6枚 | `今日の献立.xml` → `recipe-sheet.xml` → `page-sheet.xml` → `page-title.xml` | 茶色 |
+| `<img>` と `<import>` の `src` | `src` を書いたファイル | [3章](/courses/applied-5/03-mark)、[4章](/courses/applied-5/04-photo) |
+| コンポーネントに渡す値（受け取る `<param>` は `type="path"`） | 値を渡したファイル | [5章](/courses/applied-5/05-pass) |
+| YAML の値（`<book>` の `<param>` は `type="path"`） | YAML のファイル | [6章](/courses/applied-5/06-folder) |
+| `<param>` の `value` | `<param>` を書いたファイル | [7章](/courses/applied-5/07-default) |
 
-## 前の章までの色との違い {#difference}
+忘れたら、この表から戻ってきてください。細かい決まりは、[`src`](/attributes/src) のページにあります。
 
-6章で、`recipe-sheet.xml` に `--ink` を書いても、`page-title.xml` には届きませんでした。`--title-color` は届きます。
+## この先 {#next}
 
-違うのは、`page-title.xml` の書き方です。コンポーネントの `<var>` の `value` に名前を書いたものだけが、外側のファイルで変えられます。どの色を変えてよいかは、使われる側のコンポーネントが決めます。
+作り方のシートの色は、ほかのシートと同じ緑です。
 
-## book からも変えられるようにするとき {#book}
+[応用⑥](/courses/applied-6/01-open)では、作り方のシートだけ、違う色に変えます。コンポーネントの中だけで使う色や見た目の決め方を覚えます。
 
-今の書き方では、作り方の題名は、いつも茶色です。`<book>` に `--title-color` を書いても、先に `recipe-sheet.xml` の茶色が見つかります。
+## 完成したコード {#full}
 
-`<book>` からも変えられるようにするときは、`recipe-sheet.xml` でも、カンマで並べて書きます。
-
-```xml
-<var name="--title-color" value="--title-color, #8A4B12"/>
-```
-
-このブックでは、作り方の題名はいつも茶色にするので、この書き方は使いません。
-
-次は、[担当を選べるようにします](/courses/component-2/09-rule)。
-
-::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
 template: ../今日の献立.xml
@@ -325,11 +302,6 @@ memos:
     <param name="minutes" type="number"/>
     <param name="recipe" type="array"/>
     <param name="picture" type="path"/>
-    <var name="--step" value="#8A4B12"/>
-    <var name="--ink" value="#8A4B12"/>
-    <var name="--main" value="#FBEBD3"/>
-    <var name="--title-color" value="#8A4B12"/>
-    <class name="t-number" value="text-center font-bold text-[--step]"/>
   </head>
   <page-sheet title="{{ name }}" columns="2">
     <head>
@@ -337,14 +309,14 @@ memos:
       <column address="B" width="56"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A2" colspan="2" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>順番</th><th>作り方</th>
       </tr>
       {{#each recipe as step, i}}
       <tr class="h-24">
-        <td class="t-number">{{ i + 1 }}</td>
+        <td class="text-center">{{ i + 1 }}</td>
         <td>{{ step }}</td>
       </tr>
       {{/each}}
@@ -375,9 +347,7 @@ memos:
   <head>
     <param name="text"/>
     <param name="columns" type="number"/>
-    <var name="--title" value="--title-color, #316745"/>
   </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
-:::

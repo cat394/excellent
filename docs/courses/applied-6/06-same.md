@@ -2,87 +2,60 @@
 outline: 2
 ---
 
-# 6. YAML を別のフォルダーに移す
+# 6. 表の見出しの色を変える
 
-`春の献立.yaml` を、`献立` という新しいフォルダーに移します。週や季節ごとに YAML を増やしても、XML やコンポーネントと混ざらなくなります。
+作り方のシートの、表の見出しを、緑から茶色に変えます。ほかの4枚の見出しは、緑のままにします。
 
-YAML に書く写真の場所も、今までと同じように、書くファイルから、つまり YAML から見た場所にします。できるブックの9枚のシートは、変わりません。
-
-## YAML を移す {#move}
-
-`コンポーネント①の練習` フォルダーの中に、`献立` という名前のフォルダーを作り、`春の献立.yaml` をその中に移します。
-
-```text
-コンポーネント①の練習
-├─ 今日の献立.xml
-├─ images
-├─ components
-└─ 献立
-   └─ 春の献立.yaml
-```
-
-## YAML に書いた場所を直す {#step1}
-
-`春の献立.yaml` には、ファイルの場所が6つ書いてあります。XML の場所を書いた `template` と、5つの料理の `picture` です。
-
-```text
-コンポーネント①の練習
-├─ 今日の献立.xml  ← 使いたい XML
-├─ images
-│  └─ gohan.png  ← 入れたい写真
-└─ 献立
-   └─ 春の献立.yaml  ← 場所を書くファイル
-```
-
-`春の献立.yaml` から見ると、XML も写真も、1つ上に戻った所にあります。どちらも、はじめに `../` を付けます。
-
-```yaml
-# 春の献立.yaml
-template: 今日の献立.xml # [!code --]
-template: ../今日の献立.xml # [!code ++]
-title: 今日の献立
-```
-
-```yaml
-- picture: images/gohan.png # [!code --]
-- picture: ../images/gohan.png # [!code ++]
-- picture: images/misoshiru.png # [!code --]
-- picture: ../images/misoshiru.png # [!code ++]
-- picture: images/yakizake.png # [!code --]
-- picture: ../images/yakizake.png # [!code ++]
-- picture: images/nanohana.png # [!code --]
-- picture: ../images/nanohana.png # [!code ++]
-- picture: images/dashimaki.png # [!code --]
-- picture: ../images/dashimaki.png # [!code ++]
-```
-
-`minutes` や `recipe` は、直しません。
-
-## YAML から見た場所として読む {#step2}
-
-`今日の献立.xml` の、`picture` の `<param>` に、`type="path"` を足します。
+見出しの見た目は、`今日の献立.xml` の `t-head` で決めています。
 
 ```xml
-<param name="dishes" type="array">
-  <param name="picture"/> // [!code --]
-  <param name="picture" type="path"/> // [!code ++]
-  <param name="name"/>
-  <param name="minutes" type="number"/>
+<class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
 ```
 
-5章で、コンポーネントが場所を受け取るときに書いたものと同じです。これで、YAML に書いた場所は、YAML から見た場所になります。
+文字の色は `--ink`、背景の色は `--main` です。`t-head` は直さずに、作り方のシートの中だけ、この2つの色を変えます。
 
-`template` は、`<param>` を書かなくても、YAML から見た場所になります。
+## 同じ名前の var を書く {#step1}
 
-## 作ってみる {#make}
+`recipe-sheet.xml` に、`<book>` と同じ名前の `<var>` を2つ足します。
 
-「ブックを作る」を押し、`献立` フォルダーの `春の献立.yaml` を選びます。できる `春の献立.xlsx` も、`献立` フォルダーに入ります。
+```xml
+<var name="--step" value="#8A4B12"/>
+<var name="--ink" value="#8A4B12"/> // [!code ++]
+<var name="--main" value="#FBEBD3"/> // [!code ++]
+<class name="t-number" value="text-center font-bold text-[--step]"/>
+```
 
-9枚のシートは、前と同じです。「今日の献立」のシートの写真も、作り方のシートの写真も、入っています。
+作ってみると、作り方の6枚のシートの、表の見出しだけが茶色になります。
 
-`今日の献立.xml` の `<img src="{{ dish.picture }}" …/>` と、`<recipe-sheet>` の `picture="{{ dish.picture }}"` は、直していません。
+## コンポーネントのほうを使う {#rule}
 
-次は、[写真のない料理を足します](/courses/component-1/07-default)。
+`--ink` と `--main` は、2か所で名前を付けたことになります。
+
+| 名前 | `<book>` の色 | `recipe-sheet.xml` の色 |
+|---|---|---|
+| `--ink` | 緑 `#316745` | 茶色 `#8A4B12` |
+| `--main` | うすい緑 `#E2EEDA` | うすい茶色 `#FBEBD3` |
+
+**同じ名前が `<book>` と `<component>` の両方にあるときは、そのファイルの中では、`<component>` のほうを使います。** ほかのファイルでは、`<book>` のほうを使います。
+
+`<class>`、`<rule>`、`<condition>` も同じです。
+
+## book の class の中の色も変わる {#inside}
+
+`t-head` を書いたのは `今日の献立.xml` です。それでも、`recipe-sheet.xml` の中で使うと、`t-head` の中の `--ink` と `--main` は、`recipe-sheet.xml` の色になります。
+
+| `t-head` を使うファイル | 文字の色 | 背景の色 |
+|---|---|---|
+| `今日の献立.xml` | 緑 | うすい緑 |
+| `recipe-sheet.xml` | 茶色 | うすい茶色 |
+
+高さや、文字のそろえ方は、`<book>` の `t-head` のままです。見た目の形はそろえて、色だけを変えられます。
+
+## 題名は、まだ緑のまま {#title}
+
+作り方のシートの題名も `--ink` を使っていますが、色は変わりません。題名を書いてあるのは、`page-title.xml` だからです。`recipe-sheet.xml` で付けた色は、`page-title.xml` の中には届きません。
+
+題名の色は、次の2つの章で変えます。次は、[題名の色を、使う側で変えられるようにします](/courses/applied-6/07-title)。
 
 ::: details ここまでのコード
 ```yaml
@@ -148,6 +121,12 @@ dishes:
       - 卵をとき、だしを混ぜる
       - 3回に分けて焼きながら巻く
       - 少し休ませてから切る
+  - name: りんご
+    minutes: 5
+    recipe:
+      - よく洗い、8つに切る
+      - 芯を取る
+      - 塩水に1分つける
 items:
   - name: 豆腐
     price: 90
@@ -195,7 +174,7 @@ memos:
       <param name="dish"/>
     </param>
     <param name="dishes" type="array">
-      <param name="picture" type="path"/>
+      <param name="picture" type="path" value="images/no-picture.png"/>
       <param name="name"/>
       <param name="minutes" type="number"/>
       <param name="recipe" type="array"/>
@@ -340,6 +319,10 @@ memos:
     <param name="minutes" type="number"/>
     <param name="recipe" type="array"/>
     <param name="picture" type="path"/>
+    <var name="--step" value="#8A4B12"/>
+    <var name="--ink" value="#8A4B12"/>
+    <var name="--main" value="#FBEBD3"/>
+    <class name="t-number" value="text-center font-bold text-[--step]"/>
   </head>
   <page-sheet title="{{ name }}" columns="2">
     <head>
@@ -347,14 +330,14 @@ memos:
       <column address="B" width="56"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
+    <cell address="A2" colspan="2" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>順番</th><th>作り方</th>
       </tr>
       {{#each recipe as step, i}}
       <tr class="h-24">
-        <td class="text-center">{{ i + 1 }}</td>
+        <td class="t-number">{{ i + 1 }}</td>
         <td>{{ step }}</td>
       </tr>
       {{/each}}

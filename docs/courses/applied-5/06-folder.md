@@ -2,17 +2,177 @@
 outline: 2
 ---
 
-# 2. コンポーネント①のブックを用意する
+# 6. YAML を別のフォルダーに移す
 
-これから色を変えていく、コンポーネント①のブックを用意します。一緒に、色と見た目の名前の付け方を思い出します。
+`春の献立.yaml` を、`献立` という新しいフォルダーに移します。週や季節ごとに YAML を増やしても、XML やコンポーネントと混ざらなくなります。
 
-## 準備 {#ready}
+YAML に書く写真の場所も、今までと同じように、書くファイルから、つまり YAML から見た場所にします。できるブックの9枚のシートは、変わりません。
 
-1. デスクトップなどに、`コンポーネント②の練習` という名前のフォルダーを作ります。このコースで作るファイルは、全部ここに入れます。
+## YAML を移す {#move}
 
-2. 1章で使った `component-2` フォルダーから、`images` フォルダーを `コンポーネント②の練習` フォルダーにコピーします。
+`応用⑤の練習` フォルダーの中に、`献立` という名前のフォルダーを作り、`春の献立.yaml` をその中に移します。
 
-3. メモ帳に次のコードを貼り付けて、`コンポーネント②の練習` フォルダーに `今日の献立.xml` という名前で保存します。ファイルの種類は「すべてのファイル」、文字コードは「UTF-8」です。
+```text
+応用⑤の練習
+├─ 今日の献立.xml
+├─ images
+├─ components
+└─ 献立
+   └─ 春の献立.yaml
+```
+
+## YAML に書いた場所を直す {#step1}
+
+`春の献立.yaml` には、ファイルの場所が6つ書いてあります。XML の場所を書いた `template` と、5つの料理の `picture` です。
+
+```text
+応用⑤の練習
+├─ 今日の献立.xml  ← 使いたい XML
+├─ images
+│  └─ gohan.png  ← 入れたい写真
+└─ 献立
+   └─ 春の献立.yaml  ← 場所を書くファイル
+```
+
+`春の献立.yaml` から見ると、XML も写真も、1つ上に戻った所にあります。どちらも、はじめに `../` を付けます。
+
+```yaml
+# 春の献立.yaml
+template: 今日の献立.xml # [!code --]
+template: ../今日の献立.xml # [!code ++]
+title: 今日の献立
+```
+
+```yaml
+- picture: images/gohan.png # [!code --]
+- picture: ../images/gohan.png # [!code ++]
+- picture: images/misoshiru.png # [!code --]
+- picture: ../images/misoshiru.png # [!code ++]
+- picture: images/yakizake.png # [!code --]
+- picture: ../images/yakizake.png # [!code ++]
+- picture: images/nanohana.png # [!code --]
+- picture: ../images/nanohana.png # [!code ++]
+- picture: images/dashimaki.png # [!code --]
+- picture: ../images/dashimaki.png # [!code ++]
+```
+
+`minutes` や `recipe` は、直しません。
+
+## YAML から見た場所として読む {#step2}
+
+`今日の献立.xml` の、`picture` の `<param>` に、`type="path"` を足します。
+
+```xml
+<param name="dishes" type="array">
+  <param name="picture"/> // [!code --]
+  <param name="picture" type="path"/> // [!code ++]
+  <param name="name"/>
+  <param name="minutes" type="number"/>
+```
+
+5章で、コンポーネントが場所を受け取るときに書いたものと同じです。これで、YAML に書いた場所は、YAML から見た場所になります。
+
+`template` は、`<param>` を書かなくても、YAML から見た場所になります。
+
+## 作ってみる {#make}
+
+「ブックを作る」を押し、`献立` フォルダーの `春の献立.yaml` を選びます。できる `春の献立.xlsx` も、`献立` フォルダーに入ります。
+
+9枚のシートは、前と同じです。「今日の献立」のシートの写真も、作り方のシートの写真も、入っています。
+
+`今日の献立.xml` の `<img src="{{ dish.picture }}" …/>` と、`<recipe-sheet>` の `picture="{{ dish.picture }}"` は、直していません。
+
+次は、[写真のない料理を足します](/courses/applied-5/07-default)。
+
+::: details ここまでのコード
+```yaml
+# 春の献立.yaml
+template: ../今日の献立.xml
+title: 今日の献立
+start: 2027-04-05
+end: 2027-04-11
+plan:
+  - date: 2027-04-05
+    dish: 焼き鮭
+  - date: 2027-04-06
+    dish: 菜の花のおひたし
+  - date: 2027-04-07
+    dish: だし巻き卵
+  - date: 2027-04-09
+    dish: 菜の花のおひたし
+  - date: 2027-04-10
+    dish: 焼き鮭
+meal:
+  day: 4月5日
+  people: 3
+  shop: 駅前のスーパー
+steps:
+  - ごはんを炊く
+  - 味噌汁を作る
+  - 鮭を焼く
+  - 菜の花をゆでる
+  - 卵を焼く
+dishes:
+  - picture: ../images/gohan.png
+    name: ごはん
+    minutes: 60
+    recipe:
+      - 米を洗い、30分ほど水につける
+      - 沸くまで強火、沸いたら弱火で10分炊く
+      - 火を止めて、10分蒸らす
+  - picture: ../images/misoshiru.png
+    name: 豆腐の味噌汁
+    minutes: 15
+    recipe:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
+  - picture: ../images/yakizake.png
+    name: 焼き鮭
+    minutes: 20
+    recipe:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
+  - picture: ../images/nanohana.png
+    name: 菜の花のおひたし
+    minutes: 10
+    recipe:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
+  - picture: ../images/dashimaki.png
+    name: だし巻き卵
+    minutes: 15
+    recipe:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る
+items:
+  - name: 豆腐
+    price: 90
+    amount: 2
+  - name: 鮭（1切れ）
+    price: 220
+    amount: 3
+  - name: 菜の花
+    price: 180
+    amount: 1
+    season: true
+  - name: 卵（10個）
+    price: 280
+    amount: 1
+  - name: ねぎ
+    price: 120
+    amount: 1
+  - name: りんご
+    price: 150
+    amount: 3
+memos:
+  - 味噌汁の豆腐は、小さめに切る
+  - 鮭にふる塩は、少なめにする
+  - 菜の花は、多めに買う
+```
 
 ```xml
 <!-- 今日の献立.xml -->
@@ -35,7 +195,7 @@ outline: 2
       <param name="dish"/>
     </param>
     <param name="dishes" type="array">
-      <param name="picture" type="path" value="images/no-picture.png"/>
+      <param name="picture" type="path"/>
       <param name="name"/>
       <param name="minutes" type="number"/>
       <param name="recipe" type="array"/>
@@ -171,139 +331,6 @@ outline: 2
 </book>
 ```
 
-4. `コンポーネント②の練習` フォルダーの中に、`献立` という名前のフォルダーを作ります。次のコードを、その中に `春の献立.yaml` という名前で保存します。
-
-```yaml
-# 春の献立.yaml
-template: ../今日の献立.xml
-title: 今日の献立
-start: 2027-04-05
-end: 2027-04-11
-plan:
-  - date: 2027-04-05
-    dish: 焼き鮭
-  - date: 2027-04-06
-    dish: 菜の花のおひたし
-  - date: 2027-04-07
-    dish: だし巻き卵
-  - date: 2027-04-09
-    dish: 菜の花のおひたし
-  - date: 2027-04-10
-    dish: 焼き鮭
-meal:
-  day: 4月5日
-  people: 3
-  shop: 駅前のスーパー
-steps:
-  - ごはんを炊く
-  - 味噌汁を作る
-  - 鮭を焼く
-  - 菜の花をゆでる
-  - 卵を焼く
-dishes:
-  - picture: ../images/gohan.png
-    name: ごはん
-    minutes: 60
-    recipe:
-      - 米を洗い、30分ほど水につける
-      - 沸くまで強火、沸いたら弱火で10分炊く
-      - 火を止めて、10分蒸らす
-  - picture: ../images/misoshiru.png
-    name: 豆腐の味噌汁
-    minutes: 15
-    recipe:
-      - だしを温め、切った豆腐を入れる
-      - 火を止めて、味噌をとく
-      - 刻んだねぎを散らす
-  - picture: ../images/yakizake.png
-    name: 焼き鮭
-    minutes: 20
-    recipe:
-      - 鮭に塩をふり、10分おく
-      - 出てきた水をふき取る
-      - 両面を、中に火が通るまで焼く
-  - picture: ../images/nanohana.png
-    name: 菜の花のおひたし
-    minutes: 10
-    recipe:
-      - 菜の花を1分ゆでる
-      - 冷たい水にとり、水気をしぼる
-      - だしとしょうゆにひたす
-  - picture: ../images/dashimaki.png
-    name: だし巻き卵
-    minutes: 15
-    recipe:
-      - 卵をとき、だしを混ぜる
-      - 3回に分けて焼きながら巻く
-      - 少し休ませてから切る
-  - name: りんご
-    minutes: 5
-    recipe:
-      - よく洗い、8つに切る
-      - 芯を取る
-      - 塩水に1分つける
-items:
-  - name: 豆腐
-    price: 90
-    amount: 2
-  - name: 鮭（1切れ）
-    price: 220
-    amount: 3
-  - name: 菜の花
-    price: 180
-    amount: 1
-    season: true
-  - name: 卵（10個）
-    price: 280
-    amount: 1
-  - name: ねぎ
-    price: 120
-    amount: 1
-  - name: りんご
-    price: 150
-    amount: 3
-memos:
-  - 味噌汁の豆腐は、小さめに切る
-  - 鮭にふる塩は、少なめにする
-  - 菜の花は、多めに買う
-```
-
-5. `コンポーネント②の練習` フォルダーの中に、`components` という名前のフォルダーを作ります。1章で使った `component-2` フォルダーの、`components` フォルダーから、`mark.png` をその中にコピーします。
-
-6. 次の3つのコードを、`components` フォルダーに保存します。
-
-`page-title.xml` という名前で保存するコードです。
-
-```xml
-<!-- components/page-title.xml -->
-<component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
-</component>
-```
-
-`page-sheet.xml` という名前で保存するコードです。
-
-```xml
-<!-- components/page-sheet.xml -->
-<component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
-  <sheet name="{{ title }}">
-    <page-title text="{{ title }}" columns="{{ columns }}"/>
-    <slot/>
-  </sheet>
-</component>
-```
-
-`recipe-sheet.xml` という名前で保存するコードです。
-
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
@@ -337,34 +364,29 @@ memos:
 </component>
 ```
 
-7. `excellent.xlsm` の「ブックを作る」を押し、`献立` フォルダーの **`春の献立.yaml`** を選びます。
+```xml
+<!-- components/page-sheet.xml -->
+<component>
+  <head>
+    <import src="page-title.xml"/>
+    <param name="title"/>
+    <param name="columns" type="number"/>
+  </head>
+  <sheet name="{{ title }}">
+    <page-title text="{{ title }}" columns="{{ columns }}"/>
+    <slot/>
+  </sheet>
+</component>
+```
 
-10枚のシートができました。
-
-## 色と見た目の名前を思い出す {#remember}
-
-| 書いたもの | 意味 | 使った章 |
-|---|---|---|
-| `<var name="--main" value="#E2EEDA"/>` | 色に名前を付ける | [基礎④の7章](/courses/basics-4/07-var) |
-| `bg-[--main]` | 名前を付けた色を、背景に使う | [基礎④の7章](/courses/basics-4/07-var) |
-| `<class name="t-head" value="…"/>` | 見た目に名前を付ける | [基礎④の8章](/courses/basics-4/08-class) |
-| `<rule name="done" type="list">` と `<option>` | セルで選べる値に名前を付ける | [基礎③の8章](/courses/basics-3/08-rule) |
-
-絵の場所の書き方は、[コンポーネント①のまとめ](/courses/component-1/08-yours#done)に表があります。
-
-## 今ある名前を見る {#names}
-
-`今日の献立.xml` の `<head>` では、次の名前を付けています。
-
-| 名前 | 付けたもの |
-|---|---|
-| `--ink` | 緑。題名と、表の見出しの文字の色 |
-| `--main` | うすい緑。表の見出しの背景の色 |
-| `--line` | 灰色。表の線の色 |
-| `t-title` | 題名の見た目 |
-| `t-table` | 表の見た目 |
-| `t-head` | 表の見出しの見た目 |
-| `done`（`<rule>`） | 「済」を選べるセル |
-| `done`、`weekend`（`<condition>`） | 値によって変わる見た目 |
-
-次は、[コンポーネントの中で使える名前を調べます](/courses/component-2/03-reach)。
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <head>
+    <param name="text"/>
+    <param name="columns" type="number"/>
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
+</component>
+```
+:::

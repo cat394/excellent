@@ -2,44 +2,125 @@
 outline: 2
 ---
 
-# 11. 自分の色に変える
+# 9. 担当を選べるようにする
 
-色や担当を、自分の好きなものに変えます。
+作り方の表に「担当」の列を足して、だれが作るかを、セルの ▼ から選べるようにします。担当のセルは、はじめは空です。たとえば、「ごはん」のシートで担当を選ぶと、次のようになります。
 
-| 変えたいもの | 書き換える所 |
-|---|---|
-| ブック全体の色 | `今日の献立.xml` の `--ink` と `--main` |
-| 作り方のシートの色 | `recipe-sheet.xml` の `--step`、`--ink`、`--main`、`--title-color` |
-| 題名の、もとの色 | `page-title.xml` の `#316745` |
-| 担当する人 | `春の献立.yaml` の `members` |
-
-## 買う物のシートの色も変えるとき {#more}
-
-「買う物」のシートの色も変えたいときは、`recipe-sheet.xml` と同じ形で、`shop-sheet.xml` のようなコンポーネントを作ります。シートをコンポーネントに移して、その `<head>` に、`--ink`、`--main`、`--title-color` を書きます。
-
-## できあがり {#done}
-
-**シートごとに色を変えても、ほかのシートに影響しないブックになりました。**
-
-このコースで覚えたのは、次の6つです。
-
-| | 決まり | 章 |
+| 順番 | 作り方 | 担当 |
 |---|---|---|
-| `<book>` から届く名前 | `<var>`、`<class>`、`<rule>`、`<condition>` は届く。値は、属性で渡す | [3章](/courses/component-2/03-reach) |
-| コンポーネントで付けた名前 | そのファイルの中だけで使える | [4章](/courses/component-2/04-class)、[5章](/courses/component-2/05-var)、[9章](/courses/component-2/09-rule) |
-| 同じ名前があるとき | `<component>` のほうを使う。`<book>` の `<class>` の中の色も変わる | [6章](/courses/component-2/06-same) |
-| 使う側から変えられる色 | `value="--title-color, #316745"` | [7章](/courses/component-2/07-title) |
-| 重なったコンポーネントの色 | すぐ外側のファイルから順に探す | [8章](/courses/component-2/08-nest) |
-| `<slot/>` に入れる中身 | 中身を書いたファイルの名前を使う | [10章](/courses/component-2/10-slot) |
+| 1 | 米を洗い、30分ほど水につける | 母 |
+| 2 | 沸くまで強火、沸いたら弱火で10分炊く | 父 |
+| 3 | 火を止めて、10分蒸らす | 子 |
 
-忘れたら、この表から戻ってきてください。細かい決まりは、[スコープ](/scope)と[`<var>`](/tags/var#component)のページにあります。
+選べる名前は、YAML に書いた「父」「母」「子」です。
 
-## この先 {#next}
+## 名前を YAML に書く {#yaml}
 
-1枚のシートで、同じコンポーネントを2回使うときは、セルに付ける `name` にも決まりがあります。[`name`](/attributes/name) のページを参照してください。
+`春の献立.yaml` のいちばん下に、`members` という配列を足します。
 
-## 完成したコード {#full}
+```yaml
+memos:
+  - 味噌汁の豆腐は、小さめに切る
+  - 鮭にふる塩は、少なめにする
+  - 菜の花は、多めに買う
+members: # [!code ++]
+  - 父 # [!code ++]
+  - 母 # [!code ++]
+  - 子 # [!code ++]
+```
 
+`今日の献立.xml` に、`members` の `<param>` を足します。
+
+```xml
+<param name="memos" type="array"/>
+<param name="members" type="array"/> // [!code ++]
+<param name="meal" type="object">
+```
+
+## members を渡す {#pass}
+
+YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>` に渡します。
+
+```xml
+<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/> // [!code --]
+<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}" members="{{ members }}"/> // [!code ++]
+```
+
+`recipe-sheet.xml` にも、受け取る `<param>` を足します。
+
+```xml
+<param name="picture" type="path"/>
+<param name="members" type="array"/> // [!code ++]
+<var name="--step" value="#8A4B12"/>
+```
+
+## 担当の列を足す {#column}
+
+表に列が1つ増えるので、題名や、下の写真のセルを広げる列の数も、2から3に変えます。
+
+```xml
+<page-sheet title="{{ name }}" columns="2"> // [!code --]
+<page-sheet title="{{ name }}" columns="3"> // [!code ++]
+  <head>
+    <column address="A" width="8"/>
+    <column address="B" width="56"/>
+    <column address="C" width="12"/> // [!code ++]
+    <print paper="a4" fit-width="1" center="horizontal"/>
+  </head>
+  <cell address="A2" colspan="2" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code --]
+  <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code ++]
+  <table address="A3" class="t-table">
+    <tr class="t-head">
+      <th>順番</th><th>作り方</th> // [!code --]
+      <th>順番</th><th>作り方</th><th>担当</th> // [!code ++]
+    </tr>
+    {{#each recipe as step, i}}
+    <tr class="h-24">
+      <td class="t-number">{{ i + 1 }}</td>
+      <td>{{ step }}</td>
+      <td class="text-center"></td> // [!code ++]
+    </tr>
+    {{/each}}
+  </table>
+  <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell> // [!code --]
+  <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell> // [!code ++]
+</page-sheet>
+```
+
+## 選べる値を書く {#rule}
+
+`<rule>` も、`<component>` の `<head>` に書けます。
+
+```xml
+  <class name="t-number" value="text-center font-bold text-[--step]"/>
+  <rule name="person" type="list"> // [!code ++]
+    {{#each members as member}} // [!code ++]
+    <option>{{ member }}</option> // [!code ++]
+    {{/each}} // [!code ++]
+  </rule> // [!code ++]
+</head>
+```
+
+[基礎③の8章](/courses/basics-3/08-rule)では、`<option>` に「済」と直接書きました。ここでは、`{{#each}}` を使って、渡した `members` の数だけ `<option>` を作ります。
+
+コンポーネントの `<rule>` の中では、渡した値を使えます。`<condition>` の中でも使えます。
+
+担当のセルに、`rule="person"` を足します。
+
+```xml
+  <td>{{ step }}</td>
+  <td class="text-center"></td> // [!code --]
+  <td class="text-center" rule="person"></td> // [!code ++]
+</tr>
+```
+
+作ってみると、作り方の6枚のシートで、担当のセルを選ぶと ▼ が出て、父、母、子から選べます。
+
+`person` という名前を使えるのは、`recipe-sheet.xml` の中だけです。`今日の献立.xml` で `person` という `<rule>` を作っても、混ざりません。
+
+次は、[囲んだ中身の色を調べます](/courses/applied-6/10-slot)。
+
+::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
 template: ../今日の献立.xml
@@ -369,3 +450,4 @@ members:
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
+:::

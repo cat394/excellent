@@ -65,16 +65,16 @@ const courses = [
     learn: '渡す値の名前と種類、オプションの値'
   },
   {
-    level: 'コンポーネント①',
+    level: '応用⑤',
     title: '絵を入れる',
-    link: '/courses/component-1/01-open',
+    link: '/courses/applied-5/01-open',
     make: '応用④のブックに、題名の印と料理の写真を入れます。写真のない料理には、代わりの絵が入ります。',
     learn: 'src に書く場所、場所を渡すこと、場所を省略したときの絵'
   },
   {
-    level: 'コンポーネント②',
+    level: '応用⑥',
     title: 'シートごとに色を変える',
-    link: '/courses/component-2/01-open',
+    link: '/courses/applied-6/01-open',
     make: '作り方のシートだけを茶色に変えて、担当する人を選べるようにします。',
     learn: 'コンポーネントの中の色と見た目、使う側から変えられる色、入力規則、<slot/> の中身の決まり'
   },
@@ -99,7 +99,11 @@ const courses = [
 
 身近なものを作りながら、excellent の書き方を覚えます。どのコースも、最後まで進むと1つのブックが完成します。
 
-初めてのときは、基礎①から順に進んでください。前のコースで作ったものを、次のコースで育てていきます。基礎④の続きは、応用①です。コンポーネント①と②は、応用④の続きです。グラフと見せ方も、基礎④まで読めば始められます。応用を先に読まなくてもかまいません。
+初めてのときは、基礎①から順に進んでください。前のコースで作ったものを、次のコースで育てていきます。基礎④の続きは、応用①です。グラフと見せ方も、基礎④まで読めば始められます。応用を先に読まなくてもかまいません。
+
+まだ `excellent.xlsm` の準備をしていないときは、先に[使い方](/usage)の手順1〜4をすませておきます。
+
+作りながら覚えるのではなく、機能の書き方だけを見たいときは、[機能から探す](#feature)を参照してください。
 
 <a v-for="course in courses" :key="course.link" class="course" :href="withBase(course.link)">
   <span class="course-title">{{ course.level }}：{{ course.title }}</span>
@@ -107,4 +111,12 @@ const courses = [
   <span class="course-learn">覚えること：{{ course.learn }}</span>
 </a>
 
-まだ `excellent.xlsm` の準備をしていないときは、先に[使い方](/usage)の手順1〜4をすませておきます。
+## 機能から探す {#feature}
+
+サンプルコードと短い説明だけのページです。知りたい機能だけを読めます。
+
+<a class="course" :href="withBase('/courses/component/')">
+  <span class="course-title">コンポーネントの機能</span>
+  <span>コンポーネントの機能を、1ページに1つずつ、サンプルコードで紹介します。</span>
+  <span class="course-learn">型付け、オプションの属性、&lt;slot/&gt;、画像のパス、外部から受け取る &lt;var&gt;、スコープなど</span>
+</a>

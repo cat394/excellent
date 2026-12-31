@@ -2,102 +2,55 @@
 outline: 2
 ---
 
-# 5. 料理ごとに写真を変える
+# 10. 囲んだ中身の色を調べる
 
-作り方のシートの写真を、その料理の写真に変えます。
+どのシートの表も、`<page-sheet>` と `</page-sheet>` で囲んであります。囲んだ中身は、`page-sheet.xml` の `<slot/>` の場所に入ります。
 
-| シート | 写真 |
-|---|---|
-| ごはん | `gohan.png` |
-| 豆腐の味噌汁 | `misoshiru.png` |
-| 焼き鮭 | `yakizake.png` |
-| 菜の花のおひたし | `nanohana.png` |
-| だし巻き卵 | `dashimaki.png` |
+この章では、`page-sheet.xml` に色を1つ書いて、表の見出しが、どのファイルの色になるかを確かめます。最後に元に戻すので、できるブックは変わりません。
 
-写真の場所は、YAML の `picture` に、もう書いてあります。名前や時間と同じように、`<recipe-sheet>` に渡します。
+## page-sheet.xml に色を書く {#try}
 
-## 自分のファイルから見た場所を渡したい {#path}
-
-`今日の献立.xml` を書いているときは、`今日の献立.xml` から見た場所を書けると、分かりやすくなります。渡す先の `recipe-sheet.xml` がどのフォルダーにあるかまで考えて、`../` を付け直すのは、手間がかかります。
-
-```text
-コンポーネント①の練習
-├─ 今日の献立.xml  ← 場所を渡すファイル
-├─ images
-│  └─ gohan.png  ← 入れたい写真
-└─ components
-   └─ recipe-sheet.xml  ← 場所を受け取るファイル
-```
-
-`今日の献立.xml` から見た写真の場所は、`images/gohan.png` です。YAML の `picture` に書いてあるのも、この場所です。これを、そのまま渡せるようにします。
-
-受け取る側の `<param>` に `type="path"` と書くと、**渡した側のファイルから見た場所**になります。`path`（パス）は、ファイルの場所という意味です。
-
-## 受け取る側を書く {#step1}
-
-`recipe-sheet.xml` に `<param>` を足して、`src` を `{{ picture }}` に変えます。
+`page-sheet.xml` に、水色の `--main` を足します。
 
 ```xml
-  <param name="recipe" type="array"/>
-  <param name="picture" type="path"/> // [!code ++]
+  <param name="columns" type="number"/>
+  <var name="--main" value="#DDE7F3"/> // [!code ++]
 </head>
 ```
 
-```xml
-<cell address="A+2" colspan="2"><img src="../images/gohan.png" height="6"/></cell> // [!code --]
-<cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell> // [!code ++]
-```
+作ってみても、表の見出しは水色になりません。作り方の6枚はうすい茶色、ほかの4枚はうすい緑のままです。
 
-## 渡す側を書く {#step2}
+## 書いたファイルの名前を使う {#rule}
 
-`今日の献立.xml` の `<recipe-sheet>` に、`picture` を足します。
+**囲んだ中身では、中身を書いたファイルの名前を使います。** 入れる先のファイルの名前は、使いません。
 
-```xml
-<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/> // [!code --]
-<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/> // [!code ++]
-```
-
-作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入ります。
-
-## type="path" を書き忘れたとき {#without}
-
-`recipe-sheet.xml` の `<param>` に、`type="path"` を書かなかったとします。
-
-```xml
-<param name="picture"/>
-```
-
-`picture` は、場所ではなく、ただの文字として渡ります。`<img>` の `src` には、渡した文字がそのまま入ります。
-
-```xml
-<img src="images/gohan.png" height="6"/>
-```
-
-これは、`recipe-sheet.xml` に `images/gohan.png` と直接書いたのと同じです。3章と4章のとおり、`src` を書いた `recipe-sheet.xml` のある、`components` フォルダーから探します。
-
-```text
-コンポーネント①の練習
-├─ images
-│  └─ gohan.png  ← 入れたい写真
-└─ components  ← この中で、images/gohan.png を探す
-   └─ recipe-sheet.xml  ← src を書いたファイル
-```
-
-`components` フォルダーの中に、`images` フォルダーはありません。写真が見つからないので、作り方のシートに写真が入りません。「ログ」シートには、「画像が見つかりません」と、探した場所が残ります。
-
-| `recipe-sheet.xml` の `<param>` | `images/gohan.png` を探し始める所 | 写真 |
+| 表 | 表を書いたファイル | `--main` の色 |
 |---|---|---|
-| `<param name="picture" type="path"/>` | 渡した `今日の献立.xml` のあるフォルダー | 入る |
-| `<param name="picture"/>` | `recipe-sheet.xml` のある `components` フォルダー | 見つからない |
+| 今日の献立、買う物、一週間の予定、メモの表 | `今日の献立.xml` | `<book>` のうすい緑 |
+| 作り方の表 | `recipe-sheet.xml` | `recipe-sheet.xml` のうすい茶色 |
 
-渡した写真が見つからないときは、受け取る `<param>` に `type="path"` があるかを確かめます。
+`page-sheet.xml` の水色は、`page-sheet.xml` に直接書いたセルで使われます。今は `<page-title>` と `<slot/>` しかないので、水色になる所がありません。
 
-次は、[YAML を別のフォルダーに移します](/courses/component-1/06-folder)。
+色のほかの名前も、同じ決まりです。
+
+| 囲んだ中身に書くもの | 使われるもの |
+|---|---|
+| `class`、`rule`、`condition` の名前 | 中身を書いたファイルの名前 |
+| `{{ }}` の値 | 中身を書いたファイルの値 |
+| `<img>` の `src` | 中身を書いたファイルから見た場所 |
+
+作り方の表で `{{ step }}` や `rule="person"` を使えるのも、表を `recipe-sheet.xml` に書いたからです。
+
+書いたファイルだけを見れば、どの色になるかが分かります。`page-sheet.xml` の中の名前を、調べなくてすみます。
+
+確かめたら、`page-sheet.xml` に足した行を消しておきます。
+
+これで、このコースのブックは完成です。次は、最後の章です。[自分の色に変えます](/courses/applied-6/11-yours)。
 
 ::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
-template: 今日の献立.xml
+template: ../今日の献立.xml
 title: 今日の献立
 start: 2027-04-05
 end: 2027-04-11
@@ -123,41 +76,47 @@ steps:
   - 菜の花をゆでる
   - 卵を焼く
 dishes:
-  - picture: images/gohan.png
+  - picture: ../images/gohan.png
     name: ごはん
     minutes: 60
     recipe:
       - 米を洗い、30分ほど水につける
       - 沸くまで強火、沸いたら弱火で10分炊く
       - 火を止めて、10分蒸らす
-  - picture: images/misoshiru.png
+  - picture: ../images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
     recipe:
       - だしを温め、切った豆腐を入れる
       - 火を止めて、味噌をとく
       - 刻んだねぎを散らす
-  - picture: images/yakizake.png
+  - picture: ../images/yakizake.png
     name: 焼き鮭
     minutes: 20
     recipe:
       - 鮭に塩をふり、10分おく
       - 出てきた水をふき取る
       - 両面を、中に火が通るまで焼く
-  - picture: images/nanohana.png
+  - picture: ../images/nanohana.png
     name: 菜の花のおひたし
     minutes: 10
     recipe:
       - 菜の花を1分ゆでる
       - 冷たい水にとり、水気をしぼる
       - だしとしょうゆにひたす
-  - picture: images/dashimaki.png
+  - picture: ../images/dashimaki.png
     name: だし巻き卵
     minutes: 15
     recipe:
       - 卵をとき、だしを混ぜる
       - 3回に分けて焼きながら巻く
       - 少し休ませてから切る
+  - name: りんご
+    minutes: 5
+    recipe:
+      - よく洗い、8つに切る
+      - 芯を取る
+      - 塩水に1分つける
 items:
   - name: 豆腐
     price: 90
@@ -182,6 +141,10 @@ memos:
   - 味噌汁の豆腐は、小さめに切る
   - 鮭にふる塩は、少なめにする
   - 菜の花は、多めに買う
+members:
+  - 父
+  - 母
+  - 子
 ```
 
 ```xml
@@ -195,6 +158,7 @@ memos:
     <param name="end" type="date"/>
     <param name="steps" type="array"/>
     <param name="memos" type="array"/>
+    <param name="members" type="array"/>
     <param name="meal" type="object">
       <param name="day"/>
       <param name="people" type="number"/>
@@ -205,7 +169,7 @@ memos:
       <param name="dish"/>
     </param>
     <param name="dishes" type="array">
-      <param name="picture"/>
+      <param name="picture" type="path" value="images/no-picture.png"/>
       <param name="name"/>
       <param name="minutes" type="number"/>
       <param name="recipe" type="array"/>
@@ -320,7 +284,7 @@ memos:
     </table>
   </page-sheet>
   {{#each dishes as dish}}
-  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/>
+  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}" members="{{ members }}"/>
   {{/each}}
   <page-sheet title="メモ" columns="1">
     <head>
@@ -350,26 +314,39 @@ memos:
     <param name="minutes" type="number"/>
     <param name="recipe" type="array"/>
     <param name="picture" type="path"/>
+    <param name="members" type="array"/>
+    <var name="--step" value="#8A4B12"/>
+    <var name="--ink" value="#8A4B12"/>
+    <var name="--main" value="#FBEBD3"/>
+    <var name="--title-color" value="#8A4B12"/>
+    <class name="t-number" value="text-center font-bold text-[--step]"/>
+    <rule name="person" type="list">
+      {{#each members as member}}
+      <option>{{ member }}</option>
+      {{/each}}
+    </rule>
   </head>
-  <page-sheet title="{{ name }}" columns="2">
+  <page-sheet title="{{ name }}" columns="3">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
+      <column address="C" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
+    <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>順番</th><th>作り方</th>
+        <th>順番</th><th>作り方</th><th>担当</th>
       </tr>
       {{#each recipe as step, i}}
       <tr class="h-24">
-        <td class="text-center">{{ i + 1 }}</td>
+        <td class="t-number">{{ i + 1 }}</td>
         <td>{{ step }}</td>
+        <td class="text-center" rule="person"></td>
       </tr>
       {{/each}}
     </table>
-    <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell>
+    <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell>
   </page-sheet>
 </component>
 ```
@@ -395,8 +372,9 @@ memos:
   <head>
     <param name="text"/>
     <param name="columns" type="number"/>
+    <var name="--title" value="--title-color, #316745"/>
   </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
 :::

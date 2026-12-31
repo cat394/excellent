@@ -2,50 +2,55 @@
 outline: 2
 ---
 
-# 10. 囲んだ中身の色を調べる
+# 4. 中だけで使う見た目を作る
 
-どのシートの表も、`<page-sheet>` と `</page-sheet>` で囲んであります。囲んだ中身は、`page-sheet.xml` の `<slot/>` の場所に入ります。
+作り方のシートの、「順番」の番号を、茶色の太字にします。
 
-この章では、`page-sheet.xml` に色を1つ書いて、表の見出しが、どのファイルの色になるかを確かめます。最後に元に戻すので、できるブックは変わりません。
+番号の見た目を使うのは、作り方のシートだけです。`<book>` ではなく、`recipe-sheet.xml` の中で名前を付けます。
 
-## page-sheet.xml に色を書く {#try}
+## recipe-sheet.xml に class を書く {#step1}
 
-`page-sheet.xml` に、水色の `--main` を足します。
+`<class>` は、`<component>` の `<head>` にも書けます。
 
 ```xml
-  <param name="columns" type="number"/>
-  <var name="--main" value="#DDE7F3"/> // [!code ++]
+  <param name="picture" type="path"/>
+  <class name="t-number" value="text-center font-bold text-[#8A4B12]"/> // [!code ++]
 </head>
 ```
 
-作ってみても、表の見出しは水色になりません。作り方の6枚はうすい茶色、ほかの4枚はうすい緑のままです。
+`t-number` は、番号の見た目に付けた名前です。
 
-## 書いたファイルの名前を使う {#rule}
+## 番号のセルで使う {#step2}
 
-**囲んだ中身では、中身を書いたファイルの名前を使います。** 入れる先のファイルの名前は、使いません。
+`<td>` の `class` を、`t-number` に変えます。
 
-| 表 | 表を書いたファイル | `--main` の色 |
-|---|---|---|
-| 今日の献立、買う物、一週間の予定、メモの表 | `今日の献立.xml` | `<book>` のうすい緑 |
-| 作り方の表 | `recipe-sheet.xml` | `recipe-sheet.xml` のうすい茶色 |
+```xml
+{{#each recipe as step, i}}
+<tr class="h-24">
+  <td class="text-center">{{ i + 1 }}</td> // [!code --]
+  <td class="t-number">{{ i + 1 }}</td> // [!code ++]
+  <td>{{ step }}</td>
+</tr>
+{{/each}}
+```
 
-`page-sheet.xml` の水色は、`page-sheet.xml` に直接書いたセルで使われます。今は `<page-title>` と `<slot/>` しかないので、水色になる所がありません。
+作ってみると、作り方の6枚のシートの番号が、茶色の太字になります。
 
-色のほかの名前も、同じ決まりです。
+## 使えるのは、このファイルの中だけ {#scope}
 
-| 囲んだ中身に書くもの | 使われるもの |
+`<component>` の `<head>` で付けた名前は、そのファイルの中だけで使えます。
+
+| 書くファイル | `class="t-number"` |
 |---|---|
-| `class`、`rule`、`condition` の名前 | 中身を書いたファイルの名前 |
-| `{{ }}` の値 | 中身を書いたファイルの値 |
-| `<img>` の `src` | 中身を書いたファイルから見た場所 |
+| `recipe-sheet.xml` | 使える |
+| `今日の献立.xml` | 使えない |
+| `page-sheet.xml`、`page-title.xml` | 使えない |
 
-作り方の表で `{{ step }}` や `rule="person"` を使えるのも、表を `recipe-sheet.xml` に書いたからです。
+`recipe-sheet.xml` の中で `<page-sheet>` を使っていても、`page-sheet.xml` には届きません。
 
-書いたファイルだけを見れば、どの色になるかが分かります。`page-sheet.xml` の中の名前を、調べなくてすみます。
+だから、`recipe-sheet.xml` だけで使う見た目は、ほかのファイルを気にせずに、名前を付けたり変えたりできます。
 
-確かめたら、`page-sheet.xml` に足した行を消しておきます。
-
-これで、このコースのブックは完成です。次は、最後の章です。[自分の色に変えます](/courses/component-2/11-yours)。
+次は、[中だけで使う色に名前を付けます](/courses/applied-6/05-var)。
 
 ::: details ここまでのコード
 ```yaml
@@ -141,10 +146,6 @@ memos:
   - 味噌汁の豆腐は、小さめに切る
   - 鮭にふる塩は、少なめにする
   - 菜の花は、多めに買う
-members:
-  - 父
-  - 母
-  - 子
 ```
 
 ```xml
@@ -158,7 +159,6 @@ members:
     <param name="end" type="date"/>
     <param name="steps" type="array"/>
     <param name="memos" type="array"/>
-    <param name="members" type="array"/>
     <param name="meal" type="object">
       <param name="day"/>
       <param name="people" type="number"/>
@@ -284,7 +284,7 @@ members:
     </table>
   </page-sheet>
   {{#each dishes as dish}}
-  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}" members="{{ members }}"/>
+  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/>
   {{/each}}
   <page-sheet title="メモ" columns="1">
     <head>
@@ -314,39 +314,27 @@ members:
     <param name="minutes" type="number"/>
     <param name="recipe" type="array"/>
     <param name="picture" type="path"/>
-    <param name="members" type="array"/>
-    <var name="--step" value="#8A4B12"/>
-    <var name="--ink" value="#8A4B12"/>
-    <var name="--main" value="#FBEBD3"/>
-    <var name="--title-color" value="#8A4B12"/>
-    <class name="t-number" value="text-center font-bold text-[--step]"/>
-    <rule name="person" type="list">
-      {{#each members as member}}
-      <option>{{ member }}</option>
-      {{/each}}
-    </rule>
+    <class name="t-number" value="text-center font-bold text-[#8A4B12]"/>
   </head>
-  <page-sheet title="{{ name }}" columns="3">
+  <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
-      <column address="C" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>順番</th><th>作り方</th><th>担当</th>
+        <th>順番</th><th>作り方</th>
       </tr>
       {{#each recipe as step, i}}
       <tr class="h-24">
         <td class="t-number">{{ i + 1 }}</td>
         <td>{{ step }}</td>
-        <td class="text-center" rule="person"></td>
       </tr>
       {{/each}}
     </table>
-    <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell>
+    <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell>
   </page-sheet>
 </component>
 ```
@@ -372,9 +360,8 @@ members:
   <head>
     <param name="text"/>
     <param name="columns" type="number"/>
-    <var name="--title" value="--title-color, #316745"/>
   </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
 :::

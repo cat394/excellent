@@ -2,64 +2,18 @@
 outline: 2
 ---
 
-# 3. 題名に印を付ける
+# 2. 応用④のブックを用意する
 
-どのシートの題名にも、左に小さな印を入れます。おわんの絵のファイル、`mark.png` を使います。
+これから絵を足していく、応用④のブックを用意します。一緒に、応用④で使った書き方を思い出します。
 
-題名の形は `page-title.xml` に書いてあります。`<img>` を1つ足すだけで、9枚のシート全部に印が入ります。
+## 準備 {#ready}
 
-## 絵を隣に置く {#place}
+1. デスクトップなどに、`応用⑤の練習` という名前のフォルダーを作ります。このコースで作るファイルは、全部ここに入れます。
 
-1章で使った `component-1` フォルダーの中の、`components` フォルダーに、`mark.png` があります。これを、`コンポーネント①の練習` の `components` フォルダーにコピーします。
+2. 1章で使った `applied-5` フォルダーから、`images` フォルダーを `応用⑤の練習` フォルダーにコピーします。
 
-```text
-コンポーネント①の練習
-├─ 春の献立.yaml
-├─ 今日の献立.xml
-├─ images
-└─ components
-   ├─ mark.png
-   ├─ page-title.xml
-   ├─ page-sheet.xml
-   └─ recipe-sheet.xml
-```
+3. メモ帳に次のコードを貼り付けて、`応用⑤の練習` フォルダーに `春の献立.yaml` という名前で保存します。ファイルの種類は「すべてのファイル」、文字コードは「UTF-8」です。
 
-`mark.png` は、`page-title.xml` の隣に置きました。題名の印は、`page-title.xml` だけが使う絵だからです。
-
-## img を足す {#step1}
-
-`page-title.xml` の `<cell>` の中に、`<img>` を足します。
-
-```xml
-  </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell> // [!code --]
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell> // [!code ++]
-</component>
-```
-
-`src` には、絵のファイルの場所を書きます。`mark.png` は `page-title.xml` の隣にあるので、ファイルの名前だけを書きます。
-
-題名は真ん中にそろえてあるので、左の印とは重なりません。
-
-作ってみると、9枚のシートの題名に、おわんの印が入ります。
-
-## components/ は付けない {#why}
-
-場所は、**`src` を書くファイルから見て**書きます。
-
-```text
-components
-├─ mark.png        ← 入れたい絵
-└─ page-title.xml  ← src を書くファイル
-```
-
-`mark.png` は、`page-title.xml` と同じフォルダーにあります。だから、`components/` を付けずに、`mark.png` とだけ書きます。
-
-`page-sheet.xml` の `<import src="page-title.xml"/>` に `components/` を付けていないのも、同じ理由です。
-
-次は、[作り方のシートに写真を入れます](/courses/component-1/04-photo)。
-
-::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
 template: 今日の献立.xml
@@ -148,6 +102,8 @@ memos:
   - 鮭にふる塩は、少なめにする
   - 菜の花は、多めに買う
 ```
+
+4. 同じように、次のコードを、`応用⑤の練習` フォルダーに `今日の献立.xml` という名前で保存します。
 
 ```xml
 <!-- 今日の献立.xml -->
@@ -306,6 +262,40 @@ memos:
 </book>
 ```
 
+5. `応用⑤の練習` フォルダーの中に、`components` という名前のフォルダーを作ります。次の3つのコードを、その中に保存します。
+
+`page-title.xml` という名前で保存するコードです。
+
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <head>
+    <param name="text"/>
+    <param name="columns" type="number"/>
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
+</component>
+```
+
+`page-sheet.xml` という名前で保存するコードです。
+
+```xml
+<!-- components/page-sheet.xml -->
+<component>
+  <head>
+    <import src="page-title.xml"/>
+    <param name="title"/>
+    <param name="columns" type="number"/>
+  </head>
+  <sheet name="{{ title }}">
+    <page-title text="{{ title }}" columns="{{ columns }}"/>
+    <slot/>
+  </sheet>
+</component>
+```
+
+`recipe-sheet.xml` という名前で保存するコードです。
+
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
@@ -337,29 +327,32 @@ memos:
 </component>
 ```
 
-```xml
-<!-- components/page-sheet.xml -->
-<component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
-  <sheet name="{{ title }}">
-    <page-title text="{{ title }}" columns="{{ columns }}"/>
-    <slot/>
-  </sheet>
-</component>
-```
+6. `excellent.xlsm` の「ブックを作る」を押し、`応用⑤の練習` フォルダーの **`春の献立.yaml`** を選びます。
 
-```xml
-<!-- components/page-title.xml -->
-<component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
-</component>
-```
-:::
+9枚のシートができました。
+
+## 応用④を思い出す {#remember}
+
+| 書いたもの | 意味 | 応用④の章 |
+|---|---|---|
+| `<component>` の `<param name="recipe" type="array"/>` | コンポーネントに渡す値の、名前と種類 | [3章](/courses/applied-4/03-recipe) |
+| `<book>` の `<param name="start" type="date"/>` | YAML に書く値の、名前と種類 | [5章](/courses/applied-4/05-book) |
+| `type="array"` の `<param>` の中に並べた `<param>` | 配列の中の、1つのオブジェクトが持つキー | [7章](/courses/applied-4/07-list) |
+| `<param name="season" type="boolean" value="false"/>` | オプションの値。書かなかったときは `false` になる | [8章](/courses/applied-4/08-default) |
+
+コンポーネントの作り方は[応用②](/courses/applied-2/08-yours#done)、`<slot/>` は[応用③](/courses/applied-3/09-yours#done)のまとめに、表があります。
+
+## 今ある絵を見る {#picture}
+
+このブックには、もう絵があります。「今日の献立」のシートに並んでいる、料理の写真です。
+
+| ファイル | 書いてあるもの |
+|---|---|
+| `春の献立.yaml` | `picture: images/gohan.png` |
+| `今日の献立.xml` | `<img src="{{ dish.picture }}" height="2.5"/>` |
+
+2つのファイルは同じフォルダーにあって、その中に `images` フォルダーがあります。だから、どちらから見ても、写真の場所は `images/gohan.png` です。
+
+コンポーネントのファイルは、`components` という別のフォルダーにあります。写真の場所の見え方も変わります。次の章から、コンポーネントに絵を入れていきます。
+
+次は、[題名に印を付けます](/courses/applied-5/03-mark)。

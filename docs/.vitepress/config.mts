@@ -202,36 +202,57 @@ export default defineConfig({
           ]
         }
       ],
-      '/courses/component-1/': [
+      '/courses/applied-5/': [
         {
-          text: 'コンポーネント①：絵を入れる',
+          text: '応用⑤：絵を入れる',
           items: [
-            { text: '1. できあがりを見る', link: '/courses/component-1/01-open' },
-            { text: '2. 応用④のブックを用意する', link: '/courses/component-1/02-base' },
-            { text: '3. 題名に印を付ける', link: '/courses/component-1/03-mark' },
-            { text: '4. 作り方のシートに写真を入れる', link: '/courses/component-1/04-photo' },
-            { text: '5. 料理ごとに写真を変える', link: '/courses/component-1/05-pass' },
-            { text: '6. YAML を別のフォルダーに移す', link: '/courses/component-1/06-folder' },
-            { text: '7. 写真のない料理を足す', link: '/courses/component-1/07-default' },
-            { text: '8. 自分の写真に変える', link: '/courses/component-1/08-yours' }
+            { text: '1. できあがりを見る', link: '/courses/applied-5/01-open' },
+            { text: '2. 応用④のブックを用意する', link: '/courses/applied-5/02-base' },
+            { text: '3. 題名に印を付ける', link: '/courses/applied-5/03-mark' },
+            { text: '4. 作り方のシートに写真を入れる', link: '/courses/applied-5/04-photo' },
+            { text: '5. 料理ごとに写真を変える', link: '/courses/applied-5/05-pass' },
+            { text: '6. YAML を別のフォルダーに移す', link: '/courses/applied-5/06-folder' },
+            { text: '7. 写真のない料理を足す', link: '/courses/applied-5/07-default' },
+            { text: '8. 自分の写真に変える', link: '/courses/applied-5/08-yours' }
           ]
         }
       ],
-      '/courses/component-2/': [
+      '/courses/applied-6/': [
         {
-          text: 'コンポーネント②：シートごとに色を変える',
+          text: '応用⑥：シートごとに色を変える',
           items: [
-            { text: '1. できあがりを見る', link: '/courses/component-2/01-open' },
-            { text: '2. コンポーネント①のブックを用意する', link: '/courses/component-2/02-base' },
-            { text: '3. コンポーネントの中で使える名前を調べる', link: '/courses/component-2/03-reach' },
-            { text: '4. 中だけで使う見た目を作る', link: '/courses/component-2/04-class' },
-            { text: '5. 中だけで使う色に名前を付ける', link: '/courses/component-2/05-var' },
-            { text: '6. 表の見出しの色を変える', link: '/courses/component-2/06-same' },
-            { text: '7. 題名の色を、使う側で変えられるようにする', link: '/courses/component-2/07-title' },
-            { text: '8. 作り方の題名の色を変える', link: '/courses/component-2/08-nest' },
-            { text: '9. 担当を選べるようにする', link: '/courses/component-2/09-rule' },
-            { text: '10. 囲んだ中身の色を調べる', link: '/courses/component-2/10-slot' },
-            { text: '11. 自分の色に変える', link: '/courses/component-2/11-yours' }
+            { text: '1. できあがりを見る', link: '/courses/applied-6/01-open' },
+            { text: '2. 応用⑤のブックを用意する', link: '/courses/applied-6/02-base' },
+            { text: '3. コンポーネントの中で使える名前を調べる', link: '/courses/applied-6/03-reach' },
+            { text: '4. 中だけで使う見た目を作る', link: '/courses/applied-6/04-class' },
+            { text: '5. 中だけで使う色に名前を付ける', link: '/courses/applied-6/05-var' },
+            { text: '6. 表の見出しの色を変える', link: '/courses/applied-6/06-same' },
+            { text: '7. 題名の色を、使う側で変えられるようにする', link: '/courses/applied-6/07-title' },
+            { text: '8. 作り方の題名の色を変える', link: '/courses/applied-6/08-nest' },
+            { text: '9. 担当を選べるようにする', link: '/courses/applied-6/09-rule' },
+            { text: '10. 囲んだ中身の色を調べる', link: '/courses/applied-6/10-slot' },
+            { text: '11. 自分の色に変える', link: '/courses/applied-6/11-yours' }
+          ]
+        }
+      ],
+      '/courses/component/': [
+        {
+          text: 'コンポーネントの機能',
+          link: '/courses/component/',
+          items: [
+            { text: 'コンポーネントを作って読み込む', link: '/courses/component/create' },
+            { text: '属性で値を渡す', link: '/courses/component/attribute' },
+            { text: '配列やオブジェクトを渡す', link: '/courses/component/array' },
+            { text: '属性の型付け', link: '/courses/component/type' },
+            { text: '属性をオプションにする', link: '/courses/component/optional' },
+            { text: '&lt;slot/&gt; で中身を受け取る', link: '/courses/component/slot' },
+            { text: 'コンポーネント内で別のコンポーネントを使う', link: '/courses/component/nest' },
+            { text: '画像のパスを渡す', link: '/courses/component/path' },
+            { text: 'コンポーネント内だけの &lt;class&gt; と &lt;var&gt; を作る', link: '/courses/component/style' },
+            { text: '&lt;var&gt; の値を外部から受け取れるようにする', link: '/courses/component/var' },
+            { text: 'コンポーネント内だけの &lt;rule&gt; と &lt;condition&gt; を作る', link: '/courses/component/rule' },
+            { text: 'コンポーネントのスコープ', link: '/courses/component/scope' },
+            { text: '1枚のシートで同じコンポーネントを2回使う', link: '/courses/component/name' }
           ]
         }
       ],

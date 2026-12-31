@@ -2,123 +2,57 @@
 outline: 2
 ---
 
-# 9. 担当を選べるようにする
+# 7. 写真のない料理を足す
 
-作り方の表に「担当」の列を足して、だれが作るかを、セルの ▼ から選べるようにします。担当のセルは、はじめは空です。たとえば、「ごはん」のシートで担当を選ぶと、次のようになります。
+`春の献立.yaml` に、写真のない料理「りんご」を足します。写真の代わりに、「写真なし」と書いた絵が入るようにします。
 
-| 順番 | 作り方 | 担当 |
-|---|---|---|
-| 1 | 米を洗い、30分ほど水につける | 母 |
-| 2 | 沸くまで強火、沸いたら弱火で10分炊く | 父 |
-| 3 | 火を止めて、10分蒸らす | 子 |
+できるブックには、「りんご」のシートが増えて、10枚になります。
 
-選べる名前は、YAML に書いた「父」「母」「子」です。
+`picture` を、[オプションの値](/courses/applied-4/08-default#optional)にします。書かなかったときに使う絵の場所を、`value` に書きます。
 
-## 名前を YAML に書く {#yaml}
+## 写真がないときの絵を決める {#step1}
 
-`春の献立.yaml` のいちばん下に、`members` という配列を足します。
+「写真なし」の絵は、`images` フォルダーの `no-picture.png` です。2章で `images` フォルダーをコピーしたときに、一緒に入っています。
+
+`今日の献立.xml` の、`picture` の `<param>` に、`value` を足します。
+
+```xml
+<param name="dishes" type="array">
+  <param name="picture" type="path"/> // [!code --]
+  <param name="picture" type="path" value="images/no-picture.png"/> // [!code ++]
+  <param name="name"/>
+  <param name="minutes" type="number"/>
+```
+
+`value` に書く場所も、書くファイルから見た場所です。今度は、`今日の献立.xml` に書きます。
+
+```text
+応用⑤の練習
+├─ 今日の献立.xml  ← value を書くファイル
+└─ images
+   └─ no-picture.png  ← 入れたい絵
+```
+
+`今日の献立.xml` から見た絵の場所は、`images/no-picture.png` です。`../` は付けません。
+
+## りんごを足す {#step2}
+
+`春の献立.yaml` の、`items:` のすぐ上に、りんごを足します。`picture` は書きません。
 
 ```yaml
-memos:
-  - 味噌汁の豆腐は、小さめに切る
-  - 鮭にふる塩は、少なめにする
-  - 菜の花は、多めに買う
-members: # [!code ++]
-  - 父 # [!code ++]
-  - 母 # [!code ++]
-  - 子 # [!code ++]
+      - 少し休ませてから切る
+  - name: りんご # [!code ++]
+    minutes: 5 # [!code ++]
+    recipe: # [!code ++]
+      - よく洗い、8つに切る # [!code ++]
+      - 芯を取る # [!code ++]
+      - 塩水に1分つける # [!code ++]
+items:
 ```
 
-`今日の献立.xml` に、`members` の `<param>` を足します。
+作ってみると、「りんご」のシートに、「写真なし」の絵が入ります。「今日の献立」のシートの、りんごの行にも、同じ絵が入ります。
 
-```xml
-<param name="memos" type="array"/>
-<param name="members" type="array"/> // [!code ++]
-<param name="meal" type="object">
-```
-
-## members を渡す {#pass}
-
-YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>` に渡します。
-
-```xml
-<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/> // [!code --]
-<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}" members="{{ members }}"/> // [!code ++]
-```
-
-`recipe-sheet.xml` にも、受け取る `<param>` を足します。
-
-```xml
-<param name="picture" type="path"/>
-<param name="members" type="array"/> // [!code ++]
-<var name="--step" value="#8A4B12"/>
-```
-
-## 担当の列を足す {#column}
-
-表に列が1つ増えるので、題名や、下の写真のセルを広げる列の数も、2から3に変えます。
-
-```xml
-<page-sheet title="{{ name }}" columns="2"> // [!code --]
-<page-sheet title="{{ name }}" columns="3"> // [!code ++]
-  <head>
-    <column address="A" width="8"/>
-    <column address="B" width="56"/>
-    <column address="C" width="12"/> // [!code ++]
-    <print paper="a4" fit-width="1" center="horizontal"/>
-  </head>
-  <cell address="A2" colspan="2" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code --]
-  <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code ++]
-  <table address="A3" class="t-table">
-    <tr class="t-head">
-      <th>順番</th><th>作り方</th> // [!code --]
-      <th>順番</th><th>作り方</th><th>担当</th> // [!code ++]
-    </tr>
-    {{#each recipe as step, i}}
-    <tr class="h-24">
-      <td class="t-number">{{ i + 1 }}</td>
-      <td>{{ step }}</td>
-      <td class="text-center"></td> // [!code ++]
-    </tr>
-    {{/each}}
-  </table>
-  <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell> // [!code --]
-  <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell> // [!code ++]
-</page-sheet>
-```
-
-## 選べる値を書く {#rule}
-
-`<rule>` も、`<component>` の `<head>` に書けます。
-
-```xml
-  <class name="t-number" value="text-center font-bold text-[--step]"/>
-  <rule name="person" type="list"> // [!code ++]
-    {{#each members as member}} // [!code ++]
-    <option>{{ member }}</option> // [!code ++]
-    {{/each}} // [!code ++]
-  </rule> // [!code ++]
-</head>
-```
-
-[基礎③の8章](/courses/basics-3/08-rule)では、`<option>` に「済」と直接書きました。ここでは、`{{#each}}` を使って、渡した `members` の数だけ `<option>` を作ります。
-
-コンポーネントの `<rule>` の中では、渡した値を使えます。`<condition>` の中でも使えます。
-
-担当のセルに、`rule="person"` を足します。
-
-```xml
-  <td>{{ step }}</td>
-  <td class="text-center"></td> // [!code --]
-  <td class="text-center" rule="person"></td> // [!code ++]
-</tr>
-```
-
-作ってみると、作り方の6枚のシートで、担当のセルを選ぶと ▼ が出て、父、母、子から選べます。
-
-`person` という名前を使えるのは、`recipe-sheet.xml` の中だけです。`今日の献立.xml` で `person` という `<rule>` を作っても、混ざりません。
-
-次は、[囲んだ中身の色を調べます](/courses/component-2/10-slot)。
+これで、このコースのブックは完成です。次は、最後の章です。[自分の写真に変えます](/courses/applied-5/08-yours)。
 
 ::: details ここまでのコード
 ```yaml
@@ -214,10 +148,6 @@ memos:
   - 味噌汁の豆腐は、小さめに切る
   - 鮭にふる塩は、少なめにする
   - 菜の花は、多めに買う
-members:
-  - 父
-  - 母
-  - 子
 ```
 
 ```xml
@@ -231,7 +161,6 @@ members:
     <param name="end" type="date"/>
     <param name="steps" type="array"/>
     <param name="memos" type="array"/>
-    <param name="members" type="array"/>
     <param name="meal" type="object">
       <param name="day"/>
       <param name="people" type="number"/>
@@ -357,7 +286,7 @@ members:
     </table>
   </page-sheet>
   {{#each dishes as dish}}
-  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}" members="{{ members }}"/>
+  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/>
   {{/each}}
   <page-sheet title="メモ" columns="1">
     <head>
@@ -387,39 +316,26 @@ members:
     <param name="minutes" type="number"/>
     <param name="recipe" type="array"/>
     <param name="picture" type="path"/>
-    <param name="members" type="array"/>
-    <var name="--step" value="#8A4B12"/>
-    <var name="--ink" value="#8A4B12"/>
-    <var name="--main" value="#FBEBD3"/>
-    <var name="--title-color" value="#8A4B12"/>
-    <class name="t-number" value="text-center font-bold text-[--step]"/>
-    <rule name="person" type="list">
-      {{#each members as member}}
-      <option>{{ member }}</option>
-      {{/each}}
-    </rule>
   </head>
-  <page-sheet title="{{ name }}" columns="3">
+  <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
-      <column address="C" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>順番</th><th>作り方</th><th>担当</th>
+        <th>順番</th><th>作り方</th>
       </tr>
       {{#each recipe as step, i}}
       <tr class="h-24">
-        <td class="t-number">{{ i + 1 }}</td>
+        <td class="text-center">{{ i + 1 }}</td>
         <td>{{ step }}</td>
-        <td class="text-center" rule="person"></td>
       </tr>
       {{/each}}
     </table>
-    <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell>
+    <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell>
   </page-sheet>
 </component>
 ```
@@ -445,9 +361,8 @@ members:
   <head>
     <param name="text"/>
     <param name="columns" type="number"/>
-    <var name="--title" value="--title-color, #316745"/>
   </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
 :::

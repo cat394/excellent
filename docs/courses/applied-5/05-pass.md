@@ -2,62 +2,97 @@
 outline: 2
 ---
 
-# 4. 作り方のシートに写真を入れる
+# 5. 料理ごとに写真を変える
 
-作り方のシートの、表の下に、料理の写真を入れます。
+作り方のシートの写真を、その料理の写真に変えます。
 
-写真は、料理ごとに違います。この章では、まず5枚のシート全部に、ごはんの写真を入れます。次の章で、料理ごとの写真に変えます。
+| シート | 写真 |
+|---|---|
+| ごはん | `gohan.png` |
+| 豆腐の味噌汁 | `misoshiru.png` |
+| 焼き鮭 | `yakizake.png` |
+| 菜の花のおひたし | `nanohana.png` |
+| だし巻き卵 | `dashimaki.png` |
 
-## 写真の場所を調べる {#where}
+写真の場所は、YAML の `picture` に、もう書いてあります。名前や時間と同じように、`<recipe-sheet>` に渡します。
 
-`src` を書くのは、`recipe-sheet.xml` です。
+## 自分のファイルから見た場所を渡したい {#path}
+
+`今日の献立.xml` を書いているときは、`今日の献立.xml` から見た場所を書けると、分かりやすくなります。渡す先の `recipe-sheet.xml` がどのフォルダーにあるかまで考えて、`../` を付け直すのは、手間がかかります。
 
 ```text
-コンポーネント①の練習
+応用⑤の練習
+├─ 今日の献立.xml  ← 場所を渡すファイル
 ├─ images
 │  └─ gohan.png  ← 入れたい写真
 └─ components
-   └─ recipe-sheet.xml  ← src を書くファイル
+   └─ recipe-sheet.xml  ← 場所を受け取るファイル
 ```
 
-今度は、写真が別のフォルダーにあります。`recipe-sheet.xml` のある `components` フォルダーから1つ上に戻って、`images` フォルダーに入ります。
+`今日の献立.xml` から見た写真の場所は、`images/gohan.png` です。YAML の `picture` に書いてあるのも、この場所です。これを、そのまま渡せるようにします。
 
-「1つ上のフォルダー」は、`..` と書きます。
+受け取る側の `<param>` に `type="path"` と書くと、**渡した側のファイルから見た場所**になります。`path`（パス）は、ファイルの場所という意味です。
 
-| 書くもの | 意味 |
-|---|---|
-| `..` | 1つ上の、`コンポーネント①の練習` フォルダーに戻る |
-| `/images` | その中の、`images` フォルダーに入る |
-| `/gohan.png` | その中の、`gohan.png` |
+## 受け取る側を書く {#step1}
 
-つなげると、`../images/gohan.png` です。
-
-## img を足す {#step1}
-
-`recipe-sheet.xml` の表の下に、写真を入れるセルを足します。
+`recipe-sheet.xml` に `<param>` を足して、`src` を `{{ picture }}` に変えます。
 
 ```xml
-    {{/each}}
-  </table>
-  <cell address="A+2" colspan="2"><img src="../images/gohan.png" height="6"/></cell> // [!code ++]
-</page-sheet>
+  <param name="recipe" type="array"/>
+  <param name="picture" type="path"/> // [!code ++]
+</head>
 ```
 
-- `address="A+2"` は、上の表の終わりから2行下、という意味です。作り方の行が増えても、写真は表に重なりません。
-- `height="6"` は、写真の高さです。6cm になります。
+```xml
+<cell address="A+2" colspan="2"><img src="../images/gohan.png" height="6"/></cell> // [!code --]
+<cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell> // [!code ++]
+```
 
-作ってみると、5枚の作り方のシートに、ごはんの写真が入ります。
+## 渡す側を書く {#step2}
 
-## 同じ写真でも、書き方が変わる {#compare}
+`今日の献立.xml` の `<recipe-sheet>` に、`picture` を足します。
 
-ごはんの写真の場所は、書くファイルによって変わります。
+```xml
+<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/> // [!code --]
+<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/> // [!code ++]
+```
 
-| 書くファイル | ごはんの写真の `src` |
-|---|---|
-| `今日の献立.xml` | `images/gohan.png` |
-| `components/recipe-sheet.xml` | `../images/gohan.png` |
+作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入ります。
 
-次は、[料理ごとに写真を変えます](/courses/component-1/05-pass)。
+## type="path" を書き忘れたとき {#without}
+
+`recipe-sheet.xml` の `<param>` に、`type="path"` を書かなかったとします。
+
+```xml
+<param name="picture"/>
+```
+
+`picture` は、場所ではなく、ただの文字として渡ります。`<img>` の `src` には、渡した文字がそのまま入ります。
+
+```xml
+<img src="images/gohan.png" height="6"/>
+```
+
+これは、`recipe-sheet.xml` に `images/gohan.png` と直接書いたのと同じです。3章と4章のとおり、`src` を書いた `recipe-sheet.xml` のある、`components` フォルダーから探します。
+
+```text
+応用⑤の練習
+├─ images
+│  └─ gohan.png  ← 入れたい写真
+└─ components  ← この中で、images/gohan.png を探す
+   └─ recipe-sheet.xml  ← src を書いたファイル
+```
+
+`components` フォルダーの中に、`images` フォルダーはありません。写真が見つからないので、作り方のシートに写真が入りません。「ログ」シートには、「画像が見つかりません」と、探した場所が残ります。
+
+| `recipe-sheet.xml` の `<param>` | `images/gohan.png` を探し始める所 | 写真 |
+|---|---|---|
+| `<param name="picture" type="path"/>` | 渡した `今日の献立.xml` のあるフォルダー | 入る |
+| `<param name="picture"/>` | `recipe-sheet.xml` のある `components` フォルダー | 見つからない |
+
+渡した写真が見つからないときは、受け取る `<param>` に `type="path"` があるかを確かめます。
+
+次は、[YAML を別のフォルダーに移します](/courses/applied-5/06-folder)。
 
 ::: details ここまでのコード
 ```yaml
@@ -285,7 +320,7 @@ memos:
     </table>
   </page-sheet>
   {{#each dishes as dish}}
-  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/>
+  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/>
   {{/each}}
   <page-sheet title="メモ" columns="1">
     <head>
@@ -314,6 +349,7 @@ memos:
     <param name="name"/>
     <param name="minutes" type="number"/>
     <param name="recipe" type="array"/>
+    <param name="picture" type="path"/>
   </head>
   <page-sheet title="{{ name }}" columns="2">
     <head>
@@ -333,7 +369,7 @@ memos:
       </tr>
       {{/each}}
     </table>
-    <cell address="A+2" colspan="2"><img src="../images/gohan.png" height="6"/></cell>
+    <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell>
   </page-sheet>
 </component>
 ```

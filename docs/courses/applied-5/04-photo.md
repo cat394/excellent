@@ -2,18 +2,64 @@
 outline: 2
 ---
 
-# 2. 応用④のブックを用意する
+# 4. 作り方のシートに写真を入れる
 
-これから絵を足していく、応用④のブックを用意します。一緒に、応用④で使った書き方を思い出します。
+作り方のシートの、表の下に、料理の写真を入れます。
 
-## 準備 {#ready}
+写真は、料理ごとに違います。この章では、まず5枚のシート全部に、ごはんの写真を入れます。次の章で、料理ごとの写真に変えます。
 
-1. デスクトップなどに、`コンポーネント①の練習` という名前のフォルダーを作ります。このコースで作るファイルは、全部ここに入れます。
+## 写真の場所を調べる {#where}
 
-2. 1章で使った `component-1` フォルダーから、`images` フォルダーを `コンポーネント①の練習` フォルダーにコピーします。
+`src` を書くのは、`recipe-sheet.xml` です。
 
-3. メモ帳に次のコードを貼り付けて、`コンポーネント①の練習` フォルダーに `春の献立.yaml` という名前で保存します。ファイルの種類は「すべてのファイル」、文字コードは「UTF-8」です。
+```text
+応用⑤の練習
+├─ images
+│  └─ gohan.png  ← 入れたい写真
+└─ components
+   └─ recipe-sheet.xml  ← src を書くファイル
+```
 
+今度は、写真が別のフォルダーにあります。`recipe-sheet.xml` のある `components` フォルダーから1つ上に戻って、`images` フォルダーに入ります。
+
+「1つ上のフォルダー」は、`..` と書きます。
+
+| 書くもの | 意味 |
+|---|---|
+| `..` | 1つ上の、`応用⑤の練習` フォルダーに戻る |
+| `/images` | その中の、`images` フォルダーに入る |
+| `/gohan.png` | その中の、`gohan.png` |
+
+つなげると、`../images/gohan.png` です。
+
+## img を足す {#step1}
+
+`recipe-sheet.xml` の表の下に、写真を入れるセルを足します。
+
+```xml
+    {{/each}}
+  </table>
+  <cell address="A+2" colspan="2"><img src="../images/gohan.png" height="6"/></cell> // [!code ++]
+</page-sheet>
+```
+
+- `address="A+2"` は、上の表の終わりから2行下、という意味です。作り方の行が増えても、写真は表に重なりません。
+- `height="6"` は、写真の高さです。6cm になります。
+
+作ってみると、5枚の作り方のシートに、ごはんの写真が入ります。
+
+## 同じ写真でも、書き方が変わる {#compare}
+
+ごはんの写真の場所は、書くファイルによって変わります。
+
+| 書くファイル | ごはんの写真の `src` |
+|---|---|
+| `今日の献立.xml` | `images/gohan.png` |
+| `components/recipe-sheet.xml` | `../images/gohan.png` |
+
+次は、[料理ごとに写真を変えます](/courses/applied-5/05-pass)。
+
+::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
 template: 今日の献立.xml
@@ -102,8 +148,6 @@ memos:
   - 鮭にふる塩は、少なめにする
   - 菜の花は、多めに買う
 ```
-
-4. 同じように、次のコードを、`コンポーネント①の練習` フォルダーに `今日の献立.xml` という名前で保存します。
 
 ```xml
 <!-- 今日の献立.xml -->
@@ -262,40 +306,6 @@ memos:
 </book>
 ```
 
-5. `コンポーネント①の練習` フォルダーの中に、`components` という名前のフォルダーを作ります。次の3つのコードを、その中に保存します。
-
-`page-title.xml` という名前で保存するコードです。
-
-```xml
-<!-- components/page-title.xml -->
-<component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
-</component>
-```
-
-`page-sheet.xml` という名前で保存するコードです。
-
-```xml
-<!-- components/page-sheet.xml -->
-<component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
-  <sheet name="{{ title }}">
-    <page-title text="{{ title }}" columns="{{ columns }}"/>
-    <slot/>
-  </sheet>
-</component>
-```
-
-`recipe-sheet.xml` という名前で保存するコードです。
-
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
@@ -323,36 +333,34 @@ memos:
       </tr>
       {{/each}}
     </table>
+    <cell address="A+2" colspan="2"><img src="../images/gohan.png" height="6"/></cell>
   </page-sheet>
 </component>
 ```
 
-6. `excellent.xlsm` の「ブックを作る」を押し、`コンポーネント①の練習` フォルダーの **`春の献立.yaml`** を選びます。
+```xml
+<!-- components/page-sheet.xml -->
+<component>
+  <head>
+    <import src="page-title.xml"/>
+    <param name="title"/>
+    <param name="columns" type="number"/>
+  </head>
+  <sheet name="{{ title }}">
+    <page-title text="{{ title }}" columns="{{ columns }}"/>
+    <slot/>
+  </sheet>
+</component>
+```
 
-9枚のシートができました。
-
-## 応用④を思い出す {#remember}
-
-| 書いたもの | 意味 | 応用④の章 |
-|---|---|---|
-| `<component>` の `<param name="recipe" type="array"/>` | コンポーネントに渡す値の、名前と種類 | [3章](/courses/applied-4/03-recipe) |
-| `<book>` の `<param name="start" type="date"/>` | YAML に書く値の、名前と種類 | [5章](/courses/applied-4/05-book) |
-| `type="array"` の `<param>` の中に並べた `<param>` | 配列の中の、1つのオブジェクトが持つキー | [7章](/courses/applied-4/07-list) |
-| `<param name="season" type="boolean" value="false"/>` | オプションの値。書かなかったときは `false` になる | [8章](/courses/applied-4/08-default) |
-
-コンポーネントの作り方は[応用②](/courses/applied-2/08-yours#done)、`<slot/>` は[応用③](/courses/applied-3/09-yours#done)のまとめに、表があります。
-
-## 今ある絵を見る {#picture}
-
-このブックには、もう絵があります。「今日の献立」のシートに並んでいる、料理の写真です。
-
-| ファイル | 書いてあるもの |
-|---|---|
-| `春の献立.yaml` | `picture: images/gohan.png` |
-| `今日の献立.xml` | `<img src="{{ dish.picture }}" height="2.5"/>` |
-
-2つのファイルは同じフォルダーにあって、その中に `images` フォルダーがあります。だから、どちらから見ても、写真の場所は `images/gohan.png` です。
-
-コンポーネントのファイルは、`components` という別のフォルダーにあります。写真の場所の見え方も変わります。次の章から、コンポーネントに絵を入れていきます。
-
-次は、[題名に印を付けます](/courses/component-1/03-mark)。
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <head>
+    <param name="text"/>
+    <param name="columns" type="number"/>
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
+</component>
+```
+:::

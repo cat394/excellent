@@ -2,60 +2,42 @@
 outline: 2
 ---
 
-# 6. 表の見出しの色を変える
+# 5. 中だけで使う色に名前を付ける
 
-作り方のシートの、表の見出しを、緑から茶色に変えます。ほかの4枚の見出しは、緑のままにします。
+題名の下の「かかる時間 60分」も、番号と同じ茶色にします。
 
-見出しの見た目は、`今日の献立.xml` の `t-head` で決めています。
+同じ色を2か所で使うので、茶色に `--step` という名前を付けて、1か所で変えられるようにします。
 
-```xml
-<class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
-```
+## recipe-sheet.xml に var を書く {#step1}
 
-文字の色は `--ink`、背景の色は `--main` です。`t-head` は直さずに、作り方のシートの中だけ、この2つの色を変えます。
-
-## 同じ名前の var を書く {#step1}
-
-`recipe-sheet.xml` に、`<book>` と同じ名前の `<var>` を2つ足します。
+`<var>` も、`<component>` の `<head>` に書けます。`t-number` の色も、`--step` に変えます。
 
 ```xml
-<var name="--step" value="#8A4B12"/>
-<var name="--ink" value="#8A4B12"/> // [!code ++]
-<var name="--main" value="#FBEBD3"/> // [!code ++]
-<class name="t-number" value="text-center font-bold text-[--step]"/>
+  <param name="picture" type="path"/>
+  <class name="t-number" value="text-center font-bold text-[#8A4B12]"/> // [!code --]
+  <var name="--step" value="#8A4B12"/> // [!code ++]
+  <class name="t-number" value="text-center font-bold text-[--step]"/> // [!code ++]
+</head>
 ```
 
-作ってみると、作り方の6枚のシートの、表の見出しだけが茶色になります。
+コンポーネントの `<class>` の中でも、`<var>` で付けた名前を使えます。
 
-## コンポーネントのほうを使う {#rule}
+## かかる時間のセルで使う {#step2}
 
-`--ink` と `--main` は、2か所で名前を付けたことになります。
+```xml
+<cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell> // [!code --]
+<cell address="A2" colspan="2" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code ++]
+```
 
-| 名前 | `<book>` の色 | `recipe-sheet.xml` の色 |
-|---|---|---|
-| `--ink` | 緑 `#316745` | 茶色 `#8A4B12` |
-| `--main` | うすい緑 `#E2EEDA` | うすい茶色 `#FBEBD3` |
+作ってみると、作り方のシートの「かかる時間」が、番号と同じ茶色になります。
 
-**同じ名前が `<book>` と `<component>` の両方にあるときは、そのファイルの中では、`<component>` のほうを使います。** ほかのファイルでは、`<book>` のほうを使います。
+`--step` を使えるのも、`recipe-sheet.xml` の中だけです。
 
-`<class>`、`<rule>`、`<condition>` も同じです。
+## class と var の value に、渡した値は書けない {#value}
 
-## book の class の中の色も変わる {#inside}
+コンポーネントの `<class>` と `<var>` の `value` には、`{{ }}` を書けません。渡した値によって色を変えるときは、`<class>` を2つ用意して、セルの `class` で、`{{#if}}` を使ってどちらかを選びます。
 
-`t-head` を書いたのは `今日の献立.xml` です。それでも、`recipe-sheet.xml` の中で使うと、`t-head` の中の `--ink` と `--main` は、`recipe-sheet.xml` の色になります。
-
-| `t-head` を使うファイル | 文字の色 | 背景の色 |
-|---|---|---|
-| `今日の献立.xml` | 緑 | うすい緑 |
-| `recipe-sheet.xml` | 茶色 | うすい茶色 |
-
-高さや、文字のそろえ方は、`<book>` の `t-head` のままです。見た目の形はそろえて、色だけを変えられます。
-
-## 題名は、まだ緑のまま {#title}
-
-作り方のシートの題名も `--ink` を使っていますが、色は変わりません。題名を書いてあるのは、`page-title.xml` だからです。`recipe-sheet.xml` で付けた色は、`page-title.xml` の中には届きません。
-
-題名の色は、次の2つの章で変えます。次は、[題名の色を、使う側で変えられるようにします](/courses/component-2/07-title)。
+次は、[表の見出しの色を変えます](/courses/applied-6/06-same)。
 
 ::: details ここまでのコード
 ```yaml
@@ -320,8 +302,6 @@ memos:
     <param name="recipe" type="array"/>
     <param name="picture" type="path"/>
     <var name="--step" value="#8A4B12"/>
-    <var name="--ink" value="#8A4B12"/>
-    <var name="--main" value="#FBEBD3"/>
     <class name="t-number" value="text-center font-bold text-[--step]"/>
   </head>
   <page-sheet title="{{ name }}" columns="2">

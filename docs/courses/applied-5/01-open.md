@@ -22,16 +22,16 @@ outline: 2
 
 ## 完成品を作ってみる {#start}
 
-1. ダウンロードした ZIP の `examples` フォルダーから、`component-1` フォルダーをデスクトップなどにコピーします。
+1. ダウンロードした ZIP の `examples` フォルダーから、`applied-5` フォルダーをデスクトップなどにコピーします。
 
-2. `excellent.xlsm` の「ブックを作る」を押し、`component-1` フォルダーの中の、`献立` フォルダーにある **`春の献立.yaml`** を選びます。
+2. `excellent.xlsm` の「ブックを作る」を押し、`applied-5` フォルダーの中の、`献立` フォルダーにある **`春の献立.yaml`** を選びます。
 
 `献立` フォルダーに `春の献立.xlsx` ができて、開きます。シートは10枚あります。応用④の9枚に、写真のない料理「りんご」のシートを足しました。
 
-`component-1` フォルダーの中は、次のようになっています。
+`applied-5` フォルダーの中は、次のようになっています。
 
 ```text
-component-1
+applied-5
 ├─ 今日の献立.xml
 ├─ images
 │  ├─ gohan.png などの料理の写真
@@ -61,12 +61,12 @@ component-1
 
 | 章 | 使えるようになるもの |
 |---|---|
-| [2. 応用④のブックを用意する](/courses/component-1/02-base) | （準備と、応用④の復習） |
-| [3. 題名に印を付ける](/courses/component-1/03-mark) | コンポーネントの隣にある絵 |
-| [4. 作り方のシートに写真を入れる](/courses/component-1/04-photo) | 別のフォルダーにある絵 |
-| [5. 料理ごとに写真を変える](/courses/component-1/05-pass) | コンポーネントに場所を渡す |
-| [6. YAML を別のフォルダーに移す](/courses/component-1/06-folder) | YAML に書いた場所 |
-| [7. 写真のない料理を足す](/courses/component-1/07-default) | 場所を省略したときの絵 |
-| [8. 自分の写真に変える](/courses/component-1/08-yours) | （まとめ） |
+| [2. 応用④のブックを用意する](/courses/applied-5/02-base) | （準備と、応用④の復習） |
+| [3. 題名に印を付ける](/courses/applied-5/03-mark) | コンポーネントの隣にある絵 |
+| [4. 作り方のシートに写真を入れる](/courses/applied-5/04-photo) | 別のフォルダーにある絵 |
+| [5. 料理ごとに写真を変える](/courses/applied-5/05-pass) | コンポーネントに場所を渡す |
+| [6. YAML を別のフォルダーに移す](/courses/applied-5/06-folder) | YAML に書いた場所 |
+| [7. 写真のない料理を足す](/courses/applied-5/07-default) | 場所を省略したときの絵 |
+| [8. 自分の写真に変える](/courses/applied-5/08-yours) | （まとめ） |
 
-次は、[応用④のブックを用意します](/courses/component-1/02-base)。
+次は、[応用④のブックを用意します](/courses/applied-5/02-base)。

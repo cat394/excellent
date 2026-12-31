@@ -2,60 +2,67 @@
 outline: 2
 ---
 
-# 4. 中だけで使う見た目を作る
+# 3. 題名に印を付ける
 
-作り方のシートの、「順番」の番号を、茶色の太字にします。
+どのシートの題名にも、左に小さな印を入れます。おわんの絵のファイル、`mark.png` を使います。
 
-番号の見た目を使うのは、作り方のシートだけです。`<book>` ではなく、`recipe-sheet.xml` の中で名前を付けます。
+題名の形は `page-title.xml` に書いてあります。`<img>` を1つ足すだけで、9枚のシート全部に印が入ります。
 
-## recipe-sheet.xml に class を書く {#step1}
+## 絵を隣に置く {#place}
 
-`<class>` は、`<component>` の `<head>` にも書けます。
+1章で使った `applied-5` フォルダーの中の、`components` フォルダーに、`mark.png` があります。これを、`応用⑤の練習` の `components` フォルダーにコピーします。
 
-```xml
-  <param name="picture" type="path"/>
-  <class name="t-number" value="text-center font-bold text-[#8A4B12]"/> // [!code ++]
-</head>
+```text
+応用⑤の練習
+├─ 春の献立.yaml
+├─ 今日の献立.xml
+├─ images
+└─ components
+   ├─ mark.png
+   ├─ page-title.xml
+   ├─ page-sheet.xml
+   └─ recipe-sheet.xml
 ```
 
-`t-number` は、番号の見た目に付けた名前です。
+`mark.png` は、`page-title.xml` の隣に置きました。題名の印は、`page-title.xml` だけが使う絵だからです。
 
-## 番号のセルで使う {#step2}
+## img を足す {#step1}
 
-`<td>` の `class` を、`t-number` に変えます。
+`page-title.xml` の `<cell>` の中に、`<img>` を足します。
 
 ```xml
-{{#each recipe as step, i}}
-<tr class="h-24">
-  <td class="text-center">{{ i + 1 }}</td> // [!code --]
-  <td class="t-number">{{ i + 1 }}</td> // [!code ++]
-  <td>{{ step }}</td>
-</tr>
-{{/each}}
+  </head>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell> // [!code --]
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell> // [!code ++]
+</component>
 ```
 
-作ってみると、作り方の6枚のシートの番号が、茶色の太字になります。
+`src` には、絵のファイルの場所を書きます。`mark.png` は `page-title.xml` の隣にあるので、ファイルの名前だけを書きます。
 
-## 使えるのは、このファイルの中だけ {#scope}
+題名は真ん中にそろえてあるので、左の印とは重なりません。
 
-`<component>` の `<head>` で付けた名前は、そのファイルの中だけで使えます。
+作ってみると、9枚のシートの題名に、おわんの印が入ります。
 
-| 書くファイル | `class="t-number"` |
-|---|---|
-| `recipe-sheet.xml` | 使える |
-| `今日の献立.xml` | 使えない |
-| `page-sheet.xml`、`page-title.xml` | 使えない |
+## components/ は付けない {#why}
 
-`recipe-sheet.xml` の中で `<page-sheet>` を使っていても、`page-sheet.xml` には届きません。
+場所は、**`src` を書くファイルから見て**書きます。
 
-だから、`recipe-sheet.xml` だけで使う見た目は、ほかのファイルを気にせずに、名前を付けたり変えたりできます。
+```text
+components
+├─ mark.png        ← 入れたい絵
+└─ page-title.xml  ← src を書くファイル
+```
 
-次は、[中だけで使う色に名前を付けます](/courses/component-2/05-var)。
+`mark.png` は、`page-title.xml` と同じフォルダーにあります。だから、`components/` を付けずに、`mark.png` とだけ書きます。
+
+`page-sheet.xml` の `<import src="page-title.xml"/>` に `components/` を付けていないのも、同じ理由です。
+
+次は、[作り方のシートに写真を入れます](/courses/applied-5/04-photo)。
 
 ::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
-template: ../今日の献立.xml
+template: 今日の献立.xml
 title: 今日の献立
 start: 2027-04-05
 end: 2027-04-11
@@ -81,47 +88,41 @@ steps:
   - 菜の花をゆでる
   - 卵を焼く
 dishes:
-  - picture: ../images/gohan.png
+  - picture: images/gohan.png
     name: ごはん
     minutes: 60
     recipe:
       - 米を洗い、30分ほど水につける
       - 沸くまで強火、沸いたら弱火で10分炊く
       - 火を止めて、10分蒸らす
-  - picture: ../images/misoshiru.png
+  - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
     recipe:
       - だしを温め、切った豆腐を入れる
       - 火を止めて、味噌をとく
       - 刻んだねぎを散らす
-  - picture: ../images/yakizake.png
+  - picture: images/yakizake.png
     name: 焼き鮭
     minutes: 20
     recipe:
       - 鮭に塩をふり、10分おく
       - 出てきた水をふき取る
       - 両面を、中に火が通るまで焼く
-  - picture: ../images/nanohana.png
+  - picture: images/nanohana.png
     name: 菜の花のおひたし
     minutes: 10
     recipe:
       - 菜の花を1分ゆでる
       - 冷たい水にとり、水気をしぼる
       - だしとしょうゆにひたす
-  - picture: ../images/dashimaki.png
+  - picture: images/dashimaki.png
     name: だし巻き卵
     minutes: 15
     recipe:
       - 卵をとき、だしを混ぜる
       - 3回に分けて焼きながら巻く
       - 少し休ませてから切る
-  - name: りんご
-    minutes: 5
-    recipe:
-      - よく洗い、8つに切る
-      - 芯を取る
-      - 塩水に1分つける
 items:
   - name: 豆腐
     price: 90
@@ -169,7 +170,7 @@ memos:
       <param name="dish"/>
     </param>
     <param name="dishes" type="array">
-      <param name="picture" type="path" value="images/no-picture.png"/>
+      <param name="picture"/>
       <param name="name"/>
       <param name="minutes" type="number"/>
       <param name="recipe" type="array"/>
@@ -284,7 +285,7 @@ memos:
     </table>
   </page-sheet>
   {{#each dishes as dish}}
-  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/>
+  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/>
   {{/each}}
   <page-sheet title="メモ" columns="1">
     <head>
@@ -313,8 +314,6 @@ memos:
     <param name="name"/>
     <param name="minutes" type="number"/>
     <param name="recipe" type="array"/>
-    <param name="picture" type="path"/>
-    <class name="t-number" value="text-center font-bold text-[#8A4B12]"/>
   </head>
   <page-sheet title="{{ name }}" columns="2">
     <head>
@@ -329,12 +328,11 @@ memos:
       </tr>
       {{#each recipe as step, i}}
       <tr class="h-24">
-        <td class="t-number">{{ i + 1 }}</td>
+        <td class="text-center">{{ i + 1 }}</td>
         <td>{{ step }}</td>
       </tr>
       {{/each}}
     </table>
-    <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell>
   </page-sheet>
 </component>
 ```
