@@ -76,7 +76,7 @@
 | 書き方 | 省略したとき |
 |---|---|
 | `value="item1"` | `item1` になる |
-| `value=""` | 空になる。`{{#if}}` では「ない」とみなす |
+| `value=""` | 空になる。`{{#if}}` では `false` として扱う |
 | `type="array" value="['item1', 'item2']"` | 2つの項目の配列になる |
 | `type="array" value=""` | 空の配列になる |
 | `type="object" value=""` | 空になる |
