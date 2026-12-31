@@ -45,35 +45,17 @@ outline: 2
 
 ## components/ は付けない {#why}
 
-場所は、**`src` を書くファイルから見て**書きます。次の図の ★ が `src` を書くファイル、◎ が入れたい絵です。
+場所は、**`src` を書くファイルから見て**書きます。`src` を書くファイルに、★ を付けました。
 
-```text{6,7}
-コンポーネント①の練習
-├─ 春の献立.yaml
-├─ 今日の献立.xml
-├─ images
-└─ components
-   ├─ ◎ mark.png        ← 入れたい絵
-   ├─ ★ page-title.xml  ← src を書くファイル
-   ├─ page-sheet.xml
-   └─ recipe-sheet.xml
-```
-
-★ と ◎ は、同じ `components` フォルダーの中で、隣どうしです。★ から見ると、◎ は `mark.png` です。
-
-`components/mark.png` と書くと、★ のあるフォルダーの中に、もう1つ `components` フォルダーがある、という意味になります。
-
-`<import>` の `src` も同じです。`page-sheet.xml` には、もう `<import src="page-title.xml"/>` と書いてあります。
-
-```text{3,4}
+```text
 components
 ├─ mark.png
-├─ ◎ page-title.xml  ← 読み込みたいファイル
-├─ ★ page-sheet.xml  ← src を書くファイル
-└─ recipe-sheet.xml
+└─ page-title.xml ★
 ```
 
-これも隣どうしなので、`components/` を付けずに、`page-title.xml` と書きます。
+`mark.png` は、★ と同じフォルダーにあります。だから、`components/` を付けずに、`mark.png` とだけ書きます。
+
+`page-sheet.xml` の `<import src="page-title.xml"/>` に `components/` を付けていないのも、同じ理由です。
 
 次は、[作り方のシートに写真を入れます](/courses/component-1/04-photo)。
 

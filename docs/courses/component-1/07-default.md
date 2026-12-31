@@ -26,17 +26,14 @@ outline: 2
 
 `value` に書く場所も、書くファイルから見た場所です。今度は、`今日の献立.xml` に書きます。
 
-```text{2,4}
+```text
 コンポーネント①の練習
-├─ ★ 今日の献立.xml       ← value を書くファイル
-├─ images
-│  └─ ◎ no-picture.png    ← 入れたい絵
-├─ components
-└─ 献立
-   └─ 春の献立.yaml
+├─ 今日の献立.xml ★
+└─ images
+   └─ no-picture.png
 ```
 
-★ から見た ◎ は、`images/no-picture.png` です。`../` は付けません。
+★ から見た絵の場所は、`images/no-picture.png` です。`../` は付けません。
 
 ## りんごを足す {#step2}
 
