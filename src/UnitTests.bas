@@ -267,7 +267,12 @@ Private Sub TestDates()
     CheckRender ".length に const で名前を付ける、その数だけ繰り返す", "{{const n = dates('2027-01-01', '2027-01-03').length}}{{ n }}{{#each dates('2027-01-01', '2027-01-03').length as i}}{{ i }}{{/each}}", "", "3123"
     CheckRender "条件で使わない方の関数は計算しない", "{{ 1 == 1 ? 0 : dates('a', 'b').length }}", "", "0"
     CheckRenderProblem "日付として読めなければ、.length は 0", "{{ dates(start, '2027-01-01').length }}", "start: 来週", "0", "日付として読めない"
-    CheckRenderError ".length がなければ、式と混ぜられない", "{{ dates('2027-01-01', '2027-01-02') + 1 }}", "", "書き方が分かりません"
+    CheckRenderProblem "配列なので、計算には使えない", "{{ dates('2027-01-01', '2027-01-02') + 1 }}", "", "", "数字でない値"
+    CheckRender "? : で関数を選ぶ", "{{const days = flag ? dates(start, end) : []}}{{#each days as d}}{{ d }},{{/each}}", "flag: true" & vbLf & "start: 2027-01-30" & vbLf & "end: 2027-01-31", "2027-01-30,2027-01-31,"
+    CheckRender "? : で使わない方の関数は計算しない", "{{const days = flag ? [1] : dates('a', 'b')}}{{#each days as d}}{{ d }},{{/each}}", "flag: true" & vbLf & "start: 2027-01-30" & vbLf & "end: 2027-01-31", "1,"
+    CheckRender "配列とまとまりの中に、関数を書く", "{{const a = [dates(start, end), 1]}}{{const b = {days: dates(start, start)}}}{{ a[0].length }}{{ b.days[0] }}", "flag: true" & vbLf & "start: 2027-01-30" & vbLf & "end: 2027-01-31", "22027-01-30"
+    CheckRender "番号で取り出す", "{{ dates(start, end)[1] }}{{ dates(start, end)[0] == start }}", "flag: true" & vbLf & "start: 2027-01-30" & vbLf & "end: 2027-01-31", "2027-01-31true"
+    CheckRender "引数に式を書く", "{{ dates(flag ? end : start, end).length }}", "flag: true" & vbLf & "start: 2027-01-30" & vbLf & "end: 2027-01-31", "1"
 End Sub
 
 Private Sub TestGroup()
@@ -287,6 +292,9 @@ Private Sub TestGroup()
     CheckRender "YAML の group という値は、そのまま使える", "{{ group }}{{#each group(tasks, 'owner') as g}}{{ g.key }}{{/each}}", "group: x" & vbLf & tasks, "x佐藤鈴木"
     CheckRender "空の配列は、何も出さない", "[{{#each group(tasks, 'owner') as g}}x{{/each}}]", "tasks:", "[]"
     CheckRenderProblem "配列でなければ、何も出さない", "[{{#each group(tasks, 'owner') as g}}x{{/each}}]", "tasks: a", "[]", "配列ではないため"
+    CheckRender "直接書いた配列をまとめる", "{{#each group([{n: 'A', s: 1}, {n: 'B', s: 1}], 's') as g}}{{ g.key }}{{ g.items.length }}{{/each}}", "", "12"
+    CheckRender "まとめた結果から、番号で取り出す", "{{ group(tasks, 'owner')[1].key }}{{ group(tasks, 'owner')[0].items.length }}", tasks, "鈴木2"
+    CheckRender "キーを名前で渡す", "{{const k = 'phase'}}{{#each group(tasks, k) as g}}{{ g.key }}{{/each}}", tasks, "12"
     CheckRenderError "キーを引用符で囲まないとエラー", "{{#each group(tasks, owner) as g}}x{{/each}}", tasks, "group(配列, 'キー')"
     CheckRenderError "キーがないとエラー", "{{#each group(tasks) as g}}x{{/each}}", tasks, "group(配列, 'キー')"
 End Sub
