@@ -212,7 +212,7 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             If HasEmptyValue(paramNode) Then
                 values.Add paramName, New Collection
             ElseIf Left(paramNode.getAttribute("value"), 1) = "[" Then
-                values.Add paramName, ReadLiteral(CStr(paramNode.getAttribute("value")), NewDictionary(), NewDictionary())
+                StoreValue values, paramName, ReadAttribute(CStr(paramNode.getAttribute("value")), NewDictionary(), NewDictionary(), where & "「" & paramName & "」", paramNode.xml)
             Else
                 values.Add paramName, CStr(paramNode.getAttribute("value"))
             End If
@@ -1351,6 +1351,7 @@ Private Sub TokenizeText(text As String, kinds() As Long, texts() As String, tok
     Dim position As Long
     Dim openPosition As Long
     Dim closePosition As Long
+    Dim nextOpen As Long
     Dim kind As Long
     Dim tagText As String
 
@@ -1368,7 +1369,8 @@ Private Sub TokenizeText(text As String, kinds() As Long, texts() As String, tok
         ' カッコや引用符を閉じていないときは、最初の }} までを読み、どこが悪いかを式の誤りとして知らせる
         If closePosition = 0 Then
             closePosition = InStr(openPosition, text, "}}") + 1
-            If closePosition = 1 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません: " & Mid(text, openPosition, 32)
+            nextOpen = InStr(openPosition + 2, text, "{{")
+            If closePosition = 1 Or (nextOpen > 0 And nextOpen < closePosition) Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません: " & Mid(text, openPosition, 32)
         End If
 
         ClassifyTag TrimWhiteSpace(Mid(text, openPosition + 2, closePosition - openPosition - 3)), kind, tagText
@@ -1522,7 +1524,7 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
     ElseIf Left(content, 1) = "/" Then
         kind = TOKEN_END
         text = TrimWhiteSpace(Mid(content, 2))
-    ElseIf content = "" Or Left(content, 1) Like "[:^>!&{]" Then
+    ElseIf Left(content, 1) = ":" Then
         Err.Raise ERROR_TEMPLATE, , "対応していない書き方です: {{" & content & "}}"
     Else
         kind = TOKEN_VARIABLE
@@ -1530,14 +1532,14 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
     End If
 End Sub
 
-' {{const 名前 = …}} の形か。YAMLの const という名前の値を使った式（{{ const == 1 }} など）と区別する
+' {{const 名前 = …}} か。YAMLの const という名前の値を使った式（{{ const == 1 }}、{{ const or a }} など）と区別する
 Private Function IsConstTag(content As String) As Boolean
-    Dim equalPosition As Long
+    Dim flatContent As String
 
-    If Left(FlattenSpaces(content), 6) <> "const " Then Exit Function
-    equalPosition = InStr(content, "=")
-    If equalPosition = 0 Or Mid(content, equalPosition + 1, 1) = "=" Then Exit Function
-    IsConstTag = IsPlainName(TrimWhiteSpace(Mid(content, 7, equalPosition - 7)))
+    flatContent = FlattenSpaces(content)
+    If Left(flatContent, 6) <> "const " Then Exit Function
+    flatContent = Trim(Mid(flatContent, 7)) & " "
+    IsConstTag = IsNameCharacter(Left(flatContent, 1)) And Not flatContent Like "and *" And Not flatContent Like "or *"
 End Function
 
 ' 改行とタブを、半角スペースに置き換える。文字の数は変わらない
@@ -1639,7 +1641,7 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     Dim expression As String
     Dim value As Variant
 
-    equalPosition = InStr(text, "=")
+    equalPosition = InStr(text & "=", "=")
     constName = TrimWhiteSpace(Left(text, equalPosition - 1))
     expression = TrimWhiteSpace(Mid(text, equalPosition + 1))
     If Not IsNewName(constName) Or expression = "" Then
@@ -1659,17 +1661,7 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     AddConst = constName
 End Function
 
-' [値, 値] を配列（Collection）に、{キー: 値, キー: 値} をまとまり（Dictionary）にする。値には式を書ける
-Private Function ReadLiteral(expression As String, data As Object, scope As Object) As Object
-    m_expression = UnescapeXml(expression)
-    m_position = 1
-    m_skipDepth = 0
-    Set ReadLiteral = ParseLiteral(data, scope)
-    SkipSpaces
-    If m_position <= Len(m_expression) Then RaiseLiteralError "閉じるカッコの後ろに、余分な文字があります。"
-End Function
-
-' m_position の [ か { から、閉じるカッコまでを読む
+' m_position の [ か { から、閉じるカッコまでを読む。[値, 値] は配列（Collection）に、{キー: 値} はまとまり（Dictionary）にする
 Private Function ParseLiteral(data As Object, scope As Object) As Object
     Dim closePosition As Long
     Dim list As Collection
@@ -2065,11 +2057,12 @@ End Function
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
 '   数字、"文字"、'文字'、名前、名前[番号]、[配列]、{オブジェクト}、( )、dates(…)、group(…)
-' 名前だけのときは、値をそのまま返す。計算できない所があれば、式の全体を空の文字にする
+' 名前だけのときは、値をそのまま返す。計算できない所か、書き方の誤りがあれば、式の全体を空の文字にしてログに残す
 ' 値がないときは、False を返す（{{ 名前 }} のほか、{{ 条件 ? 名前 : 名前 }} で選んだ名前の値がないときも同じ）
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
     Dim result As Variant
 
+    On Error GoTo Failed
     If IsPlainName(expression) Then
         EvaluateExpression = ResolveValue(expression, data, scope, value)
         Exit Function
@@ -2093,6 +2086,15 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
         value = result
         EvaluateExpression = Not IsEmpty(result)
     End If
+    Exit Function
+
+Failed:
+    ' 1つの式の中の誤りでは、ブック全体を中止しない
+    Common.LogProblem Err.Description, expression
+    m_calculationFailed = True
+    m_skipDepth = 0
+    value = ""
+    EvaluateExpression = True
 End Function
 
 ' dates(開始日, 終了日): 開始日から終了日までの日付（2027-01-01 の形）の配列を返す。日付として読めなければ、空の配列を返す
@@ -2179,14 +2181,16 @@ End Function
 ' stopCharacters は、名前の終わりにする文字
 Private Function FindNameEnd(text As String, startPosition As Long, stopCharacters As String) As Long
     Dim position As Long
+    Dim closePosition As Long
     Dim character As String
 
     position = startPosition
     Do While position <= Len(text)
         character = Mid(text, position, 1)
         If character = "[" Then
-            position = FindBracketEnd(text, position)
-            If position = 0 Then Err.Raise ERROR_TEMPLATE, , "式「" & Mid(text, startPosition) & "」: 「[」に対応する「]」がありません。"
+            closePosition = FindBracketEnd(text, position)
+            If closePosition = 0 Then Exit Do
+            position = closePosition
         ElseIf character = "]" Or Not IsNameCharacter(character) Or InStr(stopCharacters, character) > 0 Then
             Exit Do
         End If
