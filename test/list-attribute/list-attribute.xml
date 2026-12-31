@@ -3,8 +3,10 @@
 <book>
   <head>
     <import name="tag-list" src="components/tag-list.xml" />
+    <import src="components/object-list.xml" />
 
     <param name="yaml_tags" type="array" />
+    <param name="show" type="boolean" />
   </head>
 
   <!-- 項目の中にも、カンマを書ける。type="array" でない note のカンマは、ただの文字 -->
@@ -13,4 +15,12 @@
   <tag-list title="空の配列" tags="{{ [] }}" />
   <!-- {{ 名前 }} で渡したYAMLの配列 -->
   <tag-list title="YAMLの配列" tags="{{ yaml_tags }}" />
+  <!-- 名前と計算の入った配列 -->
+  <tag-list title="名前の入った配列" tags="{{ [yaml_tags[0], yaml_tags.length + 1] }}" />
+  <!-- ? : で選んだ配列 -->
+  <tag-list title="選んだ配列" tags="{{ show ? yaml_tags : [] }}" />
+  <!-- 関数が返した配列 -->
+  <tag-list title="関数の配列" tags="{{ dates('2027-01-01', '2027-01-02') }}" />
+  <!-- オブジェクトの中の配列 -->
+  <object-list data="{{ {title: 'オブジェクト', tags: yaml_tags} }}" />
 </book>

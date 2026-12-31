@@ -2,8 +2,10 @@
 <book>
   <head>
     <import name="tag-list" src="components/tag-list.xml" />
+    <import src="components/object-list.xml" />
 
     <param name="yaml_tags" type="array" />
+    <param name="show" type="boolean" />
   </head>
 
   <sheet name="そのまま書いた配列">
@@ -32,5 +34,35 @@
     
     <cell address="A3">青</cell>
     
+  </sheet>
+  <sheet name="名前の入った配列">
+    <cell address="A1">2 件</cell>
+    <cell address="B1"></cell>
+    
+    <cell address="A2">赤</cell>
+    
+    <cell address="A3">3</cell>
+    
+  </sheet>
+  <sheet name="選んだ配列">
+    <cell address="A1">2 件</cell>
+    <cell address="B1"></cell>
+    
+    <cell address="A2">赤</cell>
+    
+    <cell address="A3">青</cell>
+    
+  </sheet>
+  <sheet name="関数の配列">
+    <cell address="A1">2 件</cell>
+    <cell address="B1"></cell>
+    
+    <cell address="A2">2027-01-01</cell>
+    
+    <cell address="A3">2027-01-02</cell>
+    
+  </sheet>
+  <sheet name="オブジェクト">
+    <cell address="A1">2 件</cell>
   </sheet>
 </book>
