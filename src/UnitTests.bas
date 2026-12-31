@@ -36,6 +36,7 @@ Public Sub RunUnitTests()
     TestGroup
     TestConst
     TestLiteral
+    TestMistakes
     TestText
     TestYaml
     TestColor
@@ -366,7 +367,39 @@ Private Sub TestLiteral()
     CheckRenderError "「:」がないとエラー", "{{const a = {b}}}", "", "キー: 値"
     CheckRenderError "同じキーが2回あるとエラー", "{{const a = {b: 1, b: 2}}}", "", "2回あります"
     CheckRenderError "引用符を閉じないとエラー", "{{const a = ['x]}}", "", "文字を閉じる"
-    CheckRenderError "後ろに余分な文字があるとエラー", "{{const a = [1] + 1}}", "", "余分な文字"
+    CheckRenderError "後ろに余分な文字があるとエラー", "{{const a = [1] 1}}", "", "書き方が分かりません"
+End Sub
+
+' 書き間違いと、計算できない値。どこに書いても、同じ結果になることも確かめる
+Private Sub TestMistakes()
+    m_group = "書き間違い"
+    CheckRenderProblem "計算できない所があれば、比べた結果も空にする", "{{ 1 / 0 == 0 ? 'A' : 'B' }}", "", "", "0で割ろう"
+    CheckRenderProblem "{{const}} でも空にする", "{{const r = 1 / 0 == 0 ? 'A' : 'B'}}[{{ r }}]", "", "[]", "0で割ろう"
+    CheckRenderProblem "{{#if}} では成り立たない", "{{#if 1 / 0 != 5}}A{{:else}}B{{/if}}", "", "B", "0で割ろう"
+    CheckRenderProblem "配列の番号では、値がないことにする", "{{ list[1 / 0 == 0 ? 0 : 1] }}", "list:" & vbLf & "  - p" & vbLf & "  - q", "", "0で割ろう"
+    CheckRenderProblem "配列の中では、そこだけを空にする", "{{const a = [1 / 0 == 0 ? 'A' : 'B', 2]}}[{{ a[0] }}{{ a[1] }}]", "", "[2]", "0で割ろう"
+    CheckRenderProblem "関数の引数でも空にする", "{{ dates(1 / 0, '2027-01-01').length }}", "", "", "0で割ろう"
+    CheckRenderProblem "? : で選んだ名前に値がなければ、ログに残す", "{{ flag ? naem : 1 }}", "flag: true", "", "「flag ? naem : 1」の値がない"
+    CheckRenderProblem "{{const}} でもログに残す", "{{const a = flag ? naem : 1}}[{{ a }}]", "flag: true", "[]", "「flag ? naem : 1」の値がない"
+    CheckRenderProblem "関数の結果にない番号も、ログに残す", "{{ dates('2027-01-01', '2027-01-02')[9] }}", "", "", "の値がない"
+    CheckRender "比べるだけなら、値がなくてもログに残さない", "{{ naem == '' ? 'A' : 'B' }}", "", "A"
+    CheckRender "小数は、Excel と同じ15桁で比べる", "{{ 0.1 + 0.2 == 0.3 }}{{ 0.1 + 0.2 > 0.3 }}", "", "truefalse"
+    CheckRender "計算した整数でくり返す", "{{#each (0.1 + 0.2) * 10 as n}}{{ n }}{{/each}}", "", "123"
+    CheckRenderError "「.」が2つある数はエラー", "{{ 1.2.3 }}", "", "数として読めません"
+    CheckRenderError "] がないとエラー", "{{ list[0 }}", "list:" & vbLf & "  - p" & vbLf & "  - q", "「]」がありません"
+    CheckRenderError "引数が「,」で始まるとエラー", "{{ dates(, '2027-01-01') }}", "", "書き方が分かりません"
+    CheckRender "文字の中のカッコは、終わりの印にしない", "{{ '}}' }}{{ '{{' }}{{ list[']' == '[' ? 0 : 1] }}", "list:" & vbLf & "  - p" & vbLf & "  - q", "}}{{q"
+    CheckRender "オブジェクトの終わりの } が続いてもよい", "{{#each [{a: {b: 1}}] as x}}{{ x.a.b }}{{/each}}", "", "1"
+    CheckRenderError "{{ }} を閉じないとエラー", "{{ list[0] }", "list:" & vbLf & "  - p" & vbLf & "  - q", "対応する「}}」がありません"
+    CheckRenderError "{{const}} の名前に [ ] は使えない", "{{const a[0] = 1}}", "", "{{const 名前 = 式}}の形"
+    CheckRenderError "{{const}} の名前に true は使えない", "{{const true = 1}}", "", "{{const 名前 = 式}}の形"
+    CheckRenderError "{{#each}} の名前に空白は使えない", "{{#each list as x i}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
+    CheckRenderError "{{#each}} の名前は2つまで", "{{#each list as x, i, j}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
+    CheckRenderError "{{#each}} の名前は数字で始められない", "{{#each list as 1}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
+    CheckRender "オブジェクト、配列、文字が混ざった配列をくり返す", "{{#each [{a: 1}, 'x', [2], 3] as x}}{{ x.a == 1 ? 'A' : x.length == 1 ? 'B' : x }}{{/each}}", "", "AxB3"
+    CheckRender "{{#each}} のどこで改行してもよい", "{{#each" & vbLf & "  list" & vbLf & "  as x," & vbLf & "  i" & vbLf & "}}{{ i }}{{ x }}{{/each" & vbLf & "}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "0p1q"
+    CheckRender "{{#if}} のどこで改行してもよい", "{{" & vbLf & "#if" & vbLf & "a}}A{{:else" & vbLf & "if" & vbLf & "b}}B{{:else" & vbLf & "}}C{{/if}}", "b: true", "B"
+    CheckRender "{{const}} のどこで改行してもよい", "{{" & vbLf & "const" & vbLf & "a" & vbLf & "=" & vbLf & "1" & vbLf & "}}{{ a }}", "", "1"
 End Sub
 
 Private Sub TestText()
