@@ -49,6 +49,7 @@ Option Explicit
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
+Private Const MAX_COUNT As Long = 1048576    ' {{#each}} の回数の上限。Excelの行の数
 Private Const WHITE_SPACE As String = " " & vbTab & vbCr & vbLf
 ' コンポーネントの中だけで使い、「名前@番号」の名前にして<book>に足すもの
 Private Const SCOPED_NAME_PATH As String = "/component/head/rule|/component/head/condition"
@@ -1852,7 +1853,13 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
         End If
         If m_calculationFailed Then Exit Function
     End If
-    If IsWholeNumber(list) Then Set list = CountUp(CLng(list))
+    If IsWholeNumber(list) Then
+        If RoundNumber(list) > MAX_COUNT Then
+            Common.LogProblem "「" & listName & "」は " & RoundNumber(list) & " で、Excelの行の数を超えるため、{{#each}}の中は出力しません。", ""
+            Exit Function
+        End If
+        Set list = CountUp(CLng(list))
+    End If
     If TypeName(list) <> "Collection" Then
         Common.LogProblem "「" & listName & "」は配列でも整数でもないため、{{#each}}の中は出力しません。", ""
         Exit Function

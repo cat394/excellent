@@ -209,6 +209,8 @@ Private Sub TestEach()
     CheckRender "数の each の入れ子", "{{#each 2 as a}}{{#each a as b}}{{a}}{{b}},{{/each}}{{/each}}", "", "11,21,22,"
     CheckRender "名前に - がある配列も使える", "{{#each my-list as x}}{{x}}{{/each}}", "my-list:" & vbLf & "  - a" & vbLf & "  - b", "ab"
     CheckRenderProblem "小数は何も出さない", "[{{#each 2.5 as n}}x{{/each}}]", "", "[]", "配列でも整数でもない"
+    CheckRenderProblem "Excel の行の数より多い回数は何も出さない", "[{{#each 1048577 as n}}x{{/each}}]", "", "[]", "「1048577」は 1048577 で、Excelの行の数を超えるため"
+    CheckRenderProblem "計算した回数が多すぎると何も出さない", "[{{#each count * 1000000 as n}}x{{/each}}]", "count: 5000", "[]", "「count * 1000000」は 5000000000 で"
     CheckRenderProblem "式に数字でない値があると何も出さない", "[{{#each 10 - rows as n}}x{{/each}}]", "rows: a", "[]", "数字でない値"
     CheckRenderError "as がないとエラー", "{{#each items}}x{{/each}}", items, "配列 as 名前"
     CheckRenderError "「,」の後ろに名前がないとエラー", "{{#each items as item, }}x{{/each}}", items, "番号の名前"
