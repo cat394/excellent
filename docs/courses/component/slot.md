@@ -30,6 +30,6 @@
 ```
 
 - 中身には、`<slot/>` の所に書けるタグを書きます。`<sheet>` の中の `<slot/>` には、[`<head>`](/tags/head) も入れられます。
-- 中身では、中身を書いたファイル（`book.xml`）の値と、`<class>` などの名前を使います。`list-sheet.xml` のものは使えません。
+- 中身では、中身を書いたファイル（`book.xml`）の値と、`<class>` などの名前を使います。`list-sheet.xml` のものは使えません。[例](/courses/component/scope#slot)
 
 詳しくは、[`<slot>`](/tags/slot)を参照してください。

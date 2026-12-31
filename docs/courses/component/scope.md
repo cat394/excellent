@@ -37,6 +37,46 @@
 </book>
 ```
 
-- `<slot/>` に入れる中身では、中身を書いたファイルの名前と値を使います。
+## \<slot/> の中身 {#slot}
+
+`<slot/>` に入れる中身では、中身を書いたファイルの名前と値を使います。
+
+```xml
+<!-- components/slot-sheet.xml -->
+<component>
+  <head>
+    <class name="t-list" value="text-center"/>
+  </head>
+  <sheet name="{{ title }}">
+    <slot/>
+  </sheet>
+</component>
+```
+
+```xml
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/slot-sheet.xml"/>
+    <class name="t-head" value="font-bold"/>
+  </head>
+  {{const text1 = 'cell1'}}
+  <slot-sheet title="sheet1">
+    <!-- text1 も t-head も book.xml のものなので、使える -->
+    <cell address="A1" class="t-head">{{ text1 }}</cell>
+    <!-- 失敗する例。title は slot-sheet.xml の値なので、空になる -->
+    <cell address="A2">{{ title }}</cell>
+    <!-- 失敗する例。t-list は slot-sheet.xml の名前なので、見た目は付かない -->
+    <cell address="A3" class="t-list">cell3</cell>
+  </slot-sheet>
+</book>
+```
+
+2つの失敗は、「ログ」シートに次のように残ります。
+
+```text
+「title」の値がないため、空にしました。
+対応していないクラスです: t-list
+```
 
 詳しくは、[スコープ](/scope)を参照してください。
