@@ -16,11 +16,15 @@ components
 <component>
   <head>
     <param name="image" type="path"/>
+    <!-- 失敗する例。type="path" を書き忘れている -->
+    <param name="other"/>
   </head>
-  <!-- image-cell.xml から見たパス -->
+  <!-- 直接書くときは、image-cell.xml から見たパス -->
   <img address="A1" src="mark.png"/>
-  <!-- 渡されたパス -->
+  <!-- 入る。渡した book.xml のフォルダーから探す -->
   <img address="B1" src="{{ image }}"/>
+  <!-- 見つからない。components フォルダーの中を探す -->
+  <img address="C1" src="{{ other }}"/>
 </component>
 ```
 
@@ -31,19 +35,23 @@ components
     <import src="components/image-cell.xml"/>
   </head>
   <sheet name="sheet1">
-    <!-- book.xml から見たパス -->
-    <image-cell image="images/image1.png"/>
+    <!-- 2つとも、book.xml から見たパス。
+         image は入り、other は見つからない -->
+    <image-cell image="images/image1.png" other="images/image1.png"/>
+    <!-- 失敗する例。image に ../images/image1.png を渡す。
+         image-cell.xml から見たパスなので、見つからない -->
   </sheet>
 </book>
 ```
 
-`<param>` の書き方で、`images/image1.png` を探し始める所が変わります。
+同じ `images/image1.png` を渡しても、`<param>` の書き方で、探し始める所が変わります。
 
 | `<param>` | 探し始める所 | 画像 |
 |---|---|---|
 | `<param name="image" type="path"/>` | `book.xml` のあるフォルダー | 入る |
-| `<param name="image"/>` | `image-cell.xml` のある `components` フォルダー | 見つからない |
+| `<param name="other"/>` | `image-cell.xml` のある `components` フォルダー | 見つからない |
 
+- 見つからない画像は入れずに、ブックを作ります。「ログ」シートに `画像が見つかりません: …` と、探した場所が残ります。
 - YAML に書いたパスは、`<book>` の `<param>` に `type="path"` を書くと、YAML のファイルから見たパスになります。
 - 省略したときの画像は、`<param name="image" type="path" value="mark.png"/>` のように書きます。`value` は、`<param>` を書いたファイルから見たパスです。
 
