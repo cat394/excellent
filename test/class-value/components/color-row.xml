@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 渡した色を <var> にして、中のコンポーネントにも届けるコンポーネント -->
+<component>
+  <head>
+    <import src="plain-row.xml" />
+    <param name="color" />
+    <var name="--row-color" value="{{ color }}, #D9D9D9" />
+    <condition name="big">
+      <highlight match="10" class="bg-[--row-color]" />
+    </condition>
+  </head>
+  <tr><td class="bg-[--row-color]">自分の色</td><td condition="big">10</td></tr>
+  <plain-row />
+  <slot />
+</component>
