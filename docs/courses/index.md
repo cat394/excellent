@@ -148,12 +148,6 @@ const courses = {
 
 サンプルコードと短い説明だけのページです。知りたい機能だけを読めます。
 
-<a class="course" :href="withBase('/courses/loop/')">
-  <span class="course-title">くり返しの機能</span>
-  <span><code v-pre>{{#each}}</code> でできることを、1ページに1つずつ、サンプルコードで紹介します。</span>
-  <span class="course-learn">入れ子、グループ、日付など</span>
-</a>
-
 <a class="course" :href="withBase('/courses/component/')">
   <span class="course-title">コンポーネントの機能</span>
   <span>コンポーネントの機能を、1ページに1つずつ、サンプルコードで紹介します。</span>
