@@ -49,6 +49,7 @@ Option Explicit
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
+Private Const MAX_COUNT As Long = 1048576    ' {{#each}} の回数の上限。Excelの行の数
 Private Const WHITE_SPACE As String = " " & vbTab & vbCr & vbLf
 ' コンポーネントの中だけで使い、「名前@番号」の名前にして<book>に足すもの
 Private Const SCOPED_NAME_PATH As String = "/component/head/rule|/component/head/condition"
@@ -212,7 +213,7 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
             If HasEmptyValue(paramNode) Then
                 values.Add paramName, New Collection
             ElseIf Left(paramNode.getAttribute("value"), 1) = "[" Then
-                values.Add paramName, ReadLiteral(CStr(paramNode.getAttribute("value")), NewDictionary(), NewDictionary())
+                StoreValue values, paramName, ReadAttribute(CStr(paramNode.getAttribute("value")), NewDictionary(), NewDictionary(), where & "「" & paramName & "」", paramNode.xml)
             Else
                 values.Add paramName, CStr(paramNode.getAttribute("value"))
             End If
@@ -1348,34 +1349,35 @@ End Function
 
 ' 文字列を {{…}} の前後で区切り、トークンを足していく
 Private Sub TokenizeText(text As String, kinds() As Long, texts() As String, tokenCount As Long)
-    Dim pieces As Variant
-    Dim index As Long
+    Dim position As Long
+    Dim openPosition As Long
     Dim closePosition As Long
+    Dim nextOpen As Long
     Dim kind As Long
     Dim tagText As String
 
-    If text = "" Then Exit Sub
+    position = 1
+    Do
+        openPosition = InStr(position, text, "{{")
+        If openPosition = 0 Then openPosition = Len(text) + 1
+        If openPosition > position Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(text, position, openPosition - position)
+        If openPosition > Len(text) Then Exit Do
 
-    ' 「{{」で区切ると、2つ目からのかけらは必ず「タグの中身}}後ろの文字列」になる
-    pieces = Split(text, "{{")
-    If pieces(0) <> "" Then AddToken kinds, texts, tokenCount, TOKEN_TEXT, CStr(pieces(0))
-
-    For index = 1 To UBound(pieces)
-        closePosition = InStr(pieces(index), "}}")
-        If closePosition = 0 Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません: {{" & Left(pieces(index), 30)
-        ' {{const a = {b: 1}}} のように「}」が続くときは、最後の2つを閉じる印にする
-        If IsConstTag(Trim(Left(pieces(index), closePosition - 1))) Then
-            Do While Mid(pieces(index), closePosition + 2, 1) = "}"
-                closePosition = closePosition + 1
-            Loop
+        closePosition = FindBracketEnd(text, openPosition)
+        If closePosition > 0 Then
+            If Mid(text, closePosition - 1, 1) <> "}" Then closePosition = 0
+        End If
+        ' カッコや引用符を閉じていないときは、最初の }} までを読み、どこが悪いかを式の誤りとして知らせる
+        If closePosition = 0 Then
+            closePosition = InStr(openPosition, text, "}}") + 1
+            nextOpen = InStr(openPosition + 2, text, "{{")
+            If closePosition = 1 Or (nextOpen > 0 And nextOpen < closePosition) Then Err.Raise ERROR_TEMPLATE, , "テンプレートの「{{」に対応する「}}」がありません: " & Mid(text, openPosition, 32)
         End If
 
-        ClassifyTag Trim(Left(pieces(index), closePosition - 1)), kind, tagText
+        ClassifyTag TrimWhiteSpace(Mid(text, openPosition + 2, closePosition - openPosition - 3)), kind, tagText
         AddToken kinds, texts, tokenCount, kind, tagText
-        If closePosition + 2 <= Len(pieces(index)) Then
-            AddToken kinds, texts, tokenCount, TOKEN_TEXT, Mid(pieces(index), closePosition + 2)
-        End If
-    Next
+        position = closePosition + 1
+    Loop
 End Sub
 
 ' startPositionから後ろで、名前にハイフンが入ったタグ(<名前-名前 … />)か<slot />を探す。コメントの中は探さない
@@ -1487,13 +1489,15 @@ End Sub
 Private Sub ClassifyTag(content As String, kind As Long, text As String)
     Dim keyword As String
     Dim spacePosition As Long
+    Dim flatContent As String
 
+    flatContent = FlattenSpaces(content)
     If Left(content, 1) = "#" Then
         ' {{#each …}} と {{#if …}}
-        spacePosition = InStr(content, " ")
+        spacePosition = InStr(flatContent, " ")
         If spacePosition = 0 Then spacePosition = Len(content) + 1
         keyword = Mid(content, 2, spacePosition - 2)
-        text = Trim(Mid(content, spacePosition + 1))
+        text = TrimWhiteSpace(Mid(content, spacePosition + 1))
         Select Case keyword
             Case "each"
                 kind = TOKEN_EACH
@@ -1506,22 +1510,22 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
     ElseIf content = ":else" Then
         kind = TOKEN_ELSE
         text = ""
-    ElseIf Left(content, 6) = ":else " Then
+    ElseIf Left(flatContent, 6) = ":else " Then
         ' {{:else if …}}。text に条件を入れる
-        keyword = Trim(Mid(content, 7))
-        If keyword <> "if" And Left(keyword, 3) <> "if " Then
+        keyword = TrimWhiteSpace(Mid(content, 7))
+        If keyword <> "if" And Left(FlattenSpaces(keyword), 3) <> "if " Then
             Err.Raise ERROR_TEMPLATE, , "対応していない書き方です: {{" & content & "}}。{{:else}}か{{:else if …}}を使ってください。"
         End If
         kind = TOKEN_ELSE
-        text = Trim(Mid(keyword, 3))
+        text = TrimWhiteSpace(Mid(keyword, 3))
         If text = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の後ろに条件を書いてください。"
     ElseIf IsConstTag(content) Then
         kind = TOKEN_CONST
-        text = Trim(Mid(content, 7))
+        text = TrimWhiteSpace(Mid(content, 7))
     ElseIf Left(content, 1) = "/" Then
         kind = TOKEN_END
-        text = Trim(Mid(content, 2))
-    ElseIf content = "" Or Left(content, 1) Like "[:^>!&{]" Then
+        text = TrimWhiteSpace(Mid(content, 2))
+    ElseIf Left(content, 1) = ":" Then
         Err.Raise ERROR_TEMPLATE, , "対応していない書き方です: {{" & content & "}}"
     Else
         kind = TOKEN_VARIABLE
@@ -1529,14 +1533,19 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
     End If
 End Sub
 
-' {{const 名前 = …}} の形か。YAMLの const という名前の値を使った式（{{ const == 1 }} など）と区別する
+' {{const 名前 = …}} か。YAMLの const という名前の値を使った式（{{ const == 1 }}、{{ const or a }} など）と区別する
 Private Function IsConstTag(content As String) As Boolean
-    Dim equalPosition As Long
+    Dim flatContent As String
 
-    If Left(content, 6) <> "const " Then Exit Function
-    equalPosition = InStr(content, "=")
-    If equalPosition = 0 Or Mid(content, equalPosition + 1, 1) = "=" Then Exit Function
-    IsConstTag = IsPlainName(Trim(Mid(content, 7, equalPosition - 7)))
+    flatContent = FlattenSpaces(content)
+    If Left(flatContent, 6) <> "const " Then Exit Function
+    flatContent = Trim(Mid(flatContent, 7)) & " "
+    IsConstTag = IsNameCharacter(Left(flatContent, 1)) And Not flatContent Like "and *" And Not flatContent Like "or *"
+End Function
+
+' 改行とタブを、半角スペースに置き換える。文字の数は変わらない
+Private Function FlattenSpaces(text As String) As String
+    FlattenSpaces = Replace(Replace(Replace(text, vbTab, " "), vbCr, " "), vbLf, " ")
 End Function
 
 ' 文字を配列に足していく。& で何度もつなぐと、つなぐたびに全体を作り直して遅くなるため
@@ -1632,46 +1641,28 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     Dim constName As String
     Dim expression As String
     Dim value As Variant
-    Dim result As Variant
 
-    equalPosition = InStr(text, "=")
-    constName = Trim(Left(text, equalPosition - 1))
+    equalPosition = InStr(text & "=", "=")
+    constName = TrimWhiteSpace(Left(text, equalPosition - 1))
     expression = TrimWhiteSpace(Mid(text, equalPosition + 1))
-    If InStr(constName, ".") > 0 Or expression = "" Then
+    If Not IsNewName(constName) Or expression = "" Then
         Err.Raise ERROR_TEMPLATE, , "{{const " & text & "}}は、{{const 名前 = 式}}の形で書いてください。"
     End If
     If scope.Exists(constName) Then
         Err.Raise ERROR_TEMPLATE, , "{{const " & text & "}}の名前「" & constName & "」は、もう使っています。"
     End If
 
-    If Left(expression, 1) = "[" Or Left(expression, 1) = "{" Then
-        Set value = ReadLiteral(expression, data, scope)
-    ' 名前だけなら、配列やまとまりにも名前を付けられる
-    ElseIf Not ResolveValue(expression, data, scope, value) Then
-        If IsPlainName(expression) Then
+    If Not ResolveValue(expression, data, scope, value) Then
+        If Not EvaluateExpression(expression, data, scope, value) Then
             Common.LogProblem "「" & expression & "」の値がないため、{{const " & text & "}}は空にしました。", ""
             value = ""
-        Else
-            value = ""
-            EvaluateExpression expression, data, scope, result
-            If Not m_calculationFailed Then AssignValue value, result
         End If
     End If
     If IsObject(value) Then Set scope(constName) = value Else scope(constName) = value
     AddConst = constName
 End Function
 
-' [値, 値] を配列（Collection）に、{キー: 値, キー: 値} をまとまり（Dictionary）にする。値には式を書ける
-Private Function ReadLiteral(expression As String, data As Object, scope As Object) As Object
-    m_expression = UnescapeXml(expression)
-    m_position = 1
-    m_skipDepth = 0
-    Set ReadLiteral = ParseLiteral(data, scope)
-    SkipSpaces
-    If m_position <= Len(m_expression) Then RaiseLiteralError "閉じるカッコの後ろに、余分な文字があります。"
-End Function
-
-' m_position の [ か { から、閉じるカッコまでを読む
+' m_position の [ か { から、閉じるカッコまでを読む。[値, 値] は配列（Collection）に、{キー: 値} はまとまり（Dictionary）にする
 Private Function ParseLiteral(data As Object, scope As Object) As Object
     Dim closePosition As Long
     Dim list As Collection
@@ -1692,7 +1683,7 @@ Private Function ParseLiteral(data As Object, scope As Object) As Object
             closePosition = InStr(m_position, m_expression, ":")
             If closePosition = 0 Then RaiseLiteralError "「キー: 値」の形で書いてください。"
             key = TrimWhiteSpace(Mid(m_expression, m_position, closePosition - m_position))
-            If Not IsPlainName(key) Or key Like "*[.,{}]*" Then RaiseLiteralError "「キー: 値」の形で書いてください。"
+            If Not IsNewName(key) Then RaiseLiteralError "「キー: 値」の形で書いてください。"
             If map.Exists(key) Then RaiseLiteralError "キー「" & key & "」が2回あります。"
             m_position = closePosition + 1
             map.Add key, ParseLiteralValue(data, scope)
@@ -1708,7 +1699,6 @@ Private Function ParseLiteralValue(data As Object, scope As Object) As Variant
     Dim savedFailed As Boolean
     Dim text As String
     Dim value As Variant
-    Dim namedValue As Variant
 
     SkipSpaces
     If InStr(",]}", Mid(m_expression, m_position, 1)) > 0 Then RaiseLiteralError "値が足りません。"
@@ -1718,18 +1708,18 @@ Private Function ParseLiteralValue(data As Object, scope As Object) As Variant
     AssignValue value, ParseConditional(data, scope)
     text = TrimWhiteSpace(Mid(m_expression, startPosition, m_position - startPosition))
 
-    If IsObject(value) Then
-        Set ParseLiteralValue = value
-    ElseIf m_calculationFailed Then
+    If m_calculationFailed Then
         ParseLiteralValue = ""
+    ElseIf IsObject(value) Then
+        Set ParseLiteralValue = value
+    ElseIf IsEmpty(value) Then
+        ParseLiteralValue = ""
+        If m_skipDepth = 0 Then Common.LogProblem "「" & text & "」の値がないため、空にしました。", ""
     ElseIf text Like "[-0-9]*" And IsNumeric(text) Then
         ' 数だけのときは、YAMLの値と同じように、007 や 1.50 を書いたとおりに残す
         ParseLiteralValue = text
     Else
         ParseLiteralValue = value
-        If IsPlainName(text) And m_skipDepth = 0 Then
-            If Not ResolveValue(text, data, scope, namedValue) Then Common.LogProblem "「" & text & "」の値がないため、空にしました。", ""
-        End If
     End If
     m_calculationFailed = savedFailed
 End Function
@@ -1857,14 +1847,19 @@ Private Function RenderEach(header As String, kinds() As Long, texts() As String
 
     ' 名前として見つからないときは、10 や 10 - items.length のような式として計算する
     If Not ResolveValue(listName, data, scope, list) Then
-        If IsPlainName(listName) Then
+        If Not EvaluateExpression(listName, data, scope, list) Then
             Common.LogProblem "「" & listName & "」の値がないため、{{#each}}の中は出力しません。", ""
             Exit Function
         End If
-        EvaluateExpression listName, data, scope, list
         If m_calculationFailed Then Exit Function
     End If
-    If IsWholeNumber(list) Then Set list = CountUp(CLng(list))
+    If IsWholeNumber(list) Then
+        If RoundNumber(list) > MAX_COUNT Then
+            Common.LogProblem "「" & listName & "」は " & RoundNumber(list) & " で、Excelの行の数を超えるため、{{#each}}の中は出力しません。", ""
+            Exit Function
+        End If
+        Set list = CountUp(CLng(list))
+    End If
     If TypeName(list) <> "Collection" Then
         Common.LogProblem "「" & listName & "」は配列でも整数でもないため、{{#each}}の中は出力しません。", ""
         Exit Function
@@ -1891,7 +1886,7 @@ End Function
 
 Private Function IsWholeNumber(value As Variant) As Boolean
     If IsObject(value) Then Exit Function
-    If IsNumber(value) Then IsWholeNumber = (CDbl(value) = Fix(CDbl(value)))
+    If IsNumber(value) Then IsWholeNumber = (RoundNumber(value) = Fix(RoundNumber(value)))
 End Function
 
 ' 1からcountまでの番号の配列を返す。countが0以下なら空の配列
@@ -1912,22 +1907,22 @@ Private Sub ReadEachHeader(header As String, listName As String, itemName As Str
     Dim names As String
     Dim commaPosition As Long
 
-    asPosition = InStrRev(header, " as ")    ' 配列の中の文字に「 as 」があってもよいように、後ろから探す
+    asPosition = InStrRev(FlattenSpaces(header), " as ")    ' 配列の中の文字に「 as 」があってもよいように、後ろから探す
     If asPosition = 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each 配列 as 名前}}の形で書いてください。"
 
-    listName = Trim(Left(header, asPosition - 1))
-    names = Trim(Mid(header, asPosition + 4))
+    listName = TrimWhiteSpace(Left(header, asPosition - 1))
+    names = TrimWhiteSpace(Mid(header, asPosition + 4))
     commaPosition = InStr(names, ",")
     If commaPosition = 0 Then
         itemName = names
         indexName = ""
     Else
-        itemName = Trim(Left(names, commaPosition - 1))
-        indexName = Trim(Mid(names, commaPosition + 1))
+        itemName = TrimWhiteSpace(Left(names, commaPosition - 1))
+        indexName = TrimWhiteSpace(Mid(names, commaPosition + 1))
         If indexName = "" Then Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}の「,」の後ろに、番号の名前を書いてください。"
     End If
 
-    If listName = "" Or itemName = "" Or InStr(itemName, ".") > 0 Or InStr(indexName, ".") > 0 Then
+    If listName = "" Or Not IsNewName(itemName) Or (indexName <> "" And Not IsNewName(indexName)) Then
         Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each 配列 as 名前}}の形で書いてください。"
     End If
 End Sub
@@ -2010,24 +2005,38 @@ Private Function ReadIndex(expression As String, data As Object, scope As Object
     savedFailed = m_calculationFailed
     ' 値がないときの Empty は、数字の0とみなされるので、番号にしない
     If EvaluateExpression(expression, data, scope, value) Then
-        If IsWholeNumber(value) Then ReadIndex = CStr(CDbl(value))
+        If IsWholeNumber(value) Then ReadIndex = CStr(RoundNumber(value))
     End If
     m_expression = savedExpression
     m_position = savedPosition
     m_calculationFailed = savedFailed
 End Function
 
-' openPosition の [ に対応する ] の位置を返す。なければ0
+' openPosition の [ か { に対応する、閉じるカッコの位置を返す。'…' と "…" の中のカッコは数えない。なければ0
 Private Function FindBracketEnd(text As String, openPosition As Long) As Long
     Dim position As Long
     Dim depth As Long
+    Dim character As String
+    Dim quote As String
+    Dim opening As String
+    Dim closing As String
 
+    opening = Mid(text, openPosition, 1)
+    If opening = "[" Then closing = "]" Else closing = "}"
     For position = openPosition To Len(text)
-        If Mid(text, position, 1) = "[" Then depth = depth + 1
-        If Mid(text, position, 1) = "]" Then depth = depth - 1
-        If depth = 0 Then
-            FindBracketEnd = position
-            Exit Function
+        character = Mid(text, position, 1)
+        If quote <> "" Then
+            If character = quote Then quote = ""
+        ElseIf character = """" Or character = "'" Then
+            quote = character
+        ElseIf character = opening Then
+            depth = depth + 1
+        ElseIf character = closing Then
+            depth = depth - 1
+            If depth = 0 Then
+                FindBracketEnd = position
+                Exit Function
+            End If
         End If
     Next
 End Function
@@ -2055,8 +2064,12 @@ End Function
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
 '   数字、"文字"、'文字'、名前、名前[番号]、[配列]、{オブジェクト}、( )、dates(…)、group(…)
-' 名前だけのときは、値をそのまま返す
+' 名前だけのときは、値をそのまま返す。計算できない所か、書き方の誤りがあれば、式の全体を空の文字にしてログに残す
+' 値がないときは、False を返す（{{ 名前 }} のほか、{{ 条件 ? 名前 : 名前 }} で選んだ名前の値がないときも同じ）
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
+    Dim result As Variant
+
+    On Error GoTo Failed
     If IsPlainName(expression) Then
         EvaluateExpression = ResolveValue(expression, data, scope, value)
         Exit Function
@@ -2067,9 +2080,27 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     m_calculationFailed = False
     m_skipDepth = 0
 
-    AssignValue value, ParseConditional(data, scope)
+    AssignValue result, ParseConditional(data, scope)
     SkipSpaces
     If m_position <= Len(m_expression) Then RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
+
+    EvaluateExpression = True
+    If m_calculationFailed Then
+        value = ""
+    ElseIf IsObject(result) Then
+        Set value = result
+    Else
+        value = result
+        EvaluateExpression = Not IsEmpty(result)
+    End If
+    Exit Function
+
+Failed:
+    ' 1つの式の中の誤りでは、ブック全体を中止しない
+    Common.LogProblem Err.Description, expression
+    m_calculationFailed = True
+    m_skipDepth = 0
+    value = ""
     EvaluateExpression = True
 End Function
 
@@ -2148,18 +2179,25 @@ Private Function IsPlainName(expression As String) As Boolean
     IsPlainName = (FindNameEnd(expression, 1, "") > Len(expression))
 End Function
 
+' {{const}} や {{#each}} で付ける名前と、オブジェクトのキーに使えるか
+Private Function IsNewName(newName As String) As Boolean
+    IsNewName = IsPlainName(newName) And Not newName Like "*[.,[{}]*" And newName <> "true" And newName <> "false"
+End Function
+
 ' startPosition から始まる名前の、次の文字の位置を返す。items[i + 1] の [ ] は、中の計算も名前に入れる
 ' stopCharacters は、名前の終わりにする文字
 Private Function FindNameEnd(text As String, startPosition As Long, stopCharacters As String) As Long
     Dim position As Long
+    Dim closePosition As Long
     Dim character As String
 
     position = startPosition
     Do While position <= Len(text)
         character = Mid(text, position, 1)
         If character = "[" Then
-            position = FindBracketEnd(text, position)
-            If position = 0 Then position = Len(text)
+            closePosition = FindBracketEnd(text, position)
+            If closePosition = 0 Then Exit Do
+            position = closePosition
         ElseIf character = "]" Or Not IsNameCharacter(character) Or InStr(stopCharacters, character) > 0 Then
             Exit Do
         End If
@@ -2356,7 +2394,6 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
     Dim value As Variant
     Dim list As Collection
 
-    ParseTerm = ""
     SkipSpaces
     character = Mid(m_expression, m_position, 1)
     startPosition = m_position
@@ -2380,10 +2417,12 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         Do While Mid(m_expression, m_position, 1) Like "[0-9.]"
             m_position = m_position + 1
         Loop
-        ParseTerm = Val(Mid(m_expression, startPosition, m_position - startPosition))
+        path = Mid(m_expression, startPosition, m_position - startPosition)
+        If path Like "*.*.*" Then RaiseExpressionError "「" & path & "」は、数として読めません。文字は、'…' で囲んでください。"
+        ParseTerm = Val(path)
     ElseIf character = "[" Or character = "{" Then
         Set ParseTerm = ParseLiteral(data, scope)
-    ElseIf character <> "" And IsNameCharacter(character) Then
+    ElseIf FindNameEnd(m_expression, m_position, ",{}") > m_position Then
         ' [a, b] や {c: a} の中では、「,」や「}」も名前の終わり
         m_position = FindNameEnd(m_expression, m_position, ",{}")
         path = Mid(m_expression, startPosition, m_position - startPosition)
@@ -2407,7 +2446,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
             Exit Function
         End If
 
-        ' 値がない名前は空として扱う。使わない側では、[ ] の中の計算もしない
+        ' 値がない名前は Empty を返す。計算と比べるときは、空の文字として扱う。使わない側では、[ ] の中の計算もしない
         If m_skipDepth > 0 Then Exit Function
         If ResolveValue(path, data, scope, value) Then
             If IsObject(value) Then Set ParseTerm = value Else ParseTerm = value
@@ -2422,7 +2461,7 @@ End Function
 ' 関数の名前の後ろの ( から ) までを読み、結果の配列を返す。引数にも式を書ける
 Private Function ParseFunction(functionName As String, data As Object, scope As Object) As Collection
     Dim startPosition As Long
-    Dim savedFailed As Boolean
+    Dim isClosed As Boolean
     Dim firstValue As Variant
     Dim secondValue As Variant
     Dim text As String
@@ -2431,16 +2470,15 @@ Private Function ParseFunction(functionName As String, data As Object, scope As 
     startPosition = m_position - Len(functionName)
     If functionName = "dates" Then form = "dates(開始日, 終了日)" Else form = "group(配列, 'キー')"
 
-    ' 引数を計算できないときは、そこだけを空にする
-    savedFailed = m_calculationFailed
-    m_calculationFailed = False
     m_position = m_position + 1
     AssignValue firstValue, ParseConditional(data, scope)
-    If ReadSign(",") <> "" Then AssignValue secondValue, ParseConditional(data, scope)
-    If IsEmpty(secondValue) Or ReadSign(")") = "" Then RaiseExpressionError form & " の形で書いてください。"
-    m_calculationFailed = savedFailed
+    If ReadSign(",") <> "" Then
+        AssignValue secondValue, ParseConditional(data, scope)
+        isClosed = (ReadSign(")") <> "")
+    End If
+    If Not isClosed Then RaiseExpressionError form & " の形で書いてください。"
 
-    If m_skipDepth > 0 Then
+    If m_skipDepth > 0 Or m_calculationFailed Then
         Set ParseFunction = New Collection
         Exit Function
     End If
@@ -2492,7 +2530,7 @@ Private Function CompareValues(leftValue As Variant, sign As String, rightValue 
     End If
 
     If IsNumber(leftValue) And IsNumber(rightValue) Then
-        difference = CDbl(leftValue) - CDbl(rightValue)
+        difference = RoundNumber(leftValue) - RoundNumber(rightValue)
     Else
         difference = StrComp(ToText(leftValue), ToText(rightValue), vbBinaryCompare)
     End If
@@ -2513,9 +2551,14 @@ Private Function CompareValues(leftValue As Variant, sign As String, rightValue 
     End Select
 End Function
 
+' 数を、Excel と同じ15桁にそろえる。そろえないと、0.1 + 0.2 が 0.3 と等しくならない
+Private Function RoundNumber(value As Variant) As Double
+    RoundNumber = CDbl(CStr(CDbl(value)))
+End Function
+
 Private Function IsNumber(value As Variant) As Boolean
     If IsObject(value) Then Exit Function
-    If VarType(value) = vbBoolean Then Exit Function
+    If IsEmpty(value) Or VarType(value) = vbBoolean Then Exit Function
     IsNumber = IsNumeric(value)
 End Function
 

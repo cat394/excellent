@@ -36,6 +36,8 @@ Public Sub RunUnitTests()
     TestGroup
     TestConst
     TestLiteral
+    TestMistakes
+    TestPlaces
     TestText
     TestYaml
     TestColor
@@ -100,10 +102,10 @@ Private Sub TestExpression()
     CheckRender "YAMLの値で計算する", "{{ 番号 + 1 }}", "番号: 4", "5"
     CheckRenderProblem "数字でない値は空にする", "{{ a + 1 }}", "a: x", "", "数字でない値"
     CheckRenderProblem "0で割ると空にする", "{{ 1 / 0 }}", "", "", "0で割ろう"
-    CheckRenderError "最後に値がないとエラー", "{{ 1 + }}", "", "最後に値が足りません"
-    CheckRenderError ") がないとエラー", "{{ (1 + 2 }}", "", "「)」が足りません"
-    CheckRenderError "文字を閉じないとエラー", "{{ a == ""x }}", "a: 1", "文字を閉じる"
-    CheckRenderError "読めない記号はエラー", "{{ 1 + * 2 }}", "", "書き方が分かりません"
+    CheckRenderProblem "最後に値がないと、空にしてログに残す", "{{ 1 + }}", "", "", "最後に値が足りません"
+    CheckRenderProblem ") がないと、空にしてログに残す", "{{ (1 + 2 }}", "", "", "「)」が足りません"
+    CheckRenderProblem "文字を閉じないと、空にしてログに残す", "{{ a == ""x }}", "a: 1", "", "文字を閉じる"
+    CheckRenderProblem "読めない記号は、空にしてログに残す", "{{ 1 + * 2 }}", "", "", "書き方が分かりません"
     CheckRenderProblem "式の中の配列は空にする", "{{ items == """" }}", "items:" & vbLf & "  - a", "true", "配列かオブジェクト"
     CheckRender "引き算を続ける", "{{ 10 - 2 - 3 }}", "", "5"
     CheckRender "掛け算と割り算を続ける", "{{ 12 / 2 * 3 }}", "", "18"
@@ -119,7 +121,7 @@ Private Sub TestCompare()
     CheckRender "!=", "{{#if type != ""total""}}y{{:else}}n{{/if}}", "type: total", "n"
     CheckRender "両方が数字なら、数字として比べる", "{{#if a > 9}}y{{:else}}n{{/if}}", "a: 10", "y"
     CheckRender "大文字と小文字を区別する", "{{#if type == ""total""}}y{{:else}}n{{/if}}", "type: Total", "n"
-    CheckRenderError "= が1つだとエラー", "{{#if n = 1}}y{{/if}}", "n: 1", "「= 1」の書き方が分かりません"
+    CheckRenderProblem "= が1つだと、空にしてログに残す", "{{#if n = 1}}y{{/if}}", "n: 1", "", "「= 1」の書き方が分かりません"
 End Sub
 
 Private Sub TestLogic()
@@ -161,8 +163,8 @@ Private Sub TestLogic()
     CheckRender "オブジェクトを選ぶ", "{{const s = flag ? a : b}}{{ s.name }}", "flag: true" & vbLf & "a:" & vbLf & "  name: x" & vbLf & "b:" & vbLf & "  name: y", "x"
     CheckRender "配列と文字のどちらかを選ぶ", "{{ flag ? '-' : a }}", "flag: true" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "-"
     CheckRenderProblem "選んだ配列は、そのままは書けない", "[{{ flag ? a : '-' }}]", "flag: true" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "[]", "そのままは書けません"
-    CheckRenderError ": がないとエラー", "{{ a ? 'x' }}", "a: 1", "「:」が足りません"
-    CheckRenderError "and の後ろに値がないとエラー", "{{#if a and}}y{{/if}}", "a: 1", "最後に値が足りません"
+    CheckRenderProblem ": がないと、空にしてログに残す", "{{ a ? 'x' }}", "a: 1", "", "「:」が足りません"
+    CheckRenderProblem "and の後ろに値がないと、空にしてログに残す", "{{#if a and}}y{{/if}}", "a: 1", "", "最後に値が足りません"
 End Sub
 
 Private Sub TestIf()
@@ -207,6 +209,8 @@ Private Sub TestEach()
     CheckRender "数の each の入れ子", "{{#each 2 as a}}{{#each a as b}}{{a}}{{b}},{{/each}}{{/each}}", "", "11,21,22,"
     CheckRender "名前に - がある配列も使える", "{{#each my-list as x}}{{x}}{{/each}}", "my-list:" & vbLf & "  - a" & vbLf & "  - b", "ab"
     CheckRenderProblem "小数は何も出さない", "[{{#each 2.5 as n}}x{{/each}}]", "", "[]", "配列でも整数でもない"
+    CheckRenderProblem "Excel の行の数より多い回数は何も出さない", "[{{#each 1048577 as n}}x{{/each}}]", "", "[]", "「1048577」は 1048577 で、Excelの行の数を超えるため"
+    CheckRenderProblem "計算した回数が多すぎると何も出さない", "[{{#each count * 1000000 as n}}x{{/each}}]", "count: 5000", "[]", "「count * 1000000」は 5000000000 で"
     CheckRenderProblem "式に数字でない値があると何も出さない", "[{{#each 10 - rows as n}}x{{/each}}]", "rows: a", "[]", "数字でない値"
     CheckRenderError "as がないとエラー", "{{#each items}}x{{/each}}", items, "配列 as 名前"
     CheckRenderError "「,」の後ろに名前がないとエラー", "{{#each items as item, }}x{{/each}}", items, "番号の名前"
@@ -258,7 +262,7 @@ Private Sub TestDates()
     CheckRender "終了日が前なら、何も出さない", "[{{#each dates('2027-01-02', '2027-01-01') as d}}x{{/each}}]", "", "[]"
     CheckRenderProblem "日付として読めなければ、何も出さない", "[{{#each dates(start, '2027-01-01') as d}}x{{/each}}]", "start: 来週", "[]", "日付として読めない"
     CheckRenderProblem "値がなければ、何も出さない", "[{{#each dates('2027-01-01', end) as d}}x{{/each}}]", "", "[]", "日付として読めない"
-    CheckRenderError "日付が1つだけだとエラー", "{{#each dates('2027-01-01') as d}}x{{/each}}", "", "dates(開始日, 終了日)"
+    CheckRenderProblem "日付が1つだけだと、空にしてログに残す", "{{#each dates('2027-01-01') as d}}x{{/each}}", "", "", "dates(開始日, 終了日)"
     CheckRender "同じ期間を、くり返しの中と外で何度も使う", "{{#each dates(start, end) as a}}{{#each dates(start, end) as b}}{{ b }},{{/each}}{{ dates(start, end).length }};{{/each}}", "start: 2027-01-01" & vbLf & "end: 2027-01-02", "2027-01-01,2027-01-02,2;2027-01-01,2027-01-02,2;"
     CheckRender "くり返しの中で、項目ごとに違う期間を使う", "{{#each tasks as t}}{{#each dates(t.start, t.end) as d}}{{ d }},{{/each}};{{/each}}", "tasks:" & vbLf & "  - start: 2027-01-01" & vbLf & "    end: 2027-01-02" & vbLf & "  - start: 2027-01-05" & vbLf & "    end: 2027-01-05", "2027-01-01,2027-01-02,;2027-01-05,;"
     CheckRender ".length で日数を出す", "{{ dates('2027-01-30', '2027-02-02').length }}", "", "4"
@@ -290,13 +294,14 @@ Private Sub TestGroup()
     CheckRender "まとまりの中のキー", "{{#each group(tasks, 'owner.name') as g}}{{ g.key }}{{ g.items.length }}{{/each}}", "tasks:" & vbLf & "  - id: 1" & vbLf & "    owner:" & vbLf & "      name: 佐藤" & vbLf & "  - id: 2" & vbLf & "    owner:" & vbLf & "      name: 佐藤", "佐藤2"
     CheckRender "キーのない項目は、key が空のグループになる", "{{#each group(tasks, 'owner') as g}}[{{ g.key }}]{{ g.items.length }}{{/each}}", "tasks:" & vbLf & "  - name: A" & vbLf & "    owner: 佐藤" & vbLf & "  - name: B", "[佐藤]1[]1"
     CheckRender "YAML の group という値は、そのまま使える", "{{ group }}{{#each group(tasks, 'owner') as g}}{{ g.key }}{{/each}}", "group: x" & vbLf & tasks, "x佐藤鈴木"
+    CheckRender "キーの値が配列なら、key が空のグループになる", "{{#each group([{t: [1]}, {t: 'x'}, {t: [2]}], 't') as g}}[{{ g.key }}]{{ g.items.length }}{{/each}}", "", "[]2[x]1"
     CheckRender "空の配列は、何も出さない", "[{{#each group(tasks, 'owner') as g}}x{{/each}}]", "tasks:", "[]"
     CheckRenderProblem "配列でなければ、何も出さない", "[{{#each group(tasks, 'owner') as g}}x{{/each}}]", "tasks: a", "[]", "配列ではないため"
     CheckRender "直接書いた配列をまとめる", "{{#each group([{n: 'A', s: 1}, {n: 'B', s: 1}], 's') as g}}{{ g.key }}{{ g.items.length }}{{/each}}", "", "12"
     CheckRender "まとめた結果から、番号で取り出す", "{{ group(tasks, 'owner')[1].key }}{{ group(tasks, 'owner')[0].items.length }}", tasks, "鈴木2"
     CheckRender "キーを名前で渡す", "{{const k = 'phase'}}{{#each group(tasks, k) as g}}{{ g.key }}{{/each}}", tasks, "12"
-    CheckRenderError "キーを引用符で囲まないとエラー", "{{#each group(tasks, owner) as g}}x{{/each}}", tasks, "group(配列, 'キー')"
-    CheckRenderError "キーがないとエラー", "{{#each group(tasks) as g}}x{{/each}}", tasks, "group(配列, 'キー')"
+    CheckRenderProblem "キーを引用符で囲まないと、空にしてログに残す", "{{#each group(tasks, owner) as g}}x{{/each}}", tasks, "", "group(配列, 'キー')"
+    CheckRenderProblem "キーがないと、空にしてログに残す", "{{#each group(tasks) as g}}x{{/each}}", tasks, "", "group(配列, 'キー')"
 End Sub
 
 Private Sub TestConst()
@@ -360,14 +365,128 @@ Private Sub TestLiteral()
     CheckRender "式の途中で改行できる", "{{const a = flag" & vbCrLf & "  ? [p," & vbCrLf & "    q]" & vbCrLf & "  : []}}{{#each a as x}}{{ x }},{{/each}}", "flag: true" & vbLf & "p: 1" & vbLf & "q: 2", "1,2,"
     CheckRenderProblem "引用符のない文字は名前と読み、値がなければ空にする", "{{const a = [水, 1]}}{{#each a as x}}{{ x }},{{/each}}", "", ",1,", "「水」の値がない"
     CheckRenderProblem "計算できない値は、そこだけ空にする", "{{const a = [1 / 0, 2]}}{{#each a as x}}{{ x }},{{/each}}", "", ",2,", "0で割ろう"
-    CheckRenderError "「,」がないとエラー", "{{const a = [1 2]}}", "", "「,」が足りません"
-    CheckRenderError "値がないとエラー", "{{const a = [1,,2]}}", "", "値が足りません"
-    CheckRenderError "「]」がないとエラー", "{{const a = [1, 2}}", "", "「]」が足りません"
-    CheckRenderError "「:」がないとエラー", "{{const a = {b}}}", "", "キー: 値"
-    CheckRenderError "同じキーが2回あるとエラー", "{{const a = {b: 1, b: 2}}}", "", "2回あります"
-    CheckRenderError "引用符を閉じないとエラー", "{{const a = ['x]}}", "", "文字を閉じる"
-    CheckRenderError "後ろに余分な文字があるとエラー", "{{const a = [1] + 1}}", "", "余分な文字"
+    CheckRenderProblem "「,」がないと、空にしてログに残す", "{{const a = [1 2]}}", "", "", "「,」が足りません"
+    CheckRenderProblem "値がないと、空にしてログに残す", "{{const a = [1,,2]}}", "", "", "値が足りません"
+    CheckRenderProblem "「]」がないと、空にしてログに残す", "{{const a = [1, 2}}", "", "", "「]」が足りません"
+    CheckRenderProblem "「:」がないと、空にしてログに残す", "{{const a = {b}}}", "", "", "キー: 値"
+    CheckRenderProblem "同じキーが2回あると、空にしてログに残す", "{{const a = {b: 1, b: 2}}}", "", "", "2回あります"
+    CheckRenderProblem "引用符を閉じないと、空にしてログに残す", "{{const a = ['x]}}", "", "", "文字を閉じる"
+    CheckRenderProblem "後ろに余分な文字があると、空にしてログに残す", "{{const a = [1] 1}}", "", "", "書き方が分かりません"
 End Sub
+
+' 書き間違いと、計算できない値。どこに書いても、同じ結果になることも確かめる
+Private Sub TestMistakes()
+    m_group = "書き間違い"
+    CheckRenderProblem "計算できない所があれば、比べた結果も空にする", "{{ 1 / 0 == 0 ? 'A' : 'B' }}", "", "", "0で割ろう"
+    CheckRenderProblem "{{const}} でも空にする", "{{const r = 1 / 0 == 0 ? 'A' : 'B'}}[{{ r }}]", "", "[]", "0で割ろう"
+    CheckRenderProblem "{{#if}} では成り立たない", "{{#if 1 / 0 != 5}}A{{:else}}B{{/if}}", "", "B", "0で割ろう"
+    CheckRenderProblem "配列の番号では、値がないことにする", "{{ list[1 / 0 == 0 ? 0 : 1] }}", "list:" & vbLf & "  - p" & vbLf & "  - q", "", "0で割ろう"
+    CheckRenderProblem "配列の中では、そこだけを空にする", "{{const a = [1 / 0 == 0 ? 'A' : 'B', 2]}}[{{ a[0] }}{{ a[1] }}]", "", "[2]", "0で割ろう"
+    CheckRenderProblem "関数の引数でも空にする", "{{ dates(1 / 0, '2027-01-01').length }}", "", "", "0で割ろう"
+    CheckRenderProblem "? : で選んだ名前に値がなければ、ログに残す", "{{ flag ? naem : 1 }}", "flag: true", "", "「flag ? naem : 1」の値がない"
+    CheckRenderProblem "{{const}} でもログに残す", "{{const a = flag ? naem : 1}}[{{ a }}]", "flag: true", "[]", "「flag ? naem : 1」の値がない"
+    CheckRenderProblem "関数の結果にない番号も、ログに残す", "{{ dates('2027-01-01', '2027-01-02')[9] }}", "", "", "の値がない"
+    CheckRender "比べるだけなら、値がなくてもログに残さない", "{{ naem == '' ? 'A' : 'B' }}", "", "A"
+    CheckRender "小数は、Excel と同じ15桁で比べる", "{{ 0.1 + 0.2 == 0.3 }}{{ 0.1 + 0.2 > 0.3 }}", "", "truefalse"
+    CheckRender "計算した整数でくり返す", "{{#each (0.1 + 0.2) * 10 as n}}{{ n }}{{/each}}", "", "123"
+    CheckRenderProblem "「.」が2つある数は、空にしてログに残す", "{{ 1.2.3 }}", "", "", "数として読めません"
+    CheckRenderProblem "] がないと、空にしてログに残す", "{{ list[0 }}", "list:" & vbLf & "  - p" & vbLf & "  - q", "", "書き方が分かりません"
+    CheckRenderProblem "引数が「,」で始まると、空にしてログに残す", "{{ dates(, '2027-01-01') }}", "", "", "書き方が分かりません"
+    CheckRender "文字の中のカッコは、終わりの印にしない", "{{ '}}' }}{{ '{{' }}{{ list[']' == '[' ? 0 : 1] }}", "list:" & vbLf & "  - p" & vbLf & "  - q", "}}{{q"
+    CheckRender "オブジェクトの終わりの } が続いてもよい", "{{#each [{a: {b: 1}}] as x}}{{ x.a.b }}{{/each}}", "", "1"
+    CheckRenderProblem "式の誤りがあっても、ほかの所は作る", "{{ v }}[{{ 1 + }}]{{ v }}", "v: 1", "1[]1", "最後に値が足りません"
+    CheckRenderProblem "条件の書き方の誤りは、成り立たないことにする", "{{#if a && b}}A{{:else}}B{{/if}}", "a: 1", "B", "書き方が分かりません"
+    CheckRenderProblem "くり返しの配列の誤りは、何も出さない", "[{{#each [1 2] as x}}{{ x }}{{/each}}]", "", "[]", "「,」が足りません"
+    CheckRenderProblem "番号の誤りは、値がないことにして、続きを読む", "{{ list[1 +] == '' ? 'A' : 'B' }}", "list:" & vbLf & "  - p", "A", "最後に値が足りません"
+    CheckRenderProblem "! は使えない", "[{{ !a }}]", "a: 1", "[]", "書き方が分かりません"
+    CheckRenderProblem "{{ }} の中に何もない", "[{{ }}]", "", "[]", "最後に値が足りません"
+    CheckRenderError "{{const}} に = がないとエラー", "{{const a}}", "", "{{const 名前 = 式}}の形"
+    CheckRenderError "{{const}} の名前は数字で始められない", "{{const 1a = 1}}", "", "{{const 名前 = 式}}の形"
+    CheckRender "YAML の const という値は、式の中で使える", "{{ const == 1 }}{{ const or a }}", "const: 1", "truetrue"
+    CheckRenderError "{{ }} を閉じないまま、次の {{ があるとエラー", "{{ v <b>{{ v }}</b>", "v: 1", "対応する「}}」がありません"
+    CheckRenderError "{{ }} を閉じないとエラー", "{{ list[0] }", "list:" & vbLf & "  - p" & vbLf & "  - q", "対応する「}}」がありません"
+    CheckRenderError "{{const}} の名前に [ ] は使えない", "{{const a[0] = 1}}", "", "{{const 名前 = 式}}の形"
+    CheckRenderError "{{const}} の名前に true は使えない", "{{const true = 1}}", "", "{{const 名前 = 式}}の形"
+    CheckRenderError "{{#each}} の名前に空白は使えない", "{{#each list as x i}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
+    CheckRenderError "{{#each}} の名前は2つまで", "{{#each list as x, i, j}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
+    CheckRenderError "{{#each}} の名前は数字で始められない", "{{#each list as 1}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
+    CheckRender "オブジェクト、配列、文字が混ざった配列をくり返す", "{{#each [{a: 1}, 'x', [2], 3] as x}}{{ x.a == 1 ? 'A' : x.length == 1 ? 'B' : x }}{{/each}}", "", "AxB3"
+    CheckRender "{{#each}} のどこで改行してもよい", "{{#each" & vbLf & "  list" & vbLf & "  as x," & vbLf & "  i" & vbLf & "}}{{ i }}{{ x }}{{/each" & vbLf & "}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "0p1q"
+    CheckRender "{{#if}} のどこで改行してもよい", "{{" & vbLf & "#if" & vbLf & "a}}A{{:else" & vbLf & "if" & vbLf & "b}}B{{:else" & vbLf & "}}C{{/if}}", "b: true", "B"
+    CheckRender "{{const}} のどこで改行してもよい", "{{" & vbLf & "const" & vbLf & "a" & vbLf & "=" & vbLf & "1" & vbLf & "}}{{ a }}", "", "1"
+End Sub
+
+' 同じ式は、どこに書いても同じ結果になる。書き方を増やしたら、ここに式を足す
+Private Sub TestPlaces()
+    m_group = "どこに書いても同じ"
+    CheckPlaces "a + b * 2"
+    CheckPlaces "(a + b) * 2"
+    CheckPlaces "7 / 2"
+    CheckPlaces "-7 % 3"
+    CheckPlaces "0.1 + 0.2 == 0.3"
+    CheckPlaces "s"
+    CheckPlaces "s == '佐藤'"
+    CheckPlaces "a > b or flag"
+    CheckPlaces "flag and list"
+    CheckPlaces "flag ? s : a"
+    CheckPlaces "off ? s : off ? 1 : b"
+    CheckPlaces "list"
+    CheckPlaces "list.length"
+    CheckPlaces "list[0]"
+    CheckPlaces "list[list.length - 1]"
+    CheckPlaces "list[a - 1] == 'p' ? b : a"
+    CheckPlaces "list[9]"
+    CheckPlaces "o.k"
+    CheckPlaces "o.none"
+    CheckPlaces "none"
+    CheckPlaces "none == ''"
+    CheckPlaces "none + 1"
+    CheckPlaces "s + 1"
+    CheckPlaces "1 / 0"
+    CheckPlaces "1 / 0 == 0 ? 'A' : 'B'"
+    CheckPlaces "1 / 0 or flag"
+    CheckPlaces "list[1 / 0]"
+    CheckPlaces "[a, b]"
+    CheckPlaces "{k: a}"
+    CheckPlaces "'}}'"
+    CheckPlaces "dates('2027-01-01', '2027-01-03').length"
+    CheckPlaces "dates('2027-01-01', '2027-01-03')[1]"
+    CheckPlaces "dates(s, s).length"
+    CheckPlaces "dates(s)"
+    CheckPlaces "group([{t: 1}, {t: 1}], 't')[0].items.length"
+    CheckPlaces "(a + b"
+    CheckPlaces "a +"
+    CheckPlaces "a && b"
+    CheckPlaces "!a"
+    CheckPlaces "1.2.3"
+    CheckPlaces "list[0"
+End Sub
+
+Private Sub CheckPlaces(expression As String)
+    Dim places As Variant
+    Dim place As Variant
+    Dim expected As String
+    Dim actual As String
+    Dim differences As String
+
+    expected = RenderPlace("{{ 式 }}", expression)
+    places = Array("{{const z = 式}}{{ z }}", "{{const z = [式]}}{{ z[0] }}", "{{const z = {k: 式}}}{{ z.k }}", "{{ (式) }}", "{{ true ? 式 : 0 }}")
+    For Each place In places
+        actual = RenderPlace(CStr(place), expression)
+        If actual <> expected Then differences = differences & place & " は「" & actual & "」" & vbLf
+    Next
+    AddResult expression, (differences = ""), "{{ 式 }} は「" & expected & "」" & vbLf & differences
+End Sub
+
+' place の「式」を expression に置き換えて、結果を返す。エラーになったときは、その説明を返す
+Private Function RenderPlace(place As String, expression As String) As String
+    Dim actual As String
+    Dim problems As String
+    Dim reason As String
+
+    TryRender Replace(place, "式", expression), "a: 1" & vbLf & "b: 5" & vbLf & "s: 佐藤" & vbLf & "flag: true" & vbLf & "off: false" & vbLf & "list:" & vbLf & "  - p" & vbLf & "  - q" & vbLf & "o:" & vbLf & "  k: v", actual, problems, reason
+    RenderPlace = actual & reason
+End Function
 
 Private Sub TestText()
     m_group = "文字"
