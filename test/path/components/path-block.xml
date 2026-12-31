@@ -17,6 +17,6 @@
   <img address="C{{ 15 + i }}" src="{{ image }}" />
   {{/each}}
 
-  <!-- logo は受け取ったパスをそのまま渡す。icon はこのファイルが基準 -->
-  <path-badge logo="{{ logo }}" icon="parts/mark.png" />
+  <!-- logo は受け取ったパスをそのまま渡す。icon はこのファイルが基準。text は、受け取る path-badge.xml に type="path" がない -->
+  <path-badge logo="{{ logo }}" icon="parts/mark.png" text="mark.png" />
 </component>
