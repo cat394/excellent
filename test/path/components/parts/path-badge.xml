@@ -4,7 +4,6 @@
   <head>
     <param name="logo" type="path" />
     <param name="icon" type="path" />
-    <param name="text" />
     <param name="mark" type="path" value="mark.png" />
   </head>
   <!-- 2段のコンポーネントを通して渡されたパス（最初に書いた path.xml が基準） -->
@@ -15,6 +14,4 @@
   <img address="C10" src="{{ mark }}" />
   <!-- このファイルに書いたパス（このファイルが基準） -->
   <img address="C13" src="mark.png" />
-  <!-- type="path" を書かずに受け取ったパス（この<img>を書いた、このファイルが基準） -->
-  <img address="C18" src="{{ text }}" />
 </component>

@@ -398,24 +398,7 @@ End Function
 ' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
 Private Function RenderTemplateFile(path As String, data As Object, valuesFolder As String) As String
     ResetState
-    RenderTemplateFile = ResolveImagePaths(AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder)))
-End Function
-
-' ReadComponentFile で「|フォルダー|」を付けた<img>のsrcを、そのフォルダーを基準にした場所にする
-' type="path" で渡されたものは、渡した側でもう場所が決まっているので変わらない
-Private Function ResolveImagePaths(text As String) As String
-    Dim parts() As String
-    Dim index As Long
-    Dim folderEnd As Long
-    Dim valueEnd As Long
-
-    parts = Split(text, "src=""|")
-    For index = 1 To UBound(parts)
-        folderEnd = InStr(parts(index), "|")
-        valueEnd = InStr(parts(index), """")
-        parts(index) = "src=""" & ResolvePathValue(Left(parts(index), folderEnd - 1), Mid(parts(index), folderEnd + 1, valueEnd - folderEnd - 1)) & Mid(parts(index), valueEnd)
-    Next
-    ResolveImagePaths = Join(parts, "")
+    RenderTemplateFile = AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder))
 End Function
 
 ' 埋め込みを始める前に、前の埋め込みで覚えたものを消す
@@ -473,14 +456,10 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     End If
     If xml.documentElement.nodeName <> "component" Then Err.Raise ERROR_TEMPLATE, , "コンポーネントのファイルは<component>で囲んでください。"
 
-    ' {{ }} で始まるものは、値を埋め込むまでパスか分からない。「|フォルダー|」を付けておき、ResolveImagePaths で場所を決める
+    ' {{ }} で始まるもの（渡されたパス）は、渡した側で場所が決まっているのでそのままにする
     For Each node In xml.selectNodes("//img[@src]")
         imageSource = Trim(node.getAttribute("src"))
-        If Left(imageSource, 2) = "{{" Then
-            node.setAttribute "src", "|" & fileFolder & "|" & imageSource
-        ElseIf imageSource <> "" Then
-            node.setAttribute "src", Common.ResolvePath(fileFolder, imageSource)
-        End If
+        If imageSource <> "" And Left(imageSource, 2) <> "{{" Then node.setAttribute "src", Common.ResolvePath(fileFolder, imageSource)
     Next
 
     text = ""
