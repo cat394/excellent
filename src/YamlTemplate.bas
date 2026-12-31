@@ -877,7 +877,7 @@ Private Sub ReadImports(importNodes As Object, filePath As String)
 End Sub
 
 ' コンポーネントのタグ(<名前-名前 属性="…" />)を、そのファイルの中身に置き換える
-' 属性の値が {{ 名前 }} だけなら、配列もそのまま渡す。式や、文字と混ぜたものは、計算した文字を渡す
+' 属性の値が {{ 式 }} だけなら、結果の配列やオブジェクトもそのまま渡す。文字と混ぜたものは、つないだ文字を渡す
 ' コンポーネントの中で使えるのは、属性で渡した値だけ
 Private Function RenderComponent(tagText As String, data As Object, scope As Object) As String
     Dim componentTag As Variant
@@ -888,8 +888,6 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     Dim attributeIndex As Long
     Dim values As Object
     Dim attributeText As String
-    Dim valueName As String
-    Dim value As Variant
     Dim openTag As String
     Dim separatorPosition As Long
     Dim slotText As String
@@ -916,18 +914,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
         attributeName = attributeNames(attributeIndex)
         attributeText = Trim(attributeValues(attributeIndex))
         If Left(attributeText, 2) = "{{" And Right(attributeText, 2) = "}}" And InStr(3, attributeText, "{{") = 0 Then
-            valueName = Trim(Mid(attributeText, 3, Len(attributeText) - 4))
-            If Left(valueName, 1) = "[" Then
-                values.Add attributeName, ReadLiteral(valueName, data, scope)
-            ElseIf ResolveValue(valueName, data, scope, value) Then
-                ' {{const}}で計算した値も、YAMLの値と同じように文字で渡す
-                If IsObject(value) Then values.Add attributeName, value Else values.Add attributeName, ToText(value)
-            ElseIf Not IsPlainName(valueName) Then
-                values.Add attributeName, RenderAttribute(attributeText, data, scope)
-            Else
-                Common.LogProblem "「" & valueName & "」の値がないため、<" & componentName & ">の" & attributeName & "には空を渡しました。", openTag
-                values.Add attributeName, ""
-            End If
+            values.Add attributeName, ReadAttribute(Trim(Mid(attributeText, 3, Len(attributeText) - 4)), data, scope, "<" & componentName & ">の" & attributeName, openTag)
         ElseIf InStr(attributeText, "{{") > 0 Then
             values.Add attributeName, RenderAttribute(CStr(attributeValues(attributeIndex)), data, scope)
         Else
@@ -946,6 +933,20 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     m_slotText = slotText
     RenderComponent = RenderFile(componentPath, values, "component", "<" & componentName & ">の", "が渡されていません。", m_renderingFolder)
     m_slotText = savedSlot
+End Function
+
+' コンポーネントの属性に書いた {{ 式 }} の結果を返す。配列とオブジェクトのほかは、YAMLの値と同じように文字にする
+Private Function ReadAttribute(expression As String, data As Object, scope As Object, where As String, openTag As String) As Variant
+    Dim value As Variant
+
+    If Not EvaluateExpression(expression, data, scope, value) Then
+        Common.LogProblem "「" & expression & "」の値がないため、" & where & "には空を渡しました。", openTag
+        ReadAttribute = ""
+    ElseIf IsObject(value) Then
+        Set ReadAttribute = value
+    Else
+        ReadAttribute = ToText(value)
+    End If
 End Function
 
 ' コンポーネントのタグの中身に、このタグを書いたファイルの値とクラスを埋め込む
