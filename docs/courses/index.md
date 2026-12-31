@@ -151,7 +151,7 @@ const courses = {
 <a class="course" :href="withBase('/courses/loop/')">
   <span class="course-title">くり返しの機能</span>
   <span><code v-pre>{{#each}}</code> でできることを、1ページに1つずつ、サンプルコードで紹介します。</span>
-  <span class="course-learn">空の行、番号、1行おきの色、列、入れ子、グループ、日付など</span>
+  <span class="course-learn">空の行、番号、列、入れ子、グループ、日付など</span>
 </a>
 
 <a class="course" :href="withBase('/courses/component/')">

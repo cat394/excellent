@@ -10,7 +10,6 @@ next: false
 |---|---|
 | [空の行を足して、行数をそろえる](/courses/loop/fill) | `{{#each 10 - items.length as n}}` |
 | [番号を付ける](/courses/loop/number) | `{{#each items as item, i}}` |
-| [1行おきに色を付ける](/courses/loop/stripe) | `{{ i % 2 == 1 ? … : … }}` |
 | [列をくり返す](/courses/loop/column) | `<tr>` の中の `{{#each}}` |
 | [くり返しの中でくり返す](/courses/loop/nest) | `{{#each}}` の中の `{{#each}}` |
 | [同じ種類ごとにまとめる](/courses/loop/group) | `group(items, 'type')` |
