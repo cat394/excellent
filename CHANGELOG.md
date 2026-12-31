@@ -8,11 +8,13 @@
 | 2つ目 | 今までの書き方はそのまま使えて、できることが増えたとき |
 | 3つ目 | 不具合を直しただけのとき |
 
-使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 7.0.0）`）。
+使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 7.1.0）`）。
 
 ---
 
-## [未リリース]
+## [7.1.0] - 2026-12-30
+
+今までの XML と YAML は、そのまま使えます。
 
 ### 追加
 
@@ -423,6 +425,7 @@
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 
+[7.1.0]: https://github.com/cat394/excellent/releases/tag/v7.1.0
 [7.0.0]: https://github.com/cat394/excellent/releases/tag/v7.0.0
 [6.0.0]: https://github.com/cat394/excellent/releases/tag/v6.0.0
 [5.2.0]: https://github.com/cat394/excellent/releases/tag/v5.2.0
