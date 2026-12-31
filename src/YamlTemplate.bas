@@ -1962,6 +1962,13 @@ End Function
 Private Function ResolveValue(path As String, data As Object, scope As Object, value As Variant) As Boolean
     Dim names As Variant
 
+    ' true と false は、YAML に書いた true や false と同じ値にする
+    If path = "true" Or path = "false" Then
+        value = path
+        ResolveValue = True
+        Exit Function
+    End If
+
     names = Split(ReplaceIndexes(path, data, scope), ".")
     If UBound(names) < 0 Then Exit Function
     If scope.Exists(names(0)) Then
