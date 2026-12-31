@@ -16,15 +16,11 @@ components
 <component>
   <head>
     <param name="image" type="path"/>
-    <!-- 失敗する例。type="path" を書き忘れている -->
-    <param name="other"/>
   </head>
-  <!-- 直接書くときは、image-cell.xml から見たパス -->
+  <!-- image-cell.xml から見たパス -->
   <img address="A1" src="mark.png"/>
-  <!-- 入る。渡した book.xml のフォルダーから探す -->
+  <!-- 渡されたパス -->
   <img address="B1" src="{{ image }}"/>
-  <!-- 見つからない。components フォルダーの中を探す -->
-  <img address="C1" src="{{ other }}"/>
 </component>
 ```
 
@@ -35,24 +31,63 @@ components
     <import src="components/image-cell.xml"/>
   </head>
   <sheet name="sheet1">
-    <!-- 2つとも、book.xml から見たパス。
-         image は入り、other は見つからない -->
-    <image-cell image="images/image1.png" other="images/image1.png"/>
-    <!-- 失敗する例。image に ../images/image1.png を渡す。
-         image-cell.xml から見たパスなので、見つからない -->
+    <!-- book.xml から見たパス -->
+    <image-cell image="images/image1.png"/>
   </sheet>
 </book>
 ```
 
-同じ `images/image1.png` を渡しても、`<param>` の書き方で、探し始める所が変わります。
-
-| `<param>` | 探し始める所 | 画像 |
-|---|---|---|
-| `<param name="image" type="path"/>` | `book.xml` のあるフォルダー | 入る |
-| `<param name="other"/>` | `image-cell.xml` のある `components` フォルダー | 見つからない |
-
-- 見つからない画像は入れずに、ブックを作ります。「ログ」シートに `画像が見つかりません: …` と、探した場所が残ります。
 - YAML に書いたパスは、`<book>` の `<param>` に `type="path"` を書くと、YAML のファイルから見たパスになります。
 - 省略したときの画像は、`<param name="image" type="path" value="mark.png"/>` のように書きます。`value` は、`<param>` を書いたファイルから見たパスです。
 
 詳しくは、[`src`](/attributes/src#path)を参照してください。
+
+## 注意事項 {#notes}
+
+`type="path"` を書き忘れると、コンポーネントのあるフォルダーから探すので、画像が見つかりません。
+
+```xml
+<!-- components/no-path.xml -->
+<component>
+  <head>
+    <!-- type="path" がない -->
+    <param name="image"/>
+  </head>
+  <img address="A1" src="{{ image }}"/>
+</component>
+```
+
+```xml
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/no-path.xml"/>
+  </head>
+  <sheet name="sheet1">
+    <!-- components/images/image1.png を探す -->
+    <no-path image="images/image1.png"/>
+  </sheet>
+</book>
+```
+
+| `<param>` | 探し始める所 | 画像 |
+|---|---|---|
+| `<param name="image" type="path"/>` | `book.xml` のあるフォルダー | 入る |
+| `<param name="image"/>` | `no-path.xml` のある `components` フォルダー | 見つからない |
+
+`type="path"` を書いたときに、コンポーネントから見たパスを渡しても、見つかりません。
+
+```xml
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/image-cell.xml"/>
+  </head>
+  <sheet name="sheet1">
+    <!-- book.xml から見て、1つ上のフォルダーの images を探す -->
+    <image-cell image="../images/image1.png"/>
+  </sheet>
+</book>
+```
+
+どちらも、画像を入れずにブックを作ります。「ログ」シートには、`画像が見つかりません: …` と、探した場所が残ります。

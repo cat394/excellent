@@ -20,9 +20,6 @@
   <sheet name="{{ title }}">
     <!-- t-head は book.xml のもの。text は渡された値 -->
     <cell address="A1" class="t-head">{{ text }}</cell>
-    <!-- 失敗する例。空になり、ログに残る。
-         text1 は、book.xml の変数 -->
-    <cell address="A2">{{ text1 }}</cell>
   </sheet>
 </component>
 ```
@@ -65,22 +62,47 @@
   </head>
   {{const text1 = 'cell1'}}
   <slot-sheet title="sheet1">
-    <!-- text1 も t-head も book.xml のものなので、使える -->
+    <!-- text1 も t-head も、book.xml のもの -->
     <cell address="A1" class="t-head">{{ text1 }}</cell>
-    <!-- 失敗する例。空になる。title は、slot-sheet.xml の値 -->
-    <cell address="A2">{{ title }}</cell>
-    <!-- 失敗する例。見た目は付かない。
-         t-list は、slot-sheet.xml の名前 -->
-    <cell address="A3" class="t-list">cell3</cell>
   </slot-sheet>
 </book>
 ```
 
-2つの失敗は、「ログ」シートに次のように残ります。
+詳しくは、[スコープ](/scope)を参照してください。
+
+## 注意事項 {#notes}
+
+使えない名前を書いても、ブックは作ります。値は空になり、見た目は付きません。
+
+```xml
+<!-- components/list-sheet.xml -->
+<component>
+  <sheet name="{{ title }}">
+    <!-- text1 は book.xml の変数なので、空になる -->
+    <cell address="A1">{{ text1 }}</cell>
+  </sheet>
+</component>
+```
+
+```xml
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/slot-sheet.xml"/>
+  </head>
+  <slot-sheet title="sheet1">
+    <!-- title は slot-sheet.xml の値なので、空になる -->
+    <cell address="A1">{{ title }}</cell>
+    <!-- t-list は slot-sheet.xml の名前なので、見た目は付かない -->
+    <cell address="A2" class="t-list">cell2</cell>
+  </slot-sheet>
+</book>
+```
+
+「ログ」シートには、次のように残ります。
 
 ```text
+「text1」の値がないため、空にしました。
 「title」の値がないため、空にしました。
 対応していないクラスです: t-list
 ```
-
-詳しくは、[スコープ](/scope)を参照してください。

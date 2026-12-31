@@ -15,10 +15,6 @@
   <head>
     <!-- 同じフォルダーにあるので、ファイルの名前だけ -->
     <import src="title-cell.xml"/>
-    <!-- 失敗する例。エラーで止まる。
-         components/components/title-cell.xml を探すから
-    <import src="components/title-cell.xml"/>
-    -->
   </head>
   <sheet name="{{ title }}">
     <title-cell text="{{ title }}"/>
@@ -34,23 +30,51 @@
     <import src="components/list-sheet.xml"/>
   </head>
   <list-sheet title="sheet1"/>
-  <!-- 失敗する例。エラーで止まる。
-       title-cell の <import> が、book.xml にない
-  <sheet name="sheet2">
-    <title-cell text="cell2"/>
-  </sheet>
-  -->
 </book>
 ```
 
 - `<import>` の `src` は、`<import>` を書いたファイルから見た場所です。
 - `<import>` で使えるようになるのは、書いたファイルの中だけです。`book.xml` で `<title-cell>` を使うには、`book.xml` にも `<import>` を書きます。
 - 自分自身は使えません。
-- 失敗する例は、エラーで止まってブックができないので、コメントにしてあります。エラーの文は、次のとおりです。
+
+詳しくは、[`<import>`](/tags/import)を参照してください。
+
+## 注意事項 {#notes}
+
+`<import>` の `src` を `book.xml` から見た場所で書くと、エラーで止まります。
+
+```xml
+<!-- components/list-sheet.xml -->
+<component>
+  <head>
+    <!-- components/components/title-cell.xml を探す -->
+    <import src="components/title-cell.xml"/>
+  </head>
+  <sheet name="{{ title }}">
+    <title-cell text="{{ title }}"/>
+  </sheet>
+</component>
+```
 
 ```text
 コンポーネントが見つかりません: …\components\components\title-cell.xml
-<title-cell>の<import>がありません。
 ```
 
-詳しくは、[`<import>`](/tags/import)を参照してください。
+コンポーネントの中で読み込んだタグを `book.xml` で使っても、エラーで止まります。
+
+```xml
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/list-sheet.xml"/>
+  </head>
+  <sheet name="sheet1">
+    <!-- title-cell の <import> が、book.xml にない -->
+    <title-cell text="cell1"/>
+  </sheet>
+</book>
+```
+
+```text
+<title-cell>の<import>がありません。
+```

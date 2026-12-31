@@ -32,16 +32,8 @@
     <import src="components/list-sheet.xml"/>
   </head>
   {{const items = [{name: 'item1', value: 10}]}}
-  <!-- title がなく、count が数ではない -->
-  <list-sheet count="abc" items="{{ items }}"/>
+  <list-sheet title="title1" count="1" items="{{ items }}"/>
 </book>
-```
-
-`<param>` と合わない所が、「ログ」シートに次のように残ります。
-
-```text
-<list-sheet>の「title」が渡されていません。
-<list-sheet>の「count」は数値で書いてください: abc
 ```
 
 | `type` | 受け取る値 |
@@ -54,7 +46,29 @@
 | `object` | オブジェクト。中に `<param>` を書くと、中のキーも調べる |
 | `path` | [ファイルの場所](/courses/component/path) |
 
-- 合わない値があっても、ログに残すだけで、ブックは作ります。
 - `<param>` を1つも書かなければ、何も調べません。
 
 詳しくは、[`<param>`](/tags/param)を参照してください。
+
+## 注意事項 {#notes}
+
+`<param>` と合わない値があっても、ログに残すだけで、ブックは作ります。
+
+```xml
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/list-sheet.xml"/>
+  </head>
+  {{const items = [{name: 'item1', value: 10}]}}
+  <!-- title がなく、count が数ではない -->
+  <list-sheet count="abc" items="{{ items }}"/>
+</book>
+```
+
+`<param>` と合わない所が、「ログ」シートに次のように残ります。
+
+```text
+<list-sheet>の「title」が渡されていません。
+<list-sheet>の「count」は数値で書いてください: abc
+```

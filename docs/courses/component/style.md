@@ -32,24 +32,36 @@
   <sheet name="sheet2">
     <!-- 太字。背景は、book.xml で決めたうすい緑 -->
     <cell address="A1" class="t-head">cell3</cell>
-    <!-- 失敗する例。見た目は付かず、ログに残る。
-         t-list は、list-sheet.xml の中だけの名前 -->
-    <cell address="A2" class="t-list">cell4</cell>
-    <!-- 失敗する例。色は付かず、ログに残る。
-         sub も、list-sheet.xml の中だけの名前 -->
-    <cell address="A3" class="text-[--sub]">cell5</cell>
   </sheet>
 </book>
 ```
 
 - `<book>` と同じ名前があるときは、コンポーネントのほうを使います。
 - `<book>` の `<class>` の中の `[--main]` も、コンポーネントの `--main` になります。
-- `<class>` と `<var>` の `value` に、`{{ }}` は書けません。
-- 使えない名前を書くと、「ログ」シートに次のように残ります。
+
+詳しくは、[スコープ](/scope)を参照してください。
+
+## 注意事項 {#notes}
+
+コンポーネントの `<class>` と `<var>` を、`book.xml` で使うことはできません。見た目が付かず、ログに残ります。
+
+```xml
+<!-- book.xml -->
+<book>
+  <head>
+    <import src="components/list-sheet.xml"/>
+  </head>
+  <sheet name="sheet1">
+    <!-- t-list も sub も、list-sheet.xml の中だけの名前 -->
+    <cell address="A1" class="t-list">cell1</cell>
+    <cell address="A2" class="text-[--sub]">cell2</cell>
+  </sheet>
+</book>
+```
 
 ```text
 対応していないクラスです: t-list
 変数「--sub」は<var>で定義されていません: text-[--sub]
 ```
 
-詳しくは、[スコープ](/scope)を参照してください。
+`<class>` と `<var>` の `value` に、`{{ }}` は書けません。
