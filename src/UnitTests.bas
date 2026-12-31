@@ -105,6 +105,9 @@ Private Sub TestExpression()
     CheckRenderError "文字を閉じないとエラー", "{{ a == ""x }}", "a: 1", "文字を閉じる"
     CheckRenderError "読めない記号はエラー", "{{ 1 + * 2 }}", "", "書き方が分かりません"
     CheckRenderProblem "式の中の配列は空にする", "{{ items == """" }}", "items:" & vbLf & "  - a", "true", "配列かオブジェクト"
+    CheckRender "引き算を続ける", "{{ 10 - 2 - 3 }}", "", "5"
+    CheckRender "掛け算と割り算を続ける", "{{ 12 / 2 * 3 }}", "", "18"
+    CheckRenderProblem "配列は計算できない", "{{ items + 1 }}", "items:" & vbLf & "  - 1", "", "数字でない値"
 End Sub
 
 Private Sub TestCompare()
@@ -133,6 +136,12 @@ Private Sub TestLogic()
     CheckRender "or の左が true なら右は計算しない（0で割らない）", "{{#if b == 0 or 10 / b > 1}}y{{:else}}n{{/if}}", "b: 0", "y"
     CheckRender "else if でも使える", "{{#if n == 1 or n == 2}}a{{:else if n == 3 and m == 1}}b{{:else}}c{{/if}}", "n: 3" & vbLf & "m: 1", "b"
     CheckRender "or で始まる名前は、or と読まない", "{{#if order}}y{{:else}}n{{/if}}", "order: x", "y"
+    CheckRender "配列は、1件以上あると成り立つ", "{{#if items and flag}}y{{:else}}n{{/if}}", "items:" & vbLf & "  - a" & vbLf & "flag: true", "y"
+    CheckRender "空の配列は成り立たない", "{{#if items and flag}}y{{:else}}n{{/if}}", "items:" & vbLf & "flag: true", "n"
+    CheckRender "and の右の配列", "{{#if flag and items}}y{{:else}}n{{/if}}", "items:" & vbLf & "flag: true", "n"
+    CheckRender "or の左の配列", "{{#if items or note}}y{{:else}}n{{/if}}", "items:" & vbLf & "  - a" & vbLf & "flag: true", "y"
+    CheckRender "( ) の中の配列", "{{#if (items) and flag}}y{{:else}}n{{/if}}", "items:" & vbLf & "  - a" & vbLf & "flag: true", "y"
+    CheckRender "オブジェクトは成り立つ", "{{#if a and flag}}y{{:else}}n{{/if}}", "flag: true" & vbLf & "a:" & vbLf & "  name: x" & vbLf & "b:" & vbLf & "  name: y", "y"
 
     m_group = "? :"
     CheckRender "成り立てば ? の後ろ", "[{{ s == 'done' ? 'gray' : '' }}]", "s: done", "[gray]"
@@ -143,6 +152,15 @@ Private Sub TestLogic()
     CheckRender ": の後ろに続けて書ける", "{{ n == 1 ? 'a' : n == 2 ? 'b' : 'c' }}", "n: 2", "b"
     CheckRender "使わない方は計算しない（0で割らない）", "{{ b == 0 ? '-' : 10 / b }}", "b: 0", "-"
     CheckRender "属性の中で使える", "<a class=""border {{ i % 2 == 1 ? 'stripe' : '' }}""/>", "i: 1", "<a class=""border stripe""/>"
+    CheckRender "配列を条件にする（1件以上ある）", "{{ items ? 'a' : 'b' }}", "items:" & vbLf & "  - a" & vbLf & "flag: true", "a"
+    CheckRender "配列を条件にする（空）", "{{ items ? 'a' : 'b' }}", "items:" & vbLf & "flag: true", "b"
+    CheckRender "配列を選ぶ（? の後ろ）", "{{const list = flag ? a : b}}{{#each list as x}}{{ x }}{{/each}}", "flag: true" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "12"
+    CheckRender "配列を選ぶ（: の後ろ）", "{{const list = flag ? a : b}}{{#each list as x}}{{ x }}{{/each}}", "flag: false" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "3"
+    CheckRender "選んだ配列を、そのままくり返す", "{{#each flag ? a : b as x}}{{ x }}{{/each}}", "flag: true" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "12"
+    CheckRender "( ) の中で配列を選ぶ", "{{#each (flag ? a : b) as x}}{{ x }}{{/each}}", "flag: false" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "3"
+    CheckRender "オブジェクトを選ぶ", "{{const s = flag ? a : b}}{{ s.name }}", "flag: true" & vbLf & "a:" & vbLf & "  name: x" & vbLf & "b:" & vbLf & "  name: y", "x"
+    CheckRender "配列と文字のどちらかを選ぶ", "{{ flag ? '-' : a }}", "flag: true" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "-"
+    CheckRenderProblem "選んだ配列は、そのままは書けない", "[{{ flag ? a : '-' }}]", "flag: true" & vbLf & "a:" & vbLf & "  - 1" & vbLf & "  - 2" & vbLf & "b:" & vbLf & "  - 3", "[]", "そのままは書けません"
     CheckRenderError ": がないとエラー", "{{ a ? 'x' }}", "a: 1", "「:」が足りません"
     CheckRenderError "and の後ろに値がないとエラー", "{{#if a and}}y{{/if}}", "a: 1", "最後に値が足りません"
 End Sub
@@ -283,6 +301,7 @@ Private Sub TestConst()
     CheckRenderProblem "ブロックの外では使えない", "{{#if 1 == 1}}{{const a = 1}}{{/if}}[{{ a }}]", "", "[]", "「a」の値がない"
     CheckRenderProblem "値がない名前は空にする", "{{const a = b}}[{{ a }}]", "", "[]", "「b」の値がない"
     CheckRenderProblem "計算できないときは空にする", "{{const a = b + 1}}[{{ a }}]", "b: x", "[]", "数字でない値"
+    CheckRenderProblem "計算できない値を、次の計算に使っても空にする", "{{const a = 1 / 0}}[{{ a + 1 }}]", "", "[]", "数字でない値"
     CheckRenderError "同じ名前をもう一度書くとエラー", "{{const a = 1}}{{const a = 2}}", "", "もう使っています"
     CheckRenderError "外側の名前と同じ名前はエラー", "{{#each items as item}}{{const item = 1}}{{/each}}", items, "もう使っています"
     CheckRenderError "const の名前を each で使うとエラー", "{{const a = 1}}{{#each items as a}}x{{/each}}", items, "重なっています"

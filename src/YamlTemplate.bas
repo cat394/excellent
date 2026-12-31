@@ -1629,6 +1629,7 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
     Dim constName As String
     Dim expression As String
     Dim value As Variant
+    Dim result As Variant
 
     equalPosition = InStr(text, "=")
     constName = Trim(Left(text, equalPosition - 1))
@@ -1648,8 +1649,9 @@ Private Function AddConst(text As String, data As Object, scope As Object) As St
             Common.LogProblem "「" & expression & "」の値がないため、{{const " & text & "}}は空にしました。", ""
             value = ""
         Else
-            EvaluateExpression expression, data, scope, value
-            If m_calculationFailed Then value = ""
+            value = ""
+            EvaluateExpression expression, data, scope, result
+            If Not m_calculationFailed Then AssignValue value, result
         End If
     End If
     If IsObject(value) Then Set scope(constName) = value Else scope(constName) = value
@@ -1942,19 +1944,7 @@ Private Function IsTruthy(path As String, data As Object, scope As Object) As Bo
 
     If Not EvaluateExpression(path, data, scope, value) Then Exit Function
 
-    If TypeName(value) = "Collection" Then
-        IsTruthy = (value.Count > 0)
-    ElseIf IsObject(value) Then
-        IsTruthy = True
-    ElseIf VarType(value) = vbBoolean Then
-        IsTruthy = value
-    Else
-        Select Case LCase(Trim(value))
-            Case "", "false"
-            Case Else
-                IsTruthy = True
-        End Select
-    End If
+    IsTruthy = IsTruthyValue(value)
 End Function
 
 ' 「名前」または「名前.キー」（「名前.キー.キー」のように何段でもよい）の値をvalueに入れる。見つかればTrueを返す
@@ -2044,7 +2034,7 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
     m_calculationFailed = False
     m_skipDepth = 0
 
-    value = ParseConditional(data, scope)
+    AssignValue value, ParseConditional(data, scope)
     SkipSpaces
     If m_position <= Len(m_expression) Then RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
     EvaluateExpression = True
@@ -2151,72 +2141,82 @@ End Function
 
 ' 条件 ? a : b: 条件が成り立てば a、成り立たなければ b。使わない方は読むだけにする
 Private Function ParseConditional(data As Object, scope As Object) As Variant
-    Dim result As Variant
+    Dim condition As Variant
+    Dim firstValue As Variant
+    Dim secondValue As Variant
     Dim useFirst As Boolean
 
-    result = ParseOr(data, scope)
-    SkipSpaces
-    If Mid(m_expression, m_position, 1) <> "?" Then
-        ParseConditional = result
+    AssignValue condition, ParseOr(data, scope)
+    If ReadSign("?") = "" Then
+        If IsObject(condition) Then Set ParseConditional = condition Else ParseConditional = condition
         Exit Function
     End If
-    m_position = m_position + 1
-    useFirst = IsTruthyValue(result)
+    useFirst = IsTruthyValue(condition)
 
     If Not useFirst Then m_skipDepth = m_skipDepth + 1
-    result = ParseConditional(data, scope)
+    AssignValue firstValue, ParseConditional(data, scope)
     If Not useFirst Then m_skipDepth = m_skipDepth - 1
 
-    SkipSpaces
-    If Mid(m_expression, m_position, 1) <> ":" Then RaiseExpressionError "「?」の後ろに「:」が足りません。"
-    m_position = m_position + 1
+    If ReadSign(":") = "" Then RaiseExpressionError "「?」の後ろに「:」が足りません。"
 
+    If useFirst Then m_skipDepth = m_skipDepth + 1
+    AssignValue secondValue, ParseConditional(data, scope)
     If useFirst Then
-        m_skipDepth = m_skipDepth + 1
-        ParseConditional data, scope
         m_skipDepth = m_skipDepth - 1
-        ParseConditional = result
+        If IsObject(firstValue) Then Set ParseConditional = firstValue Else ParseConditional = firstValue
     Else
-        ParseConditional = ParseConditional(data, scope)
+        If IsObject(secondValue) Then Set ParseConditional = secondValue Else ParseConditional = secondValue
     End If
 End Function
 
 ' a or b: どちらかが成り立てば true
 Private Function ParseOr(data As Object, scope As Object) As Variant
-    Dim result As Variant
+    Dim value As Variant
+    Dim isMet As Boolean
 
-    result = ParseAnd(data, scope)
-    Do While ReadLogicalWord("or")
-        If IsTruthyValue(result) Then
+    AssignValue value, ParseAnd(data, scope)
+    If Not ReadLogicalWord("or") Then
+        If IsObject(value) Then Set ParseOr = value Else ParseOr = value
+        Exit Function
+    End If
+
+    isMet = IsTruthyValue(value)
+    Do
+        If isMet Then
             ' 左側で true に決まったので、右側は読むだけにする
             m_skipDepth = m_skipDepth + 1
             ParseAnd data, scope
             m_skipDepth = m_skipDepth - 1
-            result = True
         Else
-            result = IsTruthyValue(ParseAnd(data, scope))
+            isMet = IsTruthyValue(ParseAnd(data, scope))
         End If
-    Loop
-    ParseOr = result
+    Loop While ReadLogicalWord("or")
+    ParseOr = isMet
 End Function
 
 ' a and b: 両方が成り立てば true
 Private Function ParseAnd(data As Object, scope As Object) As Variant
-    Dim result As Variant
+    Dim value As Variant
+    Dim isMet As Boolean
 
-    result = ParseComparison(data, scope)
-    Do While ReadLogicalWord("and")
-        If Not IsTruthyValue(result) Then
+    AssignValue value, ParseComparison(data, scope)
+    If Not ReadLogicalWord("and") Then
+        If IsObject(value) Then Set ParseAnd = value Else ParseAnd = value
+        Exit Function
+    End If
+
+    isMet = IsTruthyValue(value)
+    Do
+        If Not isMet Then
             ' 左側で false に決まったので、右側は読むだけにする
             m_skipDepth = m_skipDepth + 1
             ParseComparison data, scope
             m_skipDepth = m_skipDepth - 1
-            result = False
         Else
-            result = IsTruthyValue(ParseComparison(data, scope))
+            isMet = IsTruthyValue(ParseComparison(data, scope))
         End If
-    Loop
-    ParseAnd = result
+    Loop While ReadLogicalWord("and")
+    ParseAnd = isMet
 End Function
 
 ' 今の位置に and / or があれば読み進めて True を返す
@@ -2232,9 +2232,13 @@ Private Function ReadLogicalWord(word As String) As Boolean
     End If
 End Function
 
-' and / or で使う、成り立つかどうか。{{#if 名前}} と同じく、空・false は成り立たない
+' 値が成り立つか。空・空の配列・false は成り立たない。{{#if}} と and / or と ? : のどれも、これで決める
 Private Function IsTruthyValue(value As Variant) As Boolean
-    If VarType(value) = vbBoolean Then
+    If TypeName(value) = "Collection" Then
+        IsTruthyValue = (value.Count > 0)
+    ElseIf IsObject(value) Then
+        IsTruthyValue = True
+    ElseIf VarType(value) = vbBoolean Then
         IsTruthyValue = value
     Else
         Select Case LCase(Trim(ToText(value)))
@@ -2249,7 +2253,7 @@ Private Function ParseComparison(data As Object, scope As Object) As Variant
     Dim leftValue As Variant
     Dim sign As String
 
-    leftValue = ParseSum(data, scope)
+    AssignValue leftValue, ParseSum(data, scope)
     SkipSpaces
     sign = Mid(m_expression, m_position, 2)
     Select Case sign
@@ -2261,7 +2265,7 @@ Private Function ParseComparison(data As Object, scope As Object) As Variant
                 Case "<", ">"
                     m_position = m_position + 1
                 Case Else
-                    ParseComparison = leftValue
+                    If IsObject(leftValue) Then Set ParseComparison = leftValue Else ParseComparison = leftValue
                     Exit Function
             End Select
     End Select
@@ -2269,32 +2273,44 @@ Private Function ParseComparison(data As Object, scope As Object) As Variant
 End Function
 
 Private Function ParseSum(data As Object, scope As Object) As Variant
+    Dim value As Variant
     Dim result As Variant
     Dim sign As String
 
-    result = ParseProduct(data, scope)
-    Do
-        SkipSpaces
-        sign = Mid(m_expression, m_position, 1)
-        If sign <> "+" And sign <> "-" Then Exit Do
-        m_position = m_position + 1
+    AssignValue value, ParseProduct(data, scope)
+    sign = ReadSign("+-")
+    If sign = "" Then
+        If IsObject(value) Then Set ParseSum = value Else ParseSum = value
+        Exit Function
+    End If
+
+    result = CalculateValues(value, sign, ParseProduct(data, scope))
+    sign = ReadSign("+-")
+    Do While sign <> ""
         result = CalculateValues(result, sign, ParseProduct(data, scope))
+        sign = ReadSign("+-")
     Loop
     ParseSum = result
 End Function
 
 ' * / % は + - より先に計算する
 Private Function ParseProduct(data As Object, scope As Object) As Variant
+    Dim value As Variant
     Dim result As Variant
     Dim sign As String
 
-    result = ParseTerm(data, scope)
-    Do
-        SkipSpaces
-        sign = Mid(m_expression, m_position, 1)
-        If sign <> "*" And sign <> "/" And sign <> "%" Then Exit Do
-        m_position = m_position + 1
+    AssignValue value, ParseTerm(data, scope)
+    sign = ReadSign("*/%")
+    If sign = "" Then
+        If IsObject(value) Then Set ParseProduct = value Else ParseProduct = value
+        Exit Function
+    End If
+
+    result = CalculateValues(value, sign, ParseTerm(data, scope))
+    sign = ReadSign("*/%")
+    Do While sign <> ""
         result = CalculateValues(result, sign, ParseTerm(data, scope))
+        sign = ReadSign("*/%")
     Loop
     ParseProduct = result
 End Function
@@ -2315,7 +2331,8 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
 
     If character = "(" Then
         m_position = m_position + 1
-        ParseTerm = ParseConditional(data, scope)
+        AssignValue value, ParseConditional(data, scope)
+        If IsObject(value) Then Set ParseTerm = value Else ParseTerm = value
         SkipSpaces
         If Mid(m_expression, m_position, 1) <> ")" Then RaiseExpressionError "「)」が足りません。"
         m_position = m_position + 1
@@ -2357,11 +2374,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
 
         ' 値がない名前は空として扱う
         If ResolveValue(path, data, scope, value) Then
-            If IsObject(value) Then
-                If m_skipDepth = 0 Then Common.LogProblem "式「" & m_expression & "」: 「" & path & "」は配列かオブジェクトなので、空として扱いました。", ""
-            Else
-                ParseTerm = value
-            End If
+            If IsObject(value) Then Set ParseTerm = value Else ParseTerm = value
         Else
             ParseTerm = ""
         End If
@@ -2405,6 +2418,10 @@ End Function
 Private Function CompareValues(leftValue As Variant, sign As String, rightValue As Variant) As Boolean
     Dim difference As Double
 
+    If (IsObject(leftValue) Or IsObject(rightValue)) And m_skipDepth = 0 Then
+        Common.LogProblem "式「" & m_expression & "」: 配列かオブジェクトは比べられないため、空として扱いました。", ""
+    End If
+
     If IsNumber(leftValue) And IsNumber(rightValue) Then
         difference = CDbl(leftValue) - CDbl(rightValue)
     Else
@@ -2428,16 +2445,30 @@ Private Function CompareValues(leftValue As Variant, sign As String, rightValue 
 End Function
 
 Private Function IsNumber(value As Variant) As Boolean
+    If IsObject(value) Then Exit Function
     If VarType(value) = vbBoolean Then Exit Function
     IsNumber = IsNumeric(value)
 End Function
 
 Private Function ToText(value As Variant) As String
+    If IsObject(value) Then Exit Function
     If VarType(value) = vbBoolean Then
         If value Then ToText = "true" Else ToText = "false"
     Else
         ToText = CStr(value)
     End If
+End Function
+
+' 今の位置に、signs のどれか1文字があれば読み進めて返す。なければ空を返す
+Private Function ReadSign(signs As String) As String
+    Dim sign As String
+
+    SkipSpaces
+    If m_position > Len(m_expression) Then Exit Function
+    sign = Mid(m_expression, m_position, 1)
+    If InStr(signs, sign) = 0 Then Exit Function
+    m_position = m_position + 1
+    ReadSign = sign
 End Function
 
 Private Sub SkipSpaces()
