@@ -16,6 +16,7 @@
 |---|---|
 | `{{#each items as item}}` | 配列の項目 |
 | `{{#each items as item, i}}` | 同じ。`i` に、0からの番号が入る |
+| `{{#each ['item1', 'item2'] as name}}` | [直接書いた配列](/template/const#literal)の項目 |
 | `{{#each 3 as n}}` | 決まった回数。`n` は 1、2、3 |
 | `{{#each 10 - items.length as n}}` | [式](/template/expression)の数だけ。0以下なら何も出さない |
 | `{{#each dates(start, end) as day}}` | [関数](/template/expression#function)が返す配列 |

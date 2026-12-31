@@ -1907,7 +1907,7 @@ Private Sub ReadEachHeader(header As String, listName As String, itemName As Str
     Dim names As String
     Dim commaPosition As Long
 
-    asPosition = InStr(header, " as ")
+    asPosition = InStrRev(header, " as ")    ' 配列の中の文字に「 as 」があってもよいように、後ろから探す
     If asPosition = 0 Then Err.Raise ERROR_TEMPLATE, , "{{#each " & header & "}}は、{{#each 配列 as 名前}}の形で書いてください。"
 
     listName = Trim(Left(header, asPosition - 1))
@@ -2014,7 +2014,7 @@ End Function
 '   計算: + - * / %（% は余り。* / % を先に計算する）
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
-'   数字、"文字"、'文字'、名前、名前[番号]、( )、dates(…).length、group(…).length
+'   数字、"文字"、'文字'、名前、名前[番号]、[配列]、{オブジェクト}、( )、dates(…).length、group(…).length
 ' 名前だけのときは、値をそのまま返す
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
     If IsPlainName(expression) Then
@@ -2130,7 +2130,7 @@ Private Function IsPlainName(expression As String) As Boolean
     Dim position As Long
 
     If expression = "" Then Exit Function
-    If Left(expression, 1) Like "[0-9]" Then Exit Function
+    If Left(expression, 1) Like "[[{0-9]" Then Exit Function
     For position = 1 To Len(expression)
         If Not IsNameCharacter(Mid(expression, position, 1)) Then Exit Function
     Next
@@ -2351,6 +2351,8 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
             m_position = m_position + 1
         Loop
         ParseTerm = Val(Mid(m_expression, startPosition, m_position - startPosition))
+    ElseIf character = "[" Or character = "{" Then
+        Set ParseTerm = ParseLiteral()
     ElseIf character <> "" And IsNameCharacter(character) Then
         Do While m_position <= Len(m_expression)
             If Not IsNameCharacter(Mid(m_expression, m_position, 1)) Then Exit Do
