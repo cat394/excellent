@@ -16,6 +16,23 @@ outline: 2
 
 写真の場所は、YAML の `picture` に、もう書いてあります。名前や時間と同じように、`<recipe-sheet>` に渡します。
 
+## 自分のファイルから見た場所を渡したい {#path}
+
+`今日の献立.xml` を書いているときは、`今日の献立.xml` から見た場所を書けると、分かりやすくなります。渡す先の `recipe-sheet.xml` がどのフォルダーにあるかまで考えて、`../` を付け直すのは、手間がかかります。
+
+```text{2,4}
+コンポーネント①の練習
+├─ ★ 今日の献立.xml       ← 場所を渡すファイル
+├─ images
+│  └─ ◎ gohan.png         ← 入れたい写真
+└─ components
+   └─ recipe-sheet.xml     ← 場所を受け取るファイル
+```
+
+★ から見た ◎ は、`images/gohan.png` です。YAML の `picture` に書いてあるのも、この場所です。これを、そのまま渡せるようにします。
+
+受け取る側の `<param>` に `type="path"` と書くと、**渡した側のファイルから見た場所**になります。`path`（パス）は、ファイルの場所という意味です。
+
 ## 受け取る側を書く {#step1}
 
 `recipe-sheet.xml` に `<param>` を足して、`src` を `{{ picture }}` に変えます。
@@ -31,8 +48,6 @@ outline: 2
 <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell> // [!code ++]
 ```
 
-`type="path"` は、「ファイルの場所」という種類です。`path`（パス）は、ファイルの場所という意味です。
-
 ## 渡す側を書く {#step2}
 
 `今日の献立.xml` の `<recipe-sheet>` に、`picture` を足します。
@@ -44,20 +59,7 @@ outline: 2
 
 作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入ります。
 
-## type="path" の役目 {#path}
-
-YAML に書いた場所は `images/gohan.png` です。前の章で `recipe-sheet.xml` に書いた `../images/gohan.png` とは違います。それでも、写真が見つかりました。
-
-`<param>` に `type="path"` を書くと、渡された場所を、**渡した側のファイルから見た場所**として読みます。渡したのは `今日の献立.xml` なので、`images/gohan.png` で合っています。
-
-| 書いたもの | どのファイルから見た場所か |
-|---|---|
-| `recipe-sheet.xml` の `<img src="../images/gohan.png"/>` | `recipe-sheet.xml` |
-| `今日の献立.xml` の `<recipe-sheet picture="images/gohan.png" …/>` | `今日の献立.xml` |
-
-渡す側は、コンポーネントがどのフォルダーにあるかを気にせずに、自分のファイルから見た場所を書けます。
-
-`type="path"` を書かないと、`picture` は、ただの文字として渡ります。どのファイルから見た場所なのかが分からなくなるので、excellent は、いつも `今日の献立.xml` のあるフォルダーから探します。今は同じ写真が見つかりますが、コンポーネントから別のコンポーネントに場所を渡すと、違う所を探すことがあります。場所を受け取る `<param>` には、いつも `type="path"` を書きます。
+`type="path"` を書かないと、`picture` は、ただの文字として渡ります。場所を受け取る `<param>` には、`type="path"` を書きます。
 
 次は、[YAML を別のフォルダーに移します](/courses/component-1/06-folder)。
 

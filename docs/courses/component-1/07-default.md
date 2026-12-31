@@ -24,12 +24,19 @@ outline: 2
   <param name="minutes" type="number"/>
 ```
 
-`value` に書いた場所は、**その `<param>` を書いたファイルから見た場所**です。`今日の献立.xml` に書いたので、`../` は付けません。
+`value` に書く場所も、書くファイルから見た場所です。今度は、`今日の献立.xml` に書きます。
 
-| 場所を書く所 | どのファイルから見た場所か | 書き方 |
-|---|---|---|
-| YAML の `picture` | `春の献立.yaml` | `../images/gohan.png` |
-| `<param>` の `value` | `今日の献立.xml` | `images/no-picture.png` |
+```text{2,4}
+コンポーネント①の練習
+├─ ★ 今日の献立.xml       ← value を書くファイル
+├─ images
+│  └─ ◎ no-picture.png    ← 入れたい絵
+├─ components
+└─ 献立
+   └─ 春の献立.yaml
+```
+
+★ から見た ◎ は、`images/no-picture.png` です。`../` は付けません。
 
 ## りんごを足す {#step2}
 

@@ -37,7 +37,7 @@ outline: 2
 </component>
 ```
 
-`src` には、**`src` を書いたファイルがあるフォルダーから見た場所**を書きます。`page-title.xml` と `mark.png` は同じフォルダーにあるので、ファイルの名前だけです。
+`src` には、絵のファイルの場所を書きます。`mark.png` は `page-title.xml` の隣にあるので、ファイルの名前だけを書きます。
 
 題名は真ん中にそろえてあるので、左の印とは重なりません。
 
@@ -45,11 +45,35 @@ outline: 2
 
 ## components/ は付けない {#why}
 
-ブックを作るときに選んだのは `春の献立.yaml` で、`page-title.xml` を使うのは `今日の献立.xml` です。それでも、`src` は `components/mark.png` にはなりません。
+場所は、**`src` を書くファイルから見て**書きます。次の図の ★ が `src` を書くファイル、◎ が入れたい絵です。
 
-`<img>` を書いたのは `page-title.xml` なので、`page-title.xml` から見た場所を書きます。どのファイルから使われるかは、関係ありません。
+```text{6,7}
+コンポーネント①の練習
+├─ 春の献立.yaml
+├─ 今日の献立.xml
+├─ images
+└─ components
+   ├─ ◎ mark.png        ← 入れたい絵
+   ├─ ★ page-title.xml  ← src を書くファイル
+   ├─ page-sheet.xml
+   └─ recipe-sheet.xml
+```
 
-`<import>` の `src` も、同じ決まりです。`page-sheet.xml` には、もう `<import src="page-title.xml"/>` と書いてあります。`page-title.xml` は、`page-sheet.xml` の隣にあるからです。
+★ と ◎ は、同じ `components` フォルダーの中で、隣どうしです。★ から見ると、◎ は `mark.png` です。
+
+`components/mark.png` と書くと、★ のあるフォルダーの中に、もう1つ `components` フォルダーがある、という意味になります。
+
+`<import>` の `src` も同じです。`page-sheet.xml` には、もう `<import src="page-title.xml"/>` と書いてあります。
+
+```text{3,4}
+components
+├─ mark.png
+├─ ◎ page-title.xml  ← 読み込みたいファイル
+├─ ★ page-sheet.xml  ← src を書くファイル
+└─ recipe-sheet.xml
+```
+
+これも隣どうしなので、`components/` を付けずに、`page-title.xml` と書きます。
 
 次は、[作り方のシートに写真を入れます](/courses/component-1/04-photo)。
 
