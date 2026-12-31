@@ -9,6 +9,44 @@ function tokenize(text: string): string[] {
 }
 
 // 「はじめに」の目次。使い方、学習コースの一覧、困ったときの3つのページに出す
+// 学習コースの一覧。docs/courses/index.md と同じカテゴリ、同じ並びにする
+const courseList = [
+  { text: '学習コース', link: '/courses/' },
+  {
+    text: '基礎',
+    items: [
+      { text: '基礎①：今日の献立', link: '/courses/basics-1/01-open' },
+      { text: '基礎②：献立をくり返しで書く', link: '/courses/basics-2/01-open' },
+      { text: '基礎③：買う物を足す', link: '/courses/basics-3/01-open' },
+      { text: '基礎④：一週間分にする', link: '/courses/basics-4/01-open' }
+    ]
+  },
+  {
+    text: '応用',
+    items: [
+      { text: '応用①：料理の数だけシートを作る', link: '/courses/applied-1/01-open' },
+      { text: '応用②：題名を1か所に書く', link: '/courses/applied-2/01-open' },
+      { text: '応用③：シートの形を1か所に書く', link: '/courses/applied-3/01-open' },
+      { text: '応用④：書き間違いに気づく', link: '/courses/applied-4/01-open' },
+      { text: '応用⑤：絵を入れる', link: '/courses/applied-5/01-open' },
+      { text: '応用⑥：シートごとに色を変える', link: '/courses/applied-6/01-open' }
+    ]
+  },
+  {
+    text: 'グラフと見せ方',
+    items: [
+      { text: 'グラフ：家計簿', link: '/courses/chart/01-open' },
+      { text: '見せ方：旅のしおり', link: '/courses/layout/01-open' }
+    ]
+  },
+  {
+    text: '機能から探す',
+    items: [
+      { text: 'コンポーネントの機能', link: '/courses/component/' }
+    ]
+  }
+]
+
 const start = [
   {
     text: 'はじめに',
@@ -291,7 +329,7 @@ export default defineConfig({
       ],
       '/usage': start,
       '/troubleshooting': start,
-      '/courses/': start,
+      '/courses/': courseList,
       // ほかは、リファレンス。/reference の一覧と、同じ並びにする
       // collapsed: true の見出しは、初めは閉じておく。見ているページの見出しは、自動で開く
       '/': [
