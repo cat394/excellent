@@ -8,7 +8,6 @@ next: false
 
 | 機能 | 使うもの |
 |---|---|
-| [空の行を足して、行数をそろえる](/courses/loop/fill) | `{{#each 10 - items.length as n}}` |
 | [列をくり返す](/courses/loop/column) | `<tr>` の中の `{{#each}}` |
 | [くり返しの中でくり返す](/courses/loop/nest) | `{{#each}}` の中の `{{#each}}` |
 | [同じ種類ごとにまとめる](/courses/loop/group) | `group(items, 'type')` |

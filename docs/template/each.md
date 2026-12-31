@@ -18,7 +18,7 @@
 | `{{#each items as item, i}}` | 同じ。`i` に、0からの[番号](#number)が入る |
 | `{{#each ['item1', 'item2'] as name}}` | [直接書いた配列](/template/const#literal)の項目 |
 | `{{#each 3 as n}}` | [決まった回数](#count)。`n` は 1、2、3 |
-| `{{#each 10 - items.length as n}}` | [式](/template/expression)の数だけ。0以下なら何も出さない |
+| `{{#each 10 - items.length as n}}` | [式](/template/expression)の数だけ。[行数をそろえる](#fill)ときに使う。0以下なら何も出さない |
 | `{{#each dates(start, end) as day}}` | [関数](/template/expression#function)が返す配列 |
 
 ## 番号を付ける {#number}
@@ -50,6 +50,22 @@
 ```
 
 - 名前をあとから書き込めるように、空の行をまとめて用意するときなどに使えます。
+
+## 空の行を足して、行数をそろえる {#fill}
+
+足りない数だけくり返すと、配列の件数が変わっても、表がいつも同じ行数になります。
+
+```xml
+{{#each items as item}}
+<tr><td>{{ item }}</td></tr>
+{{/each}}
+<!-- items が2件なら、空の行が3行。合わせて5行 -->
+{{#each 5 - items.length as n}}
+<tr><td/></tr>
+{{/each}}
+```
+
+- 配列の件数が5より多いと、表はその分だけ長くなります。
 
 ## メモ
 

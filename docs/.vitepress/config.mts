@@ -279,7 +279,6 @@ export default defineConfig({
           text: 'くり返しの機能',
           link: '/courses/loop/',
           items: [
-            { text: '空の行を足して、行数をそろえる', link: '/courses/loop/fill' },
             { text: '列をくり返す', link: '/courses/loop/column' },
             { text: 'くり返しの中でくり返す', link: '/courses/loop/nest' },
             { text: '同じ種類ごとにまとめる', link: '/courses/loop/group' },
