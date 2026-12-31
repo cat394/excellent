@@ -2054,20 +2054,11 @@ End Function
 '   計算: + - * / %（% は余り。* / % を先に計算する）
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
-'   数字、"文字"、'文字'、名前、名前[番号]、[配列]、{オブジェクト}、( )、dates(…).length、group(…).length
+'   数字、"文字"、'文字'、名前、名前[番号]、[配列]、{オブジェクト}、( )、dates(…)、group(…)
 ' 名前だけのときは、値をそのまま返す
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
     If IsPlainName(expression) Then
         EvaluateExpression = ResolveValue(expression, data, scope, value)
-        Exit Function
-    End If
-
-    ' 名前のすぐ後ろに ( があれば関数。値の名前に ( は使えないので、同じ名前の値があってもぶつからない
-    ' dates(…).length のように続きがあるものは、式として ParseTerm で読む
-    If (expression Like "dates(*)" Or expression Like "group(*)") And InStr(expression, ").") = 0 Then
-        If expression Like "dates(*)" Then Set value = ListDates(expression, data, scope) Else Set value = GroupItems(expression, data, scope)
-        m_calculationFailed = False
-        EvaluateExpression = True
         Exit Function
     End If
 
@@ -2083,22 +2074,16 @@ Private Function EvaluateExpression(expression As String, data As Object, scope 
 End Function
 
 ' dates(開始日, 終了日): 開始日から終了日までの日付（2027-01-01 の形）の配列を返す。日付として読めなければ、空の配列を返す
-Private Function ListDates(expression As String, data As Object, scope As Object) As Collection
-    Dim parts As Variant
-    Dim days(1) As Variant
+' text は、ログに書く関数の文字
+Private Function ListDates(days As Variant, text As String) As Collection
     Dim index As Long
     Dim day As Long
     Dim period As String
 
     Set ListDates = New Collection
-    parts = Split(Mid(expression, 7, Len(expression) - 7), ",")
-    If UBound(parts) <> 1 Then Err.Raise ERROR_TEMPLATE, , expression & "は、dates(開始日, 終了日) の形で書いてください。"
-
     For index = 0 To 1
-        EvaluateExpression Trim(parts(index)), data, scope, days(index)
-        If IsObject(days(index)) Then days(index) = ""
         If Not IsDate(days(index)) Then
-            Common.LogProblem "日付として読めないため、" & expression & "は空にしました: " & days(index), ""
+            Common.LogProblem "日付として読めないため、" & text & "は空にしました: " & days(index), ""
             Exit Function
         End If
     Next
@@ -2118,10 +2103,7 @@ End Function
 
 ' group(配列, 'キー'): キーの値が同じ項目をまとめ、key（その値）と items（項目の配列）を持つグループの配列を返す
 ' グループも項目も、配列に出てきた順。キーのない項目は、key が空のグループにまとめる
-Private Function GroupItems(expression As String, data As Object, scope As Object) As Collection
-    Dim parts As Variant
-    Dim key As String
-    Dim list As Variant
+Private Function GroupItems(list As Variant, key As String, text As String) As Collection
     Dim item As Variant
     Dim value As Variant
     Dim groups As Object
@@ -2130,14 +2112,8 @@ Private Function GroupItems(expression As String, data As Object, scope As Objec
     Dim cacheKey As String
 
     Set GroupItems = New Collection
-    parts = Split(Mid(expression, 7, Len(expression) - 7), ",")
-    If UBound(parts) = 1 Then key = Trim(parts(1))
-    If Not key Like "['""]?*['""]" Then Err.Raise ERROR_TEMPLATE, , expression & "は、group(配列, 'キー') の形で書いてください。"
-    key = Mid(key, 2, Len(key) - 2)
-
-    EvaluateExpression Trim(parts(0)), data, scope, list
     If TypeName(list) <> "Collection" Then
-        Common.LogProblem "配列ではないため、" & expression & "は空にしました。", ""
+        Common.LogProblem "配列ではないため、" & text & "は空にしました。", ""
         Exit Function
     End If
 
@@ -2378,8 +2354,7 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
     Dim closePosition As Long
     Dim path As String
     Dim value As Variant
-    Dim savedExpression As String
-    Dim savedFailed As Boolean
+    Dim list As Collection
 
     ParseTerm = ""
     SkipSpaces
@@ -2413,19 +2388,22 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         m_position = FindNameEnd(m_expression, m_position, ",{}")
         path = Mid(m_expression, startPosition, m_position - startPosition)
 
-        ' 式の中で使える関数は、dates(…).length と group(…).length だけ
-        closePosition = InStr(m_position, m_expression, ").length")
-        If (path = "dates" Or path = "group") And Mid(m_expression, m_position, 1) = "(" And closePosition > 0 Then
-            If m_skipDepth = 0 Then
-                ' 引数も式として計算するので、読んでいる途中の式を後で戻す
-                savedExpression = m_expression
-                savedFailed = m_calculationFailed
-                EvaluateExpression Mid(m_expression, startPosition, closePosition - startPosition + 1), data, scope, value
-                m_expression = savedExpression
-                m_calculationFailed = savedFailed
-                ParseTerm = value.Count
+        ' 名前のすぐ後ろに ( があれば関数。値の名前に ( は使えないので、同じ名前の値があってもぶつからない
+        If (path = "dates" Or path = "group") And Mid(m_expression, m_position, 1) = "(" Then
+            Set list = ParseFunction(path, data, scope)
+            If Not Mid(m_expression, m_position, 1) Like "[[.]" Then
+                Set ParseTerm = list
+                Exit Function
             End If
-            m_position = closePosition + Len(").length")
+            ' dates(…).length や dates(…)[0] のように続くときは、名前と同じようにたどる
+            startPosition = m_position
+            m_position = FindNameEnd(m_expression, m_position, ",{}")
+            If m_skipDepth > 0 Then Exit Function
+            path = ReplaceIndexes(path & Mid(m_expression, startPosition, m_position - startPosition), data, scope)
+            If path = "" Then Exit Function
+            If FollowKeys(list, Split(path, "."), 1, value) Then
+                If IsObject(value) Then Set ParseTerm = value Else ParseTerm = value
+            End If
             Exit Function
         End If
 
@@ -2438,6 +2416,41 @@ Private Function ParseTerm(data As Object, scope As Object) As Variant
         RaiseExpressionError "最後に値が足りません。"
     Else
         RaiseExpressionError "「" & Mid(m_expression, m_position) & "」の書き方が分かりません。"
+    End If
+End Function
+
+' 関数の名前の後ろの ( から ) までを読み、結果の配列を返す。引数にも式を書ける
+Private Function ParseFunction(functionName As String, data As Object, scope As Object) As Collection
+    Dim startPosition As Long
+    Dim savedFailed As Boolean
+    Dim firstValue As Variant
+    Dim secondValue As Variant
+    Dim text As String
+    Dim form As String
+
+    startPosition = m_position - Len(functionName)
+    If functionName = "dates" Then form = "dates(開始日, 終了日)" Else form = "group(配列, 'キー')"
+
+    ' 引数を計算できないときは、そこだけを空にする
+    savedFailed = m_calculationFailed
+    m_calculationFailed = False
+    m_position = m_position + 1
+    AssignValue firstValue, ParseConditional(data, scope)
+    If ReadSign(",") <> "" Then AssignValue secondValue, ParseConditional(data, scope)
+    If IsEmpty(secondValue) Or ReadSign(")") = "" Then RaiseExpressionError form & " の形で書いてください。"
+    m_calculationFailed = savedFailed
+
+    If m_skipDepth > 0 Then
+        Set ParseFunction = New Collection
+        Exit Function
+    End If
+
+    text = Mid(m_expression, startPosition, m_position - startPosition)
+    If functionName = "dates" Then
+        Set ParseFunction = ListDates(Array(ToText(firstValue), ToText(secondValue)), text)
+    Else
+        If ToText(secondValue) = "" Then RaiseExpressionError form & " の形で書いてください。"
+        Set ParseFunction = GroupItems(firstValue, ToText(secondValue), text)
     End If
 End Function
 
