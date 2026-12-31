@@ -42,6 +42,7 @@ const courseList = [
   {
     text: '機能から探す',
     items: [
+      { text: 'くり返しの機能', link: '/courses/loop/' },
       { text: 'コンポーネントの機能', link: '/courses/component/' }
     ]
   }
@@ -270,6 +271,23 @@ export default defineConfig({
             { text: '9. 担当を選べるようにする', link: '/courses/applied-6/09-rule' },
             { text: '10. 囲んだ中身の色を調べる', link: '/courses/applied-6/10-slot' },
             { text: '11. 自分の色に変える', link: '/courses/applied-6/11-yours' }
+          ]
+        }
+      ],
+      '/courses/loop/': [
+        {
+          text: 'くり返しの機能',
+          link: '/courses/loop/',
+          items: [
+            { text: '決まった回数くり返す', link: '/courses/loop/count' },
+            { text: '空の行を足して、行数をそろえる', link: '/courses/loop/fill' },
+            { text: '番号を付ける', link: '/courses/loop/number' },
+            { text: '1行おきに色を付ける', link: '/courses/loop/stripe' },
+            { text: '列をくり返す', link: '/courses/loop/column' },
+            { text: 'くり返しの中でくり返す', link: '/courses/loop/nest' },
+            { text: '同じ種類ごとにまとめる', link: '/courses/loop/group' },
+            { text: '日付を並べる', link: '/courses/loop/dates' },
+            { text: '配列が空のときに、別の行を書く', link: '/courses/loop/empty' }
           ]
         }
       ],
