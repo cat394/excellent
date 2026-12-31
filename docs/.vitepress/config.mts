@@ -43,7 +43,6 @@ const courseList = [
     text: '機能から探す',
     items: [
       { text: 'くり返しの機能', link: '/courses/loop/' },
-      { text: '条件と計算の機能', link: '/courses/expression/ternary' },
       { text: 'コンポーネントの機能', link: '/courses/component/' }
     ]
   }
@@ -292,14 +291,6 @@ export default defineConfig({
           ]
         }
       ],
-      '/courses/expression/': [
-        {
-          text: '条件と計算の機能',
-          items: [
-            { text: '三項演算子 ? : で値を選ぶ', link: '/courses/expression/ternary' }
-          ]
-        }
-      ],
       '/courses/component/': [
         {
           text: 'コンポーネントの機能',
@@ -465,6 +456,7 @@ export default defineConfig({
           items: [
             { text: '式', link: '/template/expression' },
             { text: '#if', link: '/template/if' },
+            { text: '三項演算子', link: '/template/ternary' },
             { text: '#each', link: '/template/each' },
             { text: 'const', link: '/template/const' },
             { text: 'YAMLファイル', link: '/template/yaml' }

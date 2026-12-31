@@ -50,7 +50,7 @@
 
 YAML の値を XML に入れる書き方です。
 
-[式](/template/expression)、[`#if`](/template/if)、[`#each`](/template/each)、[`const`](/template/const)、[YAMLファイル](/template/yaml)
+[式](/template/expression)、[`#if`](/template/if)、[三項演算子](/template/ternary)、[`#each`](/template/each)、[`const`](/template/const)、[YAMLファイル](/template/yaml)
 
 ## 関数
 
