@@ -34,9 +34,20 @@
   <list-sheet title="sheet1" options="{{ ['item1', 'item2'] }}" done="item2"/>
   <!-- A1 で item3 と item4 を選べる。item4 を選ぶと、色が付く -->
   <list-sheet title="sheet2" options="{{ ['item3', 'item4'] }}" done="item4"/>
+  <sheet name="sheet3">
+    <!-- 失敗する例。何も付かず、ログに残る。
+         choice は、list-sheet.xml の中だけの名前 -->
+    <cell address="A1" rule="choice" condition="choice"></cell>
+  </sheet>
 </book>
 ```
 
 - 名前は、そのファイルの中だけで使えます。2回使っても、`<book>` に同じ名前があっても、混ざりません。
+- 使えない名前を書くと、「ログ」シートに次のように残ります。
+
+```text
+ルール「choice」は<rule>で定義されていません。
+条件付き書式「choice」は<condition>で定義されていません。
+```
 
 詳しくは、[`<rule>`](/tags/rule)と[`<condition>`](/tags/condition)を参照してください。

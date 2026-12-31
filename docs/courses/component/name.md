@@ -24,11 +24,19 @@
     <value-cell address="A1" cell_name="first_value" value="10"/>
     <value-cell address="A2" cell_name="second_value" value="20"/>
     <cell address="A3" type="formula">=first_value+second_value</cell>
+    <!-- 失敗する例。A4 に 30 は入るが、名前は付かない。
+         first_value は、もう A1 に付けている -->
+    <value-cell address="A4" cell_name="first_value" value="30"/>
   </sheet>
 </book>
 ```
 
-- コンポーネントに `name="total"` と直接書くと、2回目は名前が付かず、ログに残ります。
+- コンポーネントに `name="total"` と直接書くと、2回目は同じように名前が付きません。
+- 1枚のシートで同じ名前を2回付けると、「ログ」シートに次のように残ります。
+
+```text
+名前「first_value」は、このシートですでに付けています。
+```
 - 別のシートで使うときは、同じ名前でもかまいません。名前のスコープは、シートだからです。
 
 詳しくは、[`name`](/attributes/name)と[`address`](/attributes/address)を参照してください。

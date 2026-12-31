@@ -20,6 +20,9 @@
   <sheet name="{{ title }}">
     <!-- t-head は book.xml のもの。text は渡された値 -->
     <cell address="A1" class="t-head">{{ text }}</cell>
+    <!-- 失敗する例。空になり、ログに残る。
+         text1 は、book.xml の変数 -->
+    <cell address="A2">{{ text1 }}</cell>
   </sheet>
 </component>
 ```
@@ -64,9 +67,10 @@
   <slot-sheet title="sheet1">
     <!-- text1 も t-head も book.xml のものなので、使える -->
     <cell address="A1" class="t-head">{{ text1 }}</cell>
-    <!-- 失敗する例。title は slot-sheet.xml の値なので、空になる -->
+    <!-- 失敗する例。空になる。title は、slot-sheet.xml の値 -->
     <cell address="A2">{{ title }}</cell>
-    <!-- 失敗する例。t-list は slot-sheet.xml の名前なので、見た目は付かない -->
+    <!-- 失敗する例。見た目は付かない。
+         t-list は、slot-sheet.xml の名前 -->
     <cell address="A3" class="t-list">cell3</cell>
   </slot-sheet>
 </book>
