@@ -8,11 +8,17 @@
 | 2つ目 | 今までの書き方はそのまま使えて、できることが増えたとき |
 | 3つ目 | 不具合を直しただけのとき |
 
-使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 7.1.0）`）。
+使っているバージョンは、「ログ」シートの「開始」の行で分かります（例: `開始（excellent 7.2.0）`）。
 
 ---
 
-## [未リリース]
+## [7.2.0] - 2027-01-01
+
+今までの XML と YAML は、ほとんどそのまま使えます。次のどれかに当てはまるものだけ、書き直してください。
+
+- YAML に `TRUE` や `False` を、文字として書いている（真偽値になります）→ `'TRUE'` と引用符で囲む
+- `<book>` のファイルから見た画像の場所を、コンポーネントに渡している（画像が見つからなくなることがあります）→ 受け取る `<param>` に `type="path"` を足す
+- `{{const items[0] = 1}}` のように、使えない名前を付けている（中止します）→ 名前を変える
 
 ### 追加
 
@@ -463,6 +469,7 @@
 - `excellent-dev.xlsm` の RunTests で、`test` フォルダーのテストと単体テストをまとめて実行します。
 - すぐに試せる例を `examples` に置いています。
 
+[7.2.0]: https://github.com/cat394/excellent/releases/tag/v7.2.0
 [7.1.0]: https://github.com/cat394/excellent/releases/tag/v7.1.0
 [7.0.0]: https://github.com/cat394/excellent/releases/tag/v7.0.0
 [6.0.0]: https://github.com/cat394/excellent/releases/tag/v6.0.0
