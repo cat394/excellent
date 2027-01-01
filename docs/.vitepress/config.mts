@@ -155,6 +155,19 @@ export default defineConfig({
       '/usage': start,
       '/troubleshooting': start,
       '/courses/': start,
+      '/notes/': [
+        {
+          text: '開発備忘録',
+          items: [
+            { text: '一覧', link: '/notes/' },
+            { text: '大きさの書き方', link: '/notes/size' },
+            { text: '&lt;param&gt; と &lt;import&gt;', link: '/notes/declaration' },
+            { text: 'タグを分けるか、type で分けるか', link: '/notes/tag-or-type' },
+            { text: '&lt;var&gt; を外から変える書き方', link: '/notes/var' },
+            { text: 'リンク', link: '/notes/link' }
+          ]
+        }
+      ],
       // ほかは、リファレンス。/reference の一覧と、同じ並びにする
       // collapsed: true の見出しは、初めは閉じておく。見ているページの見出しは、自動で開く
       '/': [
@@ -284,6 +297,7 @@ export default defineConfig({
             { text: 'スコープ', link: '/scope' },
             { text: '注意点', link: '/caveats' },
             { text: '開発', link: '/development' },
+            { text: '開発備忘録', link: '/notes/' },
             { text: '謝辞', link: '/acknowledgements' }
           ]
         }

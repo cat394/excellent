@@ -60,4 +60,4 @@ YAML の値を XML に入れる書き方です。
 
 ## そのほか
 
-[スコープ](/scope)、[注意点](/caveats)、[開発](/development)、[謝辞](/acknowledgements)
+[スコープ](/scope)、[注意点](/caveats)、[開発](/development)、[開発備忘録](/notes/)、[謝辞](/acknowledgements)
