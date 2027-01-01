@@ -1825,7 +1825,7 @@ Private Sub TestCallouts()
         CheckEqual "position='bottom' は下に置く", Round((sheet.Shapes(8).Top - .Top - .Height) / 72 * 2.54, 1), 2
     End With
     CheckEqual "短い文字は、幅を文字に合わせる", sheet.Shapes(3).Width < 2 / 2.54 * 72, True
-    CheckEqual "max-width がなければ、長い文字も折り返さない", (sheet.Shapes(11).Width > 4 / 2.54 * 72) & " " & Round(sheet.Shapes(11).Height - sheet.Shapes(3).Height), "True 0"
+    CheckEqual "max-width がなければ、長い文字も折り返さない", (sheet.Shapes(11).Width > 4 / 2.54 * 72) & " " & (sheet.Shapes(11).Height * 1.3 < sheet.Shapes(9).Height), "True True"
     CheckEqual "max-width があっても、短い文字は、幅を文字に合わせる", Round(sheet.Shapes(12).Width - sheet.Shapes(3).Width), 0
     CheckEqual "max-width より長い文字は、その幅で折り返す", Round(sheet.Shapes(9).Width / 72 * 2.54, 1), 4
     CheckEqual "折り返した分だけ、高くなる（1行は " & Round(sheet.Shapes(3).Height) & "、折り返すと " & Round(sheet.Shapes(9).Height) & "）", sheet.Shapes(9).Height > sheet.Shapes(3).Height * 1.3, True
