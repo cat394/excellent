@@ -40,10 +40,10 @@ outline: 2
 
 | ファイル | 書いたもの | 意味 |
 |---|---|---|
-| `page-title.xml` | `{{param text: string}}` | `text` という名前で、題名の文字を受け取る |
-| | `{{param columns: number}}` | `columns` という名前で、題名を広げる列の数を受け取る |
-| `page-sheet.xml` | `{{param title: string}}` | `title` という名前で、シートの名前と題名に使う文字を受け取る |
-| | `{{param columns: number}}` | `columns` という名前で、題名を広げる列の数を受け取る |
+| `page-title.xml` | `{{param text: string}}` | `text` という名前で、文字を受け取る |
+| | `{{param columns: number}}` | `columns` という名前で、数を受け取る |
+| `page-sheet.xml` | `{{param title: string}}` | `title` という名前で、文字を受け取る |
+| | `{{param columns: number}}` | `columns` という名前で、数を受け取る |
 
 どのコンポーネントも、ファイルの先頭を見れば、渡す値が分かるようになりました。
 

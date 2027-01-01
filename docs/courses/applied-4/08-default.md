@@ -28,10 +28,10 @@ outline: 2
 | 書いたもの | 意味 |
 |---|---|
 | `{{param items: { … }[]}}` | `items` という名前で、`{ }` の中のキーを持つオブジェクトを並べた配列を受け取る |
-| `name: string` | 買う物の名前の文字 |
-| `price: number` | 値段の数 |
-| `amount: number` | 買う数 |
-| `season: boolean` | 旬かどうか。`true` か `false` の真偽値 |
+| `name: string` | `name` というキーの値は、文字 |
+| `price: number` | `price` というキーの値は、数 |
+| `amount: number` | `amount` というキーの値は、数 |
+| `season: boolean` | `season` というキーの値は、真偽値 |
 
 このまま作ると、「ログ」シートに、次の5つの文が残ります。
 

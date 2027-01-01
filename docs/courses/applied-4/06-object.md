@@ -20,8 +20,8 @@ outline: 2
 
 | 書いたもの | 意味 |
 |---|---|
-| `{{param steps: string[]}}` | `steps` という名前で、作る順番の文を並べた配列を受け取る |
-| `{{param memos: string[]}}` | `memos` という名前で、メモの文を並べた配列を受け取る |
+| `{{param steps: string[]}}` | `steps` という名前で、文字を並べた配列を受け取る |
+| `{{param memos: string[]}}` | `memos` という名前で、文字を並べた配列を受け取る |
 
 ## meal を書く {#meal}
 
@@ -50,9 +50,9 @@ meal:
 | 書いたもの | 意味 |
 |---|---|
 | `{{param meal: { … }}}` | `meal` という名前で、`{ }` の中のキーを持つオブジェクトを受け取る |
-| `day: string` | 日にちの文字 |
-| `people: number` | 人数 |
-| `shop: string` | 店の名前の文字 |
+| `day: string` | `day` というキーの値は、文字 |
+| `people: number` | `people` というキーの値は、数 |
+| `shop: string` | `shop` というキーの値は、文字 |
 
 ## ログを見る {#log}
 

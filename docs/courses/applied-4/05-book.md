@@ -38,9 +38,9 @@ param宣言は、`<book>` にも書けます。`<component>` に書いたとき�
 
 | 書いたもの | 意味 |
 |---|---|
-| `{{param title: string}}` | `title` という名前で、題名の文字を受け取る |
-| `{{param start: date}}` | `start` という名前で、一週間の最初の日付を受け取る |
-| `{{param end: date}}` | `end` という名前で、一週間の最後の日付を受け取る |
+| `{{param title: string}}` | `title` という名前で、文字を受け取る |
+| `{{param start: date}}` | `start` という名前で、日付を受け取る |
+| `{{param end: date}}` | `end` という名前で、日付を受け取る |
 
 ## ログを見る {#log}
 

@@ -34,8 +34,8 @@ plan:
 | 書いたもの | 意味 |
 |---|---|
 | `{{param plan: { … }[]}}` | `plan` という名前で、`{ }` の中のキーを持つオブジェクトを並べた配列を受け取る |
-| `date: date` | おかずを作る日。左がキーの名前、右が種類 |
-| `dish: string` | おかずの名前の文字 |
+| `date: date` | `date` というキーの値は、日付 |
+| `dish: string` | `dish` というキーの値は、文字 |
 
 `date` と `dish` を書くのは、1回だけです。並んでいるオブジェクトの全部が、この2つのキーを持っているかを、excellent が調べます。
 
@@ -61,10 +61,10 @@ plan:
 | 書いたもの | 意味 |
 |---|---|
 | `{{param dishes: { … }[]}}` | `dishes` という名前で、`{ }` の中のキーを持つオブジェクトを並べた配列を受け取る |
-| `picture: string` | 写真の場所の文字 |
-| `name: string` | 料理の名前の文字 |
-| `minutes: number` | かかる時間の数 |
-| `recipe: string[]` | 作り方の文を並べた配列 |
+| `picture: string` | `picture` というキーの値は、文字 |
+| `name: string` | `name` というキーの値は、文字 |
+| `minutes: number` | `minutes` というキーの値は、数 |
+| `recipe: string[]` | `recipe` というキーの値は、文字を並べた配列 |
 
 ## ログを見る {#log}
 
