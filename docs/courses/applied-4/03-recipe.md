@@ -82,7 +82,7 @@ outline: 2
 
 ほかの種類は、[param宣言](/template/param#type)のページにあります。
 
-## 渡し忘れてみる {#play}
+## 遊んでみる {#play}
 
 `今日の献立.xml` の `<recipe-sheet>` から、`recipe` を消して作ってみてください。
 

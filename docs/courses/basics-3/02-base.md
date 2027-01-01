@@ -108,7 +108,7 @@ outline: 2
 
 `<table>` や `class` を忘れているときは、[基礎②の2章](/courses/basics-2/02-base#remember)に、タグの表があります。
 
-## 書き換えてみる {#play}
+## 遊んでみる {#play}
 
 次の3つを、上から順に書き換えます。
 

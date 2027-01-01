@@ -92,7 +92,7 @@ outline: 2
 | `class="…"` | 文字の大きさ、色、線、位置 | [7章](/courses/basics-1/07-color)、[8章](/courses/basics-1/08-line) |
 | `<print>` | 印刷の設定 | [9章](/courses/basics-1/09-print) |
 
-## 書き換えてみる {#play}
+## 遊んでみる {#play}
 
 手を動かすと、早く思い出せます。次の3つを、上から順に書き換えます。
 
