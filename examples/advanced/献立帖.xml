@@ -1,21 +1,13 @@
 <!-- 献立帖.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param plan: [{date: date, dish}]}}
+  {{param dishes: [{name, picture, minutes: number, steps: array}]}}
   <head>
-    <import src="components/page-sheet.xml" />
-    <import src="components/recipe-sheet.xml" />
-    <param name="title" />
-    <param name="start" type="date" />
-    <param name="end" type="date" />
-    <param name="plan" type="array">
-      <param name="date" type="date" />
-      <param name="dish" />
-    </param>
-    <param name="dishes" type="array">
-      <param name="name" />
-      <param name="picture" />
-      <param name="minutes" type="number" />
-      <param name="steps" type="array" />
-    </param>
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />
     <var name="--line" value="#CFCCC2" />

@@ -2,18 +2,13 @@
 <!-- 見積書のテンプレート。見積書_A社.yaml などを CreateBook で選ぶと、値を埋め込んだブックができる -->
 <!-- A列と1行目は余白。表は B列から書く -->
 <book>
+  {{param number}}
+  {{param issued: date}}
+  {{param customer}}
+  {{param subject}}
+  {{param note?}}
+  {{param items: [{name, price: number, qty: number}]}}
   <head>
-    <param name="number" />
-    <param name="issued" type="date" />
-    <param name="customer" />
-    <param name="subject" />
-    <param name="note" value="" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-      <param name="qty" type="number" />
-    </param>
-
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
     <var name="--sub" value="#595959" />

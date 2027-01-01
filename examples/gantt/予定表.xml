@@ -1,19 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 1つの作業の一覧から、担当者別と工程別のガントチャートを作る。値は 予定表.yaml から埋め込む -->
 <book>
-  <head>
-    <import src="components/gantt-sheet.xml" />
-
-    <param name="start" type="date" />
-    <param name="end" type="date" />
-    <param name="tasks" type="array">
-      <param name="name" />
-      <param name="owner" />
-      <param name="phase" />
-      <param name="start" type="date" />
-      <param name="end" type="date" />
-    </param>
-  </head>
+  {{import 'components/gantt-sheet.xml'}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param tasks: [{name, owner, phase, start: date, end: date}]}}
 
   {{const by_owner = group(tasks, 'owner')}}
   {{const by_phase = group(tasks, 'phase')}}
