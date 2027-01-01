@@ -1,0 +1,19 @@
+# CreateBook でこのファイルを選ぶと、見積書.xlsx ができる
+# comments を消して作り直すと、吹き出しのない見積書になる
+template: 見積書.xml
+title: 歓迎会の見積書
+items:
+  - name: お弁当
+    price: 900
+    count: 20
+  - name: 飲み物
+    price: 150
+    count: 25
+  - name: 会場
+    price: 8000
+    count: 1
+comments:
+  - to: A1
+    text: 日付を入れてください
+  - to: D5
+    text: 参加は22名になりました。数を確かめてください

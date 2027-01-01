@@ -73,6 +73,7 @@ Public Sub RunUnitTests()
     TestTabColor
     TestFilter
     TestCellImages
+    TestShapes
     TestDateCells
     TestChartData
     TestChartOtherSheet
@@ -1721,6 +1722,41 @@ Private Function DescribeSeries(target As Series) As String
     formulaText = Replace(Replace(Replace(target.Formula, "=SERIES(", ""), "$", ""), "a!", "")
     DescribeSeries = Left(formulaText, InStrRev(formulaText, ",") - 1)
 End Function
+
+Private Sub TestShapes()
+    Dim sheet As Worksheet
+
+    m_group = "図形"
+    CheckEqual "左のセルを指す", XmlToBook.MeasureTail(200, 100, 20, 80), -1.5
+    CheckEqual "右のセルを指す", XmlToBook.MeasureTail(0, 100, 150, 80), 1
+    CheckEqual "並んでいる向きには、まっすぐ伸ばす", XmlToBook.MeasureTail(0, 100, 0, 300), 0
+
+    Set sheet = BuildSheet( _
+        "<cell address='B2'>1</cell><cell address='B6' colspan='2'>1</cell>" & _
+        "<shape type='callout' to='B2' class='bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left font-bold text-10'>a<br/>b</shape>" & _
+        "<shape type='callout' to='B2' address='E5' width='5' height='2'>a</shape>" & _
+        "<shape type='callout' to='B6'>a</shape>" & _
+        "<shape type='callout' to='B2' address='B+3'>a</shape>")
+    With sheet.Shapes(1)
+        CheckEqual "吹き出しになる", .AutoShapeType, msoShapeRectangularCallout
+        CheckEqual "address がなければ、指すセルの右に置く", Round(.Left, 1) & " " & Round(.Top, 1), Round(sheet.Range("C2").Left + 12, 1) & " " & Round(sheet.Range("B2").Top, 1)
+        CheckEqual "しっぽの先が、指すセルの右の縁", Round(.Left + .Width * (0.5 + .Adjustments(1))), Round(sheet.Range("C2").Left)
+        CheckEqual "文字と改行", Replace(Replace(Replace(.TextFrame2.TextRange.Text, vbCr, "|"), vbLf, "|"), vbVerticalTab, "|"), "a|b"
+        CheckEqual "背景の色", .Fill.ForeColor.RGB, RGB(255, 242, 204)
+        CheckEqual "線の色", .Line.ForeColor.RGB, RGB(192, 0, 0)
+        CheckEqual "文字の色", .TextFrame.Characters.Font.Color, RGB(0, 0, 0)
+        CheckEqual "太字と大きさ", .TextFrame.Characters.Font.Bold & " " & .TextFrame.Characters.Font.Size, "True 10"
+        CheckEqual "文字を左に寄せる", .TextFrame2.TextRange.ParagraphFormat.Alignment, msoAlignLeft
+    End With
+    With sheet.Shapes(2)
+        CheckEqual "address のセルの左上に置く", Round(.Left) & " " & Round(.Top), Round(sheet.Range("E5").Left) & " " & Round(sheet.Range("E5").Top)
+        CheckEqual "幅と高さは cm", Round(.Width / 72 * 2.54, 1) & " " & Round(.Height / 72 * 2.54, 1), "5 2"
+        CheckEqual "しっぽの先が、指すセルの右下の角", Round(.Left + .Width * (0.5 + .Adjustments(1))) & " " & Round(.Top + .Height * (0.5 + .Adjustments(2))), Round(sheet.Range("C3").Left) & " " & Round(sheet.Range("C3").Top)
+    End With
+    CheckEqual "結合したセルは、全体の右に置く", Round(sheet.Shapes(3).Left, 1), Round(sheet.Range("D6").Left + 12, 1)
+    CheckEqual "address に A+2 の形も使える", Round(sheet.Shapes(4).Top), Round(sheet.Range("B9").Top)
+    sheet.Parent.Close SaveChanges:=False
+End Sub
 
 Private Sub TestChartData()
     Dim sheet As Worksheet

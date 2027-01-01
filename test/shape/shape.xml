@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 吹き出しの見え方を、目で確かめる（YAMLは使わない）。位置、大きさ、色は、単体テストで確かめる。CreateBook でこのファイルを選び、「結果」を「期待する結果」と見比べる。ログの最後が「終了 …（問題 0 件）」になる -->
+<book>
+  <head>
+    <class name="cell" value="border wrap align-top" />
+    <class name="code" value="border wrap align-top bg-[#F2F2F2] text-[#404040]" />
+    <class name="t-head" value="font-bold border wrap align-top bg-[#DDEBF7] text-[#1F4E79]" />
+    <class name="t-note" value="bg-[#FFF2CC] border-[#C00000] text-[#000000]" />
+    <class name="t-blue" value="bg-[#DDEBF7] border-[#1F4E79] text-[#000000]" />
+  </head>
+
+  <sheet name="1.吹き出し">
+    <head>
+      <column address="A" width="6"/>
+      <column address="B" width="49"/>
+      <column address="C" width="22"/>
+      <column address="D" width="14"/>
+      <column address="E" width="28"/>
+      <column address="F" width="42"/>
+    </head>
+
+    <cell address="A1" colspan="6" class="font-bold text-12">1. 吹き出し</cell>
+    <cell address="A4" class="t-head">番号</cell>
+    <cell address="B4" class="t-head">書き方</cell>
+    <cell address="C4" class="t-head">確かめること</cell>
+    <cell address="D4" colspan="2" class="t-head">結果</cell>
+    <cell address="F4" class="t-head">期待する結果</cell>
+
+    <cell address="A5" type="text" class="cell h-105">1-1</cell>
+    <cell address="B5" type="text" class="code">&lt;shape type="callout" to="D5" class="t-note"&gt;先月の数字のままです&lt;/shape&gt;</cell>
+    <cell address="C5" type="text" class="cell">吹き出しを置く</cell>
+    <cell address="D5" class="border align-top">売上の合計</cell>
+    <cell address="F5" type="text" class="cell">「売上の合計」のすぐ右に黄色い吹き出しがあり、しっぽの先がセルの右の縁に届く。文字が全部見えて、上下に大きな空きがない</cell>
+    <shape type="callout" to="D5" class="t-note">先月の数字のままです</shape>
+
+    <cell address="A6" type="text" class="cell h-105">1-2</cell>
+    <cell address="B6" type="text" class="code">&lt;shape type="callout" to="D6" class="t-note text-left"&gt;締め切りの後に3名の追加がありました。会場の定員を確かめてから、数字を直してください。&lt;/shape&gt;</cell>
+    <cell address="C6" type="text" class="cell">長い文字に、高さが合う</cell>
+    <cell address="D6" class="border align-top">申込の人数</cell>
+    <cell address="F6" type="text" class="cell">吹き出しの文字が全部見えて、枠からはみ出さない。下に大きな空きがない。文字は左に揃う</cell>
+    <shape type="callout" to="D6" class="t-note text-left">締め切りの後に3名の追加がありました。会場の定員を確かめてから、数字を直してください。</shape>
+
+    <cell address="A7" rowspan="2" type="text" class="cell h-60">1-3</cell>
+    <cell address="B7" rowspan="2" type="text" class="code">&lt;shape type="callout" to="D7" address="E8" width="3.5" height="1" class="t-note"&gt;正しい名前に&lt;/shape&gt;</cell>
+    <cell address="C7" rowspan="2" type="text" class="cell">address で置く場所を決める</cell>
+    <cell address="D7" class="border align-top">会場の名前</cell>
+    <cell address="F7" rowspan="2" type="text" class="cell">吹き出しの左上が E8 の左上に合う。しっぽは左上に伸びて、「会場の名前」のセルの右下の角に届く</cell>
+    <shape type="callout" to="D7" address="E8" width="3.5" height="1" class="t-note">正しい名前に</shape>
+
+    <cell address="A9" rowspan="2" type="text" class="cell h-60">1-4</cell>
+    <cell address="B9" rowspan="2" type="text" class="code">&lt;shape type="callout" to="D9" class="t-note"&gt;佐藤さんに変更&lt;/shape&gt;<br/>&lt;shape type="callout" to="D9" address="E10" width="4" height="1" class="t-blue"&gt;連絡先も必要です&lt;/shape&gt;</cell>
+    <cell address="C9" rowspan="2" type="text" class="cell">2つの吹き出しが、同じセルを指す</cell>
+    <cell address="D9" class="border align-top">当日の担当</cell>
+    <cell address="F9" rowspan="2" type="text" class="cell">黄色い吹き出しは右から、青い吹き出しは右下から、どちらのしっぽも「当日の担当」のセルに届く</cell>
+    <shape type="callout" to="D9" class="t-note">佐藤さんに変更</shape>
+    <shape type="callout" to="D9" address="E10" width="4" height="1" class="t-blue">連絡先も必要です</shape>
+
+    <cell address="A11" type="text" class="cell h-105">1-5</cell>
+    <cell address="B11" type="text" class="code">&lt;shape type="callout" to="D11"&gt;10時です&lt;/shape&gt;</cell>
+    <cell address="C11" type="text" class="cell">class を書かない</cell>
+    <cell address="D11" class="border align-top">開始の時刻</cell>
+    <cell address="F11" type="text" class="cell">Excel の「挿入」→「図形」で作った吹き出しと、同じ色になる</cell>
+    <shape type="callout" to="D11">10時です</shape>
+  </sheet>
+</book>

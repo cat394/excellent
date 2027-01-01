@@ -2,6 +2,8 @@ Attribute VB_Name = "XmlToBook"
 Option Explicit
 
 Private Const POINTS_PER_CM As Double = 72 / 2.54
+Private Const SHAPE_WIDTH As Double = 4        ' widthを書かない<shape>の幅（cm）
+Private Const SHAPE_GAP As Double = 12         ' addressを書かない<shape>と、指すセルの間（ポイント）
 Private Const MAX_COLUMN_WIDTH As Double = 255  ' 文字数
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
@@ -73,6 +75,9 @@ Private m_images As Collection
 
 ' まだ置いていないグラフ: Array(セル, <chart>)。画像と同じく、後で置く
 Private m_charts As Collection
+
+' まだ置いていない図形: Array(シート, 左上を合わせるセル（書いていなければNothing）, <shape>)。画像と同じく、後で置く
+Private m_shapes As Collection
 
 ' このマクロで作ったブック: 保存先（小文字） → ブック。Excelを閉じると忘れる
 Private m_madeBooks As Object
@@ -147,6 +152,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     Set m_cellImages = New Collection
     Set m_images = New Collection
     Set m_charts = New Collection
+    Set m_shapes = New Collection
 
     For Each sheetNode In sheetNodes
         ' 1枚目は最初からあるシートを使い、2枚目からは追加する
@@ -172,7 +178,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
             ProcessNode sheet, node, "column row freeze print"
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head)]")
-            ProcessNode sheet, node, "cell table img chart"
+            ProcessNode sheet, node, "cell table img chart shape"
         Next
         ApplyCells
         ApplyConditions sheet
@@ -184,6 +190,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     ' 画像とグラフは、行の高さと列の幅が決まってから置く。グラフは後ろのシートの表も使えるので、全部のシートを作った後にする
     InsertImages imageFolder
     InsertCharts
+    InsertShapes
 
     ' グラフシートを作り、書いた順の場所に移す。それより前のシートは、もう書いた順に並んでいる
     For Each sheetNode In rootNode.selectNodes("sheet")
@@ -416,6 +423,12 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             m_images.Add Array(ReadBlockAddress(sheet, node, 1), node)
         Case "chart"
             m_charts.Add Array(ReadBlockAddress(sheet, node, 1), node)
+        Case "shape"
+            If node.getAttribute("address") & "" = "" Then
+                m_shapes.Add Array(sheet, Nothing, node)
+            Else
+                m_shapes.Add Array(sheet, ReadBlockAddress(sheet, node, 1), node)
+            End If
     End Select
     Exit Sub
 
@@ -431,7 +444,7 @@ Private Function ReadCellAddress(sheet As Worksheet, node As Object) As Range
     End If
 End Function
 
-' <cell>と<table>と<img>と<chart>のaddressのセルを返す
+' <cell>と<table>と<img>と<chart>と<shape>のaddressのセルを返す
 ' A+2 は、columnCount列の中で一番下にある、先に書いた<cell>か<table>の2つ下の行にする。何もなければ2行目
 Private Function ReadBlockAddress(sheet As Worksheet, node As Object, columnCount As Long) As Range
     Dim text As String
@@ -2274,6 +2287,110 @@ Private Sub InsertCharts()
     For Each entry In m_charts
         InsertChart entry(0), entry(1)
     Next
+End Sub
+
+' 覚えておいた図形を置く。指すセルの位置が決まるように、画像で行の高さが広がった後に置く
+Private Sub InsertShapes()
+    Dim entry As Variant
+
+    For Each entry In m_shapes
+        InsertShape entry(0), entry(1), entry(2)
+    Next
+End Sub
+
+' 吹き出しを置き、しっぽの先を、toのセルの縁の、吹き出しに一番近い所に合わせる。幅と高さはcm
+' placeがNothingなら、Excelのメモと同じように、toのセルのすぐ右に置く。高さを書かなければ、文字に合わせる
+Private Sub InsertShape(ByVal sheet As Worksheet, ByVal place As Range, ByVal node As Object)
+    Dim target As Range
+    Dim shapeWidth As Double
+    Dim shapeHeight As Double
+    Dim newShape As Shape
+
+    On Error GoTo Failed
+
+    If ReadAttribute(node, "type") <> "callout" Then Err.Raise ERROR_INVALID_INPUT, , "typeは callout と書いてください: " & node.getAttribute("type")
+    Set target = sheet.Range(ReadAttribute(node, "to"))
+    ' 結合したセルは、どのセルの番地で書いても、結合した範囲の全体を指す
+    If target.CountLarge = 1 Then Set target = target.MergeArea
+    shapeWidth = SHAPE_WIDTH
+    If node.getAttribute("width") & "" <> "" Then shapeWidth = ReadNumber(node, "width")
+    If node.getAttribute("height") & "" <> "" Then shapeHeight = ReadNumber(node, "height")
+
+    Set newShape = sheet.Shapes.AddShape(msoShapeRectangularCallout, 0, 0, shapeWidth * POINTS_PER_CM, POINTS_PER_CM)
+    newShape.TextFrame2.WordWrap = msoTrue
+    newShape.TextFrame2.TextRange.Text = ReadCellText(node, New Collection)
+    ApplyFontClass node, newShape.TextFrame.Characters.Font
+    ApplyShapeClass newShape, node
+    If shapeHeight > 0 Then
+        newShape.Height = shapeHeight * POINTS_PER_CM
+    Else
+        ' 後で大きさが変わると、しっぽの先がずれるので、合わせた後は自動にしない
+        newShape.TextFrame2.AutoSize = msoAutoSizeShapeToFitText
+        newShape.TextFrame2.AutoSize = msoAutoSizeNone
+    End If
+
+    If place Is Nothing Then
+        newShape.Left = target.Left + target.Width + SHAPE_GAP
+        newShape.Top = target.Top
+    Else
+        newShape.Left = place.Left
+        newShape.Top = place.Top
+    End If
+
+    ' しっぽの先は、図形の中心からの距離を、図形の大きさで割った数で決まる
+    newShape.Adjustments.Item(1) = MeasureTail(newShape.Left, newShape.Width, target.Left, target.Width)
+    newShape.Adjustments.Item(2) = MeasureTail(newShape.Top, newShape.Height, target.Top, target.Height)
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+End Sub
+
+' 図形の中心から、指すセルの一番近い所までの距離を、図形の大きさで割った数を返す。横と縦で1回ずつ使う（単体テストからも使う）
+Public Function MeasureTail(ByVal shapeStart As Double, ByVal shapeSize As Double, ByVal targetStart As Double, ByVal targetSize As Double) As Double
+    Dim center As Double
+    Dim tip As Double
+
+    center = shapeStart + shapeSize / 2
+    tip = center
+    If tip < targetStart Then tip = targetStart
+    If tip > targetStart + targetSize Then tip = targetStart + targetSize
+    MeasureTail = (tip - center) / shapeSize
+End Function
+
+' <shape>のclassのうち、背景、線、文字の位置を設定する。文字のクラスはApplyFontClassで設定する
+Private Sub ApplyShapeClass(ByVal target As Shape, ByVal node As Object)
+    Dim className As Variant
+
+    On Error GoTo Failed
+    For Each className In Split(ExpandClassNames(node.getAttribute("class") & ""), " ")
+        className = ExpandVariable(CStr(className), node)
+        Select Case True
+            Case Left(className, 4) = "bg-["
+                target.Fill.ForeColor.RGB = ConvertColor(Mid(className, 4))
+            Case Left(className, 8) = "border-["
+                target.Line.ForeColor.RGB = ConvertColor(Mid(className, 8))
+            Case className = "border-none"
+                target.Line.Visible = msoFalse
+            Case className = "text-left"
+                target.TextFrame2.TextRange.ParagraphFormat.Alignment = msoAlignLeft
+            Case className = "text-center"
+                target.TextFrame2.TextRange.ParagraphFormat.Alignment = msoAlignCenter
+            Case className = "text-right"
+                target.TextFrame2.TextRange.ParagraphFormat.Alignment = msoAlignRight
+            Case className = "align-top"
+                target.TextFrame2.VerticalAnchor = msoAnchorTop
+            Case className = "align-middle"
+                target.TextFrame2.VerticalAnchor = msoAnchorMiddle
+            Case className = "align-bottom"
+                target.TextFrame2.VerticalAnchor = msoAnchorBottom
+        End Select
+    Next
+    Exit Sub
+
+Failed:
+    Common.LogProblem Err.Description, node.xml
+    Resume Next
 End Sub
 
 ' グラフシートを作って返す。中の<chart>を仮のシートの上に作り、Excelの「グラフの移動」と同じように、新しいシートへ移す。作れなければログに残して、Nothingを返す
