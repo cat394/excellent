@@ -49,6 +49,21 @@ days:
 
 `days` は、日にちの配列です。1日ごとに、日にち（`name`）と、だいたいの行き先（`area`）を書いています。
 
+ここまでで、フォルダーの中は、次のようになります。
+
+```text
+旅のしおり
+├─ 旅のしおり.xml
+├─ 春の京都.yaml
+└─ images
+   ├─ fuji.jpg
+   ├─ kamogawa.jpg
+   ├─ kiyomizu.jpg
+   ├─ tenryuji.jpg
+   ├─ togetsukyo.jpg
+   └─ toji.jpg
+```
+
 「ブックを作る」で `春の京都.yaml` を選ぶと、`春の京都.xlsx` ができます。
 
 | 日にち | 行き先 |

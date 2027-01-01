@@ -6,7 +6,7 @@
 
 | 呼び方 | すること | 書くもの |
 |---|---|---|
-| **宣言** | 名前を決めて、使えるようにする | [const宣言](/template/const)、[param宣言](/template/param)、[import宣言](/template/import) |
+| **宣言** | これから使う名前を、excellent に伝えておく | [const宣言](/template/const)、[param宣言](/template/param)、[import宣言](/template/import) |
 | **ブロック** | 囲んだ中身を、出すか決めたり、くり返したりする | [#ifブロック](/template/if)、[#eachブロック](/template/each) |
 
 `#` が付くのはブロックで、`{{/if}}` や `{{/each}}` で閉じます。付かないのは宣言で、閉じません。

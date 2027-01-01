@@ -194,7 +194,21 @@ items:
 </book>
 ```
 
-5. `excellent.xlsm` の「ブックを作る」を押し、`応用①の練習` フォルダーの **`春の献立.yaml`** を選びます。
+5. フォルダーの中が、次のようになっていることを確かめます。
+
+   ```text
+   応用①の練習
+   ├─ 春の献立.yaml
+   ├─ 今日の献立.xml
+   └─ images
+      ├─ gohan.png
+      ├─ misoshiru.png
+      ├─ yakizake.png
+      ├─ nanohana.png
+      └─ dashimaki.png
+   ```
+
+6. `excellent.xlsm` の「ブックを作る」を押し、`応用①の練習` フォルダーの **`春の献立.yaml`** を選びます。
 
 「今日の献立」「買う物」「一週間の予定」の、3枚のシートができました。
 

@@ -6,7 +6,7 @@ outline: 2
 
 作り方のシートの、表の見出しを、緑から茶色に変えます。ほかの4枚の見出しは、緑のままにします。
 
-見出しの見た目は、`今日の献立.xml` の `t-head` で決めています。
+今、見出しの見た目は、`今日の献立.xml` の `t-head` で決めています。
 
 ```xml
 <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>

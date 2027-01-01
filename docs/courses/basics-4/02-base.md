@@ -117,7 +117,20 @@ outline: 2
 </book>
 ```
 
-4. `excellent.xlsm` の「ブックを作る」を押し、`練習4` フォルダーの `今日の献立.xml` を選びます。
+4. フォルダーの中が、次のようになっていることを確かめます。
+
+   ```text
+   練習4
+   ├─ 今日の献立.xml
+   └─ images
+      ├─ gohan.png
+      ├─ misoshiru.png
+      ├─ yakizake.png
+      ├─ nanohana.png
+      └─ dashimaki.png
+   ```
+
+5. `excellent.xlsm` の「ブックを作る」を押し、`練習4` フォルダーの `今日の献立.xml` を選びます。
 
 「今日の献立」と「買う物」の、2枚のシートができました。
 

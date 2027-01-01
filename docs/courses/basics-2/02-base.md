@@ -58,7 +58,20 @@ outline: 2
 </book>
 ```
 
-4. `excellent.xlsm` の「ブックを作る」を押し、`練習2` フォルダーの `今日の献立.xml` を選びます。
+4. フォルダーの中が、次のようになっていることを確かめます。
+
+   ```text
+   練習2
+   ├─ 今日の献立.xml
+   └─ images
+      ├─ gohan.png
+      ├─ misoshiru.png
+      ├─ yakizake.png
+      ├─ nanohana.png
+      └─ dashimaki.png
+   ```
+
+5. `excellent.xlsm` の「ブックを作る」を押し、`練習2` フォルダーの `今日の献立.xml` を選びます。
 
 ごはん、豆腐の味噌汁、焼き鮭の入った献立ができました。次の章からは、保存して **Ctrl+Shift+R** を押すだけで、作り直せます。
 

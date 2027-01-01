@@ -51,7 +51,7 @@
 `{{ }}` で、YAML の値を XML に入れたり、コンポーネントを読み込んだりします。
 
 - 式：値や計算の結果を出す。[式](/template/expression)、[三項演算子](/template/ternary)
-- 宣言：名前を決めて、使えるようにする。[`const`](/template/const)、[`param`](/template/param)、[`import`](/template/import)
+- 宣言：これから使う名前を、excellent に伝えておく。[`const`](/template/const)、[`param`](/template/param)、[`import`](/template/import)
 - ブロック：囲んだ中身を、出すか決めたり、くり返したりする。`{{/if}}` や `{{/each}}` で閉じる。[`#if`](/template/if)、[`#each`](/template/each)
 - 値を書くファイル：[YAMLファイル](/template/yaml)
 

@@ -84,7 +84,7 @@ items: # [!code ++]
 
 菜の花には、`season: true` も書きます。真偽値の書き方は、XML のときと同じです。
 
-XML からは、`items` を消します。
+そして、XML からは、`items` を消します。
 
 ```xml
 <book>

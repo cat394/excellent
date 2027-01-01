@@ -326,7 +326,26 @@ memos:
 </component>
 ```
 
-6. `excellent.xlsm` の「ブックを作る」を押し、`応用⑤の練習` フォルダーの **`春の献立.yaml`** を選びます。
+6. フォルダーの中が、次のようになっていることを確かめます。
+
+   ```text
+   応用⑤の練習
+   ├─ 春の献立.yaml
+   ├─ 今日の献立.xml
+   ├─ images
+   │  ├─ gohan.png
+   │  ├─ misoshiru.png
+   │  ├─ yakizake.png
+   │  ├─ nanohana.png
+   │  ├─ dashimaki.png
+   │  └─ no-picture.png
+   └─ components
+      ├─ page-title.xml
+      ├─ page-sheet.xml
+      └─ recipe-sheet.xml
+   ```
+
+7. `excellent.xlsm` の「ブックを作る」を押し、`応用⑤の練習` フォルダーの **`春の献立.yaml`** を選びます。
 
 9枚のシートができました。
 
