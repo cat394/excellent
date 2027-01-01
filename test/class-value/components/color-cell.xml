@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 色の名前 row-color を公開しているコンポーネント。外側の色がなければ灰色にする。{{ }} は使わない -->
+<component>
+  <head>
+    <var name="--cell-color" value="--row-color, #D9D9D9" />
+  </head>
+  <td class="bg-[--cell-color]">外側の色</td>
+</component>

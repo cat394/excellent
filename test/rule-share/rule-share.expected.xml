@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book><head><rule name="place@1" type="list">
+      <option>台所</option><option>本棚</option>
+    </rule><rule name="state@2" type="list">
+      <option>未読</option>
+      <option>読んだ</option>
+    </rule><condition name="done@3">
+      <highlight match="読んだ" class="bg-[#D9D9D9]"/>
+    </condition><rule name="place@4" type="list">
+      <option>かばん</option>
+    </rule><condition name="done@5">
+      <highlight match="読んだ" class="bg-[#F8CBAD]"/>
+    </condition></head>
+  <head>
+    <import src="components/book-row.xml" />
+  </head>
+  <sheet name="本の一覧">
+    <table address="A1">
+      
+      <tr><td>料理の本</td><td rule="place@1">台所</td><td rule="state@2" condition="done@3">読んだ</td></tr>
+      
+      <tr><td>旅行の本</td><td rule="place@1">台所</td><td rule="state@2" condition="done@3">読んだ</td></tr>
+      
+      <tr><td>図書館の本</td><td rule="place@4">かばん</td><td rule="state@2" condition="done@5">読んだ</td></tr>
+      
+    </table>
+  </sheet>
+</book>

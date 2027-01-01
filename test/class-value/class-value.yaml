@@ -1,0 +1,15 @@
+# コンポーネントの <class> と <var> の value に、{{ }} を書けるかを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと class-value.rendered.xml ができるので、class-value.expected.xml と比べる
+# 確かめること: 使うたびに、渡した値の色になる。前に使ったときの色が残らない
+# ログの最後は「終了 …（問題 0 件）」になる
+template: class-value.xml
+tasks:
+  - name: 牛乳を買う
+    done: true
+    color: '#E2EEDA'
+  - name: 本を返す
+    done: false
+    color: '#FFE699'
+  - name: 花に水をやる
+    done: true
+    color: '#DDEBF7'

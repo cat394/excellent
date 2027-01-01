@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <var> を書いていないコンポーネント。中の color-cell に、外側の色が届く -->
+<component>
+  <head>
+    <import src="color-cell.xml" />
+  </head>
+  <tr><color-cell /></tr>
+</component>
