@@ -55,6 +55,5 @@ outline: 2
 - [7. 題名の色を、使う側で変えられるようにする](/courses/applied-6/07-title)
 - [8. 作り方の題名の色を変える](/courses/applied-6/08-nest)
 - [9. 担当を選べるようにする](/courses/applied-6/09-rule)
-- [10. 囲んだ中身の色を調べる](/courses/applied-6/10-slot)
 
 次は、[応用⑤のブックを用意します](/courses/applied-6/02-base)。

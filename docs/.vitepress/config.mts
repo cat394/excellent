@@ -263,8 +263,7 @@ export default defineConfig({
             { text: '6. 表の見出しの色を変える', link: '/courses/applied-6/06-same' },
             { text: '7. 題名の色を、使う側で変えられるようにする', link: '/courses/applied-6/07-title' },
             { text: '8. 作り方の題名の色を変える', link: '/courses/applied-6/08-nest' },
-            { text: '9. 担当を選べるようにする', link: '/courses/applied-6/09-rule' },
-            { text: '10. 囲んだ中身の色を調べる', link: '/courses/applied-6/10-slot' }
+            { text: '9. 担当を選べるようにする', link: '/courses/applied-6/09-rule' }
           ]
         }
       ],

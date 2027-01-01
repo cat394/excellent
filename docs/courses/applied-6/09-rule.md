@@ -119,9 +119,28 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
 
 `person` という名前を使えるのは、`recipe-sheet.xml` の中だけです。`今日の献立.xml` で `person` という `<rule>` を作っても、混ざりません。
 
-次は、[囲んだ中身の色を調べます](/courses/applied-6/10-slot)。
+## できあがり {#done}
 
-::: details ここまでのコード
+**シートごとに色を変えても、ほかのシートに影響しないブックになりました。**
+
+このコースで覚えたのは、次の5つです。
+
+| | 決まり | 章 |
+|---|---|---|
+| `<book>` から届く名前 | `<var>`、`<class>`、`<rule>`、`<condition>` は届く。値は、属性で渡す | [3章](/courses/applied-6/03-reach) |
+| コンポーネントで付けた名前 | そのファイルの中だけで使える | [4章](/courses/applied-6/04-class)、[5章](/courses/applied-6/05-var)、[9章](/courses/applied-6/09-rule) |
+| 同じ名前があるとき | `<component>` のほうを使う。`<book>` の `<class>` の中の色も変わる | [6章](/courses/applied-6/06-same) |
+| 使う側から変えられる色 | `value="--title-color, #316745"` | [7章](/courses/applied-6/07-title) |
+| 重なったコンポーネントの色 | すぐ外側のファイルから順に探す | [8章](/courses/applied-6/08-nest) |
+
+忘れたら、この表から戻ってきてください。細かい決まりは、[スコープ](/scope)と[`<var>`](/tags/var#component)のページにあります。
+
+## この先 {#next}
+
+あとから1つの機能だけを調べるときは、[コンポーネントの機能](/courses/component/)を参照してください。
+
+## 完成したコード {#full}
+
 ```yaml
 # 春の献立.yaml
 template: ../今日の献立.xml
@@ -456,4 +475,3 @@ members:
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
-:::
