@@ -18,6 +18,7 @@
 | [`<cell>`](/tags/cell) | [セルの番地](/attributes/values#cell)、[最終行からの番地](#below) | `A1`、`A+2` | 値を入れるセル |
 | [`<table>`](/tags/table) | [セルの番地](/attributes/values#cell)、[最終行からの番地](#below) | `A3`、`A+2` | 表の左上のセル |
 | [`<img>`](/tags/img)、[`<chart>`](/tags/chart) | [セルの番地](/attributes/values#cell)、[最終行からの番地](#below) | `E3`、`A+2` | 左上を合わせるセル。[シートに直接書くとき](#place)だけ書く |
+| [`<callout>`](/tags/callout) | [セルの番地](/attributes/values#cell)、[最終行からの番地](#below) | `E3`、`A+2` | 左上を合わせるセル。書かなければ、指すセルの隣に置く |
 | [`<freeze>`](/tags/freeze) | [セルの番地](/attributes/values#cell) | `B2` | このセルより上の行と、左の列を固定する |
 | [`<column>`](/tags/column) | [列の番地](/attributes/values#column) | `A`、`B:D` | 幅を決める列 |
 | [`<row>`](/tags/row) | [行の番地](/attributes/values#row) | `1`、`3:5` | 高さを決める行 |
@@ -33,7 +34,7 @@
 
 - 最終行は、先に書いた `<cell>` と `<table>` の、一番下の行です。
 - 見るのは、置くものが広がる列だけです。何もなければ、`A+1` は A1 です。
-- シートに直接書いた画像とグラフは数えません。何行分になるかは、行の高さで変わるためです。
+- シートに直接書いた画像とグラフ、吹き出しは数えません。何行分になるかは、行の高さで変わるためです。
 
 ## 画像とグラフの置き方 {#place}
 

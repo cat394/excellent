@@ -73,6 +73,7 @@ Public Sub RunUnitTests()
     TestTabColor
     TestFilter
     TestCellImages
+    TestCallouts
     TestDateCells
     TestChartData
     TestChartOtherSheet
@@ -1732,6 +1733,61 @@ Private Function DescribeSeries(target As Series) As String
     formulaText = Replace(Replace(Replace(target.Formula, "=SERIES(", ""), "$", ""), "a!", "")
     DescribeSeries = Left(formulaText, InStrRev(formulaText, ",") - 1)
 End Function
+
+Private Sub TestCallouts()
+    Dim sheet As Worksheet
+
+    m_group = "吹き出し"
+    CheckEqual "左のセルを指す", XmlToBook.MeasureTail(200, 100, 20, 80), -1.5
+    CheckEqual "右のセルを指す", XmlToBook.MeasureTail(0, 100, 150, 80), 1
+    CheckEqual "並んでいる向きには、まっすぐ伸ばす", XmlToBook.MeasureTail(0, 100, 0, 300), 0
+
+    Set sheet = BuildSheet( _
+        "<cell address='B2'>1</cell><cell address='B6' colspan='2'>1</cell>" & _
+        "<callout to='B2' class='bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left font-bold text-10'>a<br/>b</callout>" & _
+        "<callout to='B2' address='E5' width='5' height='2'>a</callout>" & _
+        "<callout to='B6'>a</callout>" & _
+        "<callout to='B2' address='B+3'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='left' width='2'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='top'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='bottom'>a</callout>" & _
+        "<callout to='E12' max-width='4'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>" & _
+        "<callout to='E12' width='2'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>" & _
+        "<callout to='E12'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>" & _
+        "<callout to='E12' max-width='4'>a</callout>")
+    With sheet.Shapes(1)
+        CheckEqual "吹き出しになる", .AutoShapeType, msoShapeRectangularCallout
+        CheckEqual "address がなければ、指すセルの右に置く", Round(.Left, 1) & " " & Round(.Top, 1), Round(sheet.Range("C2").Left + 0.4 * 72 / 2.54, 1) & " " & Round(sheet.Range("B2").Top, 1)
+        CheckEqual "しっぽの先が、指すセルの右の縁", Round(.Left + .Width * (0.5 + .Adjustments(1))), Round(sheet.Range("C2").Left)
+        CheckEqual "文字と改行", Replace(Replace(Replace(.TextFrame2.TextRange.Text, vbCr, "|"), vbLf, "|"), vbVerticalTab, "|"), "a|b"
+        CheckEqual "背景の色", .Fill.ForeColor.RGB, RGB(255, 242, 204)
+        CheckEqual "線の色", .Line.ForeColor.RGB, RGB(192, 0, 0)
+        CheckEqual "文字の色", .TextFrame.Characters.Font.Color, RGB(0, 0, 0)
+        CheckEqual "太字と大きさ", .TextFrame.Characters.Font.Bold & " " & .TextFrame.Characters.Font.Size, "True 10"
+        CheckEqual "文字を左に寄せる", .TextFrame2.TextRange.ParagraphFormat.Alignment, msoAlignLeft
+    End With
+    With sheet.Shapes(2)
+        CheckEqual "address のセルの左上に置く", Round(.Left) & " " & Round(.Top), Round(sheet.Range("E5").Left) & " " & Round(sheet.Range("E5").Top)
+        CheckEqual "幅と高さは cm", Round(.Width / 72 * 2.54, 1) & " " & Round(.Height / 72 * 2.54, 1), "5 2"
+        CheckEqual "しっぽの先が、指すセルの右下の角", Round(.Left + .Width * (0.5 + .Adjustments(1))) & " " & Round(.Top + .Height * (0.5 + .Adjustments(2))), Round(sheet.Range("C3").Left) & " " & Round(sheet.Range("C3").Top)
+    End With
+    CheckEqual "結合したセルは、全体の右に置く", Round(sheet.Shapes(3).Left, 1), Round(sheet.Range("D6").Left + 0.4 * 72 / 2.54, 1)
+    CheckEqual "address に A+2 の形も使える", Round(sheet.Shapes(4).Top), Round(sheet.Range("B9").Top)
+    With sheet.Range("E12")
+        CheckEqual "gap は、右のセルの縁からの cm", Round((sheet.Shapes(5).Left - .Left - .Width) / 72 * 2.54, 1), 2
+        CheckEqual "position='left' は左に置く", Round((.Left - sheet.Shapes(6).Left - sheet.Shapes(6).Width) / 72 * 2.54, 1), 2
+        CheckEqual "position='top' は上に置く", Round((.Top - sheet.Shapes(7).Top - sheet.Shapes(7).Height) / 72 * 2.54, 1), 2
+        CheckEqual "position='bottom' は下に置く", Round((sheet.Shapes(8).Top - .Top - .Height) / 72 * 2.54, 1), 2
+    End With
+    CheckEqual "短い文字は、幅を文字に合わせる", sheet.Shapes(3).Width < 2 / 2.54 * 72, True
+    CheckEqual "max-width がなければ、長い文字も折り返さない", (sheet.Shapes(11).Width > 4 / 2.54 * 72) & " " & Round(sheet.Shapes(11).Height - sheet.Shapes(3).Height), "True 0"
+    CheckEqual "max-width があっても、短い文字は、幅を文字に合わせる", Round(sheet.Shapes(12).Width - sheet.Shapes(3).Width), 0
+    CheckEqual "max-width より長い文字は、その幅で折り返す", Round(sheet.Shapes(9).Width / 72 * 2.54, 1), 4
+    CheckEqual "折り返した分だけ、高くなる（1行は " & Round(sheet.Shapes(3).Height) & "、折り返すと " & Round(sheet.Shapes(9).Height) & "）", sheet.Shapes(9).Height > sheet.Shapes(3).Height * 1.3, True
+    CheckEqual "width を書けば、その幅で折り返す", Round(sheet.Shapes(10).Width / 72 * 2.54, 1) & " " & (sheet.Shapes(10).Height > sheet.Shapes(9).Height), "2 True"
+    sheet.Parent.Close SaveChanges:=False
+End Sub
 
 Private Sub TestChartData()
     Dim sheet As Worksheet

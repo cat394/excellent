@@ -12,9 +12,9 @@
 
 ### セルと表
 
-セルと表に、文字、数、画像を入れます。
+セルと表に、文字、数、画像を入れます。セルを指す吹き出しも置きます。
 
-[`<cell>`](/tags/cell)、[`<table>`](/tags/table)、[`<tr>`](/tags/tr)、[`<th>`](/tags/th)、[`<td>`](/tags/td)、[`<span>`](/tags/span)、[`<br>`](/tags/br)、[`<img>`](/tags/img)
+[`<cell>`](/tags/cell)、[`<table>`](/tags/table)、[`<tr>`](/tags/tr)、[`<th>`](/tags/th)、[`<td>`](/tags/td)、[`<span>`](/tags/span)、[`<br>`](/tags/br)、[`<img>`](/tags/img)、[`<callout>`](/tags/callout)
 
 ### 見た目と規則
 
