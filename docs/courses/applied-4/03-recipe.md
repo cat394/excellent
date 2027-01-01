@@ -4,23 +4,46 @@ outline: 2
 
 # 3. 作り方のシートに渡す値を書く
 
-`<recipe-sheet>` に渡す値の名前と種類を、`recipe-sheet.xml` のはじめのほうに書きます。できるブックの9枚のシートは、変わりません。
+`<recipe-sheet>` がどんな値を受け取るかを、`recipe-sheet.xml` の先頭に書きます。
 
-今は、`<recipe-sheet>` に何を渡せばよいかを知るには、ファイルの中の `{{ }}` を全部探すことになります。この章が終わると、ファイルのはじめのほうを見るだけで分かります。値を渡し忘れたときは、どのタグに渡し忘れたのかが、「ログ」シートに残ります。
+今の `recipe-sheet.xml` には、受け取る値をまとめて書いた所がありません。しばらくしてから使おうとすると、何を渡せばよいかを知るために、ファイルの中の `{{ }}` を全部探すことになってしまいます。
 
-## 渡す値を並べる {#list}
+そこで、ファイルの先頭に、コンポーネントがどんな値を受け取ろうとしているかを書いておきます。後で見たときにはっきり分かりますし、間違った値を渡してしまったときは、「ログ」シートで気づけるようになります。
 
-`<recipe-sheet>` に渡しているのは、次の3つです。
+## 渡している値を思い出す {#list}
 
-| 名前 | 中身 | 値の種類 |
-|---|---|---|
-| `name` | 料理の名前 | 文字 |
-| `minutes` | かかる時間 | 数 |
-| `recipe` | 作り方の文 | 文字の配列 |
+`今日の献立.xml` では、`<recipe-sheet>` に、次の3つの値を渡していました。
+
+```xml
+<!-- 今日の献立.xml -->
+<recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/>
+```
+
+`recipe-sheet.xml` では、渡された値を、次の所で使っています。
+
+```xml
+<!-- components/recipe-sheet.xml -->
+<page-sheet title="{{ name }}" columns="2">
+  <!-- … -->
+  <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
+  <!-- … -->
+  {{#each recipe as step, i}}
+  <tr class="h-24">
+    <td class="text-center">{{ i + 1 }}</td>
+    <td>{{ step }}</td>
+  </tr>
+  {{/each}}
+  <!-- … -->
+</page-sheet>
+```
+
+- `name` は、シートの名前と題名に使います。
+- `minutes` は、A2 の「かかる時間」に使います。
+- `recipe` は、1つずつ取り出して、表の行にします。
 
 ## param宣言で書く {#step1}
 
-この表を、param宣言で書きます。場所は、`recipe-sheet.xml` の、import宣言の下です。
+この3つの値を、`recipe-sheet.xml` の先頭に、param宣言で書きます。場所は、import宣言の下です。
 
 ```xml
 <component>
@@ -32,28 +55,24 @@ outline: 2
   <page-sheet title="{{ name }}" columns="2">
 ```
 
-2行目の `{{param minutes: number}}` を、左から順に見ていきます。
+はじめの `{{param name: string}}` を、左から順に見ていきます。
 
 | 書いたもの | 意味 |
 |---|---|
 | `param` | 「この値を受け取ります」と、excellent に伝える言葉 |
-| `minutes` | 受け取る値の名前 |
+| `name` | 受け取る値の名前 |
 | `:` | 左の名前と、右の種類を区切る |
-| `number` | 値の種類 |
+| `string` | 値の種類。文字 |
 
-値の種類は、次のように書きます。
+ほかの2つも、同じ形です。3つの意味は、次のとおりです。
 
-| 書き方 | 値の種類 |
+| 書いたもの | 意味 |
 |---|---|
-| `string` | 文字 |
-| `number` | 数 |
-| `date` | 日付 |
-| `boolean` | 真偽値 |
-| `string[]` | 文字の配列 |
+| `{{param name: string}}` | `name` という名前で、文字を受け取る |
+| `{{param minutes: number}}` | `minutes` という名前で、数を受け取る |
+| `{{param recipe: string[]}}` | `recipe` という名前で、文字を並べた配列を受け取る。後ろの `[]` が、配列の印 |
 
-`[ ]` は、配列の印です。種類の後ろに付けると、「その種類の値を並べた配列」になります。`recipe` には、作り方の文が並んでいるので、`string[]` と書きました。
-
-作ってみると、9枚のシートは、前と同じです。
+ほかの種類は、[param宣言](/template/param#type)のページにあります。
 
 ## 渡し忘れてみる {#play}
 
@@ -69,7 +88,7 @@ outline: 2
 - `<recipe-sheet>の「recipe」が渡されていません。`
 - `「recipe」の値がないため、{{#each}}の中は出力しません。`
 
-上の文は、param宣言を書いたので残った文です。`<recipe-sheet>` に `recipe` を渡せばよいと分かります。下の文は、param宣言がなくても残ります。
+上の文は、param宣言を書いたので残った文です。`<recipe-sheet>` に `recipe` を渡し忘れたことが、はっきり分かります。下の文は、そのせいで表の行を作れなかった、という知らせです。
 
 試し終わったら、元に戻しておきます。次は、[題名とシートの形に渡す値を書きます](/courses/applied-4/04-others)。
 

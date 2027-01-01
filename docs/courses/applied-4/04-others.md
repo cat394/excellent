@@ -4,7 +4,7 @@ outline: 2
 
 # 4. 題名とシートの形に渡す値を書く
 
-残りの2つのコンポーネント、`page-title.xml` と `page-sheet.xml` にも、param宣言を書きます。できるブックの9枚のシートは、変わりません。
+残りの2つのコンポーネント、`page-title.xml` と `page-sheet.xml` にも、どんな値を受け取るかを、param宣言で書きます。
 
 ## 題名のファイル {#title}
 
@@ -36,17 +36,16 @@ outline: 2
 
 `<slot/>` に入れるタグは、名前を付けて渡すものではないので、param宣言には書きません。
 
-作ってみると、9枚のシートは、前と同じです。
+## 書いた param宣言の意味 {#files}
 
-## 3つのコンポーネントに渡す値 {#files}
+| ファイル | 書いたもの | 意味 |
+|---|---|---|
+| `page-title.xml` | `{{param text: string}}` | 題名の文字を受け取る |
+| | `{{param columns: number}}` | 題名を広げる列の数を受け取る |
+| `page-sheet.xml` | `{{param title: string}}` | シートの名前と題名に使う文字を受け取る |
+| | `{{param columns: number}}` | 題名を広げる列の数を受け取る |
 
-| コンポーネント | 渡す値 |
-|---|---|
-| `<page-title>` | `text`（文字）、`columns`（数） |
-| `<page-sheet>` | `title`（文字）、`columns`（数） |
-| `<recipe-sheet>` | `name`（文字）、`minutes`（数）、`recipe`（文字の配列） |
-
-どのファイルも、はじめの数行を見れば、渡す値が分かるようになりました。
+どのコンポーネントも、ファイルの先頭を見れば、渡す値が分かるようになりました。
 
 次は、[YAML の題名と日付を書きます](/courses/applied-4/05-book)。
 

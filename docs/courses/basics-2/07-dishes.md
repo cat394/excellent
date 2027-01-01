@@ -99,8 +99,6 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 
 `src` のような属性の中にも、`{{ }}` を書けます。3章で、シートの `name` に書いたのと同じです。
 
-作ってみると、前と同じ表ができます。書き方を変えただけなので、見た目は変わりません。
-
 ## 遊んでみる {#play}
 
 - `dishes` の中の、ごはんの `60` を `50` に変える。

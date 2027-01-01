@@ -23,7 +23,7 @@ outline: 2
   </head>
 ```
 
-`orientation` は紙の向きです。`landscape` で横向き、`portrait` で縦向きになります。
+`orientation` は紙の向きです。`landscape` と書くと、横向きになります。
 
 `fit-width="1"` で横を、`fit-height="1"` で縦を、1ページに収めます。写真で表が縦に長くなっているので、両方を書きます。
 
@@ -42,7 +42,7 @@ outline: 2
 </print> // [!code ++]
 ```
 
-`<left>` は左端、`<right>` は右端です。真ん中に出すときは、`<center>` を使います。
+`<left>` は左端、`<right>` は右端です。
 
 `<printdate/>` は、印刷した日に置き換わります。予定を直して印刷し直したときに、どちらが新しいしおりかが分かります。
 

@@ -33,10 +33,6 @@ outline: 2
 
 `--step` を使えるのも、`recipe-sheet.xml` の中だけです。
 
-## class と var の value に、渡した値は書けない {#value}
-
-コンポーネントの `<class>` と `<var>` の `value` には、`{{ }}` を書けません。渡した値によって色を変えるときは、`<class>` を2つ用意して、セルの `class` で、#ifブロックを使ってどちらかを選びます。
-
 次は、[表の見出しの色を変えます](/courses/applied-6/06-same)。
 
 ::: details ここまでのコード

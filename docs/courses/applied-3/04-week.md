@@ -4,7 +4,7 @@ outline: 2
 
 # 4. 「一週間の予定」で使う
 
-前の章で作った `page-sheet.xml` を、「一週間の予定」のシートで使います。できるブックは変わりません。
+前の章で作った `page-sheet.xml` を、「一週間の予定」のシートで使います。
 
 ## ファイルを読み込む {#step1}
 
@@ -81,8 +81,6 @@ outline: 2
 | `title="一週間の予定"` | `<sheet name="{{ title }}">` と `text="{{ title }}"` |
 | `columns="2"` | `columns="{{ columns }}"` |
 | 囲んだ `<head>` と `<table>` | `<slot/>` |
-
-作ってみると、「一週間の予定」のシートは、前と同じです。
 
 次は、[「今日の献立」と「買う物」でも使います](/courses/applied-3/05-two)。
 
