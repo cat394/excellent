@@ -76,7 +76,7 @@ outline: 2
 |---|---|
 | `{{param name: string}}` | `name` という名前で、文字を受け取る |
 | `{{param minutes: number}}` | `minutes` という名前で、数を受け取る |
-| `{{param recipe: string[]}}` | `recipe` という名前で、文字を並べた配列を受け取る。後ろの `[]` が、配列の印 |
+| `{{param recipe: string[]}}` | `recipe` という名前で、文字を並べた配列を受け取る。後ろの `[]` は、配列を意味している |
 
 ほかの種類は、[param宣言](/template/param#type)のページにあります。
 
