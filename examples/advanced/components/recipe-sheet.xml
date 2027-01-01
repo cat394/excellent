@@ -1,7 +1,7 @@
 <!-- components/recipe-sheet.xml -->
 <component>
   {{import 'page-sheet.xml'}}
-  {{param name}}
+  {{param name: string}}
   {{param steps: array}}
   <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
     <head>

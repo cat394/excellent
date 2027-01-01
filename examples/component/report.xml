@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 同じ形のシートを、コンポーネントで2つ作る -->
 <book>
-  {{param company}}
+  {{param company: string}}
   {{param sales_items: array}}
   {{param cost_items: array}}
   {{import 'components/price-sheet.xml'}}

@@ -1,8 +1,8 @@
 <!-- components/page-sheet.xml -->
 <component>
   {{import 'page-title.xml'}}
-  {{param name}}
-  {{param title}}
+  {{param name: string}}
+  {{param title: string}}
   {{param columns: number}}
   <sheet name="{{ name }}">
     <page-title text="{{ title }}" columns="{{ columns }}" />

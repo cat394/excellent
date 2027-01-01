@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 月が横に並ぶ表と、グラフ2つの報告書。月は6か月、店の数（stores）は YAML ごとに変わる -->
 <book>
-  {{param title}}
+  {{param title: string}}
   {{param months: array}}
   {{param stores: array}}
   <head>

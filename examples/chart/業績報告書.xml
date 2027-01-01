@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- グラフを入れた業績報告書。月の数（months）と経費の件数（costs）は、YAML ごとに変わる -->
 <book>
-  {{param title}}
-  {{param summary}}
+  {{param title: string}}
+  {{param summary: string}}
   {{param months: array}}
   {{param costs: array}}
   <head>

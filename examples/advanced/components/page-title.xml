@@ -1,6 +1,6 @@
 <!-- components/page-title.xml -->
 <component>
-  {{param text}}
+  {{param text: string}}
   {{param columns: number}}
   <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
 </component>

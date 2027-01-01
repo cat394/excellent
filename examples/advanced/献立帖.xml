@@ -2,11 +2,11 @@
 <book>
   {{import 'components/page-sheet.xml'}}
   {{import 'components/recipe-sheet.xml'}}
-  {{param title}}
+  {{param title: string}}
   {{param start: date}}
   {{param end: date}}
-  {{param plan: [{date: date, dish}]}}
-  {{param dishes: [{name, picture, minutes: number, steps: array}]}}
+  {{param plan: {date: date, dish: string}[]}}
+  {{param dishes: {name: string, picture: string, minutes: number, steps: array}[]}}
   <head>
     <var name="--ink" value="#316745" />
     <var name="--main" value="#E2EEDA" />

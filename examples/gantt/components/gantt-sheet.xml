@@ -2,8 +2,8 @@
 <!-- ガントチャートのシート。groups には group(作業の配列, 'キー') の結果を渡す -->
 <!-- A列が作業、B列が開始、C列が終了、D列からが日付。日付の見出しは4行目 -->
 <component>
-  {{param sheet}}
-  {{param title}}
+  {{param sheet: string}}
+  {{param title: string}}
   {{param groups: array}}
   {{param start: date}}
   {{param end: date}}

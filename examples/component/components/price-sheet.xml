@@ -2,10 +2,10 @@
 <!-- 品名と金額の表のシート。title、company、items を受け取る -->
 <!-- A列と1行目は余白。表は B列から書く -->
 <component>
-  {{param title}}
-  {{param company}}
-  {{param note?}}
-  {{param items: [{name, price: number}]}}
+  {{param title: string}}
+  {{param company: string}}
+  {{param note?: string}}
+  {{param items: {name: string, price: number}[]}}
   <head>
     <!-- このコンポーネントの中だけで使うクラスと変数 -->
     <var name="--accent" value="#C55A11" />

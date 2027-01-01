@@ -49,6 +49,7 @@ Option Explicit
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
+Private Const ANY_TYPE As String = "?"       ' {{param 名前}} と、種類を省略したもの。どんな値も受け取る
 Private Const MAX_COUNT As Long = 1048576    ' {{#each}} の回数の上限。Excelの行の数
 Private Const WHITE_SPACE As String = " " & vbTab & vbCr & vbLf
 ' コンポーネントの中だけで使い、「名前@番号」の名前にして<book>に足すもの
@@ -251,7 +252,7 @@ End Sub
 
 ' <param>の type が対応しているか。対応していなければ、ログに残す
 Private Function IsParamType(paramNode As Object, paramType As String) As Boolean
-    IsParamType = InStr(" string number date boolean array object path ", " " & paramType & " ") > 0
+    IsParamType = InStr(" string number date boolean array object path " & ANY_TYPE & " ", " " & paramType & " ") > 0
     If Not IsParamType Then Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
 End Function
 
@@ -300,6 +301,7 @@ Private Sub CheckValue(paramNode As Object, paramType As String, value As Varian
     Dim map As Object
     Dim isEmptyText As Boolean
 
+    If paramType = ANY_TYPE Then Exit Sub
     If TypeName(value) = "String" Then isEmptyText = (value = "")
     ' 省略したまとまりは、空の文字のままコンポーネントに渡せるようにする
     If paramType = "object" And isEmptyText And HasEmptyValue(paramNode) Then Exit Sub
@@ -1646,7 +1648,7 @@ Private Function ReadDeclaration(content As String) As String
     ReadDeclaration = "<import name=""" & EscapeXml(importName) & """ src=""" & EscapeXml(Mid(source, 2, Len(source) - 2)) & """/>"
 End Function
 
-' m_position から「名前: 種類 = 値」を読み、<param>にする。種類と値は省略できる。「名前?」は、省略すると空になる
+' m_position から「名前: 種類 = 値」を読み、<param>にする。種類を省略すると、種類を調べない。「名前?」は、省略すると空になる
 Private Function ReadParam() As String
     Dim nameEnd As Long
     Dim paramName As String
@@ -1660,7 +1662,7 @@ Private Function ReadParam() As String
     m_position = nameEnd
     If ReadSign("?") <> "" Then valueText = " value="""""
 
-    typeText = "type=""string"">"
+    typeText = "type=""" & ANY_TYPE & """>"
     If ReadSign(":") <> "" Then typeText = ReadParamType()
     If ReadSign("=") <> "" Then
         If valueText <> "" Then RaiseDeclarationError
@@ -1669,18 +1671,12 @@ Private Function ReadParam() As String
     ReadParam = "<param name=""" & EscapeXml(paramName) & """" & valueText & " " & typeText & "</param>"
 End Function
 
-' 種類（number、[種類]、{名前: 種類, 名前: 種類}）を読み、「type="…">中の<param>」を返す
+' 種類（number、{名前: 種類, 名前: 種類}、後ろに [] を付けた配列）を読み、「type="…">中の<param>」を返す
 Private Function ReadParamType() As String
     Dim nameEnd As Long
     Dim result As String
 
-    If ReadSign("[") <> "" Then
-        ' オブジェクトの配列は、キーの<param>をそのまま並べる。ほかは、名前のない<param>にする
-        result = ReadParamType()
-        If Left(result, 14) = "type=""object"">" Then result = Mid(result, 15) Else result = "<param " & result & "</param>"
-        If ReadSign("]") = "" Then RaiseDeclarationError
-        result = "type=""array"">" & result
-    ElseIf ReadSign("{") <> "" Then
+    If ReadSign("{") <> "" Then
         result = "type=""object"">"
         Do While ReadSign("}") = ""
             result = result & ReadParam()
@@ -1692,10 +1688,20 @@ Private Function ReadParamType() As String
     Else
         SkipSpaces
         nameEnd = FindNameEnd(m_expression, m_position, ",{}")
-        If nameEnd = m_position Then RaiseDeclarationError
-        result = "type=""" & EscapeXml(Mid(m_expression, m_position, nameEnd - m_position)) & """>"
-        m_position = nameEnd
+        result = Mid(m_expression, m_position, nameEnd - m_position)
+        ' FindNameEnd は [ ] も名前に入れるので、その手前までにする
+        If InStr(result, "[") > 0 Then result = Left(result, InStr(result, "[") - 1)
+        If result = "" Then RaiseDeclarationError
+        m_position = m_position + Len(result)
+        result = "type=""" & EscapeXml(result) & """>"
     End If
+
+    Do While ReadSign("[") <> ""
+        If ReadSign("]") = "" Then RaiseDeclarationError
+        ' オブジェクトの配列は、キーの<param>をそのまま並べる。ほかは、名前のない<param>にする
+        If Left(result, 14) = "type=""object"">" Then result = Mid(result, 15) Else result = "<param " & result & "</param>"
+        result = "type=""array"">" & result
+    Loop
     ReadParamType = result
 End Function
 
