@@ -220,6 +220,7 @@ End Sub
 
 Private Sub TestIndex()
     Const MEMBERS As String = "{{const a = ['佐藤', '鈴木', '高橋']}}"
+    Const ROW As String = "{{const row = {name: 'りんご', price: 100, tags: ['赤', '青森']}}}"
     Dim items As String
 
     m_group = "配列の番号"
@@ -250,6 +251,16 @@ Private Sub TestIndex()
     CheckRenderProblem "番号を計算できなければ空にする", MEMBERS & "[{{ a[x + 1] }}]", "x: b", "[]", "数字でない値"
     CheckRenderProblem "番号の名前に値がなければ空にする（最初の値にしない）", MEMBERS & "[{{ a[k] }}]", "", "[]", "「a[k]」の値がない"
     CheckRenderProblem "[ ] の中が空なら空にする", MEMBERS & "[{{ a[] }}]", "", "[]", "「a[]」の値がない"
+    CheckRender "オブジェクトから、キーの名前で取り出す", ROW & "{{ row['name'] }}", "", "りんご"
+    CheckRender "オブジェクトから、値に入っているキーで取り出す", ROW & "{{const key = 'price'}}{{ row[key] + 1 }}", "", "101"
+    CheckRender "くり返しの中で、列のキーで取り出す", ROW & "{{#each [{key: 'name'}, {key: 'price'}] as c}}{{ row[c.key] }},{{/each}}", "", "りんご,100,"
+    CheckRender "計算で作ったキーで取り出す", ROW & "{{ row['na' == 'na' ? 'name' : 'price'] }}", "", "りんご"
+    CheckRender "キーと番号と .length をつなげる", ROW & "{{ row['tags'][1] }}{{ row['tags'].length }}{{const rows = [row]}}{{ rows[0]['name'] }}", "", "青森2りんご"
+    CheckRender "数字のキーで取り出す", "{{ sales[2027] }},{{ sales[2026 + 1] }},{{ sales['007'] }},{{ sales[1.5] }}", "sales:" & vbLf & "  2027: A" & vbLf & "  007: B" & vbLf & "  1.5: C", "A,A,B,C"
+    CheckRenderProblem "ないキーは空にする", ROW & "[{{ row['color'] }}]", "", "[]", "「row['color']」の値がない"
+    CheckRenderProblem "キーの名前に値がなければ空にする", ROW & "[{{ row[key] }}]", "", "[]", "「row[key]」の値がない"
+    CheckRenderProblem "配列は、文字では取り出せない", MEMBERS & "[{{ a['x'] }}]", "", "[]", "「a['x']」の値がない"
+    CheckRenderProblem "配列は、小数の番号では取り出せない", MEMBERS & "[{{ a[0.5] }}]", "", "[]", "「a[0.5]」の値がない"
 End Sub
 
 Private Sub TestDates()

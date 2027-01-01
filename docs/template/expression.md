@@ -16,6 +16,7 @@
 | `{{ name1 }}` | YAML の `name1` の値 |
 | `{{ item.name }}` | オブジェクトの中の値。`.` はいくつでもつなげる |
 | `{{ items[0] }}` `{{ items[i] }}` | 配列から、[番号](#index)で取り出した値 |
+| `{{ item[key] }}` | オブジェクトから、`key` の値を[キーの名前](#key)にして取り出した値 |
 | `{{ items.length }}` | 配列の件数 |
 
 | 記号 | すること |
@@ -53,6 +54,22 @@
 - `[ ]` の中には、数、名前、計算を書けます。`items[i + 1]` は次の値、`items[items.length - 1]` は最後の値です。
 - 取り出した値がオブジェクトなら `items[0].name`、配列なら `items[0][1]` と続けられます。
 - ない番号は、[値がないとき](#missing)と同じです。
+
+## オブジェクトのキー {#key}
+
+`[ ]` の中に文字を書くと、オブジェクトから、その名前のキーの値を取り出します。取り出すキーを、値で決めるときに使います。
+
+```xml
+<sheet name="sheet1">
+  {{const item = {name: 'item1', price: 100}}}
+  {{#each ['name', 'price'] as key, i}}
+  <cell address="A{{ i + 1 }}">{{ item[key] }}</cell>
+  {{/each}}
+</sheet>
+```
+
+- `item['name']` は `item.name` と同じです。キーが決まっているときは、`item.name` と書けます。
+- ないキーは、[値がないとき](#missing)と同じです。
 
 ## 計算 {#calculate}
 
