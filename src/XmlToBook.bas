@@ -2,8 +2,8 @@ Attribute VB_Name = "XmlToBook"
 Option Explicit
 
 Private Const POINTS_PER_CM As Double = 72 / 2.54
-Private Const SHAPE_WIDTH As Double = 4        ' widthを書かない<shape>の幅（cm）
-Private Const SHAPE_GAP As Double = 12         ' addressを書かない<shape>と、指すセルの間（ポイント）
+Private Const CALLOUT_WIDTH As Double = 4      ' widthを書かない<callout>の幅（cm）
+Private Const CALLOUT_GAP As Double = 0.4      ' gapを書かない<callout>と、指すセルの間（cm）
 Private Const MAX_COLUMN_WIDTH As Double = 255  ' 文字数
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
 Private Const MAX_FONT_SIZE As Double = 409    ' ポイント
@@ -76,8 +76,8 @@ Private m_images As Collection
 ' まだ置いていないグラフ: Array(セル, <chart>)。画像と同じく、後で置く
 Private m_charts As Collection
 
-' まだ置いていない図形: Array(シート, 左上を合わせるセル（書いていなければNothing）, <shape>)。画像と同じく、後で置く
-Private m_shapes As Collection
+' まだ置いていない吹き出し: Array(シート, 左上を合わせるセル（書いていなければNothing）, <callout>)。画像と同じく、後で置く
+Private m_callouts As Collection
 
 ' このマクロで作ったブック: 保存先（小文字） → ブック。Excelを閉じると忘れる
 Private m_madeBooks As Object
@@ -152,7 +152,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     Set m_cellImages = New Collection
     Set m_images = New Collection
     Set m_charts = New Collection
-    Set m_shapes = New Collection
+    Set m_callouts = New Collection
 
     For Each sheetNode In sheetNodes
         ' 1枚目は最初からあるシートを使い、2枚目からは追加する
@@ -178,7 +178,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
             ProcessNode sheet, node, "column row freeze print"
         Next
         For Each node In sheetNode.selectNodes("*[not(self::head)]")
-            ProcessNode sheet, node, "cell table img chart shape"
+            ProcessNode sheet, node, "cell table img chart callout"
         Next
         ApplyCells
         ApplyConditions sheet
@@ -190,7 +190,7 @@ Public Function BuildBook(ByVal xmlText As String, savePath As String, imageFold
     ' 画像とグラフは、行の高さと列の幅が決まってから置く。グラフは後ろのシートの表も使えるので、全部のシートを作った後にする
     InsertImages imageFolder
     InsertCharts
-    InsertShapes
+    InsertCallouts
 
     ' グラフシートを作り、書いた順の場所に移す。それより前のシートは、もう書いた順に並んでいる
     For Each sheetNode In rootNode.selectNodes("sheet")
@@ -423,11 +423,11 @@ Private Sub ProcessNode(sheet As Worksheet, node As Object, allowedTags As Strin
             m_images.Add Array(ReadBlockAddress(sheet, node, 1), node)
         Case "chart"
             m_charts.Add Array(ReadBlockAddress(sheet, node, 1), node)
-        Case "shape"
+        Case "callout"
             If node.getAttribute("address") & "" = "" Then
-                m_shapes.Add Array(sheet, Nothing, node)
+                m_callouts.Add Array(sheet, Nothing, node)
             Else
-                m_shapes.Add Array(sheet, ReadBlockAddress(sheet, node, 1), node)
+                m_callouts.Add Array(sheet, ReadBlockAddress(sheet, node, 1), node)
             End If
     End Select
     Exit Sub
@@ -444,7 +444,7 @@ Private Function ReadCellAddress(sheet As Worksheet, node As Object) As Range
     End If
 End Function
 
-' <cell>と<table>と<img>と<chart>と<shape>のaddressのセルを返す
+' <cell>と<table>と<img>と<chart>と<callout>のaddressのセルを返す
 ' A+2 は、columnCount列の中で一番下にある、先に書いた<cell>か<table>の2つ下の行にする。何もなければ2行目
 Private Function ReadBlockAddress(sheet As Worksheet, node As Object, columnCount As Long) As Range
     Dim text As String
@@ -2289,77 +2289,95 @@ Private Sub InsertCharts()
     Next
 End Sub
 
-' 覚えておいた図形を置く。指すセルの位置が決まるように、画像で行の高さが広がった後に置く
-Private Sub InsertShapes()
+' 覚えておいた吹き出しを置く。指すセルの位置が決まるように、画像で行の高さが広がった後に置く
+Private Sub InsertCallouts()
     Dim entry As Variant
 
-    For Each entry In m_shapes
-        InsertShape entry(0), entry(1), entry(2)
+    For Each entry In m_callouts
+        InsertCallout entry(0), entry(1), entry(2)
     Next
 End Sub
 
 ' 吹き出しを置き、しっぽの先を、toのセルの縁の、吹き出しに一番近い所に合わせる。幅と高さはcm
-' placeがNothingなら、Excelのメモと同じように、toのセルのすぐ右に置く。高さを書かなければ、文字に合わせる
-Private Sub InsertShape(ByVal sheet As Worksheet, ByVal place As Range, ByVal node As Object)
+' placeがNothingなら、toのセルからgapだけ離して、positionの側（書かなければ、Excelのメモと同じ右）に置く。高さを書かなければ、文字に合わせる
+Private Sub InsertCallout(ByVal sheet As Worksheet, ByVal place As Range, ByVal node As Object)
     Dim target As Range
-    Dim shapeWidth As Double
-    Dim shapeHeight As Double
-    Dim newShape As Shape
+    Dim calloutWidth As Double
+    Dim calloutHeight As Double
+    Dim position As String
+    Dim gap As Double
+    Dim newCallout As Shape
 
     On Error GoTo Failed
 
-    If ReadAttribute(node, "type") <> "callout" Then Err.Raise ERROR_INVALID_INPUT, , "typeは callout と書いてください: " & node.getAttribute("type")
     Set target = sheet.Range(ReadAttribute(node, "to"))
     ' 結合したセルは、どのセルの番地で書いても、結合した範囲の全体を指す
     If target.CountLarge = 1 Then Set target = target.MergeArea
-    shapeWidth = SHAPE_WIDTH
-    If node.getAttribute("width") & "" <> "" Then shapeWidth = ReadNumber(node, "width")
-    If node.getAttribute("height") & "" <> "" Then shapeHeight = ReadNumber(node, "height")
+    calloutWidth = CALLOUT_WIDTH
+    If node.getAttribute("width") & "" <> "" Then calloutWidth = ReadNumber(node, "width")
+    If node.getAttribute("height") & "" <> "" Then calloutHeight = ReadNumber(node, "height")
+    position = node.getAttribute("position") & ""
+    If position = "" Then position = "right"
+    If InStr(" right left top bottom ", " " & position & " ") = 0 Then Err.Raise ERROR_INVALID_INPUT, , "positionは right、left、top、bottom のどれかで書いてください: " & position
+    gap = CALLOUT_GAP
+    If node.getAttribute("gap") & "" <> "" Then gap = ReadNumber(node, "gap")
+    gap = gap * POINTS_PER_CM
 
-    Set newShape = sheet.Shapes.AddShape(msoShapeRectangularCallout, 0, 0, shapeWidth * POINTS_PER_CM, POINTS_PER_CM)
-    newShape.TextFrame2.WordWrap = msoTrue
-    newShape.TextFrame2.TextRange.Text = ReadCellText(node, New Collection)
-    ApplyFontClass node, newShape.TextFrame.Characters.Font
-    ApplyShapeClass newShape, node
-    If shapeHeight > 0 Then
-        newShape.Height = shapeHeight * POINTS_PER_CM
+    Set newCallout = sheet.Shapes.AddShape(msoShapeRectangularCallout, 0, 0, calloutWidth * POINTS_PER_CM, POINTS_PER_CM)
+    newCallout.TextFrame2.WordWrap = msoTrue
+    newCallout.TextFrame2.TextRange.Text = ReadCellText(node, New Collection)
+    ApplyFontClass node, newCallout.TextFrame.Characters.Font
+    ApplyCalloutClass newCallout, node
+    If calloutHeight > 0 Then
+        newCallout.Height = calloutHeight * POINTS_PER_CM
     Else
         ' 後で大きさが変わると、しっぽの先がずれるので、合わせた後は自動にしない
-        newShape.TextFrame2.AutoSize = msoAutoSizeShapeToFitText
-        newShape.TextFrame2.AutoSize = msoAutoSizeNone
+        newCallout.TextFrame2.AutoSize = msoAutoSizeShapeToFitText
+        newCallout.TextFrame2.AutoSize = msoAutoSizeNone
     End If
 
     If place Is Nothing Then
-        newShape.Left = target.Left + target.Width + SHAPE_GAP
-        newShape.Top = target.Top
+        newCallout.Left = target.Left
+        newCallout.Top = target.Top
+        ' シートの左や上の端より外には置けないので、端で止める
+        Select Case position
+            Case "right"
+                newCallout.Left = target.Left + target.Width + gap
+            Case "left"
+                newCallout.Left = WorksheetFunction.Max(target.Left - gap - newCallout.Width, 0)
+            Case "top"
+                newCallout.Top = WorksheetFunction.Max(target.Top - gap - newCallout.Height, 0)
+            Case "bottom"
+                newCallout.Top = target.Top + target.Height + gap
+        End Select
     Else
-        newShape.Left = place.Left
-        newShape.Top = place.Top
+        newCallout.Left = place.Left
+        newCallout.Top = place.Top
     End If
 
-    ' しっぽの先は、図形の中心からの距離を、図形の大きさで割った数で決まる
-    newShape.Adjustments.Item(1) = MeasureTail(newShape.Left, newShape.Width, target.Left, target.Width)
-    newShape.Adjustments.Item(2) = MeasureTail(newShape.Top, newShape.Height, target.Top, target.Height)
+    ' しっぽの先は、吹き出しの中心からの距離を、吹き出しの大きさで割った数で決まる
+    newCallout.Adjustments.Item(1) = MeasureTail(newCallout.Left, newCallout.Width, target.Left, target.Width)
+    newCallout.Adjustments.Item(2) = MeasureTail(newCallout.Top, newCallout.Height, target.Top, target.Height)
     Exit Sub
 
 Failed:
     Common.LogProblem Err.Description, node.xml
 End Sub
 
-' 図形の中心から、指すセルの一番近い所までの距離を、図形の大きさで割った数を返す。横と縦で1回ずつ使う（単体テストからも使う）
-Public Function MeasureTail(ByVal shapeStart As Double, ByVal shapeSize As Double, ByVal targetStart As Double, ByVal targetSize As Double) As Double
+' 吹き出しの中心から、指すセルの一番近い所までの距離を、吹き出しの大きさで割った数を返す。横と縦で1回ずつ使う（単体テストからも使う）
+Public Function MeasureTail(ByVal calloutStart As Double, ByVal calloutSize As Double, ByVal targetStart As Double, ByVal targetSize As Double) As Double
     Dim center As Double
     Dim tip As Double
 
-    center = shapeStart + shapeSize / 2
+    center = calloutStart + calloutSize / 2
     tip = center
     If tip < targetStart Then tip = targetStart
     If tip > targetStart + targetSize Then tip = targetStart + targetSize
-    MeasureTail = (tip - center) / shapeSize
+    MeasureTail = (tip - center) / calloutSize
 End Function
 
-' <shape>のclassのうち、背景、線、文字の位置を設定する。文字のクラスはApplyFontClassで設定する
-Private Sub ApplyShapeClass(ByVal target As Shape, ByVal node As Object)
+' <callout>のclassのうち、背景、線、文字の位置を設定する。文字のクラスはApplyFontClassで設定する
+Private Sub ApplyCalloutClass(ByVal target As Shape, ByVal node As Object)
     Dim className As Variant
 
     On Error GoTo Failed

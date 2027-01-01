@@ -5,5 +5,5 @@
     <!-- 指すセルの番地 -->
     <param name="to" />
   </head>
-  <shape type="callout" to="{{ to }}" class="bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left text-10"><slot /></shape>
+  <callout to="{{ to }}" gap="1" class="bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left text-10"><slot /></callout>
 </component>

@@ -73,7 +73,7 @@ Public Sub RunUnitTests()
     TestTabColor
     TestFilter
     TestCellImages
-    TestShapes
+    TestCallouts
     TestDateCells
     TestChartData
     TestChartOtherSheet
@@ -1723,23 +1723,27 @@ Private Function DescribeSeries(target As Series) As String
     DescribeSeries = Left(formulaText, InStrRev(formulaText, ",") - 1)
 End Function
 
-Private Sub TestShapes()
+Private Sub TestCallouts()
     Dim sheet As Worksheet
 
-    m_group = "図形"
+    m_group = "吹き出し"
     CheckEqual "左のセルを指す", XmlToBook.MeasureTail(200, 100, 20, 80), -1.5
     CheckEqual "右のセルを指す", XmlToBook.MeasureTail(0, 100, 150, 80), 1
     CheckEqual "並んでいる向きには、まっすぐ伸ばす", XmlToBook.MeasureTail(0, 100, 0, 300), 0
 
     Set sheet = BuildSheet( _
         "<cell address='B2'>1</cell><cell address='B6' colspan='2'>1</cell>" & _
-        "<shape type='callout' to='B2' class='bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left font-bold text-10'>a<br/>b</shape>" & _
-        "<shape type='callout' to='B2' address='E5' width='5' height='2'>a</shape>" & _
-        "<shape type='callout' to='B6'>a</shape>" & _
-        "<shape type='callout' to='B2' address='B+3'>a</shape>")
+        "<callout to='B2' class='bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left font-bold text-10'>a<br/>b</callout>" & _
+        "<callout to='B2' address='E5' width='5' height='2'>a</callout>" & _
+        "<callout to='B6'>a</callout>" & _
+        "<callout to='B2' address='B+3'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='left' width='2'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='top'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='bottom'>a</callout>")
     With sheet.Shapes(1)
         CheckEqual "吹き出しになる", .AutoShapeType, msoShapeRectangularCallout
-        CheckEqual "address がなければ、指すセルの右に置く", Round(.Left, 1) & " " & Round(.Top, 1), Round(sheet.Range("C2").Left + 12, 1) & " " & Round(sheet.Range("B2").Top, 1)
+        CheckEqual "address がなければ、指すセルの右に置く", Round(.Left, 1) & " " & Round(.Top, 1), Round(sheet.Range("C2").Left + 0.4 * 72 / 2.54, 1) & " " & Round(sheet.Range("B2").Top, 1)
         CheckEqual "しっぽの先が、指すセルの右の縁", Round(.Left + .Width * (0.5 + .Adjustments(1))), Round(sheet.Range("C2").Left)
         CheckEqual "文字と改行", Replace(Replace(Replace(.TextFrame2.TextRange.Text, vbCr, "|"), vbLf, "|"), vbVerticalTab, "|"), "a|b"
         CheckEqual "背景の色", .Fill.ForeColor.RGB, RGB(255, 242, 204)
@@ -1753,8 +1757,14 @@ Private Sub TestShapes()
         CheckEqual "幅と高さは cm", Round(.Width / 72 * 2.54, 1) & " " & Round(.Height / 72 * 2.54, 1), "5 2"
         CheckEqual "しっぽの先が、指すセルの右下の角", Round(.Left + .Width * (0.5 + .Adjustments(1))) & " " & Round(.Top + .Height * (0.5 + .Adjustments(2))), Round(sheet.Range("C3").Left) & " " & Round(sheet.Range("C3").Top)
     End With
-    CheckEqual "結合したセルは、全体の右に置く", Round(sheet.Shapes(3).Left, 1), Round(sheet.Range("D6").Left + 12, 1)
+    CheckEqual "結合したセルは、全体の右に置く", Round(sheet.Shapes(3).Left, 1), Round(sheet.Range("D6").Left + 0.4 * 72 / 2.54, 1)
     CheckEqual "address に A+2 の形も使える", Round(sheet.Shapes(4).Top), Round(sheet.Range("B9").Top)
+    With sheet.Range("E12")
+        CheckEqual "gap は、右のセルの縁からの cm", Round((sheet.Shapes(5).Left - .Left - .Width) / 72 * 2.54, 1), 2
+        CheckEqual "position='left' は左に置く", Round((.Left - sheet.Shapes(6).Left - sheet.Shapes(6).Width) / 72 * 2.54, 1), 2
+        CheckEqual "position='top' は上に置く", Round((.Top - sheet.Shapes(7).Top - sheet.Shapes(7).Height) / 72 * 2.54, 1), 2
+        CheckEqual "position='bottom' は下に置く", Round((sheet.Shapes(8).Top - .Top - .Height) / 72 * 2.54, 1), 2
+    End With
     sheet.Parent.Close SaveChanges:=False
 End Sub
 
