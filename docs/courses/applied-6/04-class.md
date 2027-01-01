@@ -10,7 +10,7 @@ outline: 2
 
 ## recipe-sheet.xml に class を書く {#step1}
 
-`<class>` は、`<component>` の `<head>` にも書けます。
+色や見た目の名前は、今まで `<book>` の `<head>` に書いてきました。`<component>` の `<head>` にも、同じように書けます。
 
 ```xml
 {{param picture: path}}

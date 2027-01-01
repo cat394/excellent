@@ -42,15 +42,13 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 ## この先の章 {#chapters}
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. もとになるブックを用意する](/courses/chart/02-base) | （準備） |
-| [3. 長い表を見やすくする](/courses/chart/03-long) | 見出しの固定と、絞り込み |
-| [4. 分類ごとに合計する](/courses/chart/04-group) | 関数 |
-| [5. 棒グラフを作る](/courses/chart/05-bar) | `<chart>` と `<bar>` |
-| [6. 題名と数字を付ける](/courses/chart/06-label) | グラフの題名、単位、数字 |
-| [7. 予算の線を重ねる](/courses/chart/07-line) | `<line>` |
-| [8. 割合を円グラフにする](/courses/chart/08-pie) | `<pie>` |
-| [9. 印刷する](/courses/chart/09-print) | ページ番号と、見出しのくり返し |
+- [2. もとになるブックを用意する](/courses/chart/02-base)
+- [3. 長い表を見やすくする](/courses/chart/03-long)
+- [4. 分類ごとに合計する](/courses/chart/04-group)
+- [5. 棒グラフを作る](/courses/chart/05-bar)
+- [6. 題名と数字を付ける](/courses/chart/06-label)
+- [7. 予算の線を重ねる](/courses/chart/07-line)
+- [8. 割合を円グラフにする](/courses/chart/08-pie)
+- [9. 印刷する](/courses/chart/09-print)
 
 次は、[もとになるブックを用意します](/courses/chart/02-base)。

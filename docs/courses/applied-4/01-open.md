@@ -43,15 +43,13 @@ minutes: 十五分 # [!code ++]
 
 前半は、コンポーネントに渡す値の間違いに、後半は、YAML に書く値の間違いに気づけるようにします。
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. 応用③のブックを用意する](/courses/applied-4/02-base) | （準備と、応用③の復習） |
-| [3. 作り方のシートに渡す値を書く](/courses/applied-4/03-recipe) | 受け取る値を、ファイルの先頭に書く |
-| [4. 題名とシートの形に渡す値を書く](/courses/applied-4/04-others) | （3章の書き方を使う） |
-| [5. YAML の題名と日付を書く](/courses/applied-4/05-book) | YAML に書く値を、ファイルの先頭に書く |
-| [6. YAML のオブジェクトと配列を書く](/courses/applied-4/06-object) | オブジェクトの中のキー |
-| [7. YAML の予定と料理を書く](/courses/applied-4/07-list) | オブジェクトの配列 |
-| [8. 書かなくてもよい値を決める](/courses/applied-4/08-default) | オプションの値 |
-| [9. 自分のブックに書く](/courses/applied-4/09-yours) | （まとめ） |
+- [2. 応用③のブックを用意する](/courses/applied-4/02-base)
+- [3. 作り方のシートに渡す値を書く](/courses/applied-4/03-recipe)
+- [4. 題名とシートの形に渡す値を書く](/courses/applied-4/04-others)
+- [5. YAML の題名と日付を書く](/courses/applied-4/05-book)
+- [6. YAML のオブジェクトと配列を書く](/courses/applied-4/06-object)
+- [7. YAML の予定と料理を書く](/courses/applied-4/07-list)
+- [8. 書かなくてもよい値を決める](/courses/applied-4/08-default)
+- [9. 自分のブックに書く](/courses/applied-4/09-yours)
 
 次は、[応用③のブックを用意します](/courses/applied-4/02-base)。

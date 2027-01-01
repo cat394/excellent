@@ -61,16 +61,14 @@ outline: 2
 
 ## この先の章 {#chapters}
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. 基礎①の献立を用意する](/courses/basics-2/02-base) | （準備と、タグの復習） |
-| [3. 共有する文字に名前を付ける](/courses/basics-2/03-const) | 変数 |
-| [4. 作る順番を並べる](/courses/basics-2/04-array) | 配列 |
-| [5. 作る順番をくり返しで書く](/courses/basics-2/05-each) | くり返し |
-| [6. 日にちと人数をまとめる](/courses/basics-2/06-object) | オブジェクト |
-| [7. 料理を並べる](/courses/basics-2/07-dishes) | オブジェクトの配列 |
-| [8. 料理の表をくり返しで書く](/courses/basics-2/08-rows) | （くり返しの復習） |
-| [9. 料理が増えても直さない合計にする](/courses/basics-2/09-total) | 自分から見た場所で書く式 |
-| [10. 料理を増やす](/courses/basics-2/10-add) | （まとめ） |
+- [2. 基礎①の献立を用意する](/courses/basics-2/02-base)
+- [3. 共有する文字に名前を付ける](/courses/basics-2/03-const)
+- [4. 作る順番を並べる](/courses/basics-2/04-array)
+- [5. 作る順番をくり返しで書く](/courses/basics-2/05-each)
+- [6. 日にちと人数をまとめる](/courses/basics-2/06-object)
+- [7. 料理を並べる](/courses/basics-2/07-dishes)
+- [8. 料理の表をくり返しで書く](/courses/basics-2/08-rows)
+- [9. 料理が増えても直さない合計にする](/courses/basics-2/09-total)
+- [10. 料理を増やす](/courses/basics-2/10-add)
 
 次は、[基礎①の献立を用意します](/courses/basics-2/02-base)。

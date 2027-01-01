@@ -53,17 +53,15 @@ outline: 2
 
 前半は値を YAML に移し、後半で一週間の予定を作ります。
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. 基礎③のブックを用意する](/courses/basics-4/02-base) | （準備と、基礎③の復習） |
-| [3. 題名を別のファイルに移す](/courses/basics-4/03-title) | YAML |
-| [4. 日にちと店を移す](/courses/basics-4/04-object) | YAML のオブジェクト |
-| [5. 作る順番を移す](/courses/basics-4/05-array) | YAML の配列 |
-| [6. 料理と買う物を移す](/courses/basics-4/06-items) | YAML のオブジェクトの配列 |
-| [7. 色に名前を付ける](/courses/basics-4/07-var) | `<var>` |
-| [8. 見た目に名前を付ける](/courses/basics-4/08-class) | `<class>` |
-| [9. 一週間の日付を並べる](/courses/basics-4/09-dates) | 関数 |
-| [10. 日ごとのおかずを入れる](/courses/basics-4/10-plan) | くり返しの中のくり返し |
-| [11. 自分の一週間に変える](/courses/basics-4/11-yours) | （まとめ） |
+- [2. 基礎③のブックを用意する](/courses/basics-4/02-base)
+- [3. 題名を別のファイルに移す](/courses/basics-4/03-title)
+- [4. 日にちと店を移す](/courses/basics-4/04-object)
+- [5. 作る順番を移す](/courses/basics-4/05-array)
+- [6. 料理と買う物を移す](/courses/basics-4/06-items)
+- [7. 色に名前を付ける](/courses/basics-4/07-var)
+- [8. 見た目に名前を付ける](/courses/basics-4/08-class)
+- [9. 一週間の日付を並べる](/courses/basics-4/09-dates)
+- [10. 日ごとのおかずを入れる](/courses/basics-4/10-plan)
+- [11. 自分の一週間に変える](/courses/basics-4/11-yours)
 
 次は、[基礎③のブックを用意します](/courses/basics-4/02-base)。

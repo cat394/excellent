@@ -39,16 +39,14 @@ outline: 2
 
 1つの章で覚えることは、1つだけです。最後の章では、この献立を、自分の家の献立に変えます。どの章も、終わるとブックが1つできます。好きな所で休みながら進めてください。
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. 題名を書く](/courses/basics-1/02-title) | セル |
-| [3. 表を作る](/courses/basics-1/03-table) | 表 |
-| [4. 列の幅を決める](/courses/basics-1/04-width) | 列の幅 |
-| [5. 絵を入れる](/courses/basics-1/05-picture) | 画像 |
-| [6. 合計の時間を計算する](/courses/basics-1/06-total) | 計算と、「分」の見せ方 |
-| [7. 題名と見出しに色を付ける](/courses/basics-1/07-color) | 文字の大きさと色 |
-| [8. 線を引いて整える](/courses/basics-1/08-line) | 罫線と、文字の位置 |
-| [9. 印刷する](/courses/basics-1/09-print) | 印刷の設定 |
-| [10. 自分の献立に変える](/courses/basics-1/10-yours) | （まとめ） |
+- [2. 題名を書く](/courses/basics-1/02-title)
+- [3. 表を作る](/courses/basics-1/03-table)
+- [4. 列の幅を決める](/courses/basics-1/04-width)
+- [5. 絵を入れる](/courses/basics-1/05-picture)
+- [6. 合計の時間を計算する](/courses/basics-1/06-total)
+- [7. 題名と見出しに色を付ける](/courses/basics-1/07-color)
+- [8. 線を引いて整える](/courses/basics-1/08-line)
+- [9. 印刷する](/courses/basics-1/09-print)
+- [10. 自分の献立に変える](/courses/basics-1/10-yours)
 
 次は、[セルに題名を入れます](/courses/basics-1/02-title)。

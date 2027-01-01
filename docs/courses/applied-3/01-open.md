@@ -61,15 +61,13 @@ outline: 2
 
 ## この先の章 {#chapters}
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. 応用②のブックを用意する](/courses/applied-3/02-base) | （準備と、応用②の復習） |
-| [3. シートの形を別の XML ファイルに移す](/courses/applied-3/03-file) | `<slot/>` |
-| [4. 「一週間の予定」で使う](/courses/applied-3/04-week) | コンポーネントに渡す中身 |
-| [5. 「今日の献立」と「買う物」で使う](/courses/applied-3/05-two) | （4章の書き方を使う） |
-| [6. 作り方のシートで使う](/courses/applied-3/06-recipe) | （4章の書き方を使う） |
-| [7. 作り方のシートを別の XML ファイルに移す](/courses/applied-3/07-recipe-file) | コンポーネントの中のコンポーネント |
-| [8. 作り方の配列を渡す](/courses/applied-3/08-array) | コンポーネントに渡す配列 |
-| [9. メモのシートを足す](/courses/applied-3/09-yours) | （まとめ） |
+- [2. 応用②のブックを用意する](/courses/applied-3/02-base)
+- [3. シートの形を別の XML ファイルに移す](/courses/applied-3/03-file)
+- [4. 「一週間の予定」で使う](/courses/applied-3/04-week)
+- [5. 「今日の献立」と「買う物」で使う](/courses/applied-3/05-two)
+- [6. 作り方のシートで使う](/courses/applied-3/06-recipe)
+- [7. 作り方のシートを別の XML ファイルに移す](/courses/applied-3/07-recipe-file)
+- [8. 作り方の配列を渡す](/courses/applied-3/08-array)
+- [9. メモのシートを足す](/courses/applied-3/09-yours)
 
 次は、[応用②のブックを用意します](/courses/applied-3/02-base)。

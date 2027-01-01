@@ -56,16 +56,14 @@ outline: 2
 
 ## この先の章 {#chapters}
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. もとになるブックを用意する](/courses/layout/02-base) | （準備） |
-| [3. 1日の予定を並べる](/courses/layout/03-plans) | 配列の中の配列 |
-| [4. 日にちのセルをつなげる](/courses/layout/04-rowspan) | `rowspan` |
-| [5. 種類によって書き方を変える](/courses/layout/05-else) | `{{:else if}}` と `{{:else}}` |
-| [6. 移動と宿の行に色を付ける](/courses/layout/06-choose) | `? :` と `or` |
-| [7. メモを読みやすくする](/courses/layout/07-memo) | `wrap`、`<span>`、`<br/>` |
-| [8. 宿と持ち物のシートを足す](/courses/layout/08-sheets) | シート見出しの色 |
-| [9. リンクを付ける](/courses/layout/09-link) | `link` |
-| [10. 横向きに印刷する](/courses/layout/10-print) | 紙の向きと、ヘッダー |
+- [2. もとになるブックを用意する](/courses/layout/02-base)
+- [3. 1日の予定を並べる](/courses/layout/03-plans)
+- [4. 日にちのセルをつなげる](/courses/layout/04-rowspan)
+- [5. 種類によって書き方を変える](/courses/layout/05-else)
+- [6. 移動と宿の行に色を付ける](/courses/layout/06-choose)
+- [7. メモを読みやすくする](/courses/layout/07-memo)
+- [8. 宿と持ち物のシートを足す](/courses/layout/08-sheets)
+- [9. リンクを付ける](/courses/layout/09-link)
+- [10. 横向きに印刷する](/courses/layout/10-print)
 
 次は、[もとになるブックを用意します](/courses/layout/02-base)。

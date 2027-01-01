@@ -58,16 +58,14 @@ outline: 2
 
 はじめに「ごはん」のシートを1枚だけ作り、最後に、同じシートを料理の数だけ増やします。
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. 基礎④のブックを用意する](/courses/applied-1/02-base) | （準備と、基礎④の復習） |
-| [3. ごはんの作り方を YAML に書く](/courses/applied-1/03-recipe) | オブジェクトの中の配列 |
-| [4. ごはんのシートを足す](/courses/applied-1/04-rice) | （シートの復習） |
-| [5. 作り方を表に並べる](/courses/applied-1/05-table) | （くり返しの復習） |
-| [6. 作り方に番号を付ける](/courses/applied-1/06-number) | 番号の付くくり返し |
-| [7. ほかの料理の作り方も書く](/courses/applied-1/07-others) | （3章の書き方を使う） |
-| [8. 料理の数だけシートを作る](/courses/applied-1/08-sheets) | シートのくり返し |
-| [9. かかる時間を書く](/courses/applied-1/09-minutes) | （オブジェクトの復習） |
-| [10. 自分の料理に変える](/courses/applied-1/10-yours) | （まとめ） |
+- [2. 基礎④のブックを用意する](/courses/applied-1/02-base)
+- [3. ごはんの作り方を YAML に書く](/courses/applied-1/03-recipe)
+- [4. ごはんのシートを足す](/courses/applied-1/04-rice)
+- [5. 作り方を表に並べる](/courses/applied-1/05-table)
+- [6. 作り方に番号を付ける](/courses/applied-1/06-number)
+- [7. ほかの料理の作り方も書く](/courses/applied-1/07-others)
+- [8. 料理の数だけシートを作る](/courses/applied-1/08-sheets)
+- [9. かかる時間を書く](/courses/applied-1/09-minutes)
+- [10. 自分の料理に変える](/courses/applied-1/10-yours)
 
 次は、[基礎④のブックを用意します](/courses/applied-1/02-base)。

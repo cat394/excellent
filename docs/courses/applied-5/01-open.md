@@ -14,7 +14,7 @@ outline: 2
 
 絵を入れるには、`<img>` の `src` に、絵のファイルの場所を書きます。
 
-このコースでは、絵を1つずつ入れながら、場所の書き方を覚えます。決まりは1つだけです。**場所は、それを書くファイルから見て書きます。**
+このコースでは、絵を1つずつ入れながら、場所の書き方を覚えます。
 
 ## 始める前に {#before}
 
@@ -59,14 +59,12 @@ applied-5
 
 ## この先の章 {#chapters}
 
-| 章 | 使えるようになるもの |
-|---|---|
-| [2. 応用④のブックを用意する](/courses/applied-5/02-base) | （準備と、応用④の復習） |
-| [3. 題名に印を付ける](/courses/applied-5/03-mark) | コンポーネントの隣にある絵 |
-| [4. 作り方のシートに写真を入れる](/courses/applied-5/04-photo) | 別のフォルダーにある絵 |
-| [5. 料理ごとに写真を変える](/courses/applied-5/05-pass) | コンポーネントに場所を渡す |
-| [6. YAML を別のフォルダーに移す](/courses/applied-5/06-folder) | YAML に書いた場所 |
-| [7. 写真のない料理を足す](/courses/applied-5/07-default) | 場所を省略したときの絵 |
-| [8. 自分の写真に変える](/courses/applied-5/08-yours) | （まとめ） |
+- [2. 応用④のブックを用意する](/courses/applied-5/02-base)
+- [3. 題名に印を付ける](/courses/applied-5/03-mark)
+- [4. 作り方のシートに写真を入れる](/courses/applied-5/04-photo)
+- [5. 料理ごとに写真を変える](/courses/applied-5/05-pass)
+- [6. YAML を別のフォルダーに移す](/courses/applied-5/06-folder)
+- [7. 写真のない料理を足す](/courses/applied-5/07-default)
+- [8. 自分の写真に変える](/courses/applied-5/08-yours)
 
 次は、[応用④のブックを用意します](/courses/applied-5/02-base)。
