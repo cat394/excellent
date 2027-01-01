@@ -2332,8 +2332,11 @@ Private Sub InsertCallout(ByVal sheet As Worksheet, ByVal place As Range, ByVal 
         .WordWrap = IIf(calloutWidth > 0, msoTrue, msoFalse)
         .AutoSize = msoAutoSizeShapeToFitText
         If calloutWidth = 0 And newCallout.Width > CALLOUT_MAX_WIDTH * POINTS_PER_CM Then
+            ' 自動のまま幅を変えても高さが合わないので、止めてから幅を決め、もう一度合わせる
+            .AutoSize = msoAutoSizeNone
             .WordWrap = msoTrue
             newCallout.Width = CALLOUT_MAX_WIDTH * POINTS_PER_CM
+            .AutoSize = msoAutoSizeShapeToFitText
         End If
         ' 後で大きさが変わると、しっぽの先がずれるので、合わせた後は自動にしない
         .AutoSize = msoAutoSizeNone
