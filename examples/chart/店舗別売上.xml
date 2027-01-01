@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 月が横に並ぶ表と、グラフ2つの報告書。月は6か月、店の数（stores）は YAML ごとに変わる -->
 <book>
-  <head>
-    <param name="title" />
-    <param name="months" type="array" />
-    <param name="stores" type="array" />
+  {{param title: string}}
+  {{param months: string[]}}
+  {{param stores: {name: string, color: string, sales: number[]}[]}}
 
+  <head>
     <class name="t-head" value="font-bold text-center bg-[#DDEBF7]" />
     <class name="t-total" value="font-bold bg-[#F2F2F2]" />
   </head>

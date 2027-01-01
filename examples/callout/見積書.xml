@@ -1,19 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 確認のコメントを、吹き出しで付けた見積書。コメントは YAML の comments に書く -->
 <book>
-  <head>
-    <import src="components/fix-comment.xml" />
-    <param name="title" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-      <param name="count" type="number" />
-    </param>
-    <param name="comments" type="array" value="[]">
-      <param name="to" />
-      <param name="text" />
-    </param>
-  </head>
+  {{import 'components/fix-comment.xml'}}
+  {{param title: string}}
+  {{param items: {name: string, price: number, count: number}[]}}
+  {{param comments: {to: string, text: string}[] = []}}
+
   <sheet name="見積書">
     <head>
       <column address="A" width="26"/>

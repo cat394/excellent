@@ -1,10 +1,9 @@
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml" />
-    <param name="name" />
-    <param name="steps" type="array" />
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param steps: string[]}}
+
   <page-sheet name="{{ name }}" title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
