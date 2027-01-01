@@ -64,6 +64,7 @@ Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 Private Const TOKEN_COMPONENT As Long = 6 ' <名前-名前 … />
 Private Const TOKEN_CONST As Long = 7     ' {{const 名前 = 式}}
 Private Const TOKEN_SLOT As Long = 8      ' <slot />
+Private Const TOKEN_DECLARATION As Long = 9 ' {{param …}} {{import …}}
 
 ' コンポーネントのタグのトークンで、タグと中身を分ける文字（<名前-名前 … />・この文字・中身）
 ' XmlToBookのスペースの目印（&HE002）と同じ文字にしない
@@ -198,6 +199,11 @@ Private Sub CheckValues(paramNodes As Object, values As Object, where As String,
         ElseIf values.Exists(paramName) Then
             names.Add paramName, True
             StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, valuesFolder, paramFolder)
+        ElseIf Not IsNull(paramNode.getAttribute("default")) Then
+            ' {{param 名前 = 式}}。式には、先に書いたものの値を使える
+            names.Add paramName, True
+            StoreValue values, paramName, ReadAttribute(CStr(paramNode.getAttribute("default")), values, NewDictionary(), where & "「" & paramName & "」", paramNode.xml)
+            StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, paramFolder, paramFolder)
         ElseIf paramType = "object" And HasEmptyValue(paramNode) Then
             names.Add paramName, True
             values.Add paramName, ""
@@ -453,7 +459,7 @@ Private Function AddComponentRules(text As String) As String
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
-' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数, {{param}}と{{import}}) を返す
 ' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
 ' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
 Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
@@ -465,6 +471,7 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Dim kinds() As Long
     Dim texts() As String
     Dim tokenCount As Long
+    Dim declarations As Object
 
     text = Common.ReadUtf8(path)
     ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
@@ -497,8 +504,9 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Next
 
     tokenCount = Tokenize(text, kinds, texts)
+    Set declarations = ReadDeclarations(kinds, texts, tokenCount)
 
-    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount)
+    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount, declarations)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -534,6 +542,8 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim kinds() As Long
     Dim texts() As String
     Dim tokenCount As Long
+    Dim declarations As Object
+    Dim paramNodes As Object
 
     On Error GoTo Failed
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
@@ -550,6 +560,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         kinds = componentFile(3)
         texts = componentFile(4)
         tokenCount = componentFile(5)
+        Set declarations = componentFile(6)
 
         ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
@@ -595,12 +606,19 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     End If
 
     ' コメントの中の {{ }} を読まないように、埋め込む前にコメントを取り除く
-    If rootName <> "component" Then text = RemoveComments(text)
+    If rootName <> "component" Then
+        text = RemoveComments(text)
+        tokenCount = Tokenize(text, kinds, texts)
+        Set declarations = ReadDeclarations(kinds, texts, tokenCount)
+    End If
 
     Set savedImports = m_imports
     Set m_imports = NewDictionary()
+    Set paramNodes = declarations.selectNodes("/head/param")
+    If paramNodes.Length = 0 And xml.parseError.errorCode = 0 Then Set paramNodes = xml.selectNodes("/" & rootName & "/head/param")
+    CheckParams paramNodes, data, where, missingMessage, valuesFolder, fileFolder
+    ReadImports declarations.selectNodes("/head/import"), path
     If xml.parseError.errorCode = 0 Then
-        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage, valuesFolder, fileFolder
         ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
     End If
 
@@ -612,11 +630,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     m_renderingPaths.Add LCase(path), True
     savedFolder = m_renderingFolder
     m_renderingFolder = fileFolder
-    If rootName = "component" Then
-        rendered = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
-    Else
-        rendered = Render(text, data)
-    End If
+    rendered = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
     ' <rule>と<condition>の中にも値を埋め込む（<option>や<highlight>を{{#each}}で作れるように）
     ' <condition>は<book>に移すので、<highlight>のclassは、ここでこのコンポーネントの<class>と<var>に置き換えておく
     If rootName = "component" Then
@@ -1311,8 +1325,16 @@ End Function
 ' ファイルは使わないので、<head>の<param>、<import>、<class>、<var>は読まない。コメントは取り除く
 ' 書き方の誤りはエラーにし、値がないなどの問題はログに残す（ファイルから埋め込むときと同じ）
 Public Function RenderText(template As String, yamlText As String) As String
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
+    Dim data As Object
+
     ResetState
-    RenderText = Render(RemoveComments(template), ParseYaml(yamlText))
+    Set data = ParseYaml(yamlText)
+    tokenCount = Tokenize(RemoveComments(template), kinds, texts)
+    CheckParams ReadDeclarations(kinds, texts, tokenCount).selectNodes("/head/param"), data, "", "がYAMLにありません。", "", ""
+    RenderText = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
 End Function
 
 ' テンプレートを {{…}} の前後で区切り、トークンの並びにしてから埋め込む
@@ -1519,9 +1541,12 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
         kind = TOKEN_ELSE
         text = TrimWhiteSpace(Mid(keyword, 3))
         If text = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の後ろに条件を書いてください。"
-    ElseIf IsConstTag(content) Then
+    ElseIf IsStatement(content, "const") Then
         kind = TOKEN_CONST
         text = TrimWhiteSpace(Mid(content, 7))
+    ElseIf IsStatement(content, "param") Or IsStatement(content, "import") Then
+        kind = TOKEN_DECLARATION
+        text = content
     ElseIf Left(content, 1) = "/" Then
         kind = TOKEN_END
         text = TrimWhiteSpace(Mid(content, 2))
@@ -1533,14 +1558,14 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
     End If
 End Sub
 
-' {{const 名前 = …}} か。YAMLの const という名前の値を使った式（{{ const == 1 }}、{{ const or a }} など）と区別する
-Private Function IsConstTag(content As String) As Boolean
-    Dim flatContent As String
+' {{const 名前 …}}、{{param 名前 …}}、{{import '…'}} か。YAMLの const などの名前の値を使った式（{{ const == 1 }}、{{ const or a }} など）と区別する
+Private Function IsStatement(content As String, word As String) As Boolean
+    Dim rest As String
 
-    flatContent = FlattenSpaces(content)
-    If Left(flatContent, 6) <> "const " Then Exit Function
-    flatContent = Trim(Mid(flatContent, 7)) & " "
-    IsConstTag = IsNameCharacter(Left(flatContent, 1)) And Not flatContent Like "and *" And Not flatContent Like "or *"
+    If Left(FlattenSpaces(content), Len(word) + 1) <> word & " " Then Exit Function
+    rest = UnescapeXml(Trim(Mid(FlattenSpaces(content), Len(word) + 2))) & " "
+    IsStatement = IsNameCharacter(Left(rest, 1)) And Not rest Like "and *" And Not rest Like "or *"
+    If word = "import" And InStr("'""", Left(rest, 1)) > 0 Then IsStatement = True
 End Function
 
 ' 改行とタブを、半角スペースに置き換える。文字の数は変わらない
@@ -1573,6 +1598,137 @@ Private Function JoinParts(parts() As String, partCount As Long) As String
     ReDim Preserve parts(partCount - 1)
     JoinParts = Join(parts, "")
 End Function
+
+' 先頭に並べた {{param …}} と {{import …}} を、<head>の中の<param>と<import>にしたXMLを返す。読んだトークンは空の文字にする
+Private Function ReadDeclarations(kinds() As Long, texts() As String, tokenCount As Long) As Object
+    Dim index As Long
+    Dim xmlText As String
+
+    For index = 0 To tokenCount - 1
+        If kinds(index) = TOKEN_DECLARATION Then
+            xmlText = xmlText & ReadDeclaration(texts(index))
+            kinds(index) = TOKEN_TEXT
+            texts(index) = ""
+            ' 空の行が残らないように、後ろの空白と改行も取り除く
+            If index + 1 < tokenCount Then
+                If kinds(index + 1) = TOKEN_TEXT Then texts(index + 1) = Mid(texts(index + 1), Len(texts(index + 1)) + 2 - Len(TrimWhiteSpace(texts(index + 1) & "x")))
+            End If
+        ElseIf kinds(index) <> TOKEN_TEXT Then
+            Exit For
+        End If
+    Next
+    Set ReadDeclarations = Common.ParseXml("<head>" & xmlText & "</head>")
+End Function
+
+Private Function ReadDeclaration(content As String) As String
+    Dim position As Long
+    Dim importName As String
+    Dim source As String
+
+    m_expression = UnescapeXml(content)
+    If Left(m_expression, 5) = "param" Then
+        m_position = 6
+        ReadDeclaration = ReadParam()
+        SkipSpaces
+        If m_position <= Len(m_expression) Then RaiseDeclarationError
+        Exit Function
+    End If
+
+    ' import 'ファイル' か、import 名前 from 'ファイル'
+    source = TrimWhiteSpace(Mid(m_expression, 7))
+    If Left(source, 1) <> "'" And Left(source, 1) <> """" Then
+        position = InStr(FlattenSpaces(source), " from ")
+        If position = 0 Then RaiseDeclarationError
+        importName = TrimWhiteSpace(Left(source, position))
+        source = TrimWhiteSpace(Mid(source, position + 6))
+    End If
+    If Len(source) < 3 Or InStr("'""", Left(source, 1)) = 0 Or Right(source, 1) <> Left(source, 1) Then RaiseDeclarationError
+    ReadDeclaration = "<import name=""" & EscapeXml(importName) & """ src=""" & EscapeXml(Mid(source, 2, Len(source) - 2)) & """/>"
+End Function
+
+' m_position から「名前: 種類 = 値」を読み、<param>にする。種類と値は省略できる。「名前?」は、省略すると空になる
+Private Function ReadParam() As String
+    Dim nameEnd As Long
+    Dim paramName As String
+    Dim valueText As String
+    Dim typeText As String
+
+    SkipSpaces
+    nameEnd = FindNameEnd(m_expression, m_position, ",{}")
+    paramName = Mid(m_expression, m_position, nameEnd - m_position)
+    If Not IsNewName(paramName) Then RaiseDeclarationError
+    m_position = nameEnd
+    If ReadSign("?") <> "" Then valueText = " value="""""
+
+    typeText = "type=""string"">"
+    If ReadSign(":") <> "" Then typeText = ReadParamType()
+    If ReadSign("=") <> "" Then
+        If valueText <> "" Then RaiseDeclarationError
+        valueText = " default=""" & EscapeXml(ReadDefault()) & """"
+    End If
+    ReadParam = "<param name=""" & EscapeXml(paramName) & """" & valueText & " " & typeText & "</param>"
+End Function
+
+' 種類（number、[種類]、{名前: 種類, 名前: 種類}）を読み、「type="…">中の<param>」を返す
+Private Function ReadParamType() As String
+    Dim nameEnd As Long
+    Dim result As String
+
+    If ReadSign("[") <> "" Then
+        ' オブジェクトの配列は、キーの<param>をそのまま並べる。ほかは、名前のない<param>にする
+        result = ReadParamType()
+        If Left(result, 14) = "type=""object"">" Then result = Mid(result, 15) Else result = "<param " & result & "</param>"
+        If ReadSign("]") = "" Then RaiseDeclarationError
+        result = "type=""array"">" & result
+    ElseIf ReadSign("{") <> "" Then
+        result = "type=""object"">"
+        Do While ReadSign("}") = ""
+            result = result & ReadParam()
+            If ReadSign(",") = "" Then
+                If ReadSign("}") = "" Then RaiseDeclarationError
+                Exit Do
+            End If
+        Loop
+    Else
+        SkipSpaces
+        nameEnd = FindNameEnd(m_expression, m_position, ",{}")
+        If nameEnd = m_position Then RaiseDeclarationError
+        result = "type=""" & EscapeXml(Mid(m_expression, m_position, nameEnd - m_position)) & """>"
+        m_position = nameEnd
+    End If
+    ReadParamType = result
+End Function
+
+' 省略したときの値の式を、「,」か、閉じるカッコの前まで読む
+Private Function ReadDefault() As String
+    Dim startPosition As Long
+    Dim depth As Long
+    Dim quote As String
+    Dim character As String
+
+    startPosition = m_position
+    Do While m_position <= Len(m_expression)
+        character = Mid(m_expression, m_position, 1)
+        If quote <> "" Then
+            If character = quote Then quote = ""
+        ElseIf character = "'" Or character = """" Then
+            quote = character
+        ElseIf InStr("([{", character) > 0 Then
+            depth = depth + 1
+        ElseIf depth > 0 Then
+            If InStr(")]}", character) > 0 Then depth = depth - 1
+        ElseIf InStr(",)]}", character) > 0 Then
+            Exit Do
+        End If
+        m_position = m_position + 1
+    Loop
+    ReadDefault = TrimWhiteSpace(Mid(m_expression, startPosition, m_position - startPosition))
+    If ReadDefault = "" Then RaiseDeclarationError
+End Function
+
+Private Sub RaiseDeclarationError()
+    Err.Raise ERROR_TEMPLATE, , "{{" & m_expression & "}}は、{{param 名前: 種類 = 値}}か{{import 'ファイル'}}の形で書いてください。"
+End Sub
 
 ' first番目からlast番目の手前までのトークンを埋め込む
 Private Function RenderRange(kinds() As Long, texts() As String, first As Long, last As Long, data As Object, scope As Object) As String
@@ -1619,6 +1775,9 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
             Case TOKEN_SLOT
                 AddOutput parts, partCount, m_slotText
                 position = position + 1
+
+            Case TOKEN_DECLARATION
+                Err.Raise ERROR_TEMPLATE, , "{{" & texts(position) & "}}は、ほかの{{ }}やコンポーネントより前に書いてください。"
 
             Case TOKEN_ELSE
                 Err.Raise ERROR_TEMPLATE, , "{{:else}}か{{:else if …}}に対応する{{#if …}}がありません。"

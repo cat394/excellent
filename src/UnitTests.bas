@@ -36,6 +36,7 @@ Public Sub RunUnitTests()
     TestGroup
     TestConst
     TestLiteral
+    TestDeclaration
     TestMistakes
     TestPlaces
     TestText
@@ -375,6 +376,37 @@ Private Sub TestLiteral()
 End Sub
 
 ' 書き間違いと、計算できない値。どこに書いても、同じ結果になることも確かめる
+Private Sub TestDeclaration()
+    m_group = "{{param}}（試作）"
+    CheckRender "種類を省略すると文字", "{{param v}}{{ v }}", "v: 1", "1"
+    CheckRenderProblem "YAML にないと、ログに残す", "{{param v}}[]", "", "[]", "「v」がYAMLにありません"
+    CheckRenderProblem "{{param}} にない値は、ログに残す", "{{param v}}{{ v }}", "v: 1" & vbLf & "w: 2", "1", "「w」は、テンプレートの<param>にありません"
+    CheckRenderProblem "種類と合わない値は、ログに残す", "{{param v: number}}{{ v }}", "v: 多い", "多い", "「v」は数値で書いてください"
+    CheckRenderProblem "オブジェクトの配列の中も調べる", "{{param a: [{name, price: number}]}}{{ a[1].name }}", "a:" & vbLf & "  - name: p" & vbLf & "    price: 1" & vbLf & "  - name: q" & vbLf & "    price: 高い", "q", "「a」の2番目の「price」は数値で"
+    CheckRenderProblem "値だけの配列の中も調べる", "{{param a: [number]}}{{ a.length }}", "a:" & vbLf & "  - 1" & vbLf & "  - 多い", "2", "「a」の2番目は数値で"
+    CheckRenderProblem "オブジェクトの中も調べる", "{{param a: {name, day: date}}}{{ a.name }}", "a:" & vbLf & "  name: p" & vbLf & "  day: 明日", "p", "「a」の「day」は日付で"
+    CheckRenderProblem "使えない種類は、ログに残す", "{{param v: text}}{{ v }}", "v: 1", "1", "対応していないtypeです: text"
+
+    CheckRender "省略したときの値", "{{param a = 'p'}}{{param b: number = 2}}{{param c: array = [1, 2]}}{{ a }}{{ b + 1 }}{{ c.length }}", "", "p32"
+    CheckRender "渡した値を優先する", "{{param a = 'p'}}{{ a }}", "a: q", "q"
+    CheckRender "省略したときの値に、先に書いた値を使える", "{{param start: date}}{{param end: date = start}}{{ end }}", "start: 2027-01-01", "2027-01-01"
+    CheckRender "省略したときの値に、式を書ける", "{{param n: number}}{{param m = n > 1 ? 'a, b' : 'c'}}{{ m }}", "n: 2", "a, b"
+    CheckRender "配列の中の値も省略できる", "{{param a: [{name, memo = name}]}}{{ a[0].memo }}", "a:" & vbLf & "  - name: p", "p"
+    CheckRenderProblem "省略したときの値も、種類を調べる", "{{param n: number = 'p'}}{{ n }}", "", "p", "「n」は数値で"
+    CheckRenderProblem "省略したときの値に、ない名前を書くと、空にしてログに残す", "{{param a = naem}}[{{ a }}]", "", "[]", "「naem」の値がない"
+    CheckRender "? を付けると、省略しても空になるだけ", "{{param a?}}{{param b?: number}}{{param c?: {name, tel}}}{{param d?: [{name}]}}[{{ a }}{{ b }}]{{#if c}}1{{:else}}2{{/if}}{{ d.length }}", "", "[]20"
+
+    CheckRender "途中で改行できる", "{{param a: [{" & vbLf & "  name," & vbLf & "  memo = ''," & vbLf & "}]}}{{ a[0].name }}", "a:" & vbLf & "  - name: p", "p"
+    CheckRender "空の行を残さない", "A" & vbLf & "  {{param a}}" & vbLf & "  {{param b}}" & vbLf & "  {{ a }}{{ b }}", "a: 1" & vbLf & "b: 2", "A" & vbLf & "  12"
+    CheckRender "YAML の param と import という値は、式の中で使える", "{{ param }}{{ param + 1 }}{{ param or a }}{{ import == 2 }}", "param: 1" & vbLf & "import: 2", "12truetrue"
+    CheckRenderError "ほかの {{ }} の後ろには書けない", "{{const a = 1}}{{param v}}", "v: 1", "より前に書いてください"
+    CheckRenderError "{{#if}} の中には書けない", "{{#if v}}{{param v}}{{/if}}", "v: 1", "より前に書いてください"
+    CheckRenderError "名前がないとエラー", "{{param a: {: number}}}", "", "の形で書いてください"
+    CheckRenderError "? と = は、一緒に書けない", "{{param a? = 1}}", "", "の形で書いてください"
+    CheckRenderError "カッコが合わないとエラー", "{{param a: [number}}}", "", ""
+    CheckRenderError "{{import}} のファイルの名前を囲まないとエラー", "{{import page-title.xml}}", "", "の形で書いてください"
+End Sub
+
 Private Sub TestMistakes()
     m_group = "書き間違い"
     CheckRenderProblem "計算できない所があれば、比べた結果も空にする", "{{ 1 / 0 == 0 ? 'A' : 'B' }}", "", "", "0で割ろう"
