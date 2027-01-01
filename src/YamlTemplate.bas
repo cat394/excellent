@@ -51,6 +51,9 @@ Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
 Private Const MAX_COUNT As Long = 1048576    ' {{#each}} の回数の上限。Excelの行の数
 Private Const WHITE_SPACE As String = " " & vbTab & vbCr & vbLf
+' row[key] の key の値にある「.」と「[」の目印。キーをつなぐ「.」や、番号の「[」と取り違えないため。ほかの目印（&HE000から）と同じ文字にしない
+Private Const KEY_DOT As Long = &HE005
+Private Const KEY_BRACKET As Long = &HE006
 ' コンポーネントの中だけで使い、「名前@番号」の名前にして<book>に足すもの
 Private Const SCOPED_NAME_PATH As String = "/component/head/rule|/component/head/condition"
 
@@ -1970,7 +1973,7 @@ Private Function ResolveValue(path As String, data As Object, scope As Object, v
     End If
 End Function
 
-' items[0] や items[i + 1] の [ ] を、「.」と番号に直す。番号の前にタブを付けて、キーと区別する。直せないときは、空の文字を返す
+' items[0] や row[key] の [ ] を、「.」と番号かキーに直す。前にタブを付けて、「.」で書いたキーと区別する。直せないときは、空の文字を返す
 Private Function ReplaceIndexes(path As String, data As Object, scope As Object) As String
     Dim result As String
     Dim openPosition As Long
@@ -1991,7 +1994,7 @@ Private Function ReplaceIndexes(path As String, data As Object, scope As Object)
     ReplaceIndexes = result
 End Function
 
-' [ ] の中の式を計算し、番号を文字で返す。番号にならないときは、空の文字を返す
+' [ ] の中の式を計算し、番号かキーを文字で返す。値がないときは、空の文字を返す
 ' 式の途中で呼ばれることもあるので、読んでいる途中の式を後で戻す
 Private Function ReadIndex(expression As String, data As Object, scope As Object) As String
     Dim value As Variant
@@ -2003,9 +2006,8 @@ Private Function ReadIndex(expression As String, data As Object, scope As Object
     savedExpression = m_expression
     savedPosition = m_position
     savedFailed = m_calculationFailed
-    ' 値がないときの Empty は、数字の0とみなされるので、番号にしない
     If EvaluateExpression(expression, data, scope, value) Then
-        If IsWholeNumber(value) Then ReadIndex = CStr(RoundNumber(value))
+        If Not IsObject(value) Then ReadIndex = Replace(Replace(ToText(value), ".", ChrW(KEY_DOT)), "[", ChrW(KEY_BRACKET))
     End If
     m_expression = savedExpression
     m_position = savedPosition
@@ -2044,11 +2046,15 @@ End Function
 ' source から、names の index 番目からのキーを1つずつたどり、値を value に入れる。最後の .length は配列の件数
 ' 1つ深くなるごとに呼び直すのは、値の入れ物を使い回さないため（オブジェクトが入った入れ物に文字を入れると、オブジェクトの側に入ってしまう）
 Private Function FollowKeys(source As Variant, names As Variant, index As Long, value As Variant) As Boolean
+    Dim key As String
+
     If index > UBound(names) Then
         AssignValue value, source
         FollowKeys = True
     ElseIf TypeName(source) = "Dictionary" Then
-        If source.Exists(names(index)) Then FollowKeys = FollowKeys(source(names(index)), names, index + 1, value)
+        key = names(index)
+        If Left(key, 1) = vbTab Then key = Replace(Replace(Mid(key, 2), ChrW(KEY_DOT), "."), ChrW(KEY_BRACKET), "[")
+        If source.Exists(key) Then FollowKeys = FollowKeys(source(key), names, index + 1, value)
     ElseIf TypeName(source) = "Collection" And names(index) = "length" And index = UBound(names) Then
         value = CStr(source.Count)
         FollowKeys = True
@@ -2063,7 +2069,7 @@ End Function
 '   計算: + - * / %（% は余り。* / % を先に計算する）
 '   比べる: == != > >= < <=（< は &lt; と書く。左右を入れ替えて > で書いてもよい）
 '   かつ・または: and or（and を or より先に計算する。左側で結果が決まれば、右側は計算しない）
-'   数字、"文字"、'文字'、名前、名前[番号]、[配列]、{オブジェクト}、( )、dates(…)、group(…)
+'   数字、"文字"、'文字'、名前、名前[番号]、名前[キー]、[配列]、{オブジェクト}、( )、dates(…)、group(…)
 ' 名前だけのときは、値をそのまま返す。計算できない所か、書き方の誤りがあれば、式の全体を空の文字にしてログに残す
 ' 値がないときは、False を返す（{{ 名前 }} のほか、{{ 条件 ? 名前 : 名前 }} で選んだ名前の値がないときも同じ）
 Private Function EvaluateExpression(expression As String, data As Object, scope As Object, value As Variant) As Boolean
