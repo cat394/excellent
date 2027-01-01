@@ -44,6 +44,7 @@ Option Explicit
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="{{ ['文字', 10] }}"                   属性に、配列をそのまま書いて渡す
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
+'                                            <class>と<var>のvalueにも、渡した値を {{名前}} や {{式}} で書ける
 '   中で使ったコンポーネントの<var>が value="--名前, #E2EEDA" のように名前を書いていれば、その名前の<var>の値を渡せる（近い外側を優先し、最後に<book>を見る）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
@@ -74,6 +75,8 @@ Private Const SLOT_SEPARATOR As Long = &HE003
 ' 取っておいた出力の目印（OUTPUT_START・番号・OUTPUT_END）
 Private Const OUTPUT_START As Long = &HE000
 Private Const OUTPUT_END As Long = &HE001
+' コンポーネントの<rule>と<condition>の名前の、@ の後ろの番号を入れる所の目印
+Private Const RULE_NUMBER As Long = &HE004
 
 ' 埋め込み中のファイルの<import>（コンポーネントの名前 → ファイルのパス）
 Private m_imports As Object
@@ -89,7 +92,9 @@ Private m_scopedDefinitions As Object
 ' 値を決めたコンポーネントの<var>（<book>からそのファイルまでのパス → Array(変数, 中のコンポーネントに見せる変数)）
 ' 同じコンポーネントでも、どこで使うかで値が変わるので、パスのつながりごとに取っておく
 Private m_resolvedVariables As Object
-' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数)）
+' 埋め込み中のファイルか、その外側のファイルの<var>に {{ }} があるか。使うたびに値が変わるので、m_resolvedVariables を使わない
+Private m_variablesChange As Boolean
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, トークンの種類, トークンの文字, トークンの数)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
 ' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
@@ -112,8 +117,8 @@ Private m_renderingFolder As String
 ' コンポーネントの<head>の<rule>と<condition>（値を埋め込み、名前を「名前@番号」にしたもの）。最後に<book>の<head>に足す
 Private m_componentRules() As String
 Private m_componentRuleCount As Long
-' <rule>か<condition>のあるコンポーネントを使った回数。名前を、使うたびに別の名前にするため
-Private m_ruleScopeCount As Long
+' <book>に足した、コンポーネントの<rule>と<condition>（値を入れた中身 → 名前に付けた番号）。中身が同じなら使い回す
+Private m_scopedRules As Object
 
 ' 式を計算している間に使う
 Private m_expression As String
@@ -430,6 +435,7 @@ Private Sub ResetState()
     Set m_visibleVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_resolvedVariables = NewDictionary()
+    m_variablesChange = False
     Set m_componentFiles = NewDictionary()
     Set m_componentTags = NewDictionary()
     Set m_dateLists = NewDictionary()
@@ -439,7 +445,7 @@ Private Sub ResetState()
     m_slotText = ""
     ReDim m_componentRules(15)
     m_componentRuleCount = 0
-    m_ruleScopeCount = 0
+    Set m_scopedRules = NewDictionary()
     m_renderingFolder = ""
 End Sub
 
@@ -456,7 +462,7 @@ Private Function AddComponentRules(text As String) As String
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
-' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数) を返す
+' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, トークンの種類, トークンの文字, トークンの数) を返す
 ' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
 ' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
 Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
@@ -464,7 +470,7 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Dim xml As Object
     Dim node As Object
     Dim imageSource As String
-    Dim ruleNames As Collection
+    Dim ruleName As String
     Dim kinds() As Long
     Dim texts() As String
     Dim tokenCount As Long
@@ -494,14 +500,15 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     ' <head>の前後の改行は要らないので、中身の前後の空白と改行を取り除く
     text = TrimWhiteSpace(RemoveComments(text))
 
-    Set ruleNames = New Collection
+    ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
     For Each node In xml.selectNodes(SCOPED_NAME_PATH)
-        ruleNames.Add node.getAttribute("name") & ""
+        ruleName = node.getAttribute("name") & ""
+        If ruleName <> "" And InStr(ruleName, " ") = 0 Then node.setAttribute "name", ruleName & "@" & ChrW(RULE_NUMBER)
     Next
 
     tokenCount = Tokenize(text, kinds, texts)
 
-    ReadComponentFile = Array(xml, text, ruleNames, kinds, texts, tokenCount)
+    ReadComponentFile = Array(xml, text, kinds, texts, tokenCount)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
@@ -511,19 +518,15 @@ End Function
 Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String, valuesFolder As String) As String
     Dim text As String
     Dim xml As Object
-    Dim node As Object
     Dim savedImports As Object
     Dim savedOutputs As Collection
     Dim savedScope As Variant
     Dim savedVariables As Object
+    Dim savedChange As Boolean
     Dim classes As Object
     Dim variables As Object
     Dim rules As Object
     Dim conditions As Object
-    Dim scopedNames As Object
-    Dim ruleNodes As Object
-    Dim hoisted As String
-    Dim ruleName As String
     Dim hasScope As Boolean
     Dim definitions As Variant
     Dim rendered As String
@@ -532,8 +535,6 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim errorNumber As Long
     Dim errorMessage As String
     Dim componentFile As Variant
-    Dim ruleNames As Collection
-    Dim ruleIndex As Long
     Dim kinds() As Long
     Dim texts() As String
     Dim tokenCount As Long
@@ -543,16 +544,16 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
 
     fileFolder = Left(path, InStrRev(path, "\"))
     Set savedVariables = m_visibleVariables
+    savedChange = m_variablesChange
 
     If rootName = "component" Then
         If Not m_componentFiles.Exists(LCase(path)) Then m_componentFiles.Add LCase(path), ReadComponentFile(path, fileFolder)
         componentFile = m_componentFiles(LCase(path))
         Set xml = componentFile(0)
         text = componentFile(1)
-        Set ruleNames = componentFile(2)
-        kinds = componentFile(3)
-        texts = componentFile(4)
-        tokenCount = componentFile(5)
+        kinds = componentFile(2)
+        texts = componentFile(3)
+        tokenCount = componentFile(4)
 
         ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
@@ -564,28 +565,6 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         definitions = m_scopedDefinitions(LCase(path))
         Set classes = definitions(0)
         Set variables = definitions(1)
-        definitions = ResolveVariables(variables, Join(m_renderingPaths.Keys, "|") & "|" & LCase(path))
-        Set variables = definitions(0)
-        Set m_visibleVariables = definitions(1)
-
-        ' <head>の<rule>と<condition>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
-        ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
-        ' 取っておいたXMLを使い回すので、名前は元の名前から付け直す
-        Set rules = NewDictionary()
-        Set conditions = NewDictionary()
-        Set ruleNodes = xml.selectNodes(SCOPED_NAME_PATH)
-        If ruleNodes.Length > 0 Then m_ruleScopeCount = m_ruleScopeCount + 1
-        ruleIndex = 0
-        For Each node In ruleNodes
-            ruleIndex = ruleIndex + 1
-            ruleName = ruleNames(ruleIndex)
-            If node.nodeName = "rule" Then Set scopedNames = rules Else Set scopedNames = conditions
-            If ruleName <> "" And InStr(ruleName, " ") = 0 Then
-                If Not scopedNames.Exists(ruleName) Then scopedNames.Add ruleName, ruleName & "@" & m_ruleScopeCount
-                node.setAttribute "name", scopedNames(ruleName)
-            End If
-        Next
-        hasScope = (classes.Count + variables.Count + rules.Count + conditions.Count > 0)
     Else
         text = Common.ReadUtf8(path)
         Set xml = Common.ParseXml(text, True)
@@ -607,6 +586,21 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
     End If
 
+    ' <param>の value も使えるように、<param>を読んだ後に値を埋め込む
+    If rootName = "component" Then
+        If HasExpression(variables) Then m_variablesChange = True
+        Set classes = RenderDefinitions(classes, data)
+        definitions = ResolveVariables(RenderDefinitions(variables, data), Join(m_renderingPaths.Keys, "|") & "|" & LCase(path))
+        Set variables = definitions(0)
+        Set m_visibleVariables = definitions(1)
+
+        ' <head>の<rule>と<condition>も、このコンポーネントの中だけで使う
+        Set rules = NewDictionary()
+        Set conditions = NewDictionary()
+        AddScopedRules xml.selectNodes(SCOPED_NAME_PATH), data, classes, variables, rules, conditions
+        hasScope = (classes.Count + variables.Count + rules.Count + conditions.Count > 0)
+    End If
+
     Set savedOutputs = m_componentOutputs
     If hasScope Then Set m_componentOutputs = New Collection Else Set m_componentOutputs = Nothing
     savedScope = m_fileScope
@@ -620,15 +614,6 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Else
         rendered = Render(text, data)
     End If
-    ' <rule>と<condition>の中にも値を埋め込む（<option>や<highlight>を{{#each}}で作れるように）
-    ' <condition>は<book>に移すので、<highlight>のclassは、ここでこのコンポーネントの<class>と<var>に置き換えておく
-    If rootName = "component" Then
-        For Each node In ruleNodes
-            hoisted = Render(node.xml & "", data)
-            If node.nodeName = "condition" And hasScope Then hoisted = ApplyScope(hoisted, classes, variables, NewDictionary(), NewDictionary(), New Collection)
-            AddPart m_componentRules, m_componentRuleCount, hoisted
-        Next
-    End If
     m_renderingFolder = savedFolder
     If hasScope Then rendered = ApplyScope(rendered, classes, variables, rules, conditions, m_componentOutputs)
     RenderFile = rendered
@@ -637,6 +622,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Set m_componentOutputs = savedOutputs
     m_fileScope = savedScope
     Set m_visibleVariables = savedVariables
+    m_variablesChange = savedChange
     Set m_imports = savedImports
     Exit Function
 
@@ -703,6 +689,60 @@ Private Sub ReadBookVariables(variableNodes As Object)
     Next
 End Sub
 
+' コンポーネントの<rule>と<condition>に値を埋め込んで「名前@番号」の名前にし、<book>に足すものに入れる。rules と conditions には、元の名前 → 新しい名前 を入れる
+' 中身が同じものは1つだけ作り、同じ番号を使い回す（同じ<condition>を使うセルを、XmlToBookが1つの範囲にまとめられるように）
+Private Sub AddScopedRules(ruleNodes As Object, data As Object, classes As Object, variables As Object, rules As Object, conditions As Object)
+    Dim node As Object
+    Dim contents As Object
+    Dim content As String
+    Dim ruleKey As Variant
+    Dim ruleName As String
+
+    ' 同じ名前のものが2つあれば、XmlToBookでログに残すために、同じ番号にまとめる
+    Set contents = NewDictionary()
+    For Each node In ruleNodes
+        content = Render(node.xml & "", data)
+        ' <condition>は<book>に移すので、<highlight>のclassは、ここでこのコンポーネントの<class>と<var>に置き換えておく
+        If node.nodeName = "condition" Then content = ApplyScope(content, classes, variables, NewDictionary(), NewDictionary(), New Collection)
+        ruleKey = node.nodeName & " " & node.getAttribute("name")
+        contents(ruleKey) = contents(ruleKey) & content
+    Next
+
+    For Each ruleKey In contents.Keys
+        content = contents(ruleKey)
+        If Not m_scopedRules.Exists(content) Then
+            m_scopedRules.Add content, m_scopedRules.Count + 1
+            AddPart m_componentRules, m_componentRuleCount, Replace(content, ChrW(RULE_NUMBER), m_scopedRules(content))
+        End If
+        If Right(ruleKey, 1) = ChrW(RULE_NUMBER) Then
+            ruleName = Mid(ruleKey, InStr(ruleKey, " ") + 1)
+            ruleName = Left(ruleName, Len(ruleName) - 2)
+            If Left(ruleKey, 5) = "rule " Then
+                rules.Add ruleName, ruleName & "@" & m_scopedRules(content)
+            Else
+                conditions.Add ruleName, ruleName & "@" & m_scopedRules(content)
+            End If
+        End If
+    Next
+End Sub
+
+' コンポーネントの<class>か<var>（名前 → 値）の値に、{{ }} があるか
+Private Function HasExpression(definitions As Object) As Boolean
+    HasExpression = InStr(Join(definitions.Items, " "), "{{") > 0
+End Function
+
+' コンポーネントの<class>か<var>（名前 → 値）の {{ }} に、渡した値を埋め込んで返す。{{ }} がなければ、そのまま返す
+Private Function RenderDefinitions(definitions As Object, data As Object) As Object
+    Dim definitionName As Variant
+
+    Set RenderDefinitions = definitions
+    If Not HasExpression(definitions) Then Exit Function
+    Set RenderDefinitions = NewDictionary()
+    For Each definitionName In definitions.Keys
+        RenderDefinitions.Add definitionName, Trim(UnescapeXml(Render(EscapeXml(CStr(definitions(definitionName))), data)))
+    Next
+End Function
+
 ' コンポーネントの<var>の値を決め、Array(変数, 中のコンポーネントに見せる変数) を返す
 ' カンマで並べた値のうち、最初に使えるものにする。--名前 は、外側のコンポーネントか<book>にあれば使える
 Private Function ResolveVariables(definitions As Object, pathKey As String) As Variant
@@ -712,7 +752,7 @@ Private Function ResolveVariables(definitions As Object, pathKey As String) As V
     Dim candidate As Variant
     Dim value As String
 
-    If Not m_resolvedVariables.Exists(pathKey) Then
+    If m_variablesChange Or Not m_resolvedVariables.Exists(pathKey) Then
         Set variables = NewDictionary()
         Set visible = NewDictionary()
         For Each variableName In m_visibleVariables.Keys
@@ -730,7 +770,7 @@ Private Function ResolveVariables(definitions As Object, pathKey As String) As V
             variables(variableName) = value
             visible(variableName) = value
         Next
-        m_resolvedVariables.Add pathKey, Array(variables, visible)
+        m_resolvedVariables(pathKey) = Array(variables, visible)
     End If
     ResolveVariables = m_resolvedVariables(pathKey)
 End Function

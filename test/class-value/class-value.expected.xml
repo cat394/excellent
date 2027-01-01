@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book><head><condition name="big@1">
+      <highlight match="10" class="bg-[#F8CBAD]"/>
+    </condition><condition name="big@2">
+      <highlight match="10" class="bg-[#BDD7EE]"/>
+    </condition><condition name="big@3">
+      <highlight match="10" class="bg-[--book-color]"/>
+    </condition><condition name="big@4">
+      <highlight match="10" class="bg-[#FFE699]"/>
+    </condition></head>
+  <head>
+    <import src="components/task-row.xml" />
+    <import src="components/color-row.xml" />
+    <import src="components/plain-row.xml" />
+    <var name="--book-color" value="#C6E0B4" />
+  </head>
+  <sheet name="やること">
+    <table address="A1">
+      
+      <tr><td class="text-center">済</td><td class="bg-[#E2EEDA] text-[#7F7F7F]">牛乳を買う</td></tr>
+      
+      <tr><td class="text-center">まだ</td><td class="bg-[#FFE699] font-bold">本を返す</td></tr>
+      
+      <tr><td class="text-center">済</td><td class="bg-[#DDEBF7] text-[#7F7F7F]">花に水をやる</td></tr>
+      
+      <tr><td class="text-center">まだ</td><td class="bg-[#D9D9D9] font-bold">色を渡さない</td></tr>
+      <tr><td class="bg-[#F8CBAD]">自分の色</td><td condition="big@1">10</td></tr>
+  <tr><td class="bg-[#F8CBAD]">外側の色</td></tr>
+  
+      <tr><td class="bg-[#BDD7EE]">自分の色</td><td condition="big@2">10</td></tr>
+  <tr><td class="bg-[#BDD7EE]">外側の色</td></tr>
+  
+      <tr><td class="bg-[--book-color]">自分の色</td><td condition="big@3">10</td></tr>
+  <tr><td class="bg-[--book-color]">外側の色</td></tr>
+  
+      <tr><td class="bg-[#FFE699]">自分の色</td><td condition="big@4">10</td></tr>
+  <tr><td class="bg-[#FFE699]">外側の色</td></tr>
+  <tr><td class="bg-[#D9D9D9]">外側の色</td></tr>
+    </table>
+  </sheet>
+</book>
