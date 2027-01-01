@@ -35,9 +35,13 @@ function drawBars(figure: (typeof figures)[number]) {
     <figure v-for="figure in figures" :key="figure.title">
       <figcaption>{{ figure.title }}<br />{{ figure.note }}</figcaption>
       <div class="grid">
+        <span class="place" />
+        <span v-for="letter in 'ABCD'" :key="letter" class="place">{{ letter }}</span>
+        <span class="place">3</span>
         <span class="corner">item</span>
         <span v-for="(header, m) in headers" :key="header" :class="figure.byRow ? 'axis' : ['fill', `c${m}`, 'name']">{{ header }}</span>
         <template v-for="(item, s) in items" :key="item">
+          <span class="place">{{ s + 4 }}</span>
           <span :class="figure.byRow ? ['fill', `c${s}`, 'name', 'row'] : 'axis'">{{ item }}</span>
           <span v-for="(amount, m) in values[s]" :key="m" :class="['fill', `c${figure.byRow ? s : m}`]">{{ amount }}</span>
         </template>

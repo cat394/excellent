@@ -8,12 +8,15 @@ outline: 2
 
 基礎①では、そんな今日の献立を、絵の入った1枚の表にします。印刷して、台所に貼っておけます。
 
+```sheet 1
+今日の献立
+-
 | 絵 | 料理 | 時間 |
-|---|---|---|
 | <img src="@examples/basics-1/images/gohan.png" width="130" alt="ごはんの絵"> | ごはん | 60&#8288;分 |
 | <img src="@examples/basics-1/images/misoshiru.png" width="130" alt="豆腐の味噌汁の絵"> | 豆腐の味噌汁 | 15&#8288;分 |
 | <img src="@examples/basics-1/images/yakizake.png" width="130" alt="焼き鮭の絵"> | 焼き鮭 | 20&#8288;分 |
 | | 合計 | 95&#8288;分 |
+```
 
 はじめに完成品を見て、次の章から、同じ物を自分の手で作ります。
 

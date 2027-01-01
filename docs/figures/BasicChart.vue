@@ -23,9 +23,13 @@ const bars = rows.flatMap((row, r) =>
     <figure>
       <figcaption>{{ '<table name="table1">' }}</figcaption>
       <div class="grid three">
+        <span class="place" />
+        <span v-for="letter in 'ABC'" :key="letter" class="place">{{ letter }}</span>
+        <span class="place">3</span>
         <span class="corner">item</span>
         <span v-for="(name, n) in names" :key="name" :class="['fill', 'name', `c${n}`]">{{ name }}</span>
-        <template v-for="row in rows" :key="row.item">
+        <template v-for="(row, r) in rows" :key="row.item">
+          <span class="place">{{ r + 4 }}</span>
           <span class="axis">{{ row.item }}</span>
           <span v-for="(value, c) in row.values" :key="c" :class="['fill', `c${c}`]">{{ value }}</span>
         </template>

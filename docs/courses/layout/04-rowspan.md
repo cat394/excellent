@@ -6,14 +6,17 @@ outline: 2
 
 同じ日の行を、1つの長い日にちのセルにまとめます。
 
+<div class="sheet">
 <table>
-<thead><tr><th>日にち</th><th>時間</th><th>行き先</th></tr></thead>
+<thead><tr><td></td><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead>
 <tbody>
-<tr><td rowspan="3">4月9日（金）</td><td>12:00</td><td>鴨川</td></tr>
-<tr><td>14:00</td><td>清水寺</td></tr>
-<tr><td>17:00</td><td>東山の宿</td></tr>
+<tr class="head"><th scope="row">3</th><td>日にち</td><td>時間</td><td>行き先</td></tr>
+<tr><th scope="row">4</th><td rowspan="3">4月9日（金）</td><td>12:00</td><td>鴨川</td></tr>
+<tr><th scope="row">5</th><td>14:00</td><td>清水寺</td></tr>
+<tr><th scope="row">6</th><td>17:00</td><td>東山の宿</td></tr>
 </tbody>
 </table>
+</div>
 
 ## 縦につなげる書き方 {#rowspan}
 

@@ -6,22 +6,24 @@ outline: 2
 
 基礎①で作った献立を、これから育てていきます。料理が2品増えて、日にちと、作る順番も入ります。
 
+```sheet 1
+今日の献立
+4月5日 3人分
 | 絵 | 料理 | 時間 |
-|---|---|---|
 | <img src="@examples/basics-2/images/gohan.png" width="130" alt="ごはんの絵"> | ごはん | 60&#8288;分 |
 | <img src="@examples/basics-2/images/misoshiru.png" width="130" alt="豆腐の味噌汁の絵"> | 豆腐の味噌汁 | 15&#8288;分 |
 | <img src="@examples/basics-2/images/yakizake.png" width="130" alt="焼き鮭の絵"> | 焼き鮭 | 20&#8288;分 |
 | <img src="@examples/basics-2/images/nanohana.png" width="130" alt="菜の花のおひたしの絵"> | 菜の花のおひたし | 10&#8288;分 |
 | <img src="@examples/basics-2/images/dashimaki.png" width="130" alt="だし巻き卵の絵"> | だし巻き卵 | 15&#8288;分 |
 | | 合計 | 120&#8288;分 |
-
+-
 | 作る順番 |
-|---|
 | ごはんを炊く |
 | 味噌汁を作る |
 | 鮭を焼く |
 | 菜の花をゆでる |
 | 卵を焼く |
+```
 
 できるのは、基礎①と同じ、1枚の献立です。大きく変わるのは、XML の書き方です。基礎①では、料理を1品足すたびに、行を書き写して、合計の式も直しました。基礎②を終えると、**料理を1行書くだけ**で、表の行も合計も増えます。
 

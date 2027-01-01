@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
+import { renderSheet } from './sheet'
 
 // 日本語の文は単語の間にスペースがないので、ブラウザーの機能で単語に区切って検索する
 // （検索の画面でも使うので、外の変数を使わずに、この関数の中だけで書く）
@@ -95,6 +96,11 @@ export default defineConfig({
     config(md) {
       const render = md.renderer.rules.code_inline!
       md.renderer.rules.code_inline = (...args) => render(...args).replace('<code', '<code v-pre')
+      const fence = md.renderer.rules.fence!
+      md.renderer.rules.fence = (...args) => {
+        const { info, content } = args[0][args[1]]
+        return info.startsWith('sheet ') ? renderSheet(md, info, content) : fence(...args)
+      }
     }
   },
   themeConfig: {

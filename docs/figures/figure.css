@@ -26,7 +26,7 @@
 }
 .chart-figure .grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  grid-template-columns: 28px 1.3fr 1fr 1fr 1fr;
   gap: 1px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-divider);
@@ -49,6 +49,14 @@
 .chart-figure .grid .axis {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* シートの列の A、B、C と、行の番号 */
+.chart-figure span.place {
+  padding: 4px 0;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  text-align: center;
 }
 .chart-figure .corner {
   color: var(--vp-c-text-3);
@@ -104,7 +112,7 @@
   grid-template-columns: 1.6fr 1fr;
 }
 .chart-figure .three {
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 28px 1fr 1fr 1fr;
 }
 .chart-figure text.left {
   text-anchor: start;

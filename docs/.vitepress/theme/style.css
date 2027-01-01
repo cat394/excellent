@@ -259,3 +259,73 @@ body {
 .vp-doc tr:has(.added) td {
   background-color: var(--vp-code-line-diff-add-color);
 }
+
+/* Excel のシートに似せた表。列の A、B、C と、行の番号が付く（.vitepress/sheet.ts が作る） */
+.vp-doc .sheet {
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.vp-doc .sheet figcaption {
+  margin-bottom: 8px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+}
+
+.vp-doc .sheet table {
+  display: table;
+  margin: 0;
+}
+
+.vp-doc .sheet tr {
+  background: none;
+}
+
+.vp-doc .sheet :is(thead td, th) {
+  min-width: 36px;
+  padding: 4px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  font-weight: 300;
+  text-align: center;
+}
+
+.vp-doc .sheet tbody td {
+  height: 36px;
+  padding: 6px 12px;
+}
+
+.vp-doc .sheet :is(.head, .title, .center) td,
+.vp-doc .sheet td.center {
+  text-align: center;
+}
+
+.vp-doc .sheet td.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vp-doc .sheet .title td {
+  position: relative;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.vp-doc .sheet .mark {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  height: 28px;
+}
+
+.vp-doc .sheet .head td {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 見出しの色。足す行に色を付けた表では、見分けられるように付けない */
+.vp-doc .sheet table:not(:has(.added)) .head td:not(:empty) {
+  background: var(--vp-code-line-diff-add-color);
+  color: var(--vp-code-line-diff-add-symbol-color);
+}

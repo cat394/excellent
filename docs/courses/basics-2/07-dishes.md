@@ -32,7 +32,7 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 
 ## 行の並びを、配列にする {#step2}
 
-ほかの行も、同じ形のオブジェクトにします。どれも同じ「料理」が並んでいるので、今度は配列です。左の数字は、配列の番号です。
+ほかの行も、同じ形のオブジェクトにします。どれも同じ「料理」が並んでいるので、今度は配列です。配列の左の数字は、番号です。
 
 <RowsAndObjects kind="array" />
 

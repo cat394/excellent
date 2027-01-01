@@ -24,11 +24,13 @@ const label = isArray
   <div class="chart-figure rows-figure">
     <figure role="img" :aria-label="label">
       <figcaption>{{ isArray ? '表の行' : '表の1行' }}</figcaption>
-      <div class="cells" :class="{ numbered: isArray }">
-        <span v-if="isArray" />
+      <div class="cells">
+        <span />
+        <span v-for="letter in 'ABC'" :key="letter" class="place">{{ letter }}</span>
+        <span class="place">3</span>
         <span v-for="(header, h) in headers" :key="header" :class="['fill', 'head', `c${h}`]">{{ header }}</span>
         <template v-for="(row, r) in rows" :key="r">
-          <span v-if="isArray" class="index">{{ r }}</span>
+          <span class="place">{{ r + 4 }}</span>
           <span v-for="(cell, c) in row.cells" :key="c" :class="['fill', `c${c}`]">{{ cell }}</span>
         </template>
       </div>
@@ -52,10 +54,7 @@ const label = isArray
 }
 .cells {
   display: grid;
-  grid-template-columns: 3fr 3fr 2fr;
   gap: 2px;
-}
-.cells.numbered {
   grid-template-columns: 28px 3fr 3fr 2fr;
 }
 .cells span {
