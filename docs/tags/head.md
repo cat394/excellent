@@ -27,7 +27,7 @@
 
 `<book>` と `<component>` の中：
 
-- 0個以上の [`<class>`](/tags/class)、[`<var>`](/tags/var)、[`<rule>`](/tags/rule)、[`<condition>`](/tags/condition)、[`<import>`](/tags/import)、[`<param>`](/tags/param)
+- 0個以上の [`<class>`](/tags/class)、[`<var>`](/tags/var)、[`<rule>`](/tags/rule)、[`<condition>`](/tags/condition)
 
 `<sheet>` の中：
 

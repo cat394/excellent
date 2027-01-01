@@ -38,7 +38,7 @@
 
 同じ形のシートや行を、別のファイルに分けて使い回します。
 
-[`<component>`](/tags/component)、[`<import>`](/tags/import)、[`<param>`](/tags/param)、[`<slot>`](/tags/slot)
+[`<component>`](/tags/component)、[`<slot>`](/tags/slot)
 
 ## 共通の属性
 
@@ -48,9 +48,9 @@
 
 ## テンプレート
 
-YAML の値を XML に入れる書き方です。
+YAML の値を XML に入れ、コンポーネントを読み込む書き方です。
 
-[式](/template/expression)、[`#if`](/template/if)、[`#each`](/template/each)、[`const`](/template/const)、[YAMLファイル](/template/yaml)
+[式](/template/expression)、[`#if`](/template/if)、[`#each`](/template/each)、[`const`](/template/const)、[`param`](/template/param)、[`import`](/template/import)、[YAMLファイル](/template/yaml)
 
 ## 関数
 

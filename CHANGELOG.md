@@ -12,6 +12,69 @@
 
 ---
 
+## [未リリース]
+
+受け取る値とコンポーネントの読み込みを、タグではなく `{{ }}` で書くようにしました。`<param>` と `<import>` を書いたファイルは、全部書き直す必要があります。
+
+### 変更
+
+- `<param>` と `<import>` のタグをなくし、`{{param}}` と `{{import}}` に変えました。どちらもテンプレートのためのもので、ブックには何も残らないためです。
+
+  ```xml
+  <!-- 7.2.0 まで -->
+  <book>
+    <head>
+      <import src="components/price-sheet.xml" />
+      <param name="title" />
+      <param name="note" value="" />
+      <param name="items" type="array">
+        <param name="name" />
+        <param name="price" type="number" />
+      </param>
+      <class name="t-head" value="font-bold" />
+    </head>
+    …
+  </book>
+
+  <!-- これから -->
+  <book>
+    {{import 'components/price-sheet.xml'}}
+    {{param title: string}}
+    {{param note?: string}}
+    {{param items: {name: string, price: number}[]}}
+
+    <head>
+      <class name="t-head" value="font-bold" />
+    </head>
+    …
+  </book>
+  ```
+
+  次のように書き直します。`<book>` か `<component>` のすぐ中の、一番初めに書きます（`<head>` の中ではありません）。
+
+  | 7.2.0 まで | これから |
+  |---|---|
+  | `<import src="a-b.xml" />` | `{{import 'a-b.xml'}}` |
+  | `<import name="c-d" src="a-b.xml" />` | `{{import c-d from 'a-b.xml'}}` |
+  | `<param name="title" />` | `{{param title: string}}` |
+  | `<param name="count" type="number" value="3" />` | `{{param count: number = 3}}` |
+  | `<param name="color" value="#FFF2CC" />` | `{{param color: string = '#FFF2CC'}}` |
+  | `<param name="note" value="" />` | `{{param note?: string}}` |
+  | 中に `<param type="number" />` を書いた `array` | `{{param prices: number[]}}` |
+  | 中に `<param name="…" />` を書いた `array` | `{{param items: {name: string}[]}}` |
+  | 中に `<param name="…" />` を書いた `object` | `{{param shop: {name: string}}}` |
+
+- `{{const}}`、`{{param}}`、`{{#each}}` の名前と、`{ }` で書くオブジェクトのキーに、`and` と `or` を使えないようにしました。`true` や `false` と同じように、ブックを作らずに中止します。式の中で `and` と `or` の記号と見分けられず、使えない名前だったためです。
+- 同じ名前の `{{param}}` を2つ書くと、ログに残して続けるのではなく、ブックを作らずに中止します。
+
+### 追加
+
+- 種類を省略できるようにしました（`{{param items}}`）。どんな値も受け取ります。値を次のコンポーネントへ渡すだけのファイルで使います。
+- 省略したときの値に、式を書けるようにしました。先に書いた値も使えます（`{{param end: date = start}}`）。
+- 省略できる値（`{{param note?: string}}`）に空の文字や空の配列を渡しても、省略したのと同じになるようにしました。
+
+---
+
 ## [7.2.0] - 2027-01-01
 
 今までの XML と YAML は、ほとんどそのまま使えます。次のどれかに当てはまるものだけ、書き直してください。

@@ -67,8 +67,9 @@
 ```xml
 <!-- 使う側 -->
 <book>
+  {{import 'components/list-sheet.xml'}}
+
   <head>
-    <import src="components/list-sheet.xml" />
     <!-- list-sheet の色を変える -->
     <var name="--list-accent" value="#DDEBF7" />
   </head>

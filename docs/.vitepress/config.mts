@@ -161,7 +161,7 @@ export default defineConfig({
           items: [
             { text: '一覧', link: '/notes/' },
             { text: '大きさの書き方', link: '/notes/size' },
-            { text: '&lt;param&gt; と &lt;import&gt;', link: '/notes/declaration' },
+            { text: 'param と import', link: '/notes/declaration' },
             { text: 'タグを分けるか、type で分けるか', link: '/notes/tag-or-type' },
             { text: '&lt;var&gt; を外から変える書き方', link: '/notes/var' },
             { text: 'リンク', link: '/notes/link' }
@@ -249,8 +249,6 @@ export default defineConfig({
           collapsed: true,
           items: [
             { text: '&lt;component&gt;', link: '/tags/component' },
-            { text: '&lt;import&gt;', link: '/tags/import' },
-            { text: '&lt;param&gt;', link: '/tags/param' },
             { text: '&lt;slot&gt;', link: '/tags/slot' }
           ]
         },
@@ -279,6 +277,8 @@ export default defineConfig({
             { text: '#if', link: '/template/if' },
             { text: '#each', link: '/template/each' },
             { text: 'const', link: '/template/const' },
+            { text: 'param', link: '/template/param' },
+            { text: 'import', link: '/template/import' },
             { text: 'YAMLファイル', link: '/template/yaml' }
           ]
         },

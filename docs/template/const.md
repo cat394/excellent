@@ -24,8 +24,7 @@
 - 文字と日付は、`'` か `"` で囲みます。数、`true`、`false` はそのまま書きます。
 - 名前や計算も書けます（`{name: item.name, total: item.value * 2}`）。
 - 囲み忘れた文字は、名前として読みます。その名前の値がなければ、そこだけを空にしてログに残します。
-- [`{{#each}}`](/template/each)、[`? :`](/template/expression#logic)、[コンポーネントの属性](/tags/component#attributes)にも、直接書けます。
-- [`<param>` の `value`](/tags/param#value) には、`[ ]` だけを書けます。中では、名前は使えません。
+- [`{{#each}}`](/template/each)、[`? :`](/template/expression#logic)、[コンポーネントの属性](/tags/component#attributes)、[`{{param}}` の省略したときの値](/template/param#default)にも、直接書けます。
 
 ## メモ
 
@@ -34,4 +33,5 @@
 - YAML の配列やオブジェクトにも、名前を付けられます（`{{const list = data1.items}}`）。
 - コンポーネントの中には届きません。属性で渡します。
 - `class` の中の色などに名前を付けるときは、[`<var>`](/tags/var) を参照してください。
+- 名前に、`true`、`false`、`and`、`or` は使えません。
 - 値は変えられません。同じスコープに同じ名前をもう一度書くと、ブックを作らずに中止します。
