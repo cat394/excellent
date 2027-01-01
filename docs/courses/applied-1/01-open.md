@@ -66,6 +66,5 @@ outline: 2
 - [7. ほかの料理の作り方も書く](/courses/applied-1/07-others)
 - [8. 料理の数だけシートを作る](/courses/applied-1/08-sheets)
 - [9. かかる時間を書く](/courses/applied-1/09-minutes)
-- [10. 自分の料理に変える](/courses/applied-1/10-yours)
 
 次は、[基礎④のブックを用意します](/courses/applied-1/02-base)。

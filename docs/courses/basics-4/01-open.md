@@ -62,6 +62,6 @@ outline: 2
 - [8. 見た目に名前を付ける](/courses/basics-4/08-class)
 - [9. 一週間の日付を並べる](/courses/basics-4/09-dates)
 - [10. 日ごとのおかずを入れる](/courses/basics-4/10-plan)
-- [11. 自分の一週間に変える](/courses/basics-4/11-yours)
+- [11. 土曜と日曜に色を付ける](/courses/basics-4/11-weekend)
 
 次は、[基礎③のブックを用意します](/courses/basics-4/02-base)。

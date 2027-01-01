@@ -370,7 +370,7 @@ memos:
 | `<class name="t-head" value="…"/>` | 見た目に名前を付ける | [基礎④の8章](/courses/basics-4/08-class) |
 | `<rule name="done" type="list">` と `<option>` | セルで選べる値に名前を付ける | [基礎③の8章](/courses/basics-3/08-rule) |
 
-絵の場所の書き方は、[応用⑤のまとめ](/courses/applied-5/08-yours#done)に表があります。
+絵の場所の書き方は、[応用⑤のまとめ](/courses/applied-5/07-default#done)に表があります。
 
 ## 今ある名前を見る {#names}
 

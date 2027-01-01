@@ -119,8 +119,7 @@ export default defineConfig({
             { text: '6. 合計の時間を計算する', link: '/courses/basics-1/06-total' },
             { text: '7. 題名と見出しに色を付ける', link: '/courses/basics-1/07-color' },
             { text: '8. 線を引いて整える', link: '/courses/basics-1/08-line' },
-            { text: '9. 印刷する', link: '/courses/basics-1/09-print' },
-            { text: '10. 自分の献立に変える', link: '/courses/basics-1/10-yours' }
+            { text: '9. 印刷する', link: '/courses/basics-1/09-print' }
           ]
         }
       ],
@@ -154,7 +153,7 @@ export default defineConfig({
             { text: '7. 旬の物に印を付ける', link: '/courses/basics-3/07-if' },
             { text: '8. 「済」を選べるようにする', link: '/courses/basics-3/08-rule' },
             { text: '9. 買った物に線を引く', link: '/courses/basics-3/09-done' },
-            { text: '10. 自分の買う物に変える', link: '/courses/basics-3/10-yours' }
+            { text: '10. 買う物を足して、印刷する', link: '/courses/basics-3/10-print' }
           ]
         }
       ],
@@ -172,7 +171,7 @@ export default defineConfig({
             { text: '8. 見た目に名前を付ける', link: '/courses/basics-4/08-class' },
             { text: '9. 一週間の日付を並べる', link: '/courses/basics-4/09-dates' },
             { text: '10. 日ごとのおかずを入れる', link: '/courses/basics-4/10-plan' },
-            { text: '11. 自分の一週間に変える', link: '/courses/basics-4/11-yours' }
+            { text: '11. 土曜と日曜に色を付ける', link: '/courses/basics-4/11-weekend' }
           ]
         }
       ],
@@ -188,8 +187,7 @@ export default defineConfig({
             { text: '6. 作り方に番号を付ける', link: '/courses/applied-1/06-number' },
             { text: '7. ほかの料理の作り方も書く', link: '/courses/applied-1/07-others' },
             { text: '8. 料理の数だけシートを作る', link: '/courses/applied-1/08-sheets' },
-            { text: '9. かかる時間を書く', link: '/courses/applied-1/09-minutes' },
-            { text: '10. 自分の料理に変える', link: '/courses/applied-1/10-yours' }
+            { text: '9. かかる時間を書く', link: '/courses/applied-1/09-minutes' }
           ]
         }
       ],
@@ -204,7 +202,7 @@ export default defineConfig({
             { text: '5. 題名の文字を渡す', link: '/courses/applied-2/05-text' },
             { text: '6. 列の数も渡す', link: '/courses/applied-2/06-columns' },
             { text: '7. 全部のシートで使う', link: '/courses/applied-2/07-all' },
-            { text: '8. 題名の見た目を変える', link: '/courses/applied-2/08-yours' }
+            { text: '8. 題名の見た目を変える', link: '/courses/applied-2/08-look' }
           ]
         }
       ],
@@ -220,7 +218,7 @@ export default defineConfig({
             { text: '6. 作り方のシートで使う', link: '/courses/applied-3/06-recipe' },
             { text: '7. 作り方のシートを別の XML ファイルに移す', link: '/courses/applied-3/07-recipe-file' },
             { text: '8. 作り方の配列を渡す', link: '/courses/applied-3/08-array' },
-            { text: '9. メモのシートを足す', link: '/courses/applied-3/09-yours' }
+            { text: '9. メモのシートを足す', link: '/courses/applied-3/09-memo' }
           ]
         }
       ],
@@ -235,8 +233,7 @@ export default defineConfig({
             { text: '5. YAML の題名と日付を書く', link: '/courses/applied-4/05-book' },
             { text: '6. YAML のオブジェクトと配列を書く', link: '/courses/applied-4/06-object' },
             { text: '7. YAML の予定と料理を書く', link: '/courses/applied-4/07-list' },
-            { text: '8. 書かなくてもよい値を決める', link: '/courses/applied-4/08-default' },
-            { text: '9. 自分のブックに書く', link: '/courses/applied-4/09-yours' }
+            { text: '8. 書かなくてもよい値を決める', link: '/courses/applied-4/08-default' }
           ]
         }
       ],
@@ -250,8 +247,7 @@ export default defineConfig({
             { text: '4. 作り方のシートに写真を入れる', link: '/courses/applied-5/04-photo' },
             { text: '5. 料理ごとに写真を変える', link: '/courses/applied-5/05-pass' },
             { text: '6. YAML を別のフォルダーに移す', link: '/courses/applied-5/06-folder' },
-            { text: '7. 写真のない料理を足す', link: '/courses/applied-5/07-default' },
-            { text: '8. 自分の写真に変える', link: '/courses/applied-5/08-yours' }
+            { text: '7. 写真のない料理を足す', link: '/courses/applied-5/07-default' }
           ]
         }
       ],
@@ -268,8 +264,7 @@ export default defineConfig({
             { text: '7. 題名の色を、使う側で変えられるようにする', link: '/courses/applied-6/07-title' },
             { text: '8. 作り方の題名の色を変える', link: '/courses/applied-6/08-nest' },
             { text: '9. 担当を選べるようにする', link: '/courses/applied-6/09-rule' },
-            { text: '10. 囲んだ中身の色を調べる', link: '/courses/applied-6/10-slot' },
-            { text: '11. 自分の色に変える', link: '/courses/applied-6/11-yours' }
+            { text: '10. 囲んだ中身の色を調べる', link: '/courses/applied-6/10-slot' }
           ]
         }
       ],

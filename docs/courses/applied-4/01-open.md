@@ -50,6 +50,5 @@ minutes: 十五分 # [!code ++]
 - [6. YAML のオブジェクトと配列を書く](/courses/applied-4/06-object)
 - [7. YAML の予定と料理を書く](/courses/applied-4/07-list)
 - [8. 書かなくてもよい値を決める](/courses/applied-4/08-default)
-- [9. 自分のブックに書く](/courses/applied-4/09-yours)
 
 次は、[応用③のブックを用意します](/courses/applied-4/02-base)。

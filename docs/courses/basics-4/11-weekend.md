@@ -2,40 +2,89 @@
 outline: 2
 ---
 
-# 10. 自分の料理に変える
+# 11. 土曜と日曜に色を付ける
 
-自分の家の料理で、作り方のシートを作ります。XML は直しません。値を書いた YAML を、もう1つ作るだけです。
+一週間の予定表で、土曜と日曜の行に色を付けます。
 
-## 自分の YAML を作る {#mine}
+| 日付 | おかず |
+|---|---|
+| 4/5(月) | 焼き鮭 |
+| 4/6(火) | 菜の花のおひたし |
+| 4/7(水) | だし巻き卵 |
+| 4/8(木) |  |
+| 4/9(金) | 菜の花のおひたし |
+| <i class="added"></i>4/10(土) | 焼き鮭 |
+| <i class="added"></i>4/11(日) |  |
 
-`春の献立.yaml` を同じフォルダーにコピーして、名前を `わが家の献立.yaml` に変えます。書き換えるのは、コピーしたほうです。
+これで、基礎④のブックは完成です。
 
-- `dishes` を、自分の家の料理に書き換える。作り方の文は、`recipe` に書きます。
-- 料理の写真を `images` フォルダーに入れて、写真の名前を `picture` に書く。
-- `start`、`end`、`plan` を、今週の日付とおかずに書き換える。
-- `title`、`meal`、`steps`、`items` を、今日の献立に合わせて書き換える。
+## 色を付ける {#step1}
 
-「ブックを作る」で `わが家の献立.yaml` を選ぶと、`わが家の献立.xlsx` ができます。料理を3つ書けば作り方のシートは3枚、8つ書けば8枚になります。
+使うのは、[基礎③の9章](/courses/basics-3/09-done)で買った物に線を引いた、`<condition>` です。今度は、「日付が土曜か日曜のとき、背景に色を付ける」と書きます。
+
+そのために、ブック全体の `<head>` に、`<condition>` をもう1つ足します。
+
+```xml
+</rule>
+<condition name="done">
+  <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+</condition>
+<condition name="weekend"> // [!code ++]
+  <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/> // [!code ++]
+</condition> // [!code ++]
+```
+
+式を、内側から順に読みます。
+
+| 書いたもの | 意味 |
+|---|---|
+| `RC1` | 同じ行の、1列目。日付のセル |
+| `WEEKDAY(RC1,2)` | 日付の曜日を、月曜の1から日曜の7までの番号にする、Excel の関数 |
+| `>5` | 5より大きいとき。土曜の6と、日曜の7 |
+
+`class` には、7章で名前を付けた `--main` の色を使いました。
+
+次に、この `weekend` を、日付とおかずの2つのセルで使います。
+
+```xml
+  {{#each dates(start, end) as day}}
+  <tr class="h-24 text-center">
+    <td type="date" format="m/d([$-411]aaa)">{{ day }}</td> // [!code --]
+    <td>{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td> // [!code --]
+    <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td> // [!code ++]
+    <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td> // [!code ++]
+  </tr>
+  {{/each}}
+</table>
+```
+
+作ってみると、4/10(土) と 4/11(日) の行に、色が付きます。
+
+## 遊んでみる {#play}
+
+`春の献立.yaml` を同じフォルダーにコピーして、名前を `今週の献立.yaml` に変えます。`start` と `end` と、`plan` の中の日付を今週に変えて、「ブックを作る」で選んでみてください。同じ `今日の献立.xml` から、今週の日付が並んだ `今週の献立.xlsx` ができます。
 
 ## できあがり {#done}
 
-**YAML に料理を1つ足すだけで、作り方のシートも1枚増えるブックになりました。**
+**YAML の値を書き換えるだけで、新しい一週間のブックを作れるようになりました。**
 
-応用①で覚えたのは、次の3つです。
+基礎④で覚えたのは、次の5つです。
 
 | | 書き方 | 章 |
 |---|---|---|
-| オブジェクトの中の配列 | `recipe:` の下に `- 米を洗う`。`dishes[0].recipe` で取り出す | [3章](/courses/applied-1/03-recipe)、[5章](/courses/applied-1/05-table) |
-| 番号の付くくり返し | `{{#each dish.recipe as step, i}}` と、`{{ i + 1 }}` | [6章](/courses/applied-1/06-number) |
-| シートのくり返し | `{{#each dishes as dish}}` で `<sheet>` を囲む | [8章](/courses/applied-1/08-sheets) |
+| YAML | `title: 今日の献立`、`- ごはんを炊く` | [3章](/courses/basics-4/03-title)、[4章](/courses/basics-4/04-object)、[5章](/courses/basics-4/05-array)、[6章](/courses/basics-4/06-items) |
+| 色の名前 | `<var name="--main" …>` と、`bg-[--main]` | [7章](/courses/basics-4/07-var) |
+| 見た目の名前 | `<class name="t-head" …>` と、`class="t-head"` | [8章](/courses/basics-4/08-class) |
+| 日付を並べる関数 | `dates(start, end)` | [9章](/courses/basics-4/09-dates) |
+| くり返しの中のくり返し | #eachブロックの中の #eachブロック | [10章](/courses/basics-4/10-plan) |
 
 忘れたら、この表から戻ってきてください。
 
 ## この先 {#next}
 
-XML を見ると、題名の `<cell>` が、4つの `<sheet>` に1つずつあります。どれも同じ形なので、題名の見た目を変えるときは、4か所を直すことになります。
+ここまで読むと、[グラフ](/courses/chart/01-open)と[見せ方](/courses/layout/01-open)のコースも始められます。
 
-そこで、[応用②](/courses/applied-2/01-open)では、この題名の形を1つのファイルに書いて、どのシートでも使えるようにします。
+基礎のコースは、ここまでです。[応用①](/courses/applied-1/01-open)では、このブックに、料理の作り方のシートを足します。基礎で使った #eachブロックを使って、シートを料理の数だけ増やします。
 
 ## 完成したコード {#full}
 
@@ -70,38 +119,18 @@ dishes:
   - picture: images/gohan.png
     name: ごはん
     minutes: 60
-    recipe:
-      - 米を洗い、30分ほど水につける
-      - 沸くまで強火、沸いたら弱火で10分炊く
-      - 火を止めて、10分蒸らす
   - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
-    recipe:
-      - だしを温め、切った豆腐を入れる
-      - 火を止めて、味噌をとく
-      - 刻んだねぎを散らす
   - picture: images/yakizake.png
     name: 焼き鮭
     minutes: 20
-    recipe:
-      - 鮭に塩をふり、10分おく
-      - 出てきた水をふき取る
-      - 両面を、中に火が通るまで焼く
   - picture: images/nanohana.png
     name: 菜の花のおひたし
     minutes: 10
-    recipe:
-      - 菜の花を1分ゆでる
-      - 冷たい水にとり、水気をしぼる
-      - だしとしょうゆにひたす
   - picture: images/dashimaki.png
     name: だし巻き卵
     minutes: 15
-    recipe:
-      - 卵をとき、だしを混ぜる
-      - 3回に分けて焼きながら巻く
-      - 少し休ませてから切る
 items:
   - name: 豆腐
     price: 90
@@ -234,27 +263,5 @@ items:
       {{/each}}
     </table>
   </sheet>
-  {{#each dishes as dish}}
-  <sheet name="{{ dish.name }}">
-    <head>
-      <column address="A" width="8"/>
-      <column address="B" width="56"/>
-      <print paper="a4" fit-width="1" center="horizontal"/>
-    </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
-    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>順番</th><th>作り方</th>
-      </tr>
-      {{#each dish.recipe as step, i}}
-      <tr class="h-24">
-        <td class="text-center">{{ i + 1 }}</td>
-        <td>{{ step }}</td>
-      </tr>
-      {{/each}}
-    </table>
-  </sheet>
-  {{/each}}
 </book>
 ```

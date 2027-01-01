@@ -76,97 +76,38 @@ outline: 2
 | `amount: number` | 「ログ」シートに、書き忘れとして残る |
 | `season: boolean = false` | オプションの値なので、`false` を使う |
 
-YAML に書く9つのキーを、全部 param宣言に書きました。次は、最後の章です。[自分のブックに書きます](/courses/applied-4/09-yours)。
+YAML に書く9つのキーを、全部 param宣言に書きました。
 
-::: details ここまでのコード
-```yaml
-# 春の献立.yaml
-template: 今日の献立.xml
-title: 今日の献立
-start: 2027-04-05
-end: 2027-04-11
-plan:
-  - date: 2027-04-05
-    dish: 焼き鮭
-  - date: 2027-04-06
-    dish: 菜の花のおひたし
-  - date: 2027-04-07
-    dish: だし巻き卵
-  - date: 2027-04-09
-    dish: 菜の花のおひたし
-  - date: 2027-04-10
-    dish: 焼き鮭
-meal:
-  day: 4月5日
-  people: 3
-  shop: 駅前のスーパー
-steps:
-  - ごはんを炊く
-  - 味噌汁を作る
-  - 鮭を焼く
-  - 菜の花をゆでる
-  - 卵を焼く
-dishes:
-  - picture: images/gohan.png
-    name: ごはん
-    minutes: 60
-    recipe:
-      - 米を洗い、30分ほど水につける
-      - 沸くまで強火、沸いたら弱火で10分炊く
-      - 火を止めて、10分蒸らす
-  - picture: images/misoshiru.png
-    name: 豆腐の味噌汁
-    minutes: 15
-    recipe:
-      - だしを温め、切った豆腐を入れる
-      - 火を止めて、味噌をとく
-      - 刻んだねぎを散らす
-  - picture: images/yakizake.png
-    name: 焼き鮭
-    minutes: 20
-    recipe:
-      - 鮭に塩をふり、10分おく
-      - 出てきた水をふき取る
-      - 両面を、中に火が通るまで焼く
-  - picture: images/nanohana.png
-    name: 菜の花のおひたし
-    minutes: 10
-    recipe:
-      - 菜の花を1分ゆでる
-      - 冷たい水にとり、水気をしぼる
-      - だしとしょうゆにひたす
-  - picture: images/dashimaki.png
-    name: だし巻き卵
-    minutes: 15
-    recipe:
-      - 卵をとき、だしを混ぜる
-      - 3回に分けて焼きながら巻く
-      - 少し休ませてから切る
-items:
-  - name: 豆腐
-    price: 90
-    amount: 2
-  - name: 鮭（1切れ）
-    price: 220
-    amount: 3
-  - name: 菜の花
-    price: 180
-    amount: 1
-    season: true
-  - name: 卵（10個）
-    price: 280
-    amount: 1
-  - name: ねぎ
-    price: 120
-    amount: 1
-  - name: りんご
-    price: 150
-    amount: 3
-memos:
-  - 味噌汁の豆腐は、小さめに切る
-  - 鮭にふる塩は、少なめにする
-  - 菜の花は、多めに買う
-```
+## 遊んでみる {#play}
+
+`春の献立.yaml` で、菜の花の `season` を `seasn` に変えて、作り直してみてください。「（旬）」が消えて、「ログ」シートに次の文が残ります。
+
+- `「items」の3番目の「seasn」は、テンプレートの{{param}}にありません。`
+
+試し終わったら、元に戻しておきます。
+
+## できあがり {#done}
+
+**値を書き間違えたとき、直す所が「ログ」シートで分かるブックになりました。**
+
+応用④で覚えたのは、次の4つです。
+
+| | 書き方 | 章 |
+|---|---|---|
+| コンポーネントに渡す値を書く | `<component>` に `{{param recipe: string[]}}` | [3章](/courses/applied-4/03-recipe)、[4章](/courses/applied-4/04-others) |
+| YAML の値を書く | `<book>` に `{{param start: date}}` | [5章](/courses/applied-4/05-book) |
+| 中のキーを書く | `{ }` の中に、`名前: 種類` を並べる。配列なら、後ろに `[ ]` を付ける | [6章](/courses/applied-4/06-object)、[7章](/courses/applied-4/07-list) |
+| オプションの値にする | 種類の後ろに `= false` を足す | [8章](/courses/applied-4/08-default) |
+
+忘れたら、この表から戻ってきてください。
+
+## この先 {#next}
+
+[応用⑤](/courses/applied-5/01-open)では、このブックに絵を足しながら、コンポーネントの中でのファイルの場所の書き方を覚えます。[応用⑥](/courses/applied-6/01-open)では、シートごとに色を変えながら、コンポーネントの中での色や見た目の決まりを覚えます。
+
+また、グラフを作りたいときは、[グラフのコース](/courses/chart/01-open)、写真や予定を並べた冊子を作りたいときは、[見せ方のコース](/courses/layout/01-open)に進みます。
+
+## 完成したコード {#full}
 
 ```xml
 <!-- 今日の献立.xml -->
@@ -380,4 +321,92 @@ memos:
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```
-:::
+
+```yaml
+# 春の献立.yaml
+template: 今日の献立.xml
+title: 今日の献立
+start: 2027-04-05
+end: 2027-04-11
+plan:
+  - date: 2027-04-05
+    dish: 焼き鮭
+  - date: 2027-04-06
+    dish: 菜の花のおひたし
+  - date: 2027-04-07
+    dish: だし巻き卵
+  - date: 2027-04-09
+    dish: 菜の花のおひたし
+  - date: 2027-04-10
+    dish: 焼き鮭
+meal:
+  day: 4月5日
+  people: 3
+  shop: 駅前のスーパー
+steps:
+  - ごはんを炊く
+  - 味噌汁を作る
+  - 鮭を焼く
+  - 菜の花をゆでる
+  - 卵を焼く
+dishes:
+  - picture: images/gohan.png
+    name: ごはん
+    minutes: 60
+    recipe:
+      - 米を洗い、30分ほど水につける
+      - 沸くまで強火、沸いたら弱火で10分炊く
+      - 火を止めて、10分蒸らす
+  - picture: images/misoshiru.png
+    name: 豆腐の味噌汁
+    minutes: 15
+    recipe:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
+  - picture: images/yakizake.png
+    name: 焼き鮭
+    minutes: 20
+    recipe:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
+  - picture: images/nanohana.png
+    name: 菜の花のおひたし
+    minutes: 10
+    recipe:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
+  - picture: images/dashimaki.png
+    name: だし巻き卵
+    minutes: 15
+    recipe:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る
+items:
+  - name: 豆腐
+    price: 90
+    amount: 2
+  - name: 鮭（1切れ）
+    price: 220
+    amount: 3
+  - name: 菜の花
+    price: 180
+    amount: 1
+    season: true
+  - name: 卵（10個）
+    price: 280
+    amount: 1
+  - name: ねぎ
+    price: 120
+    amount: 1
+  - name: りんご
+    price: 150
+    amount: 3
+memos:
+  - 味噌汁の豆腐は、小さめに切る
+  - 鮭にふる塩は、少なめにする
+  - 菜の花は、多めに買う
+```

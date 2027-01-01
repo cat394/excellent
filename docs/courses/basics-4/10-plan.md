@@ -105,7 +105,7 @@ meal:
     dish: だし巻き卵 # [!code ++]
 ```
 
-試し終わったら、元に戻しておきます。次は、[自分の一週間に変えます](/courses/basics-4/11-yours)。
+試し終わったら、元に戻しておきます。次は、[土曜と日曜に色を付けます](/courses/basics-4/11-weekend)。
 
 ::: details ここまでのコード
 ```yaml

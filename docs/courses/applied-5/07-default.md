@@ -52,9 +52,29 @@ items:
 
 作ってみると、「りんご」のシートに、「写真なし」の絵が入ります。「今日の献立」のシートの、りんごの行にも、同じ絵が入ります。
 
-これで、このコースのブックは完成です。次は、最後の章です。[自分の写真に変えます](/courses/applied-5/08-yours)。
+## できあがり {#done}
 
-::: details ここまでのコード
+**どのフォルダーに置いたファイルからでも、絵を入れられるブックになりました。**
+
+覚えた決まりは、1つだけです。**場所は、それを書くファイルから見て書きます。**
+
+| 書く所 | どのファイルから見た場所か | 章 |
+|---|---|---|
+| `<img>` の `src` と、import宣言 | それを書いたファイル | [3章](/courses/applied-5/03-mark)、[4章](/courses/applied-5/04-photo) |
+| コンポーネントに渡す値（受け取る param宣言の種類は `path`） | 値を渡したファイル | [5章](/courses/applied-5/05-pass) |
+| YAML の値（`<book>` の param宣言の種類は `path`） | YAML のファイル | [6章](/courses/applied-5/06-folder) |
+| param宣言の `=` の後ろ | param宣言を書いたファイル | [7章](/courses/applied-5/07-default) |
+
+忘れたら、この表から戻ってきてください。細かい決まりは、[`src`](/attributes/src) のページにあります。
+
+## この先 {#next}
+
+作り方のシートの色は、ほかのシートと同じ緑です。
+
+そこで、[応用⑥](/courses/applied-6/01-open)では、作り方のシートだけ、違う色に変えます。コンポーネントの中だけで使う色や見た目の決め方を覚えます。
+
+## 完成したコード {#full}
+
 ```yaml
 # 春の献立.yaml
 template: ../今日の献立.xml
@@ -364,4 +384,3 @@ memos:
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
-:::

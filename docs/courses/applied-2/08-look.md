@@ -2,111 +2,66 @@
 outline: 2
 ---
 
-# 9. メモのシートを足す
+# 8. 題名の見た目を変える
 
-ブックの最後に、「メモ」のシートを足します。料理をして気づいたことを、次に作るときのために書いておく表です。
+8枚のシートの題名を、緑の太字に変えます。題名の `<cell>` は1つだけになったので、直すのも1か所です。
 
-| 次に作るときのために |
-|---|
-| 味噌汁の豆腐は、小さめに切る |
-| 鮭にふる塩は、少なめにする |
-| 菜の花は、多めに買う |
+これで、応用②のブックは完成です。
 
-これで、応用③のブックは完成です。そのあと、自分の使いたいシートを足します。
+## 緑の太字にする {#step1}
 
-## メモの文を YAML に書く {#yaml}
-
-気づいたことの文は、値なので YAML に書きます。`春の献立.yaml` のいちばん下に、`memos` という配列を足します。
-
-```yaml
-  - name: りんご
-    price: 150
-    amount: 3
-memos: # [!code ++]
-  - 味噌汁の豆腐は、小さめに切る # [!code ++]
-  - 鮭にふる塩は、少なめにする # [!code ++]
-  - 菜の花は、多めに買う # [!code ++]
-```
-
-`memos` は、`items` や `dishes` と同じように、いちばん左から書き始めます。
-
-## page-sheet でシートを足す {#step1}
-
-`</book>` のすぐ上に、`<page-sheet>` を足します。
+`page-title.xml` の `class` に、2つのクラスを足します。
 
 ```xml
-  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/>
-  {{/each}}
-  <page-sheet title="メモ" columns="1"> // [!code ++]
-    <head> // [!code ++]
-      <column address="A" width="60"/> // [!code ++]
-      <print paper="a4" fit-width="1" center="horizontal"/> // [!code ++]
-    </head> // [!code ++]
-    <table address="A3" class="t-table"> // [!code ++]
-      <tr class="t-head"> // [!code ++]
-        <th>次に作るときのために</th> // [!code ++]
-      </tr> // [!code ++]
-      {{#each memos as memo}} // [!code ++]
-      <tr class="h-24"> // [!code ++]
-        <td>{{ memo }}</td> // [!code ++]
-      </tr> // [!code ++]
-      {{/each}} // [!code ++]
-    </table> // [!code ++]
-  </page-sheet> // [!code ++]
-</book>
+<component>
+  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell> // [!code --]
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell> // [!code ++]
+</component>
 ```
 
-`{{#each memos as memo}}` で、メモの文を1つずつ取り出して、行を作ります。
+`font-bold` は、文字を太くするクラスです。`--ink` は、[基礎④の7章](/courses/basics-4/07-var)で名前を付けた、緑の色です。
 
-書いたのは、列の幅、印刷の設定、表だけです。シートの名前と題名は、`title="メモ"` から作られます。
+作ってみると、8枚のシートの題名が、全部、緑の太字になります。`今日の献立.xml` は、どこも直していません。
 
-作ってみると、9枚目に「メモ」のシートができます。題名は、ほかの8枚と同じ、緑の太字です。
+## 遊んでみる {#play}
 
-## 自分のシートを足す {#mine}
+`page-title.xml` の `class` に、`bg-[--main]` を足して、作り直してみてください。8枚のシートの題名に、全部、背景の色が付きます。
 
-同じ書き方で、自分の使いたいシートを足せます。たとえば、次のようなシートです。
-
-- 冷蔵庫に残っている物を書いておくシート。
-- 家族が食べたい料理を書くシート。
-- お弁当のおかずを、曜日ごとに書くシート。
-
-どのシートも、`title` に名前を、`columns` に表の列の数を書きます。
+試し終わったら、元に戻しておきます。
 
 ## できあがり {#done}
 
-**シートを足すときに、シートごとに違う所だけを書けばよいブックになりました。**
+**8枚のシートの題名を、1つのファイルで決められるようになりました。**
 
-| ファイル | 書いてあるもの |
-|---|---|
-| `春の献立.yaml` | 値。料理、作り方、買う物、一週間のおかず、メモ |
-| `今日の献立.xml` | 色と見た目の名前、シートごとの表 |
-| `page-title.xml`、`page-sheet.xml`、`recipe-sheet.xml` | 何度も使う形 |
-
-応用③で覚えたのは、次の3つです。
+応用②で覚えたのは、次の3つです。
 
 | | 書き方 | 章 |
 |---|---|---|
-| コンポーネントにタグを渡す | 使う側で `<page-sheet>` と `</page-sheet>` で囲み、使われる側に `<slot/>` を書く | [3章](/courses/applied-3/03-file)、[4章](/courses/applied-3/04-week) |
-| コンポーネントの中のコンポーネント | `page-sheet.xml` に、`{{import 'page-title.xml'}}` | [3章](/courses/applied-3/03-file)、[7章](/courses/applied-3/07-recipe-file) |
-| コンポーネントに配列を渡す | `recipe="{{ dish.recipe }}"` | [8章](/courses/applied-3/08-array) |
+| コンポーネントを作る | 何度も使う XML を、別の `.xml` ファイルに移して、`<component>` で囲む | [3章](/courses/applied-2/03-file) |
+| コンポーネントを使う | `{{import 'components/page-title.xml'}}` と、`<page-title/>` | [4章](/courses/applied-2/04-use) |
+| コンポーネントに値を渡す | 使う側に `text="買う物"`、使われる側に `{{ text }}` | [5章](/courses/applied-2/05-text)、[6章](/courses/applied-2/06-columns)、[7章](/courses/applied-2/07-all) |
 
 忘れたら、この表から戻ってきてください。
 
 ## この先 {#next}
 
-ブックは、これで十分に使えます。
+題名のほかにも、4つの `<sheet>` には同じ所があります。どのシートも、シートの名前と題名に、同じ文字を2回書いています。
 
-ただ、値が増えてくると、YAML に書き忘れたり、キーの名前を打ち間違えたりすることがあります。[応用④](/courses/applied-4/01-open)では、そのような間違いを、excellent に見つけてもらえるようにします。
-
-また、グラフを作りたいときは、[グラフのコース](/courses/chart/01-open)、写真や予定を並べた冊子を作りたいときは、[見せ方のコース](/courses/layout/01-open)に進みます。
+そこで、[応用③](/courses/applied-3/01-open)では、題名だけでなく、シート全体の形をコンポーネントにします。表のような長いものを、コンポーネントに渡す書き方を覚えます。
 
 ## 完成したコード {#full}
 
 ```xml
+<!-- components/page-title.xml -->
+<component>
+  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
+</component>
+```
+
+```xml
 <!-- 今日の献立.xml -->
 <book>
-  {{import 'components/page-sheet.xml'}}
-  {{import 'components/recipe-sheet.xml'}}
+  {{import 'components/page-title.xml'}}
 
   <head>
     <var name="--ink" value="#316745"/>
@@ -126,7 +81,7 @@ memos: # [!code ++]
     </condition>
   </head>
 
-  <page-sheet title="{{ title }}" columns="3">
+  <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
@@ -137,6 +92,7 @@ memos: # [!code ++]
         </footer>
       </print>
     </head>
+    <page-title text="{{ title }}" columns="3"/>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
@@ -165,13 +121,14 @@ memos: # [!code ++]
       </tr>
       {{/each}}
     </table>
-  </page-sheet>
-  <page-sheet title="買う物" columns="5">
+  </sheet>
+  <sheet name="買う物">
     <head>
       <column address="A" width="24"/>
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
+    <page-title text="買う物" columns="5"/>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
@@ -194,13 +151,14 @@ memos: # [!code ++]
         <td></td>
       </tr>
     </table>
-  </page-sheet>
-  <page-sheet title="一週間の予定" columns="2">
+  </sheet>
+  <sheet name="一週間の予定">
     <head>
       <column address="A" width="16"/>
       <column address="B" width="30"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
+    <page-title text="一週間の予定" columns="2"/>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>日付</th><th>おかず</th>
@@ -212,73 +170,30 @@ memos: # [!code ++]
       </tr>
       {{/each}}
     </table>
-  </page-sheet>
+  </sheet>
   {{#each dishes as dish}}
-  <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/>
-  {{/each}}
-  <page-sheet title="メモ" columns="1">
-    <head>
-      <column address="A" width="60"/>
-      <print paper="a4" fit-width="1" center="horizontal"/>
-    </head>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>次に作るときのために</th>
-      </tr>
-      {{#each memos as memo}}
-      <tr class="h-24">
-        <td>{{ memo }}</td>
-      </tr>
-      {{/each}}
-    </table>
-  </page-sheet>
-</book>
-```
-
-```xml
-<!-- components/recipe-sheet.xml -->
-<component>
-  {{import 'page-sheet.xml'}}
-
-  <page-sheet title="{{ name }}" columns="2">
+  <sheet name="{{ dish.name }}">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ minutes }}分</cell>
+    <page-title text="{{ dish.name }}" columns="2"/>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>順番</th><th>作り方</th>
       </tr>
-      {{#each recipe as step, i}}
+      {{#each dish.recipe as step, i}}
       <tr class="h-24">
         <td class="text-center">{{ i + 1 }}</td>
         <td>{{ step }}</td>
       </tr>
       {{/each}}
     </table>
-  </page-sheet>
-</component>
-```
-
-```xml
-<!-- components/page-sheet.xml -->
-<component>
-  {{import 'page-title.xml'}}
-
-  <sheet name="{{ title }}">
-    <page-title text="{{ title }}" columns="{{ columns }}"/>
-    <slot/>
   </sheet>
-</component>
-```
-
-```xml
-<!-- components/page-title.xml -->
-<component>
-  <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
-</component>
+  {{/each}}
+</book>
 ```
 
 ```yaml
@@ -364,8 +279,4 @@ items:
   - name: りんご
     price: 150
     amount: 3
-memos:
-  - 味噌汁の豆腐は、小さめに切る
-  - 鮭にふる塩は、少なめにする
-  - 菜の花は、多めに買う
 ```

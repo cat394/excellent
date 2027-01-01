@@ -358,7 +358,7 @@ memos:
 | `{{param plan: { … }[]}}` の、`{ }` の中 | 配列の中の、1つのオブジェクトが持つキー | [7章](/courses/applied-4/07-list) |
 | `season: boolean = false` | オプションの値。書かなかったときは `false` になる | [8章](/courses/applied-4/08-default) |
 
-コンポーネントの作り方は[応用②](/courses/applied-2/08-yours#done)、`<slot/>` は[応用③](/courses/applied-3/09-yours#done)のまとめに、表があります。
+コンポーネントの作り方は[応用②](/courses/applied-2/08-look#done)、`<slot/>` は[応用③](/courses/applied-3/09-memo#done)のまとめに、表があります。
 
 ## 今ある絵を見る {#picture}
 

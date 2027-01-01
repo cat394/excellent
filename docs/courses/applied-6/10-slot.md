@@ -47,9 +47,29 @@ outline: 2
 
 確かめたら、`page-sheet.xml` に足した行を消しておきます。
 
-これで、このコースのブックは完成です。次は、最後の章です。[自分の色に変えます](/courses/applied-6/11-yours)。
+## できあがり {#done}
 
-::: details ここまでのコード
+**シートごとに色を変えても、ほかのシートに影響しないブックになりました。**
+
+このコースで覚えたのは、次の6つです。
+
+| | 決まり | 章 |
+|---|---|---|
+| `<book>` から届く名前 | `<var>`、`<class>`、`<rule>`、`<condition>` は届く。値は、属性で渡す | [3章](/courses/applied-6/03-reach) |
+| コンポーネントで付けた名前 | そのファイルの中だけで使える | [4章](/courses/applied-6/04-class)、[5章](/courses/applied-6/05-var)、[9章](/courses/applied-6/09-rule) |
+| 同じ名前があるとき | `<component>` のほうを使う。`<book>` の `<class>` の中の色も変わる | [6章](/courses/applied-6/06-same) |
+| 使う側から変えられる色 | `value="--title-color, #316745"` | [7章](/courses/applied-6/07-title) |
+| 重なったコンポーネントの色 | すぐ外側のファイルから順に探す | [8章](/courses/applied-6/08-nest) |
+| `<slot/>` に入れる中身 | 中身を書いたファイルの名前を使う | [10章](/courses/applied-6/10-slot) |
+
+忘れたら、この表から戻ってきてください。細かい決まりは、[スコープ](/scope)と[`<var>`](/tags/var#component)のページにあります。
+
+## この先 {#next}
+
+あとから1つの機能だけを調べるときは、[コンポーネントの機能](/courses/component/)を参照してください。
+
+## 完成したコード {#full}
+
 ```yaml
 # 春の献立.yaml
 template: ../今日の献立.xml
@@ -384,4 +404,3 @@ members:
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```
-:::

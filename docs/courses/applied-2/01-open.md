@@ -54,6 +54,6 @@ outline: 2
 - [5. 題名の文字を渡す](/courses/applied-2/05-text)
 - [6. 列の数も渡す](/courses/applied-2/06-columns)
 - [7. 全部のシートで使う](/courses/applied-2/07-all)
-- [8. 題名の見た目を変える](/courses/applied-2/08-yours)
+- [8. 題名の見た目を変える](/courses/applied-2/08-look)
 
 次は、[応用①のブックを用意します](/courses/applied-2/02-base)。

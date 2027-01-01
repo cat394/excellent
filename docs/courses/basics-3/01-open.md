@@ -53,6 +53,6 @@ outline: 2
 - [7. 旬の物に印を付ける](/courses/basics-3/07-if)
 - [8. 「済」を選べるようにする](/courses/basics-3/08-rule)
 - [9. 買った物に線を引く](/courses/basics-3/09-done)
-- [10. 自分の買う物に変える](/courses/basics-3/10-yours)
+- [10. 買う物を足して、印刷する](/courses/basics-3/10-print)
 
 次は、[基礎②の献立を用意します](/courses/basics-3/02-base)。

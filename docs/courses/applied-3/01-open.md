@@ -68,6 +68,6 @@ outline: 2
 - [6. 作り方のシートで使う](/courses/applied-3/06-recipe)
 - [7. 作り方のシートを別の XML ファイルに移す](/courses/applied-3/07-recipe-file)
 - [8. 作り方の配列を渡す](/courses/applied-3/08-array)
-- [9. メモのシートを足す](/courses/applied-3/09-yours)
+- [9. メモのシートを足す](/courses/applied-3/09-memo)
 
 次は、[応用②のブックを用意します](/courses/applied-3/02-base)。

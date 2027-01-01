@@ -65,6 +65,5 @@ applied-5
 - [5. 料理ごとに写真を変える](/courses/applied-5/05-pass)
 - [6. YAML を別のフォルダーに移す](/courses/applied-5/06-folder)
 - [7. 写真のない料理を足す](/courses/applied-5/07-default)
-- [8. 自分の写真に変える](/courses/applied-5/08-yours)
 
 次は、[応用④のブックを用意します](/courses/applied-5/02-base)。
