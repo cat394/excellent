@@ -1,6 +1,6 @@
 # const
 
-`{{const 名前 = 式}}` で、[式](/template/expression)の結果に名前を付けて、使い回します。
+const宣言は、[式](/template/expression)の結果に名前を付けて、使い回せるようにします。`{{const 名前 = 式}}` と書きます。
 
 ```xml
 <sheet name="sheet1">
@@ -24,12 +24,12 @@
 - 文字と日付は、`'` か `"` で囲みます。数、`true`、`false` はそのまま書きます。
 - 名前や計算も書けます（`{name: item.name, total: item.value * 2}`）。
 - 囲み忘れた文字は、名前として読みます。その名前の値がなければ、そこだけを空にしてログに残します。
-- [`{{#each}}`](/template/each)、[`? :`](/template/expression#logic)、[コンポーネントの属性](/tags/component#attributes)、[`{{param}}` の省略したときの値](/template/param#default)にも、直接書けます。
+- [#eachブロック](/template/each)、[`? :`](/template/expression#logic)、[コンポーネントの属性](/tags/component#attributes)、[param宣言の省略したときの値](/template/param#default)にも、直接書けます。
 
 ## メモ
 
-- [スコープ](/scope)は、書いた所から、それを囲む `{{#each}}` か `{{#if}}` の終わりまでです。囲むものがなければ、ファイルの終わりまでです。`<sheet>` や `<table>` では区切られません。
-- `{{#each}}` の中に書くと、くり返すたびに計算します。
+- [スコープ](/scope)は、書いた所から、それを囲むブロック（#if、#each）の終わりまでです。囲むブロックがなければ、ファイルの終わりまでです。`<sheet>` や `<table>` では区切られません。
+- #eachブロックの中に書くと、くり返すたびに計算します。
 - YAML の配列やオブジェクトにも、名前を付けられます（`{{const list = data1.items}}`）。
 - コンポーネントの中には届きません。属性で渡します。
 - `class` の中の色などに名前を付けるときは、[`<var>`](/tags/var) を参照してください。

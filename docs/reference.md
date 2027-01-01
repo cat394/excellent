@@ -48,9 +48,12 @@
 
 ## テンプレート
 
-YAML の値を XML に入れ、コンポーネントを読み込む書き方です。
+`{{ }}` で、YAML の値を XML に入れたり、コンポーネントを読み込んだりします。
 
-[式](/template/expression)、[`#if`](/template/if)、[`#each`](/template/each)、[`const`](/template/const)、[`param`](/template/param)、[`import`](/template/import)、[YAMLファイル](/template/yaml)
+- 式：値や計算の結果を出す。[式](/template/expression)
+- 宣言：名前を決めて、使えるようにする。[`const`](/template/const)、[`param`](/template/param)、[`import`](/template/import)
+- ブロック：囲んだ中身を、出すか決めたり、くり返したりする。`{{/if}}` や `{{/each}}` で閉じる。[`#if`](/template/if)、[`#each`](/template/each)
+- 値を書くファイル：[YAMLファイル](/template/yaml)
 
 ## 関数
 

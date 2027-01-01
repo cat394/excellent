@@ -53,7 +53,7 @@
 
 ## メモ {#rule}
 
-- `{{#each groups as g}}` でくり返し、`{{ g.key }}` と `{{#each g.items as item}}` で使います。[`{{#each}}`](/template/each) を参照してください。
+- `{{#each groups as g}}` でくり返し、`{{ g.key }}` と `{{#each g.items as item}}` で使います。[#eachブロック](/template/each)を参照してください。
 - グループも項目も、配列に出てきた順に並びます。
 - グループの数は、`{{ groups.length }}` です。
 - 2つのキーで分けるときは、グループの `items` をもう一度まとめます（`group(g.items, 'name')`）。

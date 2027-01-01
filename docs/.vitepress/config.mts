@@ -161,7 +161,8 @@ export default defineConfig({
           items: [
             { text: '一覧', link: '/notes/' },
             { text: '大きさの書き方', link: '/notes/size' },
-            { text: 'param と import', link: '/notes/declaration' },
+            { text: 'param宣言と import宣言', link: '/notes/declaration' },
+            { text: '宣言とブロック', link: '/notes/terms' },
             { text: 'タグを分けるか、type で分けるか', link: '/notes/tag-or-type' },
             { text: '&lt;var&gt; を外から変える書き方', link: '/notes/var' },
             { text: 'リンク', link: '/notes/link' }

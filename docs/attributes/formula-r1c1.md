@@ -1,6 +1,6 @@
 # formula-r1c1
 
-自分のセルから、何行・何列離れているかで番地を書く、Excel の式です。`{{#each}}` でくり返す行のように、番地が決まらないときに使います。`<cell>`、`<th>`、`<td>` の [`type`](/attributes/type) に書きます。
+自分のセルから、何行・何列離れているかで番地を書く、Excel の式です。#eachブロックでくり返す行のように、番地が決まらないときに使います。`<cell>`、`<th>`、`<td>` の [`type`](/attributes/type) に書きます。
 
 ```xml
 <sheet name="sheet1">

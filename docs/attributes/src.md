@@ -13,7 +13,7 @@
 </book>
 ```
 
-[`{{import}}`](/template/import) のファイルと、YAML の [`template`](/template/yaml) も、同じ決まりです。
+[import宣言](/template/import)のファイルと、YAML の [`template`](/template/yaml) も、同じ決まりです。
 
 ## 書き方 {#rule}
 
@@ -42,7 +42,7 @@
 
 ## 画像の場所を渡す {#path}
 
-コンポーネントに画像の場所を渡すときは、受け取る [`{{param}}`](/template/param) の種類を `path` にします。
+コンポーネントに画像の場所を渡すときは、受け取る [param宣言](/template/param)の種類を `path` にします。
 
 ```xml
 <!-- book.xml。このファイルから見た場所を書く -->
@@ -64,7 +64,7 @@
 </component>
 ```
 
-- 場所は、値を書いたファイルから見ます。`{{param image: path = 'image2.png'}}` の `=` の後ろに書いた場所は、その `{{param}}` を書いたファイルから見ます。
+- 場所は、値を書いたファイルから見ます。`{{param image: path = 'image2.png'}}` の `=` の後ろに書いた場所は、その param宣言を書いたファイルから見ます。
 - いくつもの場所を配列で渡すときは、`{{param images: path[]}}` と書きます。
 - 種類を `path` にしないと、ただの文字として渡ります。`<img>` を書いたコンポーネントのファイル（`list-sheet.xml`）から見た場所になるので、`book.xml` から見た場所を渡すと、画像が見つかりません。
 
