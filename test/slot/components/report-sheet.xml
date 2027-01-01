@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 会社で共通のシートの形。本文は <slot /> に入る。note は、中身には付かない -->
 <component>
+  {{param title: string}}
+
   <head>
-    <param name="title" />
     <class name="note" value="font-bold" />
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="30"/>

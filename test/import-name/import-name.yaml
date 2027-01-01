@@ -1,6 +1,6 @@
-# <import> の name を省略したときに、ファイルの名前がタグの名前になるかを確かめるためのデータ
+# {{import}} に別の名前を書かないときに、ファイルの名前がタグの名前になるかを確かめるためのデータ
 # CreateXml でこのファイルを選ぶと import-name.rendered.xml ができるので、import-name.expected.xml と比べる
-# 確かめること: name を省略する、同じ名前のファイルを name で別の名前にする、コンポーネントの中の <import> でも省略する
+# 確かめること: ファイルだけを書く、同じ名前のファイルに from で別の名前を付ける、コンポーネントの中の {{import}} でも同じに使う
 # ログの最後は「終了 …（問題 0 件）」になる
 template: import-name.xml
 drink: 麦茶

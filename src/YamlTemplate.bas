@@ -39,14 +39,18 @@ Option Explicit
 '   {{#if 式}}…{{:else if 式}}…{{:else}}…{{/if}}   上から順に調べて、最初に合ったところだけを出す
 '   {{#each}}と{{#if}}は入れ子にできる（入れ子の{{#each}}には、外側と別の名前を付ける）
 '   {{ と }} の内側の前後にはスペースを入れてもよい
-'   <名前-名前 属性="…" />                       <head>の<import>で読み込んだコンポーネントの中身に置き換える
+'   {{param 名前: 種類 = 値}}                 受け取る値。種類を省略すると確かめない。「= 値」は、省略したときの値の式。「名前?」は、省略すると空になる
+'                                            種類は string number date boolean array object path、{名前: 種類, 名前: 種類}、後ろに [] を付けた配列
+'   {{import 'ファイル'}}                     コンポーネントを読み込む。タグの名前は、ファイルの名前（{{import 名前 from 'ファイル'}} で別の名前にする）
+'   {{param}}と{{import}}は、<book>か<component>のすぐ中の、一番初めに書く
+'   <名前-名前 属性="…" />                       {{import}}で読み込んだコンポーネントの中身に置き換える
 '   <名前-名前 属性="…">中身</名前-名前>          中身は、コンポーネントの中の<slot />に入れる（<slot />がなければ使わない）。中身には、このタグを書いたファイルの値とクラスを使う
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="{{ ['文字', 10] }}"                   属性に、配列をそのまま書いて渡す
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
 '                                            <class>と<var>のvalueにも、渡した値を {{名前}} や {{式}} で書ける
 '   中で使ったコンポーネントの<var>が value="--名前, #E2EEDA" のように名前を書いていれば、その名前の<var>の値を渡せる（近い外側を優先し、最後に<book>を見る）
-'   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
+'   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、種類が path の{{param}}の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
 Private Const ERROR_TEMPLATE As Long = vbObjectError + 2
 Private Const TEMPLATE_KEY As String = "template"
@@ -68,6 +72,7 @@ Private Const TOKEN_END As Long = 5       ' {{/each}} {{/if}}
 Private Const TOKEN_COMPONENT As Long = 6 ' <名前-名前 … />
 Private Const TOKEN_CONST As Long = 7     ' {{const 名前 = 式}}
 Private Const TOKEN_SLOT As Long = 8      ' <slot />
+Private Const TOKEN_DECLARATION As Long = 9 ' {{param …}} {{import …}}
 
 ' コンポーネントのタグのトークンで、タグと中身を分ける文字（<名前-名前 … />・この文字・中身）
 ' XmlToBookのスペースの目印（&HE002）と同じ文字にしない
@@ -78,7 +83,7 @@ Private Const OUTPUT_END As Long = &HE001
 ' コンポーネントの<rule>と<condition>の名前の、@ の後ろの番号を入れる所の目印
 Private Const RULE_NUMBER As Long = &HE004
 
-' 埋め込み中のファイルの<import>（コンポーネントの名前 → ファイルのパス）
+' 埋め込み中のファイルの{{import}}（コンポーネントの名前 → ファイルのパス）
 Private m_imports As Object
 ' 埋め込み中のファイルのパス（コンポーネントが自分自身を使っていないかを確かめる）
 Private m_renderingPaths As Object
@@ -94,7 +99,7 @@ Private m_scopedDefinitions As Object
 Private m_resolvedVariables As Object
 ' 埋め込み中のファイルか、その外側のファイルの<var>に {{ }} があるか。使うたびに値が変わるので、m_resolvedVariables を使わない
 Private m_variablesChange As Boolean
-' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, トークンの種類, トークンの文字, トークンの数)）
+' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, トークンの種類, トークンの文字, トークンの数, {{param}}, {{import}})）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
 ' 読んだコンポーネントのタグ（タグの文字 → Array(タグの名前, 属性の名前, 属性の値)）。同じタグを何度も使うときに、XMLとして読み直さないため
@@ -165,223 +170,282 @@ Failed:
     reason = Err.Description
 End Function
 
-' ---------------------------------------------------------------- <param>
+' ---------------------------------------------------------------- {{param}} と {{import}}
 
-' <head>にある<param>と値を照らし合わせ、合わないものをログに残す
-' 値がないものは、<param>のvalueを入れる。<param>が1つもなければ何もしない
-'   <param name="名前" type="string|number|date|boolean|array|object|path" value="省略したときの値"/>
-'   type="path" の値は、値を書いたファイル（YAMLの値はYAMLのフォルダー、valueは<param>を書いたファイル）を基準にした場所にする
-'   配列の項目のキーは、<param type="array">の中に<param>で書く
-'   値だけの配列は、中に name のない<param>を1つ書き、その type で値の種類を決める
-'   array の value は ['文字', 10] の形で書く。value="" は空の配列
-'   object の value は "" だけ使える。省略すると空になる（{{#if}}で「ない」とみなす）
-'   value="" がなく、中に<param>がある object を省略したときは、中の<param>の value でまとまりを作る
-' valuesFolder は値に書いたパスの基準、paramFolder は<param>のvalueに書いたパスの基準（<param>を書いたファイルのフォルダー）
-Private Sub CheckParams(paramNodes As Object, data As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
-    If paramNodes.Length > 0 Then CheckValues paramNodes, data, where, missingMessage, valuesFolder, paramFolder
-End Sub
+' 一番初めに並べた{{param}}と{{import}}を読み、params（名前 → ReadParam の結果）と imports（コンポーネントの名前 → ファイルのパス）に入れる
+' 読んだトークンは空の文字にする。ほかのものより後ろに書いたものは残るので、RenderRange でエラーになる
+Private Sub ReadDeclarations(kinds() As Long, texts() As String, tokenCount As Long, fileFolder As String, params As Object, imports As Object)
+    Dim index As Long
+    Dim text As String
 
-' paramNodesとvaluesを照らし合わせる。whereは、ログで場所を示す前置き（例: 「items」の1番目の）
-Private Sub CheckValues(paramNodes As Object, values As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
-    Dim paramNode As Object
-    Dim names As Object
-    Dim paramName As String
-    Dim paramType As String
-    Dim key As Variant
-    Dim map As Object
-
-    Set names = NewDictionary()
-
-    For Each paramNode In paramNodes
-        paramName = paramNode.getAttribute("name") & ""
-        paramType = paramNode.getAttribute("type") & ""
-        If paramType = "" Then paramType = "string"
-
-        If paramName = "" Then
-            Common.LogProblem "<param>にはnameを書いてください。", paramNode.xml
-        ElseIf names.Exists(paramName) Then
-            Common.LogProblem "<param>の「" & paramName & "」が2回あります。", paramNode.xml
-        ElseIf Not IsParamType(paramNode, paramType) Then
-            names.Add paramName, True
-        ElseIf values.Exists(paramName) Then
-            names.Add paramName, True
-            StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, valuesFolder, paramFolder)
-        ElseIf paramType = "object" And HasEmptyValue(paramNode) Then
-            names.Add paramName, True
-            values.Add paramName, ""
-        ElseIf paramType = "object" And paramNode.selectNodes("param").Length > 0 Then
-            ' 省略したまとまりは、中の<param>の value で作る。value のないキーはログに残る
-            names.Add paramName, True
-            Set map = NewDictionary()
-            values.Add paramName, map
-            CheckValues paramNode.selectNodes("param"), map, where & "「" & paramName & "」の", missingMessage, valuesFolder, paramFolder
-        ElseIf paramType = "array" And Not IsNull(paramNode.getAttribute("value")) Then
-            ' 項目は文字なので、中に<param>があれば「- キー: 値」でないとログに残る
-            names.Add paramName, True
-            If HasEmptyValue(paramNode) Then
-                values.Add paramName, New Collection
-            ElseIf Left(paramNode.getAttribute("value"), 1) = "[" Then
-                StoreValue values, paramName, ReadAttribute(CStr(paramNode.getAttribute("value")), NewDictionary(), NewDictionary(), where & "「" & paramName & "」", paramNode.xml)
+    For index = 0 To tokenCount - 1
+        text = TrimWhiteSpace(texts(index))
+        If kinds(index) = TOKEN_DECLARATION Then
+            m_expression = UnescapeXml(text)
+            If Left(m_expression, 5) = "param" Then
+                m_position = 6
+                AddParam params
+                SkipSpaces
+                If m_position <= Len(m_expression) Then RaiseDeclarationError
             Else
-                values.Add paramName, CStr(paramNode.getAttribute("value"))
+                AddImport imports, fileFolder
             End If
-            ' value に書いたパスは、<param>を書いたファイルが基準
-            StoreValue values, paramName, CheckedValue(paramNode, paramType, values(paramName), where & "「" & paramName & "」", missingMessage, paramFolder, paramFolder)
-        ElseIf paramType <> "object" And Not IsNull(paramNode.getAttribute("value")) Then
-            names.Add paramName, True
-            values.Add paramName, CStr(paramNode.getAttribute("value"))
-            If paramType = "path" Then values(paramName) = ResolvePathValue(paramFolder, CStr(values(paramName)))
-        Else
-            names.Add paramName, True
-            Common.LogProblem where & "「" & paramName & "」" & missingMessage, paramNode.xml
-        End If
-    Next
-
-    ' YAMLのtemplateは、<param>に書かなくてよい
-    For Each key In values.Keys
-        If Not names.Exists(key) And Not (where = "" And key = TEMPLATE_KEY) Then
-            Common.LogProblem where & "「" & key & "」は、テンプレートの<param>にありません。", ""
+            kinds(index) = TOKEN_TEXT
+            texts(index) = ""
+            ' 空の行が残らないように、後ろの空白と改行も取り除く
+            If index + 1 < tokenCount Then
+                If kinds(index + 1) = TOKEN_TEXT Then texts(index + 1) = Mid(texts(index + 1), InStr(texts(index + 1) & "x", Left(TrimWhiteSpace(texts(index + 1) & "x"), 1)))
+            End If
+        ElseIf kinds(index) <> TOKEN_TEXT Or Not (text = "" Or text Like "*<book>") Then
+            Exit For
         End If
     Next
 End Sub
 
-' まとまりのキーの値を、入れ直す
+' {{import 'ファイル'}} か {{import 名前 from 'ファイル'}} を読む。ファイルは、{{import}}を書いたファイルのフォルダーが基準
+' タグの名前は、ファイルの名前（拡張子を除く）。同じ名前のファイルを使うときなどは、別の名前にできる
+Private Sub AddImport(imports As Object, fileFolder As String)
+    Dim source As String
+    Dim position As Long
+    Dim componentName As String
+    Dim componentPath As String
+
+    source = TrimWhiteSpace(Mid(m_expression, 7))
+    If Not source Like "['""]*" Then
+        position = InStr(FlattenSpaces(source), " from ")
+        If position = 0 Then RaiseDeclarationError
+        componentName = TrimWhiteSpace(Left(source, position))
+        source = TrimWhiteSpace(Mid(source, position + 6))
+    End If
+    If Not (source Like "'?*'" Or source Like """?*""") Then RaiseDeclarationError
+    componentPath = Common.ResolvePath(fileFolder, Mid(source, 2, Len(source) - 2))
+
+    If componentName = "" Then componentName = CreateObject("Scripting.FileSystemObject").GetBaseName(componentPath)
+    ' ハイフンの入った名前を、組み込みのタグ（<table>など）と区別して、コンポーネントに使う
+    If InStr(componentName, "-") = 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントの名前には、ハイフン(-)を入れてください: " & componentName
+    If imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "{{import}}の「" & componentName & "」が2回あります。"
+
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(componentPath) Then
+        Err.Raise ERROR_TEMPLATE, , "コンポーネントが見つかりません: " & componentPath
+    End If
+    imports.Add componentName, componentPath
+End Sub
+
+' m_position から「名前: 種類 = 値」を読み、params に「名前 → ReadParamType の結果」を足す
+' 結果には、optional（「名前?」か）と default（省略したときの値の式。なければ空）も入れる
+Private Sub AddParam(params As Object)
+    Dim paramName As String
+    Dim isOptional As Boolean
+    Dim param As Object
+
+    paramName = ReadWord()
+    If Not IsNewName(paramName) Then RaiseDeclarationError
+    If params.Exists(paramName) Then Err.Raise ERROR_TEMPLATE, , "{{" & m_expression & "}}の名前「" & paramName & "」は、もう使っています。"
+
+    isOptional = (ReadSign("?") <> "")
+    If ReadSign(":") <> "" Then Set param = ReadParamType() Else Set param = NewParam("")
+    param("optional") = isOptional
+    If ReadSign("=") <> "" Then
+        If isOptional Then RaiseDeclarationError
+        param("default") = ReadDefault()
+    End If
+    params.Add paramName, param
+End Sub
+
+' 種類（number、{名前: 種類, 名前: 種類}、後ろに [] を付けた配列）を読む
+' 配列の項目の種類は item に、オブジェクトのキーは keys に入れる（どちらも、書いたときだけ）
+Private Function ReadParamType() As Object
+    Dim param As Object
+    Dim keyParams As Object
+    Dim itemParam As Object
+    Dim paramType As String
+
+    If ReadSign("{") <> "" Then
+        Set param = NewParam("object")
+        Set keyParams = NewDictionary()
+        Do While ReadSign("}") = ""
+            AddParam keyParams
+            If ReadSign(",") = "" Then
+                If ReadSign("}") = "" Then RaiseDeclarationError
+                Exit Do
+            End If
+        Loop
+        param.Add "keys", keyParams
+    Else
+        paramType = ReadWord()
+        If paramType = "" Then RaiseDeclarationError
+        If InStr(" string number date boolean array object path ", " " & paramType & " ") = 0 Then
+            Common.LogProblem "{{param}}の対応していない種類です: " & paramType, "{{" & m_expression & "}}"
+            paramType = ""
+        End If
+        Set param = NewParam(paramType)
+    End If
+
+    Do While ReadSign("[") <> ""
+        If ReadSign("]") = "" Then RaiseDeclarationError
+        Set itemParam = param
+        Set param = NewParam("array")
+        param.Add "item", itemParam
+    Loop
+    Set ReadParamType = param
+End Function
+
+' paramType が空なら、値を確かめない
+Private Function NewParam(paramType As String) As Object
+    Set NewParam = NewDictionary()
+    NewParam.Add "type", paramType
+    NewParam.Add "optional", False
+    NewParam.Add "default", ""
+    NewParam.Add "text", "{{" & m_expression & "}}"
+End Function
+
+' 名前か種類の文字を読む。なければ空を返す
+Private Function ReadWord() As String
+    Dim nameEnd As Long
+
+    SkipSpaces
+    nameEnd = m_position
+    Do While nameEnd <= Len(m_expression)
+        If Not IsNameCharacter(Mid(m_expression, nameEnd, 1)) Or InStr(",{}[]", Mid(m_expression, nameEnd, 1)) > 0 Then Exit Do
+        nameEnd = nameEnd + 1
+    Loop
+    ReadWord = Mid(m_expression, m_position, nameEnd - m_position)
+    m_position = nameEnd
+End Function
+
+' 省略したときの値の式を、「,」か、外側を閉じるカッコの前まで読む
+Private Function ReadDefault() As String
+    Dim startPosition As Long
+    Dim depth As Long
+    Dim quote As String
+    Dim character As String
+
+    startPosition = m_position
+    Do While m_position <= Len(m_expression)
+        character = Mid(m_expression, m_position, 1)
+        If quote <> "" Then
+            If character = quote Then quote = ""
+        ElseIf character = "'" Or character = """" Then
+            quote = character
+        ElseIf InStr("([{", character) > 0 Then
+            depth = depth + 1
+        ElseIf depth = 0 And InStr(",)]}", character) > 0 Then
+            Exit Do
+        ElseIf InStr(")]}", character) > 0 Then
+            depth = depth - 1
+        End If
+        m_position = m_position + 1
+    Loop
+    ReadDefault = TrimWhiteSpace(Mid(m_expression, startPosition, m_position - startPosition))
+    If ReadDefault = "" Then RaiseDeclarationError
+End Function
+
+Private Sub RaiseDeclarationError()
+    Err.Raise ERROR_TEMPLATE, , "{{" & m_expression & "}}は、{{param 名前: 種類 = 値}}か{{import 'ファイル'}}の形で書いてください。"
+End Sub
+
+' {{param}}と値を照らし合わせ、合わないものをログに残す。省略した値は、values に足す。{{param}}が1つもなければ何もしない
+' where は、ログで場所を示す前置き（例: 「items」の1番目の）
+' valuesFolder は値に書いたパスの基準、paramFolder は省略したときの値に書いたパスの基準（{{param}}を書いたファイルのフォルダー）
+Private Sub CheckParams(params As Object, values As Object, where As String, missingMessage As String, valuesFolder As String, paramFolder As String)
+    Dim key As Variant
+    Dim paramName As String
+    Dim param As Object
+    Dim label As String
+    Dim hasValue As Boolean
+
+    If params.Count = 0 Then Exit Sub
+
+    For Each key In params.Keys
+        paramName = key
+        Set param = params(paramName)
+        label = where & "「" & paramName & "」"
+
+        ' 「名前?」は、空の文字や空の配列を渡しても、省略したのと同じにする（省略した値を、ほかのコンポーネントにそのまま渡せるように）
+        hasValue = values.Exists(paramName)
+        If hasValue And param("optional") And param("type") <> "" Then hasValue = Not IsEmptyValue(values(paramName))
+
+        If hasValue Then
+            StoreValue values, paramName, CheckedValue(param, values(paramName), label, missingMessage, valuesFolder, paramFolder)
+        ElseIf param("default") <> "" Then
+            StoreValue values, paramName, ReadAttribute(param("default") & "", values, NewDictionary(), label, param("text") & "")
+            StoreValue values, paramName, CheckedValue(param, values(paramName), label, missingMessage, paramFolder, paramFolder)
+        ElseIf param("optional") Then
+            If param("type") = "array" Then StoreValue values, paramName, New Collection Else StoreValue values, paramName, ""
+        ElseIf param.Exists("keys") Then
+            ' 省略したオブジェクトは、中の「= 値」で作る。「= 値」のないキーはログに残る
+            StoreValue values, paramName, CheckedValue(param, NewDictionary(), label, missingMessage, paramFolder, paramFolder)
+        Else
+            Common.LogProblem label & missingMessage, param("text") & ""
+        End If
+    Next
+
+    ' YAMLのtemplateは、{{param}}に書かなくてよい
+    For Each key In values.Keys
+        If Not params.Exists(key) And Not (where = "" And key = TEMPLATE_KEY) Then
+            Common.LogProblem where & "「" & key & "」は、テンプレートの{{param}}にありません。", ""
+        End If
+    Next
+End Sub
+
+' オブジェクトのキーの値を、入れ直す
 Private Sub StoreValue(values As Object, key As String, value As Variant)
     If values.Exists(key) Then values.Remove key
     values.Add key, value
 End Sub
 
-' <param>の type が対応しているか。対応していなければ、ログに残す
-Private Function IsParamType(paramNode As Object, paramType As String) As Boolean
-    IsParamType = InStr(" string number date boolean array object path ", " " & paramType & " ") > 0
-    If Not IsParamType Then Common.LogProblem "<param>の対応していないtypeです: " & paramType, paramNode.xml
+Private Function IsEmptyValue(value As Variant) As Boolean
+    If Not IsObject(value) Then IsEmptyValue = (value = "") Else IsEmptyValue = (value.Count = 0)
 End Function
 
-' まとまりの写し、または配列と、その項目の写しを作る
-' もっと中の配列やまとまりは、CheckValueが中の<param>を調べるときに写しを作る
-Private Function CopyValue(source As Variant) As Object
-    Dim result As Object
-    Dim item As Variant
-
-    If TypeName(source) = "Collection" Then
-        Set result = New Collection
-        For Each item In source
-            If TypeName(item) = "Dictionary" Then result.Add CopyValue(item) Else result.Add item
-        Next
-    Else
-        Set result = NewDictionary()
-        For Each item In source.Keys
-            result.Add item, source(item)
-        Next
-    End If
-    Set CopyValue = result
-End Function
-
-' <param>に value="" と書いてあるか（value がないときは False）
-Private Function HasEmptyValue(paramNode As Object) As Boolean
-    If Not IsNull(paramNode.getAttribute("value")) Then HasEmptyValue = (paramNode.getAttribute("value") = "")
-End Function
-
-' source を<param>と照らし合わせ、直した値を返す（source は変えない）
-Private Function CheckedValue(paramNode As Object, paramType As String, source As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String) As Variant
-    Dim value As Variant
-
-    AssignValue value, source
-    CheckValue paramNode, paramType, value, label, missingMessage, valuesFolder, paramFolder
-    If IsObject(value) Then Set CheckedValue = value Else CheckedValue = value
-End Function
-
-' 1つの値が<param>のtypeに合っているかを確かめる。空の値はどのtypeでもよい
-' path の値は場所を決め、中に<param>がある配列とまとまりは写しにして、value に入れ直す（渡した元の値は変えない）
+' 1つの値が{{param}}の種類に合っているかを確かめ、直した値を返す。空の値はどの種類でもよい
+' path の値は場所を決め、中の種類を書いた配列とオブジェクトは写しにする（渡した元の値は変えない）
 ' label は、ログで値を示す文字（例: 「items」の1番目の「price」）
-Private Sub CheckValue(paramNode As Object, paramType As String, value As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String)
-    Dim keyNodes As Object
-    Dim itemNode As Object
-    Dim item As Variant
-    Dim itemNumber As Long
+Private Function CheckedValue(param As Object, source As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String) As Variant
+    Dim list As Collection
     Dim map As Object
-    Dim isEmptyText As Boolean
-
-    If TypeName(value) = "String" Then isEmptyText = (value = "")
-    ' 省略したまとまりは、空の文字のままコンポーネントに渡せるようにする
-    If paramType = "object" And isEmptyText And HasEmptyValue(paramNode) Then Exit Sub
-
-    Set keyNodes = paramNode.selectNodes("param")
-    If IsObject(value) And keyNodes.Length > 0 Then Set value = CopyValue(value)
-
-    If paramType = "array" Then
-        Set itemNode = paramNode.selectSingleNode("param[not(@name)]")
-        If Not itemNode Is Nothing Then
-            If keyNodes.Length > 1 Then
-                Common.LogProblem "nameのない<param>は、<param type=""array"">の中に1つだけ書いてください。", paramNode.xml
-            ElseIf TypeName(value) <> "Collection" Then
-                Common.LogProblem label & "は、「- 値」の配列で書いてください。", ""
-            Else
-                Set value = CheckItems(itemNode, value, label, missingMessage, valuesFolder, paramFolder)
-            End If
-        ElseIf TypeName(value) <> "Collection" Then
-            Common.LogProblem label & "は、「- キー: 値」の配列で書いてください。", ""
-        ElseIf keyNodes.Length > 0 Then
-            ' 中に<param>がない配列は、項目のキーを照らし合わせない
-            ' キーのない項目（- 値）があれば、配列の書き方の誤りとしてログに残し、項目は照らし合わせない
-            For Each item In value
-                itemNumber = itemNumber + 1
-                If TypeName(item) <> "Dictionary" Then
-                    Common.LogProblem label & "は、「- キー: 値」の配列で書いてください。", ""
-                    Exit For
-                End If
-                Set map = item
-                CheckValues keyNodes, map, label & "の" & itemNumber & "番目の", missingMessage, valuesFolder, paramFolder
-            Next
-        End If
-    ElseIf paramType = "object" Then
-        ' 中に<param>がないまとまりは、キーを照らし合わせない
-        If TypeName(value) <> "Dictionary" Then
-            Common.LogProblem label & "は、下の行に字下げして「キー: 値」で書いてください。", ""
-        ElseIf keyNodes.Length > 0 Then
-            ' CheckValues は Object で受け取るので、Object の変数に入れて渡す
-            Set map = value
-            CheckValues keyNodes, map, label & "の", missingMessage, valuesFolder, paramFolder
-        End If
-    ElseIf IsObject(value) Then
-        Common.LogProblem label & "には、配列やオブジェクトではなく、値を1つ書いてください。", ""
-    ElseIf value <> "" Then
-        Select Case paramType
-            Case "number"
-                If Not IsNumeric(value) Then Common.LogProblem label & "は数値で書いてください: " & value, ""
-            Case "date"
-                If Not IsDate(value) Then Common.LogProblem label & "は日付で書いてください: " & value, ""
-            Case "boolean"
-                If InStr(" true false ", " " & LCase(value) & " ") = 0 Then
-                    Common.LogProblem label & "は true か false で書いてください: " & value, ""
-                End If
-            Case "path"
-                value = ResolvePathValue(valuesFolder, CStr(value))
-        End Select
-    End If
-End Sub
-
-' 値だけの配列の項目を、name のない<param>と照らし合わせ、直した値を並べた配列を返す
-Private Function CheckItems(itemNode As Object, items As Variant, label As String, missingMessage As String, valuesFolder As String, paramFolder As String) As Collection
-    Dim itemType As String
     Dim item As Variant
-    Dim itemNumber As Long
+    Dim problem As String
 
-    Set CheckItems = New Collection
-    itemType = itemNode.getAttribute("type") & ""
-    If itemType = "" Then itemType = "string"
-    If Not IsParamType(itemNode, itemType) Then
-        Set CheckItems = items
-        Exit Function
-    End If
+    If IsObject(source) Then Set CheckedValue = source Else CheckedValue = source
 
-    For Each item In items
-        itemNumber = itemNumber + 1
-        CheckItems.Add CheckedValue(itemNode, itemType, item, label & "の" & itemNumber & "番目", missingMessage, valuesFolder, paramFolder)
-    Next
+    Select Case param("type")
+        Case ""
+        Case "array"
+            If TypeName(source) <> "Collection" Then
+                problem = "は、「- 」を並べた配列で書いてください。"
+            ElseIf param.Exists("item") Then
+                Set list = New Collection
+                For Each item In source
+                    list.Add CheckedValue(param("item"), item, label & "の" & list.Count + 1 & "番目", missingMessage, valuesFolder, paramFolder)
+                Next
+                Set CheckedValue = list
+            End If
+        Case "object"
+            If TypeName(source) <> "Dictionary" Then
+                problem = "は、「キー: 値」を並べたオブジェクトで書いてください。"
+            ElseIf param.Exists("keys") Then
+                Set map = NewDictionary()
+                For Each item In source.Keys
+                    map.Add item, source(item)
+                Next
+                CheckParams param("keys"), map, label & "の", missingMessage, valuesFolder, paramFolder
+                Set CheckedValue = map
+            End If
+        Case Else
+            If IsObject(source) Then
+                problem = "には、配列やオブジェクトではなく、値を1つ書いてください。"
+            ElseIf source <> "" Then
+                If param("type") = "path" Then CheckedValue = ResolvePathValue(valuesFolder, CStr(source))
+                If param("type") = "number" And Not IsNumeric(source) Then problem = "は数値で書いてください: " & source
+                If param("type") = "date" And Not IsDate(source) Then problem = "は日付で書いてください: " & source
+                If param("type") = "boolean" And InStr(" true false ", " " & LCase(source) & " ") = 0 Then problem = "は true か false で書いてください: " & source
+            End If
+    End Select
+    If problem <> "" Then Common.LogProblem label & problem, ""
 End Function
 
-' <param type="path">の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
+' 種類が path の{{param}}の値を、baseFolder を基準にした場所にする。空の値はそのまま返す
 ' すでに場所が決まっている値（C:\… などの絶対パス）は、そのまま使う
 Private Function ResolvePathValue(baseFolder As String, value As String) As String
     If Trim(value) = "" Then
@@ -404,7 +468,7 @@ Failed:
 End Function
 
 ' 一番上のテンプレート(<book>)に値を埋め込む
-' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
+' valuesFolder は、data に書いたパス（種類が path の{{param}}の値）の基準のフォルダー
 Private Function RenderTemplateFile(path As String, data As Object, valuesFolder As String) As String
     ResetState
     RenderTemplateFile = ResolveImagePaths(AddComponentRules(RenderFile(path, data, "book", "", "がYAMLにありません。", valuesFolder)))
@@ -462,8 +526,8 @@ Private Function AddComponentRules(text As String) As String
     AddComponentRules = Left(text, position - 1) & "<head>" & JoinParts(m_componentRules, m_componentRuleCount) & "</head>" & Mid(text, position)
 End Function
 
-' コンポーネントのファイルを読み、Array(XML, <head>を除いた中身, トークンの種類, トークンの文字, トークンの数) を返す
-' 中身のトークンは値によらず同じなので、ここで1回だけ分けておく
+' コンポーネントのファイルを読み、Array(XML, トークンの種類, トークンの文字, トークンの数, {{param}}, {{import}}) を返す
+' 中身（<head>を除く）のトークンは値によらず同じなので、ここで1回だけ分けておく
 ' 画像のパスは、コンポーネントのファイルが基準なので、ここで場所を決めておく
 Private Function ReadComponentFile(path As String, fileFolder As String) As Variant
     Dim text As String
@@ -474,6 +538,8 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Dim kinds() As Long
     Dim texts() As String
     Dim tokenCount As Long
+    Dim params As Object
+    Dim imports As Object
 
     text = Common.ReadUtf8(path)
     ' コンポーネントは中身をXMLから書き出すので、字下げや改行も残しておく
@@ -507,14 +573,17 @@ Private Function ReadComponentFile(path As String, fileFolder As String) As Vari
     Next
 
     tokenCount = Tokenize(text, kinds, texts)
+    Set params = NewDictionary()
+    Set imports = NewDictionary()
+    ReadDeclarations kinds, texts, tokenCount, fileFolder, params, imports
 
-    ReadComponentFile = Array(xml, text, kinds, texts, tokenCount)
+    ReadComponentFile = Array(xml, kinds, texts, tokenCount, params, imports)
 End Function
 
 ' テンプレートのファイルに値を埋め込む。rootNameは一番外側のタグ（book か component）
-' where と missingMessage は、<param>と照らし合わせたときのログの書き方
+' where と missingMessage は、{{param}}と照らし合わせたときのログの書き方
 ' コンポーネントは、<component>の<head>を除いた中身に埋め込んで返す
-' valuesFolder は、data に書いたパス（<param type="path">の値）の基準のフォルダー
+' valuesFolder は、data に書いたパス（種類が path の{{param}}の値）の基準のフォルダー
 Private Function RenderFile(path As String, data As Object, rootName As String, where As String, missingMessage As String, valuesFolder As String) As String
     Dim text As String
     Dim xml As Object
@@ -538,6 +607,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim kinds() As Long
     Dim texts() As String
     Dim tokenCount As Long
+    Dim params As Object
 
     On Error GoTo Failed
     If m_renderingPaths.Exists(LCase(path)) Then Err.Raise ERROR_TEMPLATE, , "コンポーネントが自分自身を使っています。"
@@ -545,15 +615,17 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     fileFolder = Left(path, InStrRev(path, "\"))
     Set savedVariables = m_visibleVariables
     savedChange = m_variablesChange
+    Set savedImports = m_imports
 
     If rootName = "component" Then
         If Not m_componentFiles.Exists(LCase(path)) Then m_componentFiles.Add LCase(path), ReadComponentFile(path, fileFolder)
         componentFile = m_componentFiles(LCase(path))
         Set xml = componentFile(0)
-        text = componentFile(1)
-        kinds = componentFile(2)
-        texts = componentFile(3)
-        tokenCount = componentFile(4)
+        kinds = componentFile(1)
+        texts = componentFile(2)
+        tokenCount = componentFile(3)
+        Set params = componentFile(4)
+        Set m_imports = componentFile(5)
 
         ' <head>の<class>と<var>は、このコンポーネントの中だけで使う
         If Not m_scopedDefinitions.Exists(LCase(path)) Then
@@ -572,21 +644,17 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
             ReadBookClasses xml.selectNodes("/book/head/class")
             ReadBookVariables xml.selectNodes("/book/head/var")
         Else
-            Common.LogProblem "テンプレートをXMLとして読めないため、<param>と<import>を読んでいません。", xml.parseError.srcText
+            Common.LogProblem "テンプレートをXMLとして読めないため、コンポーネントで<book>の<class>と<var>を使えません。", xml.parseError.srcText
         End If
+        ' コメントの中の {{ }} を読まないように、埋め込む前にコメントを取り除く
+        tokenCount = Tokenize(RemoveComments(text), kinds, texts)
+        Set params = NewDictionary()
+        Set m_imports = NewDictionary()
+        ReadDeclarations kinds, texts, tokenCount, fileFolder, params, m_imports
     End If
 
-    ' コメントの中の {{ }} を読まないように、埋め込む前にコメントを取り除く
-    If rootName <> "component" Then text = RemoveComments(text)
-
-    Set savedImports = m_imports
-    Set m_imports = NewDictionary()
-    If xml.parseError.errorCode = 0 Then
-        CheckParams xml.selectNodes("/" & rootName & "/head/param"), data, where, missingMessage, valuesFolder, fileFolder
-        ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
-    End If
-
-    ' <param>の value も使えるように、<param>を読んだ後に値を埋め込む
+    ' 省略した値も使えるように、{{param}}を読んだ後に値を埋め込む
+    CheckParams params, data, where, missingMessage, valuesFolder, fileFolder
     If rootName = "component" Then
         If HasExpression(variables) Then m_variablesChange = True
         Set classes = RenderDefinitions(classes, data)
@@ -609,11 +677,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     m_renderingPaths.Add LCase(path), True
     savedFolder = m_renderingFolder
     m_renderingFolder = fileFolder
-    If rootName = "component" Then
-        rendered = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
-    Else
-        rendered = Render(text, data)
-    End If
+    rendered = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
     m_renderingFolder = savedFolder
     If hasScope Then rendered = ApplyScope(rendered, classes, variables, rules, conditions, m_componentOutputs)
     RenderFile = rendered
@@ -896,30 +960,6 @@ Private Function ReplaceScopedVariable(className As String, variables As Object)
     End If
 End Function
 
-' <import src="名前-名前.xml"/> を読む。srcは、<import>を書いたファイルのフォルダーが基準
-' タグの名前は、ファイルの名前（拡張子を除く）。同じ名前のファイルを使うときなどは、name で別の名前にできる
-Private Sub ReadImports(importNodes As Object, filePath As String)
-    Dim node As Object
-    Dim componentName As String
-    Dim componentPath As String
-
-    For Each node In importNodes
-        If node.getAttribute("src") & "" = "" Then Err.Raise ERROR_TEMPLATE, , "<import>にはsrcを書いてください: " & node.xml
-        componentPath = Common.ResolvePath(Left(filePath, InStrRev(filePath, "\")), node.getAttribute("src") & "")
-
-        componentName = node.getAttribute("name") & ""
-        If componentName = "" Then componentName = CreateObject("Scripting.FileSystemObject").GetBaseName(componentPath)
-        ' ハイフンの入った名前を、組み込みのタグ（<table>など）と区別して、コンポーネントに使う
-        If InStr(componentName, "-") = 0 Then Err.Raise ERROR_TEMPLATE, , "コンポーネントの名前には、ハイフン(-)を入れてください: " & componentName
-        If m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<import>の「" & componentName & "」が2回あります。"
-
-        If Not CreateObject("Scripting.FileSystemObject").FileExists(componentPath) Then
-            Err.Raise ERROR_TEMPLATE, , "コンポーネントが見つかりません: " & componentPath
-        End If
-        m_imports.Add componentName, componentPath
-    Next
-End Sub
-
 ' コンポーネントのタグ(<名前-名前 属性="…" />)を、そのファイルの中身に置き換える
 ' 属性の値が {{ 式 }} だけなら、結果の配列やオブジェクトもそのまま渡す。文字と混ぜたものは、つないだ文字を渡す
 ' コンポーネントの中で使えるのは、属性で渡した値だけ
@@ -951,7 +991,7 @@ Private Function RenderComponent(tagText As String, data As Object, scope As Obj
     componentName = componentTag(0)
     attributeNames = componentTag(1)
     attributeValues = componentTag(2)
-    If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の<import>がありません。"
+    If Not m_imports.Exists(componentName) Then Err.Raise ERROR_TEMPLATE, , "<" & componentName & ">の{{import}}がありません。"
 
     Set values = NewDictionary()
     For attributeIndex = 0 To UBound(attributeNames)
@@ -1351,11 +1391,22 @@ End Function
 ' ---------------------------------------------------------------- テンプレート
 
 ' 文字列のテンプレートに、文字列のYAMLの値を埋め込んで返す（単体テストで使う）
-' ファイルは使わないので、<head>の<param>、<import>、<class>、<var>は読まない。コメントは取り除く
+' ファイルは使わないので、<head>は読まない。コメントは取り除く
 ' 書き方の誤りはエラーにし、値がないなどの問題はログに残す（ファイルから埋め込むときと同じ）
 Public Function RenderText(template As String, yamlText As String) As String
+    Dim kinds() As Long
+    Dim texts() As String
+    Dim tokenCount As Long
+    Dim data As Object
+    Dim params As Object
+
     ResetState
-    RenderText = Render(RemoveComments(template), ParseYaml(yamlText))
+    Set data = ParseYaml(yamlText)
+    Set params = NewDictionary()
+    tokenCount = Tokenize(RemoveComments(template), kinds, texts)
+    ReadDeclarations kinds, texts, tokenCount, "", params, m_imports
+    CheckParams params, data, "", "がYAMLにありません。", "", ""
+    RenderText = RenderRange(kinds, texts, 0, tokenCount, data, NewDictionary())
 End Function
 
 ' テンプレートを {{…}} の前後で区切り、トークンの並びにしてから埋め込む
@@ -1562,9 +1613,12 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
         kind = TOKEN_ELSE
         text = TrimWhiteSpace(Mid(keyword, 3))
         If text = "" Then Err.Raise ERROR_TEMPLATE, , "{{" & content & "}}の後ろに条件を書いてください。"
-    ElseIf IsConstTag(content) Then
+    ElseIf IsStatement(content, "const") Then
         kind = TOKEN_CONST
         text = TrimWhiteSpace(Mid(content, 7))
+    ElseIf IsStatement(content, "param") Or IsStatement(content, "import") Then
+        kind = TOKEN_DECLARATION
+        text = content
     ElseIf Left(content, 1) = "/" Then
         kind = TOKEN_END
         text = TrimWhiteSpace(Mid(content, 2))
@@ -1576,14 +1630,20 @@ Private Sub ClassifyTag(content As String, kind As Long, text As String)
     End If
 End Sub
 
-' {{const 名前 = …}} か。YAMLの const という名前の値を使った式（{{ const == 1 }}、{{ const or a }} など）と区別する
-Private Function IsConstTag(content As String) As Boolean
-    Dim flatContent As String
+' word で始まる {{const 名前 …}}、{{param 名前 …}}、{{import …}} か。YAMLの const などの名前の値を使った式（{{ const == 1 }}、{{ const or a }} など）と区別する
+Private Function IsStatement(content As String, word As String) As Boolean
+    Dim rest As String
 
-    flatContent = FlattenSpaces(content)
-    If Left(flatContent, 6) <> "const " Then Exit Function
-    flatContent = Trim(Mid(flatContent, 7)) & " "
-    IsConstTag = IsNameCharacter(Left(flatContent, 1)) And Not flatContent Like "and *" And Not flatContent Like "or *"
+    rest = FlattenSpaces(content)
+    If Left(rest, Len(word) + 1) <> word & " " Then Exit Function
+    rest = Trim(Mid(rest, Len(word) + 1)) & " "
+    If rest Like "and *" Or rest Like "or *" Then
+        ' 後ろに値がなければ式ではない（{{const or = 1}} や {{param or}}）。使えない名前として中止する
+        rest = Trim(Mid(rest, InStr(rest, " ")))
+        IsStatement = (rest = "" Or Left(rest, 1) Like "[:?=]")
+    Else
+        IsStatement = IsNameCharacter(Left(rest, 1)) Or (word = "import" And Left(rest, 1) Like "['""]")
+    End If
 End Function
 
 ' 改行とタブを、半角スペースに置き換える。文字の数は変わらない
@@ -1662,6 +1722,9 @@ Private Function RenderRange(kinds() As Long, texts() As String, first As Long, 
             Case TOKEN_SLOT
                 AddOutput parts, partCount, m_slotText
                 position = position + 1
+
+            Case TOKEN_DECLARATION
+                Err.Raise ERROR_TEMPLATE, , "{{" & texts(position) & "}}は、<book>か<component>のすぐ中の、一番初めに書いてください。"
 
             Case TOKEN_ELSE
                 Err.Raise ERROR_TEMPLATE, , "{{:else}}か{{:else if …}}に対応する{{#if …}}がありません。"
@@ -2225,9 +2288,9 @@ Private Function IsPlainName(expression As String) As Boolean
     IsPlainName = (FindNameEnd(expression, 1, "") > Len(expression))
 End Function
 
-' {{const}} や {{#each}} で付ける名前と、オブジェクトのキーに使えるか
+' {{const}}、{{param}}、{{#each}} で付ける名前と、オブジェクトのキーに使えるか
 Private Function IsNewName(newName As String) As Boolean
-    IsNewName = IsPlainName(newName) And Not newName Like "*[.,[{}]*" And newName <> "true" And newName <> "false"
+    IsNewName = IsPlainName(newName) And Not newName Like "*[.,[{}]*" And InStr(" true false and or ", " " & newName & " ") = 0
 End Function
 
 ' startPosition から始まる名前の、次の文字の位置を返す。items[i + 1] の [ ] は、中の計算も名前に入れる

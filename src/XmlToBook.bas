@@ -1769,7 +1769,6 @@ End Function
 
 ' <book><head>の<class name="別名" value="クラス …"/>と<var name="--名前" value="値"/>と<rule name="名前" …>と<condition name="名前">を読む
 ' 同じ名前が2つあるときは、後に書いたほうを使う
-' <param>と<import>はテンプレートのためのものなので、ここでは読み飛ばす
 Private Sub LoadHeadDefinitions(rootNode As Object)
     Dim node As Object
 

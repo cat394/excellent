@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- <slot /> を確かめる。値は slot.yaml から埋め込む -->
 <book>
+  {{import 'components/report-sheet.xml'}}
+  {{import 'components/task-rows.xml'}}
+  {{import 'components/red-card.xml'}}
+  {{import 'components/framed-rows.xml'}}
+  {{import 'components/no-slot.xml'}}
+
+  {{param title: string}}
+  {{param tasks: {name: string}[]}}
+
   <head>
-    <import name="report-sheet" src="components/report-sheet.xml" />
-    <import name="task-rows" src="components/task-rows.xml" />
-    <import name="red-card" src="components/red-card.xml" />
-    <import name="framed-rows" src="components/framed-rows.xml" />
-    <import name="no-slot" src="components/no-slot.xml" />
-
-    <param name="title" />
-    <param name="tasks" type="array">
-      <param name="name" />
-    </param>
-
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
     <!-- report-sheet と task-rows にも note があるが、book に書いた中身には book の note を使う -->
     <class name="note" value="text-[#0070C0]" />

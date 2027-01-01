@@ -9,11 +9,9 @@
       <highlight match="10" class="bg-[#FFE699]"/>
     </condition></head>
   <head>
-    <import src="components/task-row.xml" />
-    <import src="components/color-row.xml" />
-    <import src="components/plain-row.xml" />
     <var name="--book-color" value="#C6E0B4" />
   </head>
+
   <sheet name="やること">
     <table address="A1">
       

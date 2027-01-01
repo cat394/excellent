@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントが省略した値を足しても、渡した元のデータは変わらないことを確かめる。値は immutable-data.yaml から埋め込む -->
 <book>
-  <head>
-    <import name="first-cell" src="components/first-cell.xml" />
-    <import name="second-cell" src="components/second-cell.xml" />
-    <param name="tasks" type="array" />
-  </head>
+  {{import 'components/first-cell.xml'}}
+  {{import 'components/second-cell.xml'}}
+  {{param tasks: array}}
 
   <sheet name="データ">
     <!-- 渡す前と後で、グループが同じ -->

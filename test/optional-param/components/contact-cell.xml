@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 担当者のセル。contact は省略できる -->
 <component>
-  <head>
-    <param name="address" />
-    <param name="contact" type="object" value="">
-      <param name="name" />
-      <param name="tel" />
-    </param>
-  </head>
+  {{param address: string}}
+  {{param contact?: {name: string, tel: string}}}
+
   <cell address="{{ address }}">{{#if contact}}{{ contact.name }}（{{ contact.tel }}）{{:else}}担当者なし{{/if}}</cell>
 </component>

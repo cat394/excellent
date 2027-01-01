@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
-  <head>
-    <import name="plain-cell" src="components/plain-cell.xml" />
-  </head>
-
   <sheet name="paramなし">
     <cell address="A1">文字（ひなた、2日）</cell>
     <cell address="A2">カフェ　シフト（ひなた、2日）</cell>

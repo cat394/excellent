@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component>
-  <head>
-    <import src="menu-cell.xml" />
-  </head>
+  {{import 'menu-cell.xml'}}
+
   <sheet name="{{ name }}">
     <menu-cell address="B1" text="{{ text }}" />
   </sheet>

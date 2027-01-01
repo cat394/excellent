@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- head に condition を書いたコンポーネント。ここで決めた condition は、このファイルの中だけで使われる -->
 <component>
+  {{import 'inner-cell.xml'}}
+
+  {{param title: string}}
+  {{param marks: array}}
+
   <head>
-    <import name="inner-cell" src="inner-cell.xml" />
-
-    <param name="title" />
-    <param name="marks" type="array" />
-
     <var name="--good" value="#C6EFCE" />
     <class name="good" value="bg-[--good]" />
 

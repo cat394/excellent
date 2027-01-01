@@ -1,21 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 式を確かめる。値は expression.yaml から埋め込む -->
 <book>
+  {{import 'components/line-row.xml'}}
+
+  {{param kind: string}}
+  {{param price: number}}
+  {{param tax: number}}
+  {{param days: number}}
+  {{param done: boolean}}
+  {{param closed: boolean}}
+  {{param items: {name: string, price: number}[]}}
+  {{param empty_list: array}}
+
   <head>
-    <import name="line-row" src="components/line-row.xml" />
-
-    <param name="kind" />
-    <param name="price" type="number" />
-    <param name="tax" type="number" />
-    <param name="days" type="number" />
-    <param name="done" type="boolean" />
-    <param name="closed" type="boolean" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-    </param>
-    <param name="empty_list" type="array" />
-
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
     <!-- 明細の行の背景。line-row で、番号を2で割った余りから stripe-0 か stripe-1 にする -->
     <class name="stripe-0" value="bg-[#FFFFFF]" />

@@ -210,8 +210,8 @@ Public Sub ReadHeadDefinitions(headNodes As Object, rootName As String, classes 
         value = Trim(node.getAttribute("value") & "")
 
         Select Case node.nodeName
-            Case "param", "import", "rule", "condition"
-                ' <param>と<import>はYamlTemplateモジュールで、<rule>と<condition>はXmlToBookモジュールで使う
+            Case "rule", "condition"
+                ' XmlToBookモジュールで使う
             Case "class"
                 If definitionName = "" Or value = "" Then
                     LogProblem "<class>にはnameとvalueを書いてください。", node.xml

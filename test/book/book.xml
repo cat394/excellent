@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 画面の見え方を、目で確かめる（YAMLは使わない）。値や書式は、単体テストで確かめる。シートは sheets フォルダーのコンポーネントに分けている。CreateBook でこのファイルを選び、各シートの「結果」の列と「期待する結果」の列を見比べる。「書き方」の列は、結果の列に書いた XML そのもの。ログの最後が「終了 …（問題 0 件）」になる -->
 <book>
-  <head>
-    <import name="look-sheet" src="sheets/look-sheet.xml" />
+  {{import 'sheets/look-sheet.xml'}}
 
+  <head>
     <var name="--brand" value="#1F4E79" />
     <var name="--brand-light" value="#DDEBF7" />
 

@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントの <class> と <var> の value に書いた {{ }} に、渡した値が入るかを確かめる。値は class-value.yaml から埋め込む -->
 <book>
+  {{import 'components/task-row.xml'}}
+  {{import 'components/color-row.xml'}}
+  {{import 'components/plain-row.xml'}}
+
   <head>
-    <import src="components/task-row.xml" />
-    <import src="components/color-row.xml" />
-    <import src="components/plain-row.xml" />
     <var name="--book-color" value="#C6E0B4" />
   </head>
+
   <sheet name="やること">
     <table address="A1">
       <!-- 1. 使うたびに違う色を渡す。終わったかどうかで、<class> の中身を選ぶ -->
       {{#each tasks as task}}
       <task-row name="{{ task.name }}" done="{{ task.done }}" color="{{ task.color }}" />
       {{/each}}
-      <!-- 2. 渡さなければ、<param> の value を使う -->
+      <!-- 2. 渡さなければ、{{param}} の「= 値」を使う -->
       <task-row name="色を渡さない" done="false" />
       <!-- 3. <var> の {{ }}。中で使ったコンポーネントにも、その回の色が届く -->
       <color-row color="#F8CBAD" />

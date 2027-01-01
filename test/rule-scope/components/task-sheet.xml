@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- head に rule を書いたコンポーネント。ここで決めた rule は、このファイルの中だけで使われる -->
 <component>
+  {{import 'inner-cell.xml'}}
+
+  {{param title: string}}
+  {{param states: array}}
+
   <head>
-    <import name="inner-cell" src="inner-cell.xml" />
-
-    <param name="title" />
-    <param name="states" type="array" />
-
     <rule name="status" type="list">
       {{#each states as state}}<option>{{ state }}</option>{{/each}}
     </rule>

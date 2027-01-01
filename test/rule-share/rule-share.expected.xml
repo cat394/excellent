@@ -11,9 +11,6 @@
     </rule><condition name="done@5">
       <highlight match="読んだ" class="bg-[#F8CBAD]"/>
     </condition></head>
-  <head>
-    <import src="components/book-row.xml" />
-  </head>
   <sheet name="本の一覧">
     <table address="A1">
       

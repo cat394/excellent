@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
-  <head>
-    <import name="info-cell" src="components/info-cell.xml" />
-    <import name="count-cell" src="components/count-cell.xml" />
-
-    <param name="company" />
-    <param name="note" />
-    <param name="tags" />
-    <param name="items" type="array" />
-  </head>
-
   <sheet name="属性">
     <cell address="A1">3</cell>
     <cell address="A4">A &amp; B社 御中（至急）</cell>

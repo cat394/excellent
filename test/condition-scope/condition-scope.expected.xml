@@ -5,10 +5,6 @@
       <highlight min="0.9" class="bg-[#C6EFCE] font-bold"/>
     </condition></head>
   <head>
-    <import name="task-sheet" src="components/task-sheet.xml" />
-
-    <param name="marks" type="array" />
-
     <condition name="status">
       <highlight match="book" class="font-bold" />
     </condition>

@@ -1,4 +1,4 @@
-# <param> を書いていないコンポーネントに値を渡せるかを確かめるためのデータ
+# {{param}} を書いていないコンポーネントに値を渡せるかを確かめるためのデータ
 # CreateXml でこのファイルを選ぶと no-param.rendered.xml ができるので、no-param.expected.xml と比べる
 # ログの最後は「終了 …（問題 0 件）」になる
 template: no-param.xml

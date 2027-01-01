@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 渡した値で、<class> の中身を決めるコンポーネント -->
 <component>
+  {{param name: string}}
+  {{param done: boolean}}
+  {{param color: string = '#D9D9D9'}}
+
   <head>
-    <param name="name" />
-    <param name="done" type="boolean" />
-    <param name="color" value="#D9D9D9" />
     <class name="t-name" value="bg-[{{ color }}] {{ done ? 'text-[#7F7F7F]' : 'font-bold' }}" />
     <class name="t-mark" value="text-center" />
   </head>
+
   <tr><td class="t-mark">{{ done ? '済' : 'まだ' }}</td><td class="t-name">{{ name }}</td></tr>
 </component>

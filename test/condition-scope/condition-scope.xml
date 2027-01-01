@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントの head の condition を確かめる。値は condition-scope.yaml から埋め込む -->
 <book>
+  {{import 'components/task-sheet.xml'}}
+
+  {{param marks: array}}
+
   <head>
-    <import name="task-sheet" src="components/task-sheet.xml" />
-
-    <param name="marks" type="array" />
-
     <condition name="status">
       <highlight match="book" class="font-bold" />
     </condition>

@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 2段の入れ子。label-bg を黄色にして、中のコンポーネントを使う -->
 <component>
+  {{import 'autumn-row.xml'}}
+  {{import 'spring-row.xml'}}
+
   <head>
-    <import src="autumn-row.xml" />
-    <import src="spring-row.xml" />
     <var name="--label-bg" value="#FFE699" />
   </head>
+
   <autumn-row check="5. 2段外側のコンポーネントが決めた色" expected="黄色の背景（set-rows の色。間の autumn-row は何も書いていない）、灰色の文字" />
   <spring-row check="6. いくつも重なったときは、近い外側の色" expected="オレンジの背景（spring-row の色。set-rows の黄色は使わない）、灰色の文字" />
 </component>

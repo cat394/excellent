@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 渡された配列の件数を出す -->
 <component>
-  <head>
-    <param name="address" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-    </param>
-  </head>
+  {{param address: string}}
+  {{param items: {name: string, price: number}[]}}
 
   <cell address="{{ address }}">{{ items.length }} 件</cell>
 </component>

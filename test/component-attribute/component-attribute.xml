@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントの属性に、式や、文字と混ぜた {{ }} を書けるかを確かめる。値は component-attribute.yaml から埋め込む -->
 <book>
-  <head>
-    <import name="info-cell" src="components/info-cell.xml" />
-    <import name="count-cell" src="components/count-cell.xml" />
+  {{import 'components/info-cell.xml'}}
+  {{import 'components/count-cell.xml'}}
 
-    <param name="company" />
-    <param name="note" />
-    <param name="tags" />
-    <param name="items" type="array" />
-  </head>
+  {{param company: string}}
+  {{param note: string}}
+  {{param tags: string}}
+  {{param items: array}}
 
   <sheet name="属性">
     <!-- 計算 -->

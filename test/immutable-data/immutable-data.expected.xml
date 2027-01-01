@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
-  <head>
-    <import name="first-cell" src="components/first-cell.xml" />
-    <import name="second-cell" src="components/second-cell.xml" />
-    <param name="tasks" type="array" />
-  </head>
-
   <sheet name="データ">
     <cell address="A1">[佐藤][]</cell>
     <cell address="A2">設計=佐藤,テスト=未定,</cell>
