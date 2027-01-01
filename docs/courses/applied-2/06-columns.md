@@ -138,8 +138,9 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
-    <import src="components/page-title.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -156,6 +157,7 @@ items:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>

@@ -4,7 +4,7 @@ outline: 2
 
 # 2. 応用③のブックを用意する
 
-これから `<param>` を足していく、応用③のブックを用意します。一緒に、応用③で使った書き方を思い出します。
+これから param宣言を足していく、応用③のブックを用意します。一緒に、応用③で使った書き方を思い出します。
 
 ## 準備 {#ready}
 
@@ -108,9 +108,10 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -127,6 +128,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -252,9 +254,8 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -267,9 +268,8 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -302,7 +302,7 @@ memos:
 |---|---|---|
 | `<slot/>` | 使う側で囲んだタグを、ここに入れる | [3章](/courses/applied-3/03-file) |
 | `<page-sheet title="…" columns="…">` と `</page-sheet>` | 間に書いたタグを、`<slot/>` の場所に渡す | [4章](/courses/applied-3/04-week) |
-| `page-sheet.xml` の中の `<import src="page-title.xml"/>` | コンポーネントの中で、ほかのコンポーネントを使う | [3章](/courses/applied-3/03-file) |
+| `page-sheet.xml` の中の `{{import 'page-title.xml'}}` | コンポーネントの中で、ほかのコンポーネントを使う | [3章](/courses/applied-3/03-file) |
 | `recipe="{{ dish.recipe }}"` | コンポーネントに配列を渡す | [8章](/courses/applied-3/08-array) |
 
 コンポーネントの作り方と、`text="買う物"` のような値の渡し方は、[応用③の2章](/courses/applied-3/02-base#remember)に表があります。

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 確認のコメントを、吹き出しで付けた見積書。コメントは YAML の comments に書く -->
+<book>
+  {{import 'components/fix-comment.xml'}}
+  {{param title: string}}
+  {{param items: {name: string, price: number, count: number}[]}}
+  {{param comments: {to: string, text: string}[] = []}}
+
+  <sheet name="見積書">
+    <head>
+      <column address="A" width="26"/>
+      <column address="B:D" width="12"/>
+    </head>
+    <cell address="A1" class="font-bold text-14">{{ title }}</cell>
+    <table address="A3" class="border">
+      <tr class="font-bold bg-[#DDEBF7]"><th>品名</th><th>単価</th><th>数</th><th>金額</th></tr>
+      {{#each items as item}}
+      <tr><td>{{ item.name }}</td><td format="#,##0">{{ item.price }}</td><td>{{ item.count }}</td><td type="formula-r1c1" format="#,##0">=RC[-2]*RC[-1]</td></tr>
+      {{/each}}
+    </table>
+    {{#each comments as comment}}
+    <fix-comment to="{{ comment.to }}">{{ comment.text }}</fix-comment>
+    {{/each}}
+  </sheet>
+</book>

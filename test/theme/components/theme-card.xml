@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- テーマの色を、book の変数を先の候補にして持つコンポーネント。book に同じ名前の <var> があれば、そちらの色になる -->
 <component>
-  <head>
-    <import name="theme-badge" src="theme-badge.xml" />
-    <param name="address" />
+  {{import 'theme-badge.xml'}}
+  {{param address: string}}
 
+  <head>
     <var name="--accent" value="--accent, #ED7D31" />
     <var name="--sub" value="--sub, #FCE4D6" />
     <var name="--line" value="#808080" />

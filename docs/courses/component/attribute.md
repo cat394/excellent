@@ -15,9 +15,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-row.xml"/>
-  </head>
+  {{import 'components/list-row.xml'}}
+
   <sheet name="sheet1">
     {{const unit = 'kg'}}
     <table address="A1">
@@ -38,7 +37,7 @@
 
 ## 注意事項 {#notes}
 
-使う側の YAML の値や `{{const}}` は、コンポーネントに届きません。渡していない値を使うと、空になります。
+使う側の YAML の値や const宣言は、コンポーネントに届きません。渡していない値を使うと、空になります。
 
 ```xml
 <!-- components/unit-row.xml -->
@@ -53,9 +52,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/unit-row.xml"/>
-  </head>
+  {{import 'components/unit-row.xml'}}
+
   {{const unit = 'kg'}}
   <sheet name="sheet1">
     <table address="A1">

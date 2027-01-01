@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- <import> の name を省略できるかを確かめる。値は import-name.yaml から埋め込む -->
+<!-- {{import}} で、ファイルの名前と別の名前を付けられるかを確かめる。値は import-name.yaml から埋め込む -->
 <book>
-  <head>
-    <import src="components/menu-cell.xml" />
-    <import name="other-menu-cell" src="other/menu-cell.xml" />
-    <import src="./components/menu-sheet.xml" />
-  </head>
+  {{import 'components/menu-cell.xml'}}
+  {{import other-menu-cell from 'other/menu-cell.xml'}}
+  {{import './components/menu-sheet.xml'}}
 
   <sheet name="名前">
     <menu-cell address="A1" text="{{ drink }}" />

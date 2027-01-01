@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントの属性で、配列をそのまま書いて渡すのを確かめる。値は list-attribute.yaml から埋め込む -->
 <book>
-  <head>
-    <import name="tag-list" src="components/tag-list.xml" />
-    <import src="components/object-list.xml" />
+  {{import 'components/tag-list.xml'}}
+  {{import 'components/object-list.xml'}}
 
-    <param name="yaml_tags" type="array" />
-    <param name="show" type="boolean" />
-  </head>
+  {{param yaml_tags: array}}
+  {{param show: boolean}}
 
   <!-- 項目の中にも、カンマを書ける。type="array" でない note のカンマは、ただの文字 -->
   <tag-list title="そのまま書いた配列" tags="{{ ['未着手', '1,000円', '完了', 1] }}" note="済, 未" />

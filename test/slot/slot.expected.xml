@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
   <head>
-    <import name="report-sheet" src="components/report-sheet.xml" />
-    <import name="task-rows" src="components/task-rows.xml" />
-    <import name="red-card" src="components/red-card.xml" />
-    <import name="framed-rows" src="components/framed-rows.xml" />
-    <import name="no-slot" src="components/no-slot.xml" />
-
-    <param name="title" />
-    <param name="tasks" type="array">
-      <param name="name" />
-    </param>
-
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
     <class name="note" value="text-[#0070C0]" />
   </head>

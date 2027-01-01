@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントの <var> の、カンマで並べた候補を確かめる。book の accent の変数で、テーマの色を青に変える -->
 <book>
-  <head>
-    <import name="theme-card" src="components/theme-card.xml" />
+  {{import 'components/theme-card.xml'}}
 
+  <head>
     <var name="--accent" value="#1F4E79" />
     <var name="--line" value="#FF0000" />
     <var name="--card-text" value="#C00000" />

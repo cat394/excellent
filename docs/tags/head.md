@@ -27,7 +27,7 @@
 
 `<book>` と `<component>` の中：
 
-- 0個以上の [`<class>`](/tags/class)、[`<var>`](/tags/var)、[`<rule>`](/tags/rule)、[`<condition>`](/tags/condition)、[`<import>`](/tags/import)、[`<param>`](/tags/param)
+- 0個以上の [`<class>`](/tags/class)、[`<var>`](/tags/var)、[`<rule>`](/tags/rule)、[`<condition>`](/tags/condition)
 
 `<sheet>` の中：
 
@@ -68,17 +68,16 @@
 <book>
   <head>
     <rule name="rule1@1" type="number" min="0"/>
-    <rule name="rule1@2" type="number" min="0"/>
   </head>
   <head>…</head>
   <sheet name="sheet1">
     <cell address="A1" rule="rule1@1">1</cell>
   </sheet>
   <sheet name="sheet2">
-    <cell address="A1" rule="rule1@2">2</cell>
+    <cell address="A1" rule="rule1@1">2</cell>
   </sheet>
 </book>
 ```
 
-- `@` の後ろは、`<rule>` か `<condition>` のあるコンポーネントを使った順の番号です。同じコンポーネントでも、使うたびに変わります。
+- `@` の後ろは、作った順の番号です。何度使っても、値を入れた後の中身が同じなら1つだけ作り、同じ番号を使います。
 - コンポーネントの `<class>` と `<var>` は移しません。使った所で、中身に置き換えます。

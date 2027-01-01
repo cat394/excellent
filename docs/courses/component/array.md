@@ -20,9 +20,8 @@
 ```xml
 <!-- book.xml。2行の表ができる -->
 <book>
-  <head>
-    <import src="components/list-table.xml"/>
-  </head>
+  {{import 'components/list-table.xml'}}
+
   <sheet name="sheet1">
     {{const items = [
       {name: 'item1', value: 10},
@@ -46,9 +45,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-table.xml"/>
-  </head>
+  {{import 'components/list-table.xml'}}
+
   {{const items = [{name: 'item1', value: 10}]}}
   {{const unit = {name: 'kg'}}}
   <sheet name="sheet1">

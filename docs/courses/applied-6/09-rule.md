@@ -29,12 +29,12 @@ members: # [!code ++]
   - 子 # [!code ++]
 ```
 
-`今日の献立.xml` に、`members` の `<param>` を足します。
+`今日の献立.xml` に、`members` の param宣言を足します。
 
 ```xml
-<param name="memos" type="array"/>
-<param name="members" type="array"/> // [!code ++]
-<param name="meal" type="object">
+{{param memos: string[]}}
+{{param members: string[]}} // [!code ++]
+{{param meal: {
 ```
 
 ## members を渡す {#pass}
@@ -46,12 +46,13 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
 <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}" members="{{ members }}"/> // [!code ++]
 ```
 
-`recipe-sheet.xml` にも、受け取る `<param>` を足します。
+`recipe-sheet.xml` にも、受け取る param宣言を足します。
 
 ```xml
-<param name="picture" type="path"/>
-<param name="members" type="array"/> // [!code ++]
-<var name="--step" value="#8A4B12"/>
+{{param picture: path}}
+{{param members: string[]}} // [!code ++]
+
+<head>
 ```
 
 ## 担当の列を足す {#column}
@@ -101,7 +102,7 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
 </head>
 ```
 
-[基礎③の8章](/courses/basics-3/08-rule)では、`<option>` に「済」と直接書きました。ここでは、`{{#each}}` を使って、渡した `members` の数だけ `<option>` を作ります。
+[基礎③の8章](/courses/basics-3/08-rule)では、`<option>` に「済」と直接書きました。ここでは、#eachブロックを使って、渡した `members` の数だけ `<option>` を作ります。
 
 コンポーネントの `<rule>` の中では、渡した値を使えます。`<condition>` の中でも使えます。
 
@@ -223,36 +224,37 @@ members:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param steps: string[]}}
+  {{param memos: string[]}}
+  {{param members: string[]}}
+  {{param meal: {
+    day: string,
+    people: number,
+    shop: string,
+  }}}
+  {{param plan: {
+    date: date,
+    dish: string,
+  }[]}}
+  {{param dishes: {
+    picture: path = 'images/no-picture.png',
+    name: string,
+    minutes: number,
+    recipe: string[],
+  }[]}}
+  {{param items: {
+    name: string,
+    price: number,
+    amount: number,
+    season: boolean = false,
+  }[]}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
-    <param name="steps" type="array"/>
-    <param name="memos" type="array"/>
-    <param name="members" type="array"/>
-    <param name="meal" type="object">
-      <param name="day"/>
-      <param name="people" type="number"/>
-      <param name="shop"/>
-    </param>
-    <param name="plan" type="array">
-      <param name="date" type="date"/>
-      <param name="dish"/>
-    </param>
-    <param name="dishes" type="array">
-      <param name="picture" type="path" value="images/no-picture.png"/>
-      <param name="name"/>
-      <param name="minutes" type="number"/>
-      <param name="recipe" type="array"/>
-    </param>
-    <param name="items" type="array">
-      <param name="name"/>
-      <param name="price" type="number"/>
-      <param name="amount" type="number"/>
-      <param name="season" type="boolean" value="false"/>
-    </param>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -269,6 +271,7 @@ members:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -381,13 +384,14 @@ members:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+  {{param picture: path}}
+  {{param members: string[]}}
+
   <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-    <param name="picture" type="path"/>
-    <param name="members" type="array"/>
     <var name="--step" value="#8A4B12"/>
     <var name="--ink" value="#8A4B12"/>
     <var name="--main" value="#FBEBD3"/>
@@ -399,6 +403,7 @@ members:
       {{/each}}
     </rule>
   </head>
+
   <page-sheet title="{{ name }}" columns="3">
     <head>
       <column address="A" width="8"/>
@@ -427,11 +432,10 @@ members:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -442,11 +446,13 @@ members:
 ```xml
 <!-- components/page-title.xml -->
 <component>
+  {{param text: string}}
+  {{param columns: number}}
+
   <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
     <var name="--title" value="--title-color, #316745"/>
   </head>
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--title]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```

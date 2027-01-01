@@ -131,9 +131,8 @@ A1 は「株式会社A 御中」になり、表は2行できます。「送料�
 
 ```xml
 <book>
-  <head>
-    <import src="item-row.xml" />
-  </head>
+  {{import 'item-row.xml'}}
+
   <sheet name="見積書">
     <table address="A1">
       <item-row name="りんご" price="150" />

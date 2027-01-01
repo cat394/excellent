@@ -108,35 +108,36 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param steps: string[]}}
+  {{param memos: string[]}}
+  {{param meal: {
+    day: string,
+    people: number,
+    shop: string,
+  }}}
+  {{param plan: {
+    date: date,
+    dish: string,
+  }[]}}
+  {{param dishes: {
+    picture: string,
+    name: string,
+    minutes: number,
+    recipe: string[],
+  }[]}}
+  {{param items: {
+    name: string,
+    price: number,
+    amount: number,
+    season: boolean = false,
+  }[]}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
-    <param name="steps" type="array"/>
-    <param name="memos" type="array"/>
-    <param name="meal" type="object">
-      <param name="day"/>
-      <param name="people" type="number"/>
-      <param name="shop"/>
-    </param>
-    <param name="plan" type="array">
-      <param name="date" type="date"/>
-      <param name="dish"/>
-    </param>
-    <param name="dishes" type="array">
-      <param name="picture"/>
-      <param name="name"/>
-      <param name="minutes" type="number"/>
-      <param name="recipe" type="array"/>
-    </param>
-    <param name="items" type="array">
-      <param name="name"/>
-      <param name="price" type="number"/>
-      <param name="amount" type="number"/>
-      <param name="season" type="boolean" value="false"/>
-    </param>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -153,6 +154,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -269,10 +271,9 @@ memos:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```
@@ -282,11 +283,10 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -299,12 +299,11 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -335,10 +334,10 @@ memos:
 
 | 書いたもの | 意味 | 応用④の章 |
 |---|---|---|
-| `<component>` の `<param name="recipe" type="array"/>` | コンポーネントに渡す値の、名前と種類 | [3章](/courses/applied-4/03-recipe) |
-| `<book>` の `<param name="start" type="date"/>` | YAML に書く値の、名前と種類 | [5章](/courses/applied-4/05-book) |
-| `type="array"` の `<param>` の中に並べた `<param>` | 配列の中の、1つのオブジェクトが持つキー | [7章](/courses/applied-4/07-list) |
-| `<param name="season" type="boolean" value="false"/>` | オプションの値。書かなかったときは `false` になる | [8章](/courses/applied-4/08-default) |
+| `<component>` の `{{param recipe: string[]}}` | コンポーネントに渡す値の、名前と種類 | [3章](/courses/applied-4/03-recipe) |
+| `<book>` の `{{param start: date}}` | YAML に書く値の、名前と種類 | [5章](/courses/applied-4/05-book) |
+| `{{param plan: { … }[]}}` の、`{ }` の中 | 配列の中の、1つのオブジェクトが持つキー | [7章](/courses/applied-4/07-list) |
+| `season: boolean = false` | オプションの値。書かなかったときは `false` になる | [8章](/courses/applied-4/08-default) |
 
 コンポーネントの作り方は[応用②](/courses/applied-2/08-yours#done)、`<slot/>` は[応用③](/courses/applied-3/09-yours#done)のまとめに、表があります。
 

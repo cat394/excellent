@@ -4,7 +4,7 @@ outline: 2
 
 # 5. YAML の題名と日付を書く
 
-ここからは、YAML に書く値を `<param>` に書きます。値を書き忘れたり、キーを打ち間違えたりしたときに、「ログ」シートで気づけるようになります。
+ここからは、YAML に書く値を param宣言に書きます。値を書き忘れたり、キーを打ち間違えたりしたときに、「ログ」シートで気づけるようになります。
 
 `春の献立.yaml` のいちばん左に書いたキーは、次の9つです。
 
@@ -15,38 +15,39 @@ outline: 2
 | `plan`、`dishes` | オブジェクトの配列 | [7章](/courses/applied-4/07-list) |
 | `items` | オブジェクトの配列 | [8章](/courses/applied-4/08-default) |
 
-このほかに `template` もありますが、使う XML を決めるためのキーなので、`<param>` には書きません。
+このほかに `template` もありますが、使う XML を決めるためのキーなので、param宣言には書きません。
 
 この章では、`title`、`start`、`end` の3つを書きます。できるブックの9枚のシートは、変わりません。
 
-## 3つの param を足す {#step1}
+## 3つの param宣言を足す {#step1}
 
-`<param>` は、`<book>` の `<head>` にも書けます。`<component>` に書いたときは、使う側から渡した値を調べます。`<book>` に書いたときは、YAML の値を調べます。
+param宣言は、`<book>` にも書けます。`<component>` に書いたときは、使う側から渡した値を調べます。`<book>` に書いたときは、YAML の値を調べます。
 
-`今日の献立.xml` の `<import>` の下に、3行足します。
+`今日の献立.xml` の import宣言の下に、3行足します。
 
 ```xml
-<import src="components/recipe-sheet.xml"/>
-<param name="title"/> // [!code ++]
-<param name="start" type="date"/> // [!code ++]
-<param name="end" type="date"/> // [!code ++]
-<var name="--ink" value="#316745"/>
+{{import 'components/recipe-sheet.xml'}}
+{{param title: string}} // [!code ++]
+{{param start: date}} // [!code ++]
+{{param end: date}} // [!code ++]
+
+<head>
 ```
 
-`start` と `end` は日付なので、`type="date"` を書きました。
+`start` と `end` は日付なので、`date` と書きました。
 
 ## ログを見る {#log}
 
 作ってみると、9枚のシートは、前と同じです。ただ、「問題が 6 件ありました」というメッセージが出て、「ログ」シートに、次の6つの文が残ります。
 
-- `「plan」は、テンプレートの<param>にありません。`
-- `「meal」は、テンプレートの<param>にありません。`
-- `「steps」は、テンプレートの<param>にありません。`
-- `「dishes」は、テンプレートの<param>にありません。`
-- `「items」は、テンプレートの<param>にありません。`
-- `「memos」は、テンプレートの<param>にありません。`
+- `「plan」は、テンプレートの{{param}}にありません。`
+- `「meal」は、テンプレートの{{param}}にありません。`
+- `「steps」は、テンプレートの{{param}}にありません。`
+- `「dishes」は、テンプレートの{{param}}にありません。`
+- `「items」は、テンプレートの{{param}}にありません。`
+- `「memos」は、テンプレートの{{param}}にありません。`
 
-`<param>` を1つでも書くと、excellent は、YAML のキーを全部 `<param>` と照らし合わせます。まだ書いていないキーが6つあるので、6つの文が残りました。次の章から、この6つを順に書いていきます。
+param宣言を1つでも書くと、excellent は、YAML のキーを全部、param宣言と照らし合わせます。まだ書いていないキーが6つあるので、6つの文が残りました。次の章から、この6つを順に書いていきます。
 
 次は、[YAML のオブジェクトと配列を書きます](/courses/applied-4/06-object)。
 
@@ -143,12 +144,13 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -165,6 +167,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -277,12 +280,11 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -308,11 +310,10 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -323,10 +324,9 @@ memos:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```

@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
   <head>
-    <import src="components/menu-label.xml" />
-    <import src="components/spring-row.xml" />
-    <import src="components/summer-row.xml" />
-    <import src="components/autumn-row.xml" />
-    <import src="components/winter-row.xml" />
-    <import src="components/set-rows.xml" />
-    <import src="components/slot-rows.xml" />
-
     <var name="--label-bg" value="#C6E0B4" />
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
   </head>

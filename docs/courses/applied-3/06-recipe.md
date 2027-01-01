@@ -35,13 +35,14 @@ outline: 2
 
 ## 使わなくなった読み込みを消す {#step2}
 
-`今日の献立.xml` の中には、`<page-title>` がなくなりました。`page-title.xml` を読み込む `<import>` も、消します。
+`今日の献立.xml` の中には、`<page-title>` がなくなりました。`page-title.xml` を読み込む import宣言も、消します。
 
 ```xml
 <book>
+  {{import 'components/page-title.xml'}} // [!code --]
+  {{import 'components/page-sheet.xml'}}
+
   <head>
-    <import src="components/page-title.xml"/> // [!code --]
-    <import src="components/page-sheet.xml"/>
     <var name="--ink" value="#316745"/>
 ```
 
@@ -153,8 +154,9 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -171,6 +173,7 @@ items:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -285,9 +288,8 @@ items:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 直してほしい所を指す、赤い枠の吹き出し。中身が、吹き出しの文字になる -->
+<component>
+  <!-- 指すセルの番地 -->
+  {{param to: string}}
+
+  <callout to="{{ to }}" gap="1" max-width="5" class="bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left text-10"><slot /></callout>
+</component>

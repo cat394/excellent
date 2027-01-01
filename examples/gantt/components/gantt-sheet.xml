@@ -2,13 +2,13 @@
 <!-- ガントチャートのシート。groups には group(作業の配列, 'キー') の結果を渡す -->
 <!-- A列が作業、B列が開始、C列が終了、D列からが日付。日付の見出しは4行目 -->
 <component>
-  <head>
-    <param name="sheet" />
-    <param name="title" />
-    <param name="groups" type="array" />
-    <param name="start" type="date" />
-    <param name="end" type="date" />
+  {{param sheet: string}}
+  {{param title: string}}
+  {{param groups: array}}
+  {{param start: date}}
+  {{param end: date}}
 
+  <head>
     <!-- 上に書いたものが優先されるので、土日は期間の中でも灰色になる -->
     <condition name="weekend">
       <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />

@@ -8,8 +8,8 @@
 <cell address="A1">{{ flag == true ? "flagはtrue" : "flagはfalse" }}</cell>
 ```
 
-- `{{ }}`、属性、`{{const}}`、`{{#each}}` のどこにでも書けます。
-- タグの切り替えには使えないので、[`{{#if}}`](/template/if)を使ってください。
+- `{{ }}`、属性、const宣言、#eachブロックのどこにでも書けます。
+- タグの切り替えには使えないので、[#ifブロック](/template/if)を使ってください。
 - 条件に書ける記号は、[式](/template/expression)を参照してください。
 
 ## 役立つ場面 {#use}
@@ -66,7 +66,7 @@
 <tr class="{{ i % 2 ? 'bg-[#F2F2F2]' : '' }}">
 ```
 
-`false` として扱う値は、[`{{#if}}`](/template/if#falsy)を参照してください。
+`false` として扱う値は、[#ifブロック](/template/if#falsy)を参照してください。
 
 ## 配列を選ぶ {#array}
 

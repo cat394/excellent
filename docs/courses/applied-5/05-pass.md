@@ -31,16 +31,15 @@ outline: 2
 
 `今日の献立.xml` から見た写真の場所は、`images/gohan.png` です。YAML の `picture` に書いてあるのも、この場所です。これを、そのまま渡せるようにします。
 
-受け取る側の `<param>` に `type="path"` と書くと、**渡した側のファイルから見た場所**になります。`path`（パス）は、ファイルの場所という意味です。
+受け取る側の param宣言で、種類を `path` にすると、**渡した側のファイルから見た場所**になります。`path`（パス）は、ファイルの場所という意味です。
 
 ## 受け取る側を書く {#step1}
 
-`recipe-sheet.xml` に `<param>` を足して、`src` を `{{ picture }}` に変えます。
+`recipe-sheet.xml` に param宣言を足して、`src` を `{{ picture }}` に変えます。
 
 ```xml
-  <param name="recipe" type="array"/>
-  <param name="picture" type="path"/> // [!code ++]
-</head>
+{{param recipe: string[]}}
+{{param picture: path}} // [!code ++]
 ```
 
 ```xml
@@ -59,12 +58,12 @@ outline: 2
 
 作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入ります。
 
-## type="path" を書き忘れたとき {#without}
+## 種類を path にしなかったとき {#without}
 
-`recipe-sheet.xml` の `<param>` に、`type="path"` を書かなかったとします。
+`recipe-sheet.xml` の param宣言で、`picture` の種類を `string` にしたとします。
 
 ```xml
-<param name="picture"/>
+{{param picture: string}}
 ```
 
 `picture` は、場所ではなく、ただの文字として渡ります。`<img>` の `src` には、渡した文字がそのまま入ります。
@@ -85,12 +84,12 @@ outline: 2
 
 `components` フォルダーの中に、`images` フォルダーはありません。写真が見つからないので、作り方のシートに写真が入りません。「ログ」シートには、「画像が見つかりません」と、探した場所が残ります。
 
-| `recipe-sheet.xml` の `<param>` | `images/gohan.png` を探し始める所 | 写真 |
+| `recipe-sheet.xml` の param宣言 | `images/gohan.png` を探し始める所 | 写真 |
 |---|---|---|
-| `<param name="picture" type="path"/>` | 渡した `今日の献立.xml` のあるフォルダー | 入る |
-| `<param name="picture"/>` | `recipe-sheet.xml` のある `components` フォルダー | 見つからない |
+| `{{param picture: path}}` | 渡した `今日の献立.xml` のあるフォルダー | 入る |
+| `{{param picture: string}}` | `recipe-sheet.xml` のある `components` フォルダー | 見つからない |
 
-渡した写真が見つからないときは、受け取る `<param>` に `type="path"` があるかを確かめます。
+渡した写真が見つからないときは、受け取る param宣言の種類が `path` かを確かめます。
 
 次は、[YAML を別のフォルダーに移します](/courses/applied-5/06-folder)。
 
@@ -187,35 +186,36 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param steps: string[]}}
+  {{param memos: string[]}}
+  {{param meal: {
+    day: string,
+    people: number,
+    shop: string,
+  }}}
+  {{param plan: {
+    date: date,
+    dish: string,
+  }[]}}
+  {{param dishes: {
+    picture: string,
+    name: string,
+    minutes: number,
+    recipe: string[],
+  }[]}}
+  {{param items: {
+    name: string,
+    price: number,
+    amount: number,
+    season: boolean = false,
+  }[]}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
-    <param name="steps" type="array"/>
-    <param name="memos" type="array"/>
-    <param name="meal" type="object">
-      <param name="day"/>
-      <param name="people" type="number"/>
-      <param name="shop"/>
-    </param>
-    <param name="plan" type="array">
-      <param name="date" type="date"/>
-      <param name="dish"/>
-    </param>
-    <param name="dishes" type="array">
-      <param name="picture"/>
-      <param name="name"/>
-      <param name="minutes" type="number"/>
-      <param name="recipe" type="array"/>
-    </param>
-    <param name="items" type="array">
-      <param name="name"/>
-      <param name="price" type="number"/>
-      <param name="amount" type="number"/>
-      <param name="season" type="boolean" value="false"/>
-    </param>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -232,6 +232,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -344,13 +345,12 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-    <param name="picture" type="path"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+  {{param picture: path}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -377,11 +377,10 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -392,10 +391,9 @@ memos:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```

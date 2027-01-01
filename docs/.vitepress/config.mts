@@ -330,6 +330,20 @@ export default defineConfig({
       '/usage': start,
       '/troubleshooting': start,
       '/courses/': courseList,
+      '/notes/': [
+        {
+          text: '開発備忘録',
+          items: [
+            { text: '一覧', link: '/notes/' },
+            { text: '大きさの書き方', link: '/notes/size' },
+            { text: 'param宣言と import宣言', link: '/notes/declaration' },
+            { text: '宣言とブロック', link: '/notes/terms' },
+            { text: 'タグを分けるか、type で分けるか', link: '/notes/tag-or-type' },
+            { text: '&lt;var&gt; を外から変える書き方', link: '/notes/var' },
+            { text: 'リンク', link: '/notes/link' }
+          ]
+        }
+      ],
       // ほかは、リファレンス。/reference の一覧と、同じ並びにする
       // collapsed: true の見出しは、初めは閉じておく。見ているページの見出しは、自動で開く
       '/': [
@@ -357,7 +371,8 @@ export default defineConfig({
             { text: '&lt;td&gt;', link: '/tags/td' },
             { text: '&lt;span&gt;', link: '/tags/span' },
             { text: '&lt;br&gt;', link: '/tags/br' },
-            { text: '&lt;img&gt;', link: '/tags/img' }
+            { text: '&lt;img&gt;', link: '/tags/img' },
+            { text: '&lt;callout&gt;', link: '/tags/callout' }
           ]
         },
         {
@@ -410,8 +425,6 @@ export default defineConfig({
           collapsed: true,
           items: [
             { text: '&lt;component&gt;', link: '/tags/component' },
-            { text: '&lt;import&gt;', link: '/tags/import' },
-            { text: '&lt;param&gt;', link: '/tags/param' },
             { text: '&lt;slot&gt;', link: '/tags/slot' }
           ]
         },
@@ -441,6 +454,8 @@ export default defineConfig({
             { text: '三項演算子', link: '/template/ternary' },
             { text: '#each', link: '/template/each' },
             { text: 'const', link: '/template/const' },
+            { text: 'param', link: '/template/param' },
+            { text: 'import', link: '/template/import' },
             { text: 'YAMLファイル', link: '/template/yaml' }
           ]
         },
@@ -459,6 +474,7 @@ export default defineConfig({
             { text: 'スコープ', link: '/scope' },
             { text: '注意点', link: '/caveats' },
             { text: '開発', link: '/development' },
+            { text: '開発備忘録', link: '/notes/' },
             { text: '謝辞', link: '/acknowledgements' }
           ]
         }

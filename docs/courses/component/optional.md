@@ -1,16 +1,15 @@
 # 属性をオプションにする
 
-`<param>` に `value` を書くと、その属性を省略できます。省略したときは、`value` の値を使います。
+param宣言に `=` で値を書くと、その属性を省略できます。省略したときは、その値を使います。
 
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
-  <head>
-    <param name="title"/>
-    <param name="unit" value="kg"/>
-    <param name="note" value=""/>
-    <param name="items" type="array" value="['item1', 'item2']"/>
-  </head>
+  {{param title: string}}
+  {{param unit: string = 'kg'}}
+  {{param note?: string}}
+  {{param items: string[] = ['item1', 'item2']}}
+
   <sheet name="{{ title }}">
     <cell address="A1">{{ unit }}</cell>
     {{#if note}}
@@ -28,9 +27,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml"/>
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <!-- A1 は kg。B1 は書かない。表は item1 と item2 の2行 -->
   <list-sheet title="sheet1"/>
   <!-- A1 は cm、B1 は note1。表は item3 の1行 -->
@@ -38,22 +36,21 @@
 </book>
 ```
 
-- `value=""` は、空になります。`{{#if}}` では `false` として扱います。
+- `note?` のように、名前に `?` を付けると、省略したときに空になります。#ifブロックでは `false` として扱います。
 
-詳しくは、[`<param>` の `value`](/tags/param#value)を参照してください。
+詳しくは、[param宣言の省略したときの値](/template/param#default)を参照してください。
 
 ## 注意事項 {#notes}
 
-`value` のない `<param>` は、省略できません。省略すると、空になります。
+`=` も `?` もない param宣言は、省略できません。省略すると、空になります。
 
 ```xml
 <!-- components/memo-sheet.xml -->
 <component>
-  <head>
-    <param name="title"/>
-    <!-- value がない -->
-    <param name="memo"/>
-  </head>
+  {{param title: string}}
+  <!-- = も ? もない -->
+  {{param memo: string}}
+
   <sheet name="{{ title }}">
     <cell address="A1">{{ memo }}</cell>
   </sheet>
@@ -63,9 +60,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/memo-sheet.xml"/>
-  </head>
+  {{import 'components/memo-sheet.xml'}}
+
   <!-- memo を省略したので、A1 は空になる -->
   <memo-sheet title="sheet1"/>
 </book>
@@ -78,4 +74,4 @@
 「memo」の値がないため、空にしました。
 ```
 
-省略してもよい値なら、`<param name="memo" value=""/>` と書きます。
+省略してもよい値なら、`{{param memo?: string}}` と書きます。

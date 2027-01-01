@@ -32,9 +32,8 @@ outline: 2
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
   </sheet>
@@ -45,7 +44,7 @@ outline: 2
 
 コンポーネントの中でも、ほかのコンポーネントを使えます。ここでは、`page-title.xml` を読み込んで、`<page-title>` を使っています。
 
-`<import>` の `src` には、**そのファイルから見た場所**を書きます。`page-sheet.xml` と `page-title.xml` は同じフォルダーにあるので、ファイルの名前だけを書きます。
+import宣言には、**そのファイルから見た場所**を書きます。`page-sheet.xml` と `page-title.xml` は同じフォルダーにあるので、ファイルの名前だけを書きます。
 
 ## 表を入れる場所を作る {#slot}
 
@@ -166,8 +165,9 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
-    <import src="components/page-title.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -184,6 +184,7 @@ items:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
@@ -302,9 +303,8 @@ items:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>

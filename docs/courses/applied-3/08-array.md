@@ -8,13 +8,14 @@ outline: 2
 
 ## ファイルを読み込む {#step1}
 
-`今日の献立.xml` の `<head>` に、`<import>` を足します。
+`今日の献立.xml` に、import宣言を足します。
 
 ```xml
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}} // [!code ++]
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/> // [!code ++]
     <var name="--ink" value="#316745"/>
 ```
 
@@ -60,7 +61,7 @@ outline: 2
 | `minutes="{{ dish.minutes }}"` | `{{ minutes }}` | `60` |
 | `recipe="{{ dish.recipe }}"` | `{{#each recipe as step, i}}` | `['米を洗い、30分ほど水につける', '沸くまで強火、沸いたら弱火で10分炊く', '火を止めて、10分蒸らす']` |
 
-`recipe` に渡したのは、配列です。文字や数と同じように、`{{ }}` で書いて渡せます。渡された配列は、コンポーネントの中でも、`{{#each}}` で値を1つずつ取り出せます。
+`recipe` に渡したのは、配列です。文字や数と同じように、`{{ }}` で書いて渡せます。渡された配列は、コンポーネントの中でも、#eachブロックで値を1つずつ取り出せます。
 
 作ってみると、5枚の作り方のシートは、前と同じです。
 
@@ -155,9 +156,10 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -174,6 +176,7 @@ items:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -270,9 +273,8 @@ items:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -298,9 +300,8 @@ items:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>

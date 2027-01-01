@@ -12,9 +12,9 @@
 
 ### セルと表
 
-セルと表に、文字、数、画像を入れます。
+セルと表に、文字、数、画像を入れます。セルを指す吹き出しも置きます。
 
-[`<cell>`](/tags/cell)、[`<table>`](/tags/table)、[`<tr>`](/tags/tr)、[`<th>`](/tags/th)、[`<td>`](/tags/td)、[`<span>`](/tags/span)、[`<br>`](/tags/br)、[`<img>`](/tags/img)
+[`<cell>`](/tags/cell)、[`<table>`](/tags/table)、[`<tr>`](/tags/tr)、[`<th>`](/tags/th)、[`<td>`](/tags/td)、[`<span>`](/tags/span)、[`<br>`](/tags/br)、[`<img>`](/tags/img)、[`<callout>`](/tags/callout)
 
 ### 見た目と規則
 
@@ -38,7 +38,7 @@
 
 同じ形のシートや行を、別のファイルに分けて使い回します。
 
-[`<component>`](/tags/component)、[`<import>`](/tags/import)、[`<param>`](/tags/param)、[`<slot>`](/tags/slot)
+[`<component>`](/tags/component)、[`<slot>`](/tags/slot)
 
 ## 共通の属性
 
@@ -48,9 +48,12 @@
 
 ## テンプレート
 
-YAML の値を XML に入れる書き方です。
+`{{ }}` で、YAML の値を XML に入れたり、コンポーネントを読み込んだりします。
 
-[式](/template/expression)、[`#if`](/template/if)、[三項演算子](/template/ternary)、[`#each`](/template/each)、[`const`](/template/const)、[YAMLファイル](/template/yaml)
+- 式：値や計算の結果を出す。[式](/template/expression)、[三項演算子](/template/ternary)
+- 宣言：名前を決めて、使えるようにする。[`const`](/template/const)、[`param`](/template/param)、[`import`](/template/import)
+- ブロック：囲んだ中身を、出すか決めたり、くり返したりする。`{{/if}}` や `{{/each}}` で閉じる。[`#if`](/template/if)、[`#each`](/template/each)
+- 値を書くファイル：[YAMLファイル](/template/yaml)
 
 ## 関数
 
@@ -60,4 +63,4 @@ YAML の値を XML に入れる書き方です。
 
 ## そのほか
 
-[スコープ](/scope)、[注意点](/caveats)、[開発](/development)、[謝辞](/acknowledgements)
+[スコープ](/scope)、[注意点](/caveats)、[開発](/development)、[開発備忘録](/notes/)、[謝辞](/acknowledgements)

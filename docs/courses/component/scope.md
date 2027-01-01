@@ -6,8 +6,8 @@
 |---|---|
 | `<class>`、`<var>`、`<rule>`、`<condition>` | 使える |
 | YAML の値 | 使えない。[属性で渡す](/courses/component/attribute) |
-| `{{const}}`、`{{#each}}` の名前 | 使えない。[属性で渡す](/courses/component/attribute) |
-| `<import>` で読み込んだタグ | 使えない。[コンポーネントにも `<import>` を書く](/courses/component/nest) |
+| const宣言、#eachブロックの名前 | 使えない。[属性で渡す](/courses/component/attribute) |
+| import宣言で読み込んだタグ | 使えない。[コンポーネントにも import宣言を書く](/courses/component/nest) |
 
 | コンポーネントのファイルにあるもの | `<book>` のファイル | 中で使う別のコンポーネント |
 |---|---|---|
@@ -27,10 +27,12 @@
 ```xml
 <!-- book.xml -->
 <book>
+  {{import 'components/list-sheet.xml'}}
+
   <head>
-    <import src="components/list-sheet.xml"/>
     <class name="t-head" value="font-bold"/>
   </head>
+
   {{const text1 = 'cell1'}}
   <!-- text1 は届かないので、属性で渡す -->
   <list-sheet title="sheet1" text="{{ text1 }}"/>
@@ -56,10 +58,12 @@
 ```xml
 <!-- book.xml -->
 <book>
+  {{import 'components/slot-sheet.xml'}}
+
   <head>
-    <import src="components/slot-sheet.xml"/>
     <class name="t-head" value="font-bold"/>
   </head>
+
   {{const text1 = 'cell1'}}
   <slot-sheet title="sheet1">
     <!-- text1 も t-head も、book.xml のもの -->
@@ -87,9 +91,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/slot-sheet.xml"/>
-  </head>
+  {{import 'components/slot-sheet.xml'}}
+
   <slot-sheet title="sheet1">
     <!-- title は slot-sheet.xml の値なので、空になる -->
     <cell address="A1">{{ title }}</cell>

@@ -15,9 +15,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml"/>
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <list-sheet title="sheet1">
     <cell address="A2">cell1</cell>
   </list-sheet>
@@ -51,9 +50,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/title-sheet.xml"/>
-  </head>
+  {{import 'components/title-sheet.xml'}}
+
   <title-sheet title="sheet1">
     <!-- 入らない -->
     <cell address="A2">cell1</cell>

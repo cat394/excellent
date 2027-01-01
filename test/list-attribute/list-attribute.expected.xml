@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
-  <head>
-    <import name="tag-list" src="components/tag-list.xml" />
-    <import src="components/object-list.xml" />
-
-    <param name="yaml_tags" type="array" />
-    <param name="show" type="boolean" />
-  </head>
-
   <sheet name="そのまま書いた配列">
     <cell address="A1">4 件</cell>
     <cell address="B1">済, 未</cell>

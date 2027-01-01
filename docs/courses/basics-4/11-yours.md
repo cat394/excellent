@@ -100,7 +100,7 @@ end: 2027-05-16
 | 色の名前 | `<var name="--main" …>` と、`bg-[--main]` | [7章](/courses/basics-4/07-var) |
 | 見た目の名前 | `<class name="t-head" …>` と、`class="t-head"` | [8章](/courses/basics-4/08-class) |
 | 日付を並べる関数 | `dates(start, end)` | [9章](/courses/basics-4/09-dates) |
-| くり返しの中のくり返し | `{{#each}}` の中の `{{#each}}` | [10章](/courses/basics-4/10-plan) |
+| くり返しの中のくり返し | #eachブロックの中の #eachブロック | [10章](/courses/basics-4/10-plan) |
 
 忘れたら、この表から戻ってきてください。
 
@@ -108,7 +108,7 @@ end: 2027-05-16
 
 ここまで読むと、[グラフ](/courses/chart/01-open)と[見せ方](/courses/layout/01-open)のコースも始められます。
 
-基礎のコースは、ここまでです。[応用①](/courses/applied-1/01-open)では、このブックに、料理の作り方のシートを足します。基礎で使った `{{#each}}` を使って、シートを料理の数だけ増やします。
+基礎のコースは、ここまでです。[応用①](/courses/applied-1/01-open)では、このブックに、料理の作り方のシートを足します。基礎で使った #eachブロックを使って、シートを料理の数だけ増やします。
 
 ## 完成したコード {#full}
 

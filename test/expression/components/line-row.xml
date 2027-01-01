@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 明細の1行。1行おきに背景を変え、type="total" のときは件数の行にする -->
 <component>
-  <head>
-    <param name="type" value="detail" />
-    <param name="index" type="number" value="0" />
-    <param name="name" />
-    <param name="price" type="number" />
-  </head>
+  {{param type: string = 'detail'}}
+  {{param index: number = 0}}
+  {{param name: string}}
+  {{param price: number}}
 
   {{#if type == "total"}}
   <tr class="font-bold bg-[#DDEBF7]"><td></td><td>{{ name }}</td><td type="number">{{ price }}</td></tr>

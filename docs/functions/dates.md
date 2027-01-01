@@ -33,7 +33,7 @@
 
 ## メモ
 
-- くり返すときは、[`{{#each}}`](/template/each) を参照してください。
+- くり返すときは、[#eachブロック](/template/each)を参照してください。
 - 日数は、`{{ days.length }}` です。
 - 予定表のシートを作る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) を参照してください。
 - 引数が2つでないときは、[書き方の誤り](/template/expression#error)です。

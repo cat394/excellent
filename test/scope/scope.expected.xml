@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
   <head>
-    <import name="scoped-table" src="components/scoped-table.xml" />
-
-    <param name="tasks" type="array">
-      <param name="name" />
-      <param name="status" />
-    </param>
-
     <var name="--brand" value="#1F4E79" />
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
     <class name="brand-text" value="text-[--brand]" />

@@ -13,15 +13,16 @@ outline: 2
 `plan` や `dishes` と同じように、1つのオブジェクトが持つキーを並べます。
 
 ```xml
-  <param name="recipe" type="array"/>
-</param>
-<param name="items" type="array"> // [!code ++]
-  <param name="name"/> // [!code ++]
-  <param name="price" type="number"/> // [!code ++]
-  <param name="amount" type="number"/> // [!code ++]
-  <param name="season" type="boolean"/> // [!code ++]
-</param> // [!code ++]
-<var name="--ink" value="#316745"/>
+  recipe: string[],
+}[]}}
+{{param items: { // [!code ++]
+  name: string, // [!code ++]
+  price: number, // [!code ++]
+  amount: number, // [!code ++]
+  season: boolean, // [!code ++]
+}[]}} // [!code ++]
+
+<head>
 ```
 
 このまま作ると、「ログ」シートに、次の5つの文が残ります。
@@ -32,20 +33,20 @@ outline: 2
 - `「items」の5番目の「season」がYAMLにありません。`
 - `「items」の6番目の「season」がYAMLにありません。`
 
-`season` は、旬の物にだけ書くキーです。菜の花にだけ書いてあって、ほかの5つの買う物にはありません。`<param>` に書いたキーが YAML にないと、excellent は、書き忘れだとみなします。
+`season` は、旬の物にだけ書くキーです。菜の花にだけ書いてあって、ほかの5つの買う物にはありません。param宣言に書いたキーが YAML にないと、excellent は、書き忘れだとみなします。
 
 ## 書かなかったときの値を決める {#value}
 
-`season` の `<param>` に、`value="false"` を足します。
+`season` の種類の後ろに、`= false` を足します。
 
 ```xml
-  <param name="amount" type="number"/>
-  <param name="season" type="boolean"/> // [!code --]
-  <param name="season" type="boolean" value="false"/> // [!code ++]
-</param>
+  amount: number,
+  season: boolean, // [!code --]
+  season: boolean = false, // [!code ++]
+}[]}}
 ```
 
-`value` には、キーを書かなかったときに使う値を書きます。`season` のない5つの買う物では、`season` の値が `false` になります。書き忘れとはみなされないので、「ログ」シートにも残りません。
+`=` の後ろには、キーを書かなかったときに使う値を書きます。`season` のない5つの買う物では、`season` の値が `false` になります。書き忘れとはみなされないので、「ログ」シートにも残りません。
 
 | 買う物 | YAML に書いた `season` | 使われる値 |
 |---|---|---|
@@ -60,16 +61,16 @@ outline: 2
 
 ## オプションの値 {#optional}
 
-`season` のように、書いても書かなくてもよい値を、**オプションの値**といいます。`<param>` に `value` を書くと、オプションの値になります。
+`season` のように、書いても書かなくてもよい値を、**オプションの値**といいます。`=` で、書かなかったときの値を決めると、オプションの値になります。
 
-| `<param>` の書き方 | 値を書かなかったとき |
+| 書き方 | 値を書かなかったとき |
 |---|---|
-| `<param name="amount" type="number"/>` | 「ログ」シートに、書き忘れとして残る |
-| `<param name="season" type="boolean" value="false"/>` | オプションの値なので、`false` を使う |
+| `amount: number` | 「ログ」シートに、書き忘れとして残る |
+| `season: boolean = false` | オプションの値なので、`false` を使う |
 
-コンポーネントに渡す値も、同じ書き方で、オプションの値にできます。
+コンポーネントに渡す値も、`{{param columns: number = 3}}` のように書いて、オプションの値にできます。
 
-YAML に書く9つのキーを、全部 `<param>` に書きました。次は、最後の章です。[自分のブックに書きます](/courses/applied-4/09-yours)。
+YAML に書く9つのキーを、全部 param宣言に書きました。次は、最後の章です。[自分のブックに書きます](/courses/applied-4/09-yours)。
 
 ::: details ここまでのコード
 ```yaml
@@ -164,35 +165,36 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param steps: string[]}}
+  {{param memos: string[]}}
+  {{param meal: {
+    day: string,
+    people: number,
+    shop: string,
+  }}}
+  {{param plan: {
+    date: date,
+    dish: string,
+  }[]}}
+  {{param dishes: {
+    picture: string,
+    name: string,
+    minutes: number,
+    recipe: string[],
+  }[]}}
+  {{param items: {
+    name: string,
+    price: number,
+    amount: number,
+    season: boolean = false,
+  }[]}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
-    <param name="steps" type="array"/>
-    <param name="memos" type="array"/>
-    <param name="meal" type="object">
-      <param name="day"/>
-      <param name="people" type="number"/>
-      <param name="shop"/>
-    </param>
-    <param name="plan" type="array">
-      <param name="date" type="date"/>
-      <param name="dish"/>
-    </param>
-    <param name="dishes" type="array">
-      <param name="picture"/>
-      <param name="name"/>
-      <param name="minutes" type="number"/>
-      <param name="recipe" type="array"/>
-    </param>
-    <param name="items" type="array">
-      <param name="name"/>
-      <param name="price" type="number"/>
-      <param name="amount" type="number"/>
-      <param name="season" type="boolean" value="false"/>
-    </param>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -209,6 +211,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -321,12 +324,11 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -352,11 +354,10 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -367,10 +368,9 @@ memos:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```

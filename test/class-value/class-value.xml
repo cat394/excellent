@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- コンポーネントの <class> と <var> の value に書いた {{ }} に、渡した値が入るかを確かめる。値は class-value.yaml から埋め込む -->
+<book>
+  {{import 'components/task-row.xml'}}
+  {{import 'components/color-row.xml'}}
+  {{import 'components/plain-row.xml'}}
+
+  <head>
+    <var name="--book-color" value="#C6E0B4" />
+  </head>
+
+  <sheet name="やること">
+    <table address="A1">
+      <!-- 1. 使うたびに違う色を渡す。終わったかどうかで、<class> の中身を選ぶ -->
+      {{#each tasks as task}}
+      <task-row name="{{ task.name }}" done="{{ task.done }}" color="{{ task.color }}" />
+      {{/each}}
+      <!-- 2. 渡さなければ、{{param}} の「= 値」を使う -->
+      <task-row name="色を渡さない" done="false" />
+      <!-- 3. <var> の {{ }}。中で使ったコンポーネントにも、その回の色が届く -->
+      <color-row color="#F8CBAD" />
+      <color-row color="#BDD7EE" />
+      <!-- 4. <var> の名前を渡す。book の book-color を使う -->
+      <color-row color="--book-color" />
+      <!-- 5. slot に入れる中身には、渡した色は届かない。中身を書いた book に row-color がないので、最後の行は灰色になる -->
+      <color-row color="#FFE699"><plain-row /></color-row>
+    </table>
+  </sheet>
+</book>

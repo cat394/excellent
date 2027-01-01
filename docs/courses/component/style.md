@@ -23,11 +23,13 @@
 ```xml
 <!-- book.xml -->
 <book>
+  {{import 'components/list-sheet.xml'}}
+
   <head>
-    <import src="components/list-sheet.xml"/>
     <var name="--main" value="#E2EEDA"/>
     <class name="t-head" value="font-bold bg-[--main]"/>
   </head>
+
   <list-sheet title="sheet1"/>
   <sheet name="sheet2">
     <!-- 太字。背景は、book.xml で決めたうすい緑 -->
@@ -48,9 +50,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml"/>
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <sheet name="sheet1">
     <!-- t-list も sub も、list-sheet.xml の中だけの名前 -->
     <cell address="A1" class="t-list">cell1</cell>

@@ -87,7 +87,7 @@ memos: # [!code ++]
 | | 書き方 | 章 |
 |---|---|---|
 | コンポーネントにタグを渡す | 使う側で `<page-sheet>` と `</page-sheet>` で囲み、使われる側に `<slot/>` を書く | [3章](/courses/applied-3/03-file)、[4章](/courses/applied-3/04-week) |
-| コンポーネントの中のコンポーネント | `page-sheet.xml` の `<head>` に、`<import src="page-title.xml"/>` | [3章](/courses/applied-3/03-file)、[7章](/courses/applied-3/07-recipe-file) |
+| コンポーネントの中のコンポーネント | `page-sheet.xml` に、`{{import 'page-title.xml'}}` | [3章](/courses/applied-3/03-file)、[7章](/courses/applied-3/07-recipe-file) |
 | コンポーネントに配列を渡す | `recipe="{{ dish.recipe }}"` | [8章](/courses/applied-3/08-array) |
 
 忘れたら、この表から戻ってきてください。
@@ -105,9 +105,10 @@ memos: # [!code ++]
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -124,6 +125,7 @@ memos: # [!code ++]
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -236,9 +238,8 @@ memos: # [!code ++]
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -264,9 +265,8 @@ memos: # [!code ++]
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>

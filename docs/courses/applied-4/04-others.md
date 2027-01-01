@@ -4,20 +4,19 @@ outline: 2
 
 # 4. 題名とシートの形に渡す値を書く
 
-残りの2つのコンポーネント、`page-title.xml` と `page-sheet.xml` にも、`<param>` を書きます。できるブックの9枚のシートは、変わりません。
+残りの2つのコンポーネント、`page-title.xml` と `page-sheet.xml` にも、param宣言を書きます。できるブックの9枚のシートは、変わりません。
 
 ## 題名のファイル {#title}
 
 `<page-title>` に渡しているのは、題名の文字 `text` と、広げる列の数 `columns` です。
 
-`page-title.xml` には、まだ `<head>` がないので、`<head>` も足します。
+`<component>` のすぐ下に、2行足します。
 
 ```xml
 <component>
-  <head> // [!code ++]
-    <param name="text"/> // [!code ++]
-    <param name="columns" type="number"/> // [!code ++]
-  </head> // [!code ++]
+  {{param text: string}} // [!code ++]
+  {{param columns: number}} // [!code ++]
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```
@@ -28,15 +27,14 @@ outline: 2
 
 ```xml
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/> // [!code ++]
-    <param name="columns" type="number"/> // [!code ++]
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}} // [!code ++]
+  {{param columns: number}} // [!code ++]
+
   <sheet name="{{ title }}">
 ```
 
-`<slot/>` に入れるタグは、名前を付けて渡すものではないので、`<param>` には書きません。
+`<slot/>` に入れるタグは、名前を付けて渡すものではないので、param宣言には書きません。
 
 作ってみると、9枚のシートは、前と同じです。
 
@@ -46,9 +44,9 @@ outline: 2
 |---|---|
 | `<page-title>` | `text`（文字）、`columns`（数） |
 | `<page-sheet>` | `title`（文字）、`columns`（数） |
-| `<recipe-sheet>` | `name`（文字）、`minutes`（数）、`recipe`（配列） |
+| `<recipe-sheet>` | `name`（文字）、`minutes`（数）、`recipe`（文字の配列） |
 
-どのファイルも、`<head>` を見れば、渡す値が分かるようになりました。
+どのファイルも、はじめの数行を見れば、渡す値が分かるようになりました。
 
 次は、[YAML の題名と日付を書きます](/courses/applied-4/05-book)。
 
@@ -145,9 +143,10 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -164,6 +163,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -276,12 +276,11 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -307,11 +306,10 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -322,10 +320,9 @@ memos:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```

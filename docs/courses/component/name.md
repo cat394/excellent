@@ -5,11 +5,10 @@
 ```xml
 <!-- components/value-cell.xml -->
 <component>
-  <head>
-    <param name="address"/>
-    <param name="cell_name"/>
-    <param name="value" type="number"/>
-  </head>
+  {{param address: string}}
+  {{param cell_name: string}}
+  {{param value: number}}
+
   <cell address="{{ address }}" type="number" name="{{ cell_name }}">{{ value }}</cell>
 </component>
 ```
@@ -17,9 +16,8 @@
 ```xml
 <!-- book.xml。A3 は 30 になる -->
 <book>
-  <head>
-    <import src="components/value-cell.xml"/>
-  </head>
+  {{import 'components/value-cell.xml'}}
+
   <sheet name="sheet1">
     <value-cell address="A1" cell_name="first_value" value="10"/>
     <value-cell address="A2" cell_name="second_value" value="20"/>
@@ -39,9 +37,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/value-cell.xml"/>
-  </head>
+  {{import 'components/value-cell.xml'}}
+
   <sheet name="sheet1">
     <value-cell address="A1" cell_name="first_value" value="10"/>
     <!-- 20 は入るが、名前は付かない -->

@@ -4,7 +4,7 @@ outline: 2
 
 # 9. 自分のブックに書く
 
-YAML をわざと書き間違えて、「ログ」シートの読み方を確かめます。そのあと、自分のブックにも `<param>` を書きます。
+YAML をわざと書き間違えて、「ログ」シートの読み方を確かめます。そのあと、自分のブックにも param宣言を書きます。
 
 ## 打ち間違えてみる {#play}
 
@@ -20,11 +20,11 @@ YAML をわざと書き間違えて、「ログ」シートの読み方を確か
 
 作ってみると、菜の花の「（旬）」が消えます。「ログ」シートには、次の文が残ります。
 
-- `「items」の3番目の「seasn」は、テンプレートの<param>にありません。`
+- `「items」の3番目の「seasn」は、テンプレートの{{param}}にありません。`
 
 「3番目」は、1 から数えた順番です。`items` の上から3番目の、菜の花の所を見ると、`seasn` が見つかります。
 
-`<param>` がないときは、`season` を書いていないのと同じになり、この文は残りません。
+param宣言がないときは、`season` を書いていないのと同じになり、この文は残りません。
 
 試し終わったら、元に戻しておきます。
 
@@ -33,7 +33,7 @@ YAML をわざと書き間違えて、「ログ」シートの読み方を確か
 | ログの文 | 直す所 |
 |---|---|
 | `「title」がYAMLにありません。` | YAML に、`title` を書く |
-| `「items」の3番目の「seasn」は、テンプレートの<param>にありません。` | YAML の、キーの名前を直す |
+| `「items」の3番目の「seasn」は、テンプレートの{{param}}にありません。` | YAML の、キーの名前を直す |
 | `「dishes」の2番目の「minutes」は数値で書いてください: 十五分` | YAML の、値を数で書く |
 | `<recipe-sheet>の「recipe」が渡されていません。` | XML の `<recipe-sheet>` に、`recipe` を書く |
 
@@ -41,7 +41,7 @@ YAML をわざと書き間違えて、「ログ」シートの読み方を確か
 
 ## 自分のブックに書く {#mine}
 
-YAML にキーを足したときは、`<book>` の `<head>` にも `<param>` を足します。たとえば、`meal` に「作る人」を足すときは、次のように書きます。
+YAML にキーを足したときは、`<book>` の param宣言にも、同じキーを足します。たとえば、`meal` に「作る人」を足すときは、次のように書きます。
 
 ```yaml
 meal:
@@ -52,17 +52,17 @@ meal:
 ```
 
 ```xml
-<param name="meal" type="object">
-  <param name="day"/>
-  <param name="people" type="number"/>
-  <param name="shop"/>
-  <param name="cook"/> // [!code ++]
-</param>
+{{param meal: {
+  day: string,
+  people: number,
+  shop: string,
+  cook: string, // [!code ++]
+}}}
 ```
 
 セルに名前を書くときは、`{{ meal.cook }}` と書きます。
 
-自分だけが使う小さなブックなら、`<param>` を書かなくてもかまいません。YAML に書く値が増えてきたときや、ほかの人に YAML を書いてもらうときに、足してください。
+自分だけが使う小さなブックなら、param宣言を書かなくてもかまいません。YAML に書く値が増えてきたときや、ほかの人に YAML を書いてもらうときに、足してください。
 
 ## できあがり {#done}
 
@@ -72,10 +72,10 @@ meal:
 
 | | 書き方 | 章 |
 |---|---|---|
-| コンポーネントに渡す値を書く | `<component>` の `<head>` に `<param name="recipe" type="array"/>` | [3章](/courses/applied-4/03-recipe)、[4章](/courses/applied-4/04-others) |
-| YAML の値を書く | `<book>` の `<head>` に `<param name="start" type="date"/>` | [5章](/courses/applied-4/05-book) |
-| 中のキーを書く | `<param>` と `</param>` の間に、`<param>` を並べる | [6章](/courses/applied-4/06-object)、[7章](/courses/applied-4/07-list) |
-| オプションの値にする | `<param>` に `value="false"` を足す | [8章](/courses/applied-4/08-default) |
+| コンポーネントに渡す値を書く | `<component>` に `{{param recipe: string[]}}` | [3章](/courses/applied-4/03-recipe)、[4章](/courses/applied-4/04-others) |
+| YAML の値を書く | `<book>` に `{{param start: date}}` | [5章](/courses/applied-4/05-book) |
+| 中のキーを書く | `{ }` の中に、`名前: 種類` を並べる。配列なら、後ろに `[ ]` を付ける | [6章](/courses/applied-4/06-object)、[7章](/courses/applied-4/07-list) |
+| オプションの値にする | 種類の後ろに `= false` を足す | [8章](/courses/applied-4/08-default) |
 
 忘れたら、この表から戻ってきてください。
 
@@ -90,35 +90,36 @@ meal:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param steps: string[]}}
+  {{param memos: string[]}}
+  {{param meal: {
+    day: string,
+    people: number,
+    shop: string,
+  }}}
+  {{param plan: {
+    date: date,
+    dish: string,
+  }[]}}
+  {{param dishes: {
+    picture: string,
+    name: string,
+    minutes: number,
+    recipe: string[],
+  }[]}}
+  {{param items: {
+    name: string,
+    price: number,
+    amount: number,
+    season: boolean = false,
+  }[]}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
-    <param name="steps" type="array"/>
-    <param name="memos" type="array"/>
-    <param name="meal" type="object">
-      <param name="day"/>
-      <param name="people" type="number"/>
-      <param name="shop"/>
-    </param>
-    <param name="plan" type="array">
-      <param name="date" type="date"/>
-      <param name="dish"/>
-    </param>
-    <param name="dishes" type="array">
-      <param name="picture"/>
-      <param name="name"/>
-      <param name="minutes" type="number"/>
-      <param name="recipe" type="array"/>
-    </param>
-    <param name="items" type="array">
-      <param name="name"/>
-      <param name="price" type="number"/>
-      <param name="amount" type="number"/>
-      <param name="season" type="boolean" value="false"/>
-    </param>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -135,6 +136,7 @@ meal:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -247,12 +249,11 @@ meal:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -278,11 +279,10 @@ meal:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -293,10 +293,9 @@ meal:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```

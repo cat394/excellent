@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントが公開した <var> の色を、外側のコンポーネントの <var> で変えられるかを確かめる。book の label-bg は緑 -->
 <book>
-  <head>
-    <import src="components/menu-label.xml" />
-    <import src="components/spring-row.xml" />
-    <import src="components/summer-row.xml" />
-    <import src="components/autumn-row.xml" />
-    <import src="components/winter-row.xml" />
-    <import src="components/set-rows.xml" />
-    <import src="components/slot-rows.xml" />
+  {{import 'components/menu-label.xml'}}
+  {{import 'components/spring-row.xml'}}
+  {{import 'components/summer-row.xml'}}
+  {{import 'components/autumn-row.xml'}}
+  {{import 'components/winter-row.xml'}}
+  {{import 'components/set-rows.xml'}}
+  {{import 'components/slot-rows.xml'}}
 
+  <head>
     <var name="--label-bg" value="#C6E0B4" />
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
   </head>

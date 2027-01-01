@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 省略できる <param>（value=""）を確かめる。値は optional-param.yaml から埋め込む -->
+<!-- 省略できる {{param}}（名前?）を確かめる。値は optional-param.yaml から埋め込む -->
 <book>
-  <head>
-    <import name="contact-cell" src="components/contact-cell.xml" />
-    <param name="note" value="" />
-    <param name="logo" type="path" value="" />
-    <param name="tags" type="array" value="" />
-    <param name="contact" type="object" value="">
-      <param name="name" />
-      <param name="tel" />
-    </param>
-    <param name="manager" type="object" value="">
-      <param name="name" />
-      <param name="tel" />
-    </param>
-  </head>
+  {{import 'components/contact-cell.xml'}}
+  {{param note?: string}}
+  {{param logo?: path}}
+  {{param tags?: array}}
+  {{param contact?: {name: string, tel: string}}}
+  {{param manager?: {name: string, tel: string}}}
 
   <sheet name="省略">
     <!-- 省略したものは「ない」とみなす -->

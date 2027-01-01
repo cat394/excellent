@@ -42,7 +42,7 @@ outline: 2
 | | 書き方 | 章 |
 |---|---|---|
 | コンポーネントを作る | 何度も使う XML を、別の `.xml` ファイルに移して、`<component>` で囲む | [3章](/courses/applied-2/03-file) |
-| コンポーネントを使う | `<import src="components/page-title.xml"/>` と、`<page-title/>` | [4章](/courses/applied-2/04-use) |
+| コンポーネントを使う | `{{import 'components/page-title.xml'}}` と、`<page-title/>` | [4章](/courses/applied-2/04-use) |
 | コンポーネントに値を渡す | 使う側に `text="買う物"`、使われる側に `{{ text }}` | [5章](/courses/applied-2/05-text)、[6章](/courses/applied-2/06-columns)、[7章](/courses/applied-2/07-all) |
 
 忘れたら、この表から戻ってきてください。
@@ -65,8 +65,9 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
-    <import src="components/page-title.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -83,6 +84,7 @@ outline: 2
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>

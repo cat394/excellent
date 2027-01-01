@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 品名と金額の表のシート -->
 <component>
-  <head>
-    <import name="price-row" src="price-row.xml" />
+  {{import 'price-row.xml'}}
 
-    <param name="title" />
-    <param name="company" type="object">
-      <param name="name" />
-      <param name="tel" />
-    </param>
-    <param name="note" value="備考なし" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-    </param>
-  </head>
+  {{param title: string}}
+  {{param company: {name: string, tel: string}}}
+  {{param note: string = '備考なし'}}
+  {{param items: {name: string, price: number}[]}}
 
   <sheet name="{{ title }}">
     <cell address="A1" class="font-bold">{{ company.name }} {{ title }}</cell>

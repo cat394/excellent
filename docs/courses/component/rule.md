@@ -5,10 +5,11 @@
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
+  {{param title: string}}
+  {{param options: string[]}}
+  {{param done: string}}
+
   <head>
-    <param name="title"/>
-    <param name="options" type="array"/>
-    <param name="done"/>
     <rule name="choice" type="list">
       {{#each options as option}}
       <option>{{ option }}</option>
@@ -18,6 +19,7 @@
       <highlight match="{{ done }}" class="bg-[#E2EEDA]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <cell address="A1" rule="choice" condition="choice"></cell>
   </sheet>
@@ -27,9 +29,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml"/>
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <!-- A1 で item1 と item2 を選べる。item2 を選ぶと、色が付く -->
   <list-sheet title="sheet1" options="{{ ['item1', 'item2'] }}" done="item2"/>
   <!-- A1 で item3 と item4 を選べる。item4 を選ぶと、色が付く -->
@@ -48,9 +49,8 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml"/>
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <sheet name="sheet1">
     <!-- choice は、list-sheet.xml の中だけの名前 -->
     <cell address="A1" rule="choice" condition="choice"></cell>

@@ -1,12 +1,13 @@
 <!-- components/recipe-sheet.xml -->
 <component>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+  {{param picture: path}}
+  {{param members: string[]}}
+
   <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-    <param name="picture" type="path"/>
-    <param name="members" type="array"/>
     <var name="--step" value="#8A4B12"/>
     <var name="--ink" value="#8A4B12"/>
     <var name="--main" value="#FBEBD3"/>
@@ -18,6 +19,7 @@
       {{/each}}
     </rule>
   </head>
+
   <page-sheet title="{{ name }}" columns="3">
     <head>
       <column address="A" width="8"/>

@@ -16,38 +16,42 @@ outline: 2
 |---|---|---|
 | `name` | 料理の名前 | 文字 |
 | `minutes` | かかる時間 | 数 |
-| `recipe` | 作り方の文 | 配列 |
+| `recipe` | 作り方の文 | 文字の配列 |
 
-## param で書く {#step1}
+## param宣言で書く {#step1}
 
-この表を、`<param>` というタグで書きます。場所は、`recipe-sheet.xml` の `<head>` の中です。
+この表を、param宣言で書きます。場所は、`recipe-sheet.xml` の、import宣言の下です。
 
 ```xml
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/> // [!code ++]
-    <param name="minutes" type="number"/> // [!code ++]
-    <param name="recipe" type="array"/> // [!code ++]
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}} // [!code ++]
+  {{param minutes: number}} // [!code ++]
+  {{param recipe: string[]}} // [!code ++]
+
   <page-sheet title="{{ name }}" columns="2">
 ```
 
-- `name` には、渡す値の名前を書きます。
-- `type` には、値の種類を書きます。
+2行目の `{{param minutes: number}}` を、左から順に見ていきます。
 
-1行目の `<param name="name"/>` には、`name` が2回出てきます。左の `name` は、`<param>` の属性です。右の `name` は、渡す値の名前です。
-
-`type` に書けるものは、次のとおりです。文字のときは、`type` を書きません。
-
-| `type` | 値の種類 |
+| 書いたもの | 意味 |
 |---|---|
-| 書かない | 文字 |
+| `param` | 「この値を受け取ります」と、excellent に伝える言葉 |
+| `minutes` | 受け取る値の名前 |
+| `:` | 左の名前と、右の種類を区切る |
+| `number` | 値の種類 |
+
+値の種類は、次のように書きます。
+
+| 書き方 | 値の種類 |
+|---|---|
+| `string` | 文字 |
 | `number` | 数 |
 | `date` | 日付 |
 | `boolean` | 真偽値 |
-| `array` | 配列 |
-| `object` | オブジェクト |
+| `string[]` | 文字の配列 |
+
+`[ ]` は、配列の印です。種類の後ろに付けると、「その種類の値を並べた配列」になります。`recipe` には、作り方の文が並んでいるので、`string[]` と書きました。
 
 作ってみると、9枚のシートは、前と同じです。
 
@@ -65,7 +69,7 @@ outline: 2
 - `<recipe-sheet>の「recipe」が渡されていません。`
 - `「recipe」の値がないため、{{#each}}の中は出力しません。`
 
-上の文は、`<param>` を書いたので残った文です。`<recipe-sheet>` に `recipe` を渡せばよいと分かります。下の文は、`<param>` がなくても残ります。
+上の文は、param宣言を書いたので残った文です。`<recipe-sheet>` に `recipe` を渡せばよいと分かります。下の文は、param宣言がなくても残ります。
 
 試し終わったら、元に戻しておきます。次は、[題名とシートの形に渡す値を書きます](/courses/applied-4/04-others)。
 
@@ -162,9 +166,10 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -181,6 +186,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -293,12 +299,11 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -324,9 +329,8 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>

@@ -1,20 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
-  <head>
-    <import name="contact-cell" src="components/contact-cell.xml" />
-    <param name="note" value="" />
-    <param name="logo" type="path" value="" />
-    <param name="tags" type="array" value="" />
-    <param name="contact" type="object" value="">
-      <param name="name" />
-      <param name="tel" />
-    </param>
-    <param name="manager" type="object" value="">
-      <param name="name" />
-      <param name="tel" />
-    </param>
-  </head>
-
   <sheet name="省略">
     <cell address="A1">note なし</cell>
     <cell address="A2">logo なし</cell>

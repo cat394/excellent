@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
   <head>
-    <import name="theme-card" src="components/theme-card.xml" />
-
     <var name="--accent" value="#1F4E79" />
     <var name="--line" value="#FF0000" />
     <var name="--card-text" value="#C00000" />

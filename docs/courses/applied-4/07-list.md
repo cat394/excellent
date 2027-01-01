@@ -4,7 +4,7 @@ outline: 2
 
 # 7. YAML の予定と料理を書く
 
-`plan` と `dishes` を、`<param>` に書きます。どちらも、オブジェクトを並べた配列です。終わると、「ログ」シートに残る文は、`items` の1つだけになります。できるブックの9枚のシートは、変わりません。
+`plan` と `dishes` を、param宣言に書きます。どちらも、オブジェクトを並べた配列です。終わると、「ログ」シートに残る文は、`items` の1つだけになります。できるブックの9枚のシートは、変わりません。
 
 ## plan を書く {#plan}
 
@@ -18,17 +18,20 @@ plan:
     dish: だし巻き卵
 ```
 
-配列なので `type="array"` と書き、1つのオブジェクトが持つキーを、`<param>` と `</param>` の間に並べます。
+1つのオブジェクトが持つキーを、`meal` と同じように `{ }` の中に並べます。それを並べた配列なので、`string[]` と同じように、後ろに `[ ]` を付けます。
 
 ```xml
-  <param name="shop"/>
-</param>
-<param name="plan" type="array"> // [!code ++]
-  <param name="date" type="date"/> // [!code ++]
-  <param name="dish"/> // [!code ++]
-</param> // [!code ++]
-<var name="--ink" value="#316745"/>
+  shop: string,
+}}}
+{{param plan: { // [!code ++]
+  date: date, // [!code ++]
+  dish: string, // [!code ++]
+}[]}} // [!code ++]
+
+<head>
 ```
+
+`date: date` の、左の `date` はキーの名前、右の `date` は値の種類です。
 
 `date` と `dish` を書くのは、1回だけです。並んでいるオブジェクトの全部が、この2つのキーを持っているかを、excellent が調べます。
 
@@ -37,26 +40,27 @@ plan:
 `dishes` の料理のオブジェクトには、4つのキーがあります。`plan` と同じように書きます。
 
 ```xml
-<param name="plan" type="array">
-  <param name="date" type="date"/>
-  <param name="dish"/>
-</param>
-<param name="dishes" type="array"> // [!code ++]
-  <param name="picture"/> // [!code ++]
-  <param name="name"/> // [!code ++]
-  <param name="minutes" type="number"/> // [!code ++]
-  <param name="recipe" type="array"/> // [!code ++]
-</param> // [!code ++]
-<var name="--ink" value="#316745"/>
+{{param plan: {
+  date: date,
+  dish: string,
+}[]}}
+{{param dishes: { // [!code ++]
+  picture: string, // [!code ++]
+  name: string, // [!code ++]
+  minutes: number, // [!code ++]
+  recipe: string[], // [!code ++]
+}[]}} // [!code ++]
+
+<head>
 ```
 
-`recipe` は配列なので、`type="array"` を書きました。
+`recipe` は、文字の配列なので、`string[]` と書きました。
 
 ## ログを見る {#log}
 
 作ってみると、「ログ」シートに残る文は、次の1つになります。
 
-- `「items」は、テンプレートの<param>にありません。`
+- `「items」は、テンプレートの{{param}}にありません。`
 
 次は、[書かなくてもよい値を決めます](/courses/applied-4/08-default)。
 
@@ -153,29 +157,30 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param steps: string[]}}
+  {{param memos: string[]}}
+  {{param meal: {
+    day: string,
+    people: number,
+    shop: string,
+  }}}
+  {{param plan: {
+    date: date,
+    dish: string,
+  }[]}}
+  {{param dishes: {
+    picture: string,
+    name: string,
+    minutes: number,
+    recipe: string[],
+  }[]}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
-    <param name="steps" type="array"/>
-    <param name="memos" type="array"/>
-    <param name="meal" type="object">
-      <param name="day"/>
-      <param name="people" type="number"/>
-      <param name="shop"/>
-    </param>
-    <param name="plan" type="array">
-      <param name="date" type="date"/>
-      <param name="dish"/>
-    </param>
-    <param name="dishes" type="array">
-      <param name="picture"/>
-      <param name="name"/>
-      <param name="minutes" type="number"/>
-      <param name="recipe" type="array"/>
-    </param>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -192,6 +197,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -304,12 +310,11 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -335,11 +340,10 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -350,10 +354,9 @@ memos:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell>
 </component>
 ```

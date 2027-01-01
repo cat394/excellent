@@ -46,7 +46,7 @@ group(records, 'category')
 
 ## 結果に名前を付ける {#step2}
 
-まとめた結果に、`{{const}}` で `categories` という名前を付けます。
+まとめた結果に、const宣言で `categories` という名前を付けます。
 
 ```xml
 {{const categories = group(records, 'category')}}

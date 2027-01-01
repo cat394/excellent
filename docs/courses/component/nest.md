@@ -1,6 +1,6 @@
 # コンポーネント内で別のコンポーネントを使う
 
-コンポーネントの `<head>` にも `<import>` を書けます。
+コンポーネントの中にも、import宣言を書けます。
 
 ```xml
 <!-- components/title-cell.xml -->
@@ -12,10 +12,9 @@
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
-  <head>
-    <!-- 同じフォルダーにあるので、ファイルの名前だけ -->
-    <import src="title-cell.xml"/>
-  </head>
+  <!-- 同じフォルダーにあるので、ファイルの名前だけ -->
+  {{import 'title-cell.xml'}}
+
   <sheet name="{{ title }}">
     <title-cell text="{{ title }}"/>
     <cell address="A2">cell1</cell>
@@ -26,30 +25,28 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml"/>
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <list-sheet title="sheet1"/>
 </book>
 ```
 
-- `<import>` の `src` は、`<import>` を書いたファイルから見た場所です。
-- `<import>` で使えるようになるのは、書いたファイルの中だけです。`book.xml` で `<title-cell>` を使うには、`book.xml` にも `<import>` を書きます。
+- import宣言のファイルは、import宣言を書いたファイルから見た場所です。
+- import宣言で使えるようになるのは、書いたファイルの中だけです。`book.xml` で `<title-cell>` を使うには、`book.xml` にも import宣言を書きます。
 - 自分自身は使えません。
 
-詳しくは、[`<import>`](/tags/import)を参照してください。
+詳しくは、[import宣言](/template/import)を参照してください。
 
 ## 注意事項 {#notes}
 
-`<import>` の `src` を `book.xml` から見た場所で書くと、エラーで止まります。
+import宣言のファイルを `book.xml` から見た場所で書くと、エラーで止まります。
 
 ```xml
 <!-- components/list-sheet.xml -->
 <component>
-  <head>
-    <!-- components/components/title-cell.xml を探す -->
-    <import src="components/title-cell.xml"/>
-  </head>
+  <!-- components/components/title-cell.xml を探す -->
+  {{import 'components/title-cell.xml'}}
+
   <sheet name="{{ title }}">
     <title-cell text="{{ title }}"/>
   </sheet>
@@ -65,16 +62,15 @@
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml"/>
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <sheet name="sheet1">
-    <!-- title-cell の <import> が、book.xml にない -->
+    <!-- title-cell の import宣言が、book.xml にない -->
     <title-cell text="cell1"/>
   </sheet>
 </book>
 ```
 
 ```text
-<title-cell>の<import>がありません。
+<title-cell>の{{import}}がありません。
 ```

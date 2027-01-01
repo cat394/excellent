@@ -8,13 +8,14 @@ outline: 2
 
 ## ファイルを読み込む {#step1}
 
-`今日の献立.xml` の `<head>` に、`<import>` を足します。
+`今日の献立.xml` に、import宣言を足します。
 
 ```xml
 <book>
+  {{import 'components/page-title.xml'}}
+  {{import 'components/page-sheet.xml'}} // [!code ++]
+
   <head>
-    <import src="components/page-title.xml"/>
-    <import src="components/page-sheet.xml"/> // [!code ++]
     <var name="--ink" value="#316745"/>
 ```
 
@@ -174,9 +175,10 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+  {{import 'components/page-sheet.xml'}}
+
   <head>
-    <import src="components/page-title.xml"/>
-    <import src="components/page-sheet.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -193,6 +195,7 @@ items:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
@@ -310,9 +313,8 @@ items:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-  </head>
+  {{import 'page-title.xml'}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>

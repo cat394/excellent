@@ -1,56 +1,56 @@
-# <param> と YAML の照らし合わせを確かめるためのデータ。わざと間違いを入れている
+# {{param}} と YAML の照らし合わせを確かめるためのデータ。わざと間違いを入れている
 # CreateXml か CreateBook でこのファイルを選び、ログに次の26件が、この順に出ることを確かめる
 # RunTests では、この26件を param-check.expected.txt と比べる
+#   {{param}}の対応していない種類です: color
+#   {{param}}の対応していない種類です: color
 #   「count」は数値で書いてください: 3個
 #   「due」は日付で書いてください: 2026/13/40
 #   「urgent」は true か false で書いてください: yes
 #   「missing」がYAMLにありません。
-#   <param>の対応していないtypeです: color
 #   「items」の2番目の「price」は数値で書いてください: 安い
-#   「items」の2番目の「color」は、テンプレートの<param>にありません。
+#   「items」の2番目の「color」は、テンプレートの{{param}}にありません。
 #   「items」の3番目の「name」がYAMLにありません。
-#   「parts」は、「- キー: 値」の配列で書いてください。
-#   「tags」は、「- キー: 値」の配列で書いてください。
-#   「address」は、下の行に字下げして「キー: 値」で書いてください。
+#   「parts」の1番目は、「キー: 値」を並べたオブジェクトで書いてください。
+#   「parts」の2番目は、「キー: 値」を並べたオブジェクトで書いてください。
+#   「tags」は、「- 」を並べた配列で書いてください。
+#   「address」は、「キー: 値」を並べたオブジェクトで書いてください。
 #   「shop」の「floor」は数値で書いてください: 3階
 #   「company」の「tel」がYAMLにありません。
-#   「memo」がYAMLにありません。
-#   「rows」は、「- キー: 値」の配列で書いてください。
-#   「old」は、「- キー: 値」の配列で書いてください。
+#   「memo」は、「キー: 値」を並べたオブジェクトで書いてください。
+#   「rows」の1番目は、「キー: 値」を並べたオブジェクトで書いてください。
+#   「old」は、「- 」を並べた配列で書いてください。
 #   「prices」の2番目は数値で書いてください: 3個
 #   「names」の2番目には、配列やオブジェクトではなく、値を1つ書いてください。
 #   「grid」の1番目の2番目は数値で書いてください: 高い
-#   「grid」の2番目は、「- 値」の配列で書いてください。
+#   「grid」の2番目は、「- 」を並べた配列で書いてください。
 #   「points」の2番目の「x」は数値で書いてください: 右
 #   「days」の2番目は日付で書いてください: 来週
-#   <param>の対応していないtypeです: color
-#   nameのない<param>は、<param type="array">の中に1つだけ書いてください。
-#   「single」は、「- 値」の配列で書いてください。
-#   「extra」は、テンプレートの<param>にありません。
+#   「single」は、「- 」を並べた配列で書いてください。
+#   「extra」は、テンプレートの{{param}}にありません。
 # 最後の行は「終了 …（問題 26 件）」になる
 template: param-check.xml
 customer: 株式会社A     # 正しい
 count: 3個              # 数値ではない
 due: 2026/13/40         # 日付ではない
 urgent: yes             # true か false ではない（yes / no は使えない）
-kind: red               # <param> の type が対応していない
+kind: red               # 対応していない種類
 tags: abc               # 配列ではない
-address: 東京           # 字下げした「キー: 値」のまとまりではない
-extra: 1                # <param> にない
-# note は書かない（<param> の value「なし」が入る）
-# missing は書かない（value がないので、ログに残る）
-# company は書かない（中の<param>の value でまとまりを作る。value のない tel はログに残る）
-# memo は書かない（object の value は使わないので、ログに残る）
-# headers と empty は書かない（array の value に書いた配列が入る。value="" は空の配列）
-# rows は書かない（value の項目は文字なので、中に<param>がある array では、ログに残る）
-# old は書かない（array の value が [ ] ではないので、ログに残る）
+address: 東京           # オブジェクトではない
+extra: 1                # {{param}} にない
+# note は書かない（「= 値」の「なし」が入る）
+# missing は書かない（「= 値」がないので、ログに残る）
+# company は書かない（中の「= 値」でオブジェクトを作る。「= 値」のない tel はログに残る）
+# memo は書かない（「= 値」がオブジェクトではないので、ログに残る）
+# headers と empty は書かない（headers には「= 値」の配列が入る。empty は「名前?」なので空の配列）
+# rows は書かない（「= 値」の項目が文字で、オブジェクトではないので、ログに残る）
+# old は書かない（「= 値」が配列ではないので、ログに残る）
 
 items:
   - name: 部品A
     price: 1200
   - name: 部品B
     price: 安い         # 数値ではない
-    color: 赤           # <param> にない
+    color: 赤           # {{param}} にない
   - price: 500          # name がない
 
 prices:                 # 数値だけの配列。2番目は数値ではない
@@ -60,17 +60,15 @@ prices:                 # 数値だけの配列。2番目は数値ではない
 names:                  # 文字だけの配列。2番目はオブジェクト
   - 部品A
   - name: 部品B
-points:                 # name のない<param type="object"> でも、キーを照らし合わせる
+points:                 # 2番目は数値ではない
   - x: 1
   - x: 右
-# grid と days は書かない（value に書いた配列の項目も、中の<param>と照らし合わせる）
-colors:                 # 中の<param> の type が対応していない
+# grid と days は書かない（「= 値」に書いた配列の項目も、種類を確かめる）
+colors:                 # 配列の項目の種類が対応していない
   - 赤
-mixed:                  # name のある<param>と、ない<param>が混ざっている
-  - 1
 single: 100             # 配列ではない
 
-parts:                  # 中に <param> がある配列に、キーのない項目を書いた
+parts:                  # オブジェクトの配列に、キーのない項目を書いた
   - 部品A
   - 部品B
 

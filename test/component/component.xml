@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- コンポーネントを確かめる。値は component.yaml から埋め込む -->
 <book>
+  {{import 'components/price-sheet.xml'}}
+
+  {{param company: object}}
+  {{param sales_title: string}}
+  {{param sales_items: array}}
+  {{param cost_title: string}}
+  {{param cost_items: array}}
+
   <head>
-    <import name="price-sheet" src="components/price-sheet.xml" />
-
-    <param name="company" type="object" />
-    <param name="sales_title" />
-    <param name="sales_items" type="array" />
-    <param name="cost_title" />
-    <param name="cost_items" type="array" />
-
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
   </head>
 

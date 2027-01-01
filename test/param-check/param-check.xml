@@ -1,68 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- <param> と YAML の照らし合わせを確かめる。値は param-check.yaml から埋め込む -->
+<!-- {{param}} と YAML の照らし合わせを確かめる。値は param-check.yaml から埋め込む -->
 <book>
-  <head>
-    <param name="customer" />
-    <param name="count" type="number" />
-    <param name="due" type="date" />
-    <param name="urgent" type="boolean" />
-    <param name="note" value="なし" />
-    <param name="missing" />
-    <param name="kind" type="color" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-    </param>
-    <param name="parts" type="array">
-      <param name="name" />
-    </param>
-    <param name="tags" type="array" />
-    <param name="address" type="object" />
-    <param name="shop" type="object">
-      <param name="name" />
-      <param name="floor" type="number" />
-    </param>
-    <param name="company" type="object">
-      <param name="name" value="A社" />
-      <param name="tel" />
-    </param>
-    <param name="memo" type="object" value="使わない" />
-    <param name="headers" type="array" value="['品名', '単価', '数量']" />
-    <param name="empty" type="array" value="" />
-    <param name="rows" type="array" value="['部品A']">
-      <param name="name" />
-    </param>
-    <param name="old" type="array" value="品名, 単価" />
-    <param name="prices" type="array">
-      <param type="number" />
-    </param>
-    <param name="names" type="array">
-      <param />
-    </param>
-    <param name="grid" type="array" value="[[1, '高い'], 2]">
-      <param type="array">
-        <param type="number" />
-      </param>
-    </param>
-    <param name="points" type="array">
-      <param type="object">
-        <param name="x" type="number" />
-      </param>
-    </param>
-    <param name="days" type="array" value="['2026-01-05', '来週']">
-      <param type="date" />
-    </param>
-    <param name="colors" type="array">
-      <param type="color" />
-    </param>
-    <param name="mixed" type="array">
-      <param name="name" />
-      <param type="number" />
-    </param>
-    <param name="single" type="array">
-      <param type="number" />
-    </param>
-  </head>
+  {{param customer: string}}
+  {{param count: number}}
+  {{param due: date}}
+  {{param urgent: boolean}}
+  {{param note: string = 'なし'}}
+  {{param missing: string}}
+  {{param kind: color}}
+  {{param items: {name: string, price: number}[]}}
+  {{param parts: {name: string}[]}}
+  {{param tags: array}}
+  {{param address: object}}
+  {{param shop: {name: string, floor: number}}}
+  {{param company: {name: string = 'A社', tel: string}}}
+  {{param memo: object = 'まとまりではない'}}
+  {{param headers: array = ['品名', '単価', '数量']}}
+  {{param empty?: array}}
+  {{param rows: {name: string}[] = ['部品A']}}
+  {{param old: array = '品名, 単価'}}
+  {{param prices: number[]}}
+  {{param names: string[]}}
+  {{param grid: number[][] = [[1, '高い'], 2]}}
+  {{param points: {x: number}[]}}
+  {{param days: date[] = ['2026-01-05', '来週']}}
+  {{param colors: color[]}}
+  {{param single: number[]}}
 
   <sheet name="確認">
     <head>
@@ -73,10 +36,10 @@
     <table address="A1" class="border">
       <tr class="font-bold"><th>確かめること</th><th>結果</th><th>期待する結果</th></tr>
       <tr><td>YAMLに書いた値</td><td>{{ customer }}</td><td>株式会社A</td></tr>
-      <tr><td>YAMLにない note に value の値が入る</td><td>備考: {{ note }}</td><td>備考: なし</td></tr>
-      <tr><td>YAMLにない company を、中の param の value で作る</td><td>会社: {{ company.name }}</td><td>会社: A社</td></tr>
-      <tr><td>array の value を [ ] で書く</td><td>見出し: {{#each headers as header}}[{{ header }}]{{/each}}（{{ headers.length }} 件）</td><td>見出し: [品名][単価][数量]（3 件）</td></tr>
-      <tr><td>array の value="" は空の配列</td><td>空: {{ empty.length }} 件</td><td>空: 0 件</td></tr>
+      <tr><td>YAMLにない note に「= 値」の値が入る</td><td>備考: {{ note }}</td><td>備考: なし</td></tr>
+      <tr><td>YAMLにない company を、中の「= 値」で作る</td><td>会社: {{ company.name }}</td><td>会社: A社</td></tr>
+      <tr><td>「= 値」に配列を書く</td><td>見出し: {{#each headers as header}}[{{ header }}]{{/each}}（{{ headers.length }} 件）</td><td>見出し: [品名][単価][数量]（3 件）</td></tr>
+      <tr><td>「名前?」の配列は、省略すると空の配列</td><td>空: {{ empty.length }} 件</td><td>空: 0 件</td></tr>
     </table>
   </sheet>
 </book>

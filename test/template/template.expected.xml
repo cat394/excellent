@@ -1,41 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
   <head>
-    <param name="sheet_title" />
-    <param name="title" />
-    <param name="company" />
-    <param name="note" />
-    <param name="quoted" />
-    <param name="apostrophe" />
-    <param name="single_inner" />
-    <param name="double_inner" />
-    <param name="block" />
-    <param name="flag_true" type="boolean" />
-    <param name="text_no" />
-    <param name="flag_false" type="boolean" />
-    <param name="flag_empty" type="boolean" />
-    <param name="flag_zero" type="number" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-      <param name="status" />
-      <param name="memo" value="" />
-      <param name="tags" type="array" />
-      <param name="size" type="object">
-        <param name="w" type="number" />
-        <param name="h" type="number" />
-      </param>
-    </param>
-    <param name="sizes" type="array">
-      <param name="label" />
-    </param>
-    <param name="fruits" type="array" />
-    <param name="empty_list" type="array" />
-    <param name="customer" type="object">
-      <param name="name" />
-      <param name="tel" />
-    </param>
-
     <class name="status-ok" value="bg-[#C6EFCE] text-[#006100]" />
     <class name="status-ng" value="bg-[#FFC7CE] text-[#9C0006]" />
   </head>

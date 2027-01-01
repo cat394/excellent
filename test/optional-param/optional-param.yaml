@@ -1,4 +1,4 @@
-# 省略できる <param>（value=""）を確かめるためのデータ
+# 省略できる {{param}}（名前?）を確かめるためのデータ
 # note、logo、tags、contact は省略している。ログの最後は「終了 …（問題 0 件）」になる
 template: optional-param.xml
 manager:

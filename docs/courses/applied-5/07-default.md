@@ -8,27 +8,27 @@ outline: 2
 
 できるブックには、「りんご」のシートが増えて、10枚になります。
 
-`picture` を、[オプションの値](/courses/applied-4/08-default#optional)にします。書かなかったときに使う絵の場所を、`value` に書きます。
+`picture` を、[オプションの値](/courses/applied-4/08-default#optional)にします。書かなかったときに使う絵の場所を、`=` の後ろに書きます。
 
 ## 写真がないときの絵を決める {#step1}
 
 「写真なし」の絵は、`images` フォルダーの `no-picture.png` です。2章で `images` フォルダーをコピーしたときに、一緒に入っています。
 
-`今日の献立.xml` の、`picture` の `<param>` に、`value` を足します。
+`今日の献立.xml` の、`dishes` の param宣言で、`picture` に `=` と、絵の場所を足します。
 
 ```xml
-<param name="dishes" type="array">
-  <param name="picture" type="path"/> // [!code --]
-  <param name="picture" type="path" value="images/no-picture.png"/> // [!code ++]
-  <param name="name"/>
-  <param name="minutes" type="number"/>
+{{param dishes: {
+  picture: path, // [!code --]
+  picture: path = 'images/no-picture.png', // [!code ++]
+  name: string,
+  minutes: number,
 ```
 
-`value` に書く場所も、書くファイルから見た場所です。今度は、`今日の献立.xml` に書きます。
+`=` の後ろに書く場所も、書くファイルから見た場所です。今度は、`今日の献立.xml` に書きます。
 
 ```text
 応用⑤の練習
-├─ 今日の献立.xml  ← value を書くファイル
+├─ 今日の献立.xml  ← 絵の場所を書くファイル
 └─ images
    └─ no-picture.png  ← 入れたい絵
 ```
@@ -153,35 +153,36 @@ memos:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-sheet.xml'}}
+  {{import 'components/recipe-sheet.xml'}}
+  {{param title: string}}
+  {{param start: date}}
+  {{param end: date}}
+  {{param steps: string[]}}
+  {{param memos: string[]}}
+  {{param meal: {
+    day: string,
+    people: number,
+    shop: string,
+  }}}
+  {{param plan: {
+    date: date,
+    dish: string,
+  }[]}}
+  {{param dishes: {
+    picture: path = 'images/no-picture.png',
+    name: string,
+    minutes: number,
+    recipe: string[],
+  }[]}}
+  {{param items: {
+    name: string,
+    price: number,
+    amount: number,
+    season: boolean = false,
+  }[]}}
+
   <head>
-    <import src="components/page-sheet.xml"/>
-    <import src="components/recipe-sheet.xml"/>
-    <param name="title"/>
-    <param name="start" type="date"/>
-    <param name="end" type="date"/>
-    <param name="steps" type="array"/>
-    <param name="memos" type="array"/>
-    <param name="meal" type="object">
-      <param name="day"/>
-      <param name="people" type="number"/>
-      <param name="shop"/>
-    </param>
-    <param name="plan" type="array">
-      <param name="date" type="date"/>
-      <param name="dish"/>
-    </param>
-    <param name="dishes" type="array">
-      <param name="picture" type="path" value="images/no-picture.png"/>
-      <param name="name"/>
-      <param name="minutes" type="number"/>
-      <param name="recipe" type="array"/>
-    </param>
-    <param name="items" type="array">
-      <param name="name"/>
-      <param name="price" type="number"/>
-      <param name="amount" type="number"/>
-      <param name="season" type="boolean" value="false"/>
-    </param>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -198,6 +199,7 @@ memos:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <page-sheet title="{{ title }}" columns="3">
     <head>
       <column address="A" width="24"/>
@@ -310,13 +312,12 @@ memos:
 ```xml
 <!-- components/recipe-sheet.xml -->
 <component>
-  <head>
-    <import src="page-sheet.xml"/>
-    <param name="name"/>
-    <param name="minutes" type="number"/>
-    <param name="recipe" type="array"/>
-    <param name="picture" type="path"/>
-  </head>
+  {{import 'page-sheet.xml'}}
+  {{param name: string}}
+  {{param minutes: number}}
+  {{param recipe: string[]}}
+  {{param picture: path}}
+
   <page-sheet title="{{ name }}" columns="2">
     <head>
       <column address="A" width="8"/>
@@ -343,11 +344,10 @@ memos:
 ```xml
 <!-- components/page-sheet.xml -->
 <component>
-  <head>
-    <import src="page-title.xml"/>
-    <param name="title"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{import 'page-title.xml'}}
+  {{param title: string}}
+  {{param columns: number}}
+
   <sheet name="{{ title }}">
     <page-title text="{{ title }}" columns="{{ columns }}"/>
     <slot/>
@@ -358,10 +358,9 @@ memos:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <head>
-    <param name="text"/>
-    <param name="columns" type="number"/>
-  </head>
+  {{param text: string}}
+  {{param columns: number}}
+
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell>
 </component>
 ```

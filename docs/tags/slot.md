@@ -15,9 +15,8 @@
 ```xml
 <!-- 使う側。<cell address="A2"> が、<slot /> の所に入る -->
 <book>
-  <head>
-    <import src="components/slot-sheet.xml" />
-  </head>
+  {{import 'components/slot-sheet.xml'}}
+
   <slot-sheet>
     <cell address="A2">cell2</cell>
   </slot-sheet>
@@ -53,9 +52,8 @@
 ```xml
 <!-- 使う側 -->
 <book>
-  <head>
-    <import src="components/list-sheet.xml" />
-  </head>
+  {{import 'components/list-sheet.xml'}}
+
   <list-sheet>
     <tr><td>cell1</td></tr>
     <tr><td>cell2</td></tr>

@@ -27,7 +27,7 @@
 ## メモ
 
 - 書いた順に並びます。
-- [`{{#each}}`](/template/each) で、配列から作れます（`{{#each items as item}}<option>{{ item }}</option>{{/each}}`）。
+- [#eachブロック](/template/each)で、配列から作れます（`{{#each items as item}}<option>{{ item }}</option>{{/each}}`）。
 - 空の `<option>` は書けません。
 - 選択肢の文字に、カンマ（`,`）は使えません。Excel が、選択肢の区切りに使うためです。
 - 1つの `<rule>` の中の `<option>` で定義できる文字数には制限があり、合わせて255文字までです。選択肢の間の区切りも、1文字ずつ数えます。

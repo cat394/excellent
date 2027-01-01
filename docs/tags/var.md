@@ -48,6 +48,7 @@
 - [`<slot />`](/tags/slot) に入れる中身では、中身を書いたファイルから外側へ探します。
 - `name` と同じ名前でもかまいません（`name="--accent" value="--accent, #E2EEDA"`）。いくつものコンポーネントで同じ名前にすると、`<book>` の1行で全部の色が変わります。
 - 並べて書けるのは、コンポーネントの `<var>` だけです。
+- `value="{{ color }}"` のように、[渡した値](/tags/component#head-value)も書けます。
 
 ## 例
 
@@ -66,8 +67,9 @@
 ```xml
 <!-- 使う側 -->
 <book>
+  {{import 'components/list-sheet.xml'}}
+
   <head>
-    <import src="components/list-sheet.xml" />
     <!-- list-sheet の色を変える -->
     <var name="--list-accent" value="#DDEBF7" />
   </head>

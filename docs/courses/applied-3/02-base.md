@@ -104,8 +104,9 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
-    <import src="components/page-title.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -122,6 +123,7 @@ items:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
@@ -257,7 +259,7 @@ items:
 | 書いたもの | 意味 | 応用②の章 |
 |---|---|---|
 | `<component>` | コンポーネントのファイルの、外側のタグ | [3章](/courses/applied-2/03-file) |
-| `<import src="components/page-title.xml"/>` | コンポーネントのファイルを読み込む | [4章](/courses/applied-2/04-use) |
+| `{{import 'components/page-title.xml'}}` | コンポーネントのファイルを読み込む | [4章](/courses/applied-2/04-use) |
 | `<page-title …/>` | `page-title.xml` の中身を、ここに入れる | [4章](/courses/applied-2/04-use) |
 | `text="買う物"` と `{{ text }}` | 題名の文字を渡す | [5章](/courses/applied-2/05-text) |
 | `columns="5"` と `{{ columns }}` | 広げる列の数を渡す | [6章](/courses/applied-2/06-columns) |

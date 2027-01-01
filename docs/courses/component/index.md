@@ -8,14 +8,14 @@ next: false
 
 | 機能 | 使うもの |
 |---|---|
-| [コンポーネントを作って読み込む](/courses/component/create) | `<component>`、`<import>` |
+| [コンポーネントを作って読み込む](/courses/component/create) | `<component>`、import宣言 |
 | [属性で値を渡す](/courses/component/attribute) | 属性、`{{ }}` |
 | [配列やオブジェクトを渡す](/courses/component/array) | `items="{{ items }}"` |
-| [属性の型付け](/courses/component/type) | `<param>`、`type` |
-| [属性をオプションにする](/courses/component/optional) | `<param>` の `value` |
+| [属性の型付け](/courses/component/type) | param宣言 |
+| [属性をオプションにする](/courses/component/optional) | param宣言の `=` と `?` |
 | [`<slot/>` で中身を受け取る](/courses/component/slot) | `<slot/>` |
-| [コンポーネント内で別のコンポーネントを使う](/courses/component/nest) | コンポーネントの中の `<import>` |
-| [画像のパスを渡す](/courses/component/path) | `src`、`type="path"` |
+| [コンポーネント内で別のコンポーネントを使う](/courses/component/nest) | コンポーネントの中の import宣言 |
+| [画像のパスを渡す](/courses/component/path) | `src`、param宣言の `path` |
 | [コンポーネント内だけの `<class>` と `<var>` を作る](/courses/component/style) | コンポーネントの中の `<class>`、`<var>` |
 | [`<var>` の値を外部から受け取れるようにする](/courses/component/var) | `<var>` の `value="--名前, 色"` |
 | [コンポーネント内だけの `<rule>` と `<condition>` を作る](/courses/component/rule) | コンポーネントの中の `<rule>`、`<condition>` |

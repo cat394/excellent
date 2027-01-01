@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 行のコンポーネントを何度も使っても、中身が同じ <rule> と <condition> は1つだけになるかを確かめる。値は rule-share.yaml から埋め込む -->
+<!-- できたシートの「条件付き書式ルールの管理」には、2つのルールだけが並ぶ（1行目と2行目は、1つのルールにまとまる） -->
+<book>
+  {{import 'components/book-row.xml'}}
+
+  <sheet name="本の一覧">
+    <table address="A1">
+      {{#each books as book}}
+      <book-row name="{{ book.name }}" color="{{ book.color }}" places="{{ book.places }}" />
+      {{/each}}
+    </table>
+  </sheet>
+</book>

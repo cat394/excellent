@@ -15,16 +15,19 @@ outline: 2
 
 ## ファイルを読み込む {#step1}
 
-ブック全体の `<head>` に、`<import>` を足します。
+`<book>` のすぐ下に、次の1行を足します。`<head>` よりも前です。
 
 ```xml
 <book>
+  {{import 'components/page-title.xml'}} // [!code ++]
+
   <head>
-    <import src="components/page-title.xml"/> // [!code ++]
     <var name="--ink" value="#316745"/>
 ```
 
-`<import>` は、コンポーネントのファイルを読み込むタグです。`src` には、ファイルの場所を書きます。`今日の献立.xml` のあるフォルダーから見て、`components` フォルダーの中の `page-title.xml` です。
+`import` は、「コンポーネントのファイルを読み込みます」と、excellent に伝える言葉です。[const宣言](/courses/basics-2/03-const)と同じ宣言なので、**import宣言**と呼びます。
+
+`' '` の中には、ファイルの場所を書きます。`今日の献立.xml` のあるフォルダーから見て、`components` フォルダーの中の `page-title.xml` です。
 
 ファイルを読み込むと、**ファイルの名前が、そのままタグの名前になります**。`page-title.xml` を読み込んだので、`<page-title/>` というタグが使えるようになりました。
 
@@ -153,8 +156,9 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
-    <import src="components/page-title.xml"/>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
     <var name="--line" value="#CFCCC2"/>
@@ -171,6 +175,7 @@ items:
       <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>

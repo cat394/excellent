@@ -1,20 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book>
   <head>
-    <import name="line-row" src="components/line-row.xml" />
-
-    <param name="kind" />
-    <param name="price" type="number" />
-    <param name="tax" type="number" />
-    <param name="days" type="number" />
-    <param name="done" type="boolean" />
-    <param name="closed" type="boolean" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="price" type="number" />
-    </param>
-    <param name="empty_list" type="array" />
-
     <class name="t-head" value="font-bold bg-[#DDEBF7]" />
     <class name="stripe-0" value="bg-[#FFFFFF]" />
     <class name="stripe-1" value="bg-[#F2F2F2]" />

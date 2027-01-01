@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- owner がなければ「未定」にする。note も足す -->
 <component>
-  <head>
-    <param name="address" />
-    <param name="tasks" type="array">
-      <param name="name" />
-      <param name="owner" value="未定" />
-      <param name="note" value="" />
-    </param>
-  </head>
+  {{param address: string}}
+  {{param tasks: {name: string, owner: string = '未定', note?: string}[]}}
+
   <cell address="{{ address }}">{{#each tasks as task}}{{ task.name }}={{ task.owner }},{{/each}}</cell>
 </component>

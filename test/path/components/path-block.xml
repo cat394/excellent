@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- path.xml から使うコンポーネント。中でさらに parts/path-badge.xml を使う。説明は path.xml に書いている -->
 <component>
-  <head>
-    <import name="path-badge" src="parts/path-badge.xml" />
-    <param name="logo" type="path" />
-    <param name="logos" type="array">
-      <param type="path" />
-    </param>
-  </head>
-  <!-- type="path" で渡されたパス（渡した path.xml が基準） -->
+  {{import 'parts/path-badge.xml'}}
+  {{param logo: path}}
+  {{param logos: path[]}}
+
+  <!-- path の{{param}}で受け取ったパス（渡した path.xml が基準） -->
   <img address="C7" src="{{ logo }}" />
   <!-- このファイルに書いたパス（このファイルが基準） -->
   <img address="C12" src="parts/mark.png" />
@@ -17,6 +14,6 @@
   <img address="C{{ 15 + i }}" src="{{ image }}" />
   {{/each}}
 
-  <!-- logo は受け取ったパスをそのまま渡す。icon はこのファイルが基準。text は、受け取る path-badge.xml に type="path" がない -->
+  <!-- logo は受け取ったパスをそのまま渡す。icon はこのファイルが基準。text は、受け取る path-badge.xml に path の{{param}}がない -->
   <path-badge logo="{{ logo }}" icon="parts/mark.png" text="mark.png" />
 </component>

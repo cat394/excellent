@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- head に class と var を書いたコンポーネント。ここで決めた class と var は、このファイルの中だけで使われる -->
 <component>
+  {{import 'plain-rows.xml'}}
+
+  {{param address: string}}
+  {{param items: {name: string, status: string}[]}}
+
   <head>
-    <import name="plain-rows" src="plain-rows.xml" />
-
-    <param name="address" />
-    <param name="items" type="array">
-      <param name="name" />
-      <param name="status" />
-    </param>
-
     <var name="--brand" value="#C00000" />
     <class name="t-head" value="font-bold bg-[#FCE4D6]" />
     <class name="status-ok" value="bg-[#C6EFCE]" />

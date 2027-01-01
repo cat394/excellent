@@ -63,7 +63,7 @@ YAML とは、書くものが違います。
 |---|---|
 | [2. 応用①のブックを用意する](/courses/applied-2/02-base) | （準備と、応用①の復習） |
 | [3. 題名を別の XML ファイルに移す](/courses/applied-2/03-file) | `<component>` |
-| [4. 題名のファイルを使う](/courses/applied-2/04-use) | `<import>` |
+| [4. 題名のファイルを使う](/courses/applied-2/04-use) | import宣言 |
 | [5. 題名の文字を渡す](/courses/applied-2/05-text) | コンポーネントに渡す値 |
 | [6. 列の数も渡す](/courses/applied-2/06-columns) | （5章の書き方を使う） |
 | [7. 全部のシートで使う](/courses/applied-2/07-all) | （ここまでの書き方を使う） |

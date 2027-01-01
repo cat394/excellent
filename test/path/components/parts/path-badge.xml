@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- path-block.xml の中で使うコンポーネント。説明は path.xml に書いている -->
 <component>
-  <head>
-    <param name="logo" type="path" />
-    <param name="icon" type="path" />
-    <param name="text" />
-    <param name="mark" type="path" value="mark.png" />
-  </head>
+  {{param logo: path}}
+  {{param icon: path}}
+  {{param text: string}}
+  {{param mark: path = 'mark.png'}}
+
   <!-- 2段のコンポーネントを通して渡されたパス（最初に書いた path.xml が基準） -->
   <img address="C8" src="{{ logo }}" />
   <!-- path-block.xml から渡されたパス（path-block.xml が基準） -->
   <img address="C9" src="{{ icon }}" />
-  <!-- <param> の value に書いたパス（このファイルが基準） -->
+  <!-- {{param}} の「= 値」に書いたパス（このファイルが基準） -->
   <img address="C10" src="{{ mark }}" />
   <!-- このファイルに書いたパス（このファイルが基準） -->
   <img address="C13" src="mark.png" />
-  <!-- type="path" を書かずに受け取ったパス（この<img>を書いた、このファイルが基準） -->
+  <!-- 種類を path にせずに受け取ったパス（この<img>を書いた、このファイルが基準） -->
   <img address="C18" src="{{ text }}" />
 </component>

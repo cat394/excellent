@@ -1,6 +1,6 @@
 # 画像のパスを渡す
 
-**外部からパスを受け取る `<param>` には、基本的に `type="path"` を書きます。** 使う側は、自分のファイルから見たパスを、そのまま渡せます。
+**外部からパスを受け取る param宣言の種類は、基本的に `path` にします。** 使う側は、自分のファイルから見たパスを、そのまま渡せます。
 
 ```text
 book.xml
@@ -14,9 +14,8 @@ components
 ```xml
 <!-- components/image-cell.xml -->
 <component>
-  <head>
-    <param name="image" type="path"/>
-  </head>
+  {{param image: path}}
+
   <!-- image-cell.xml から見たパス -->
   <img address="A1" src="mark.png"/>
   <!-- 渡されたパス -->
@@ -27,9 +26,8 @@ components
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/image-cell.xml"/>
-  </head>
+  {{import 'components/image-cell.xml'}}
+
   <sheet name="sheet1">
     <!-- book.xml から見たパス -->
     <image-cell image="images/image1.png"/>
@@ -37,8 +35,8 @@ components
 </book>
 ```
 
-- YAML に書いたパスは、`<book>` の `<param>` に `type="path"` を書くと、YAML のファイルから見たパスになります。
-- 省略したときの画像は、`<param name="image" type="path" value="mark.png"/>` のように書きます。`value` は、`<param>` を書いたファイルから見たパスです。
+- YAML に書いたパスは、`<book>` の param宣言の種類を `path` にすると、YAML のファイルから見たパスになります。
+- 省略したときの画像は、`{{param image: path = 'mark.png'}}` のように書きます。`=` の後ろは、param宣言を書いたファイルから見たパスです。
 
 詳しくは、[`src`](/attributes/src#path)を参照してください。
 
@@ -49,10 +47,9 @@ components
 ```xml
 <!-- components/no-path.xml -->
 <component>
-  <head>
-    <!-- type="path" がない -->
-    <param name="image"/>
-  </head>
+  <!-- type="path" がない -->
+  {{param image: string}}
+
   <img address="A1" src="{{ image }}"/>
 </component>
 ```
@@ -60,9 +57,8 @@ components
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/no-path.xml"/>
-  </head>
+  {{import 'components/no-path.xml'}}
+
   <sheet name="sheet1">
     <!-- components/images/image1.png を探す -->
     <no-path image="images/image1.png"/>
@@ -70,19 +66,18 @@ components
 </book>
 ```
 
-| `<param>` | 探し始める所 | 画像 |
+| param宣言 | 探し始める所 | 画像 |
 |---|---|---|
-| `<param name="image" type="path"/>` | `book.xml` のあるフォルダー | 入る |
-| `<param name="image"/>` | `no-path.xml` のある `components` フォルダー | 見つからない |
+| `{{param image: path}}` | `book.xml` のあるフォルダー | 入る |
+| `{{param image: string}}` | `no-path.xml` のある `components` フォルダー | 見つからない |
 
 `type="path"` を書いたときに、コンポーネントから見たパスを渡しても、見つかりません。
 
 ```xml
 <!-- book.xml -->
 <book>
-  <head>
-    <import src="components/image-cell.xml"/>
-  </head>
+  {{import 'components/image-cell.xml'}}
+
   <sheet name="sheet1">
     <!-- book.xml から見て、1つ上のフォルダーの images を探す -->
     <image-cell image="../images/image1.png"/>

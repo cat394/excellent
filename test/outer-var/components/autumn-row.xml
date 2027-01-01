@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- var を書いていないコンポーネント。menu-label には、さらに外側の色が届く -->
 <component>
-  <head>
-    <import src="menu-label.xml" />
-  </head>
+  {{import 'menu-label.xml'}}
+
   <tr><td>{{ check }}</td><menu-label name="栗ようかん" /><td>{{ expected }}</td></tr>
 </component>

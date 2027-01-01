@@ -17,11 +17,13 @@
 ```xml
 <!-- book.xml。背景は #FBEBD3 になる -->
 <book>
+  {{import 'components/list-sheet.xml'}}
+
   <head>
-    <import src="components/list-sheet.xml"/>
     <!-- この行がなければ、背景は #E2EEDA になる -->
     <var name="--list-accent" value="#FBEBD3"/>
   </head>
+
   <list-sheet title="sheet1"/>
 </book>
 ```
@@ -38,11 +40,13 @@
 ```xml
 <!-- book.xml -->
 <book>
+  {{import 'components/list-sheet.xml'}}
+
   <head>
-    <import src="components/list-sheet.xml"/>
     <!-- list-sheet.xml の accent とは、別のもの -->
     <var name="--accent" value="#FBEBD3"/>
   </head>
+
   <!-- 背景は、#E2EEDA のまま -->
   <list-sheet title="sheet1"/>
 </book>

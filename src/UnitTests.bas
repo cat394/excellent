@@ -35,6 +35,7 @@ Public Sub RunUnitTests()
     TestDates
     TestGroup
     TestConst
+    TestDeclaration
     TestLiteral
     TestMistakes
     TestPlaces
@@ -73,6 +74,7 @@ Public Sub RunUnitTests()
     TestTabColor
     TestFilter
     TestCellImages
+    TestCallouts
     TestDateCells
     TestChartData
     TestChartOtherSheet
@@ -220,6 +222,7 @@ End Sub
 
 Private Sub TestIndex()
     Const MEMBERS As String = "{{const a = ['佐藤', '鈴木', '高橋']}}"
+    Const ROW As String = "{{const row = {name: 'りんご', price: 100, tags: ['赤', '青森']}}}"
     Dim items As String
 
     m_group = "配列の番号"
@@ -250,6 +253,16 @@ Private Sub TestIndex()
     CheckRenderProblem "番号を計算できなければ空にする", MEMBERS & "[{{ a[x + 1] }}]", "x: b", "[]", "数字でない値"
     CheckRenderProblem "番号の名前に値がなければ空にする（最初の値にしない）", MEMBERS & "[{{ a[k] }}]", "", "[]", "「a[k]」の値がない"
     CheckRenderProblem "[ ] の中が空なら空にする", MEMBERS & "[{{ a[] }}]", "", "[]", "「a[]」の値がない"
+    CheckRender "オブジェクトから、キーの名前で取り出す", ROW & "{{ row['name'] }}", "", "りんご"
+    CheckRender "オブジェクトから、値に入っているキーで取り出す", ROW & "{{const key = 'price'}}{{ row[key] + 1 }}", "", "101"
+    CheckRender "くり返しの中で、列のキーで取り出す", ROW & "{{#each [{key: 'name'}, {key: 'price'}] as c}}{{ row[c.key] }},{{/each}}", "", "りんご,100,"
+    CheckRender "計算で作ったキーで取り出す", ROW & "{{ row['na' == 'na' ? 'name' : 'price'] }}", "", "りんご"
+    CheckRender "キーと番号と .length をつなげる", ROW & "{{ row['tags'][1] }}{{ row['tags'].length }}{{const rows = [row]}}{{ rows[0]['name'] }}", "", "青森2りんご"
+    CheckRender "数字のキーで取り出す", "{{ sales[2027] }},{{ sales[2026 + 1] }},{{ sales['007'] }},{{ sales[1.5] }}", "sales:" & vbLf & "  2027: A" & vbLf & "  007: B" & vbLf & "  1.5: C", "A,A,B,C"
+    CheckRenderProblem "ないキーは空にする", ROW & "[{{ row['color'] }}]", "", "[]", "「row['color']」の値がない"
+    CheckRenderProblem "キーの名前に値がなければ空にする", ROW & "[{{ row[key] }}]", "", "[]", "「row[key]」の値がない"
+    CheckRenderProblem "配列は、文字では取り出せない", MEMBERS & "[{{ a['x'] }}]", "", "[]", "「a['x']」の値がない"
+    CheckRenderProblem "配列は、小数の番号では取り出せない", MEMBERS & "[{{ a[0.5] }}]", "", "[]", "「a[0.5]」の値がない"
 End Sub
 
 Private Sub TestDates()
@@ -332,6 +345,47 @@ Private Sub TestConst()
     CheckRenderError "値がないとエラー", "{{const a = }}", "", "const 名前 = 式"
 End Sub
 
+Private Sub TestDeclaration()
+    m_group = "{{param}} と {{import}}"
+    CheckRender "種類を省略すると、どんな値も受け取る", "{{param v}}{{param a}}{{param b}}{{ v }}{{ a.length }}{{ b.name }}", "v: 1" & vbLf & "a:" & vbLf & "  - p" & vbLf & "b:" & vbLf & "  name: q", "11q"
+    CheckRenderProblem "string に配列を渡すと、ログに残す", "{{param a: string}}{{ a.length }}", "a:" & vbLf & "  - p", "1", "値を1つ書いてください"
+    CheckRenderProblem "YAML にないと、ログに残す", "{{param v}}[]", "", "[]", "「v」がYAMLにありません"
+    CheckRenderProblem "{{param}} にない値は、ログに残す", "{{param v}}{{ v }}", "v: 1" & vbLf & "w: 2", "1", "「w」は、テンプレートの{{param}}にありません"
+    CheckRenderProblem "オブジェクトの配列の中も確かめる", "{{param a: {name, price: number}[]}}{{ a[1].name }}", "a:" & vbLf & "  - name: p" & vbLf & "    price: 1" & vbLf & "  - name: q" & vbLf & "    price: 高い", "q", "「a」の2番目の「price」は数値で"
+    CheckRenderProblem "配列の配列の中も確かめる", "{{param a: number[][] = [[1, 2], [3, 'p']]}}{{ a[1][0] }}", "", "3", "「a」の2番目の2番目は数値で"
+    CheckRenderProblem "オブジェクトの中も確かめる", "{{param a: {name, day: date}}}{{ a.name }}", "a:" & vbLf & "  name: p" & vbLf & "  day: 明日", "p", "「a」の「day」は日付で"
+    CheckRenderProblem "対応していない種類は、ログに残す", "{{param v: text}}{{ v }}", "v: 1", "1", "対応していない種類です: text"
+
+    CheckRender "省略したときの値", "{{param a = 'p'}}{{param b: number = 2}}{{param c: array = [1, 2]}}{{ a }}{{ b + 1 }}{{ c.length }}", "", "p32"
+    CheckRender "渡した値を優先する", "{{param a = 'p'}}{{ a }}", "a: q", "q"
+    CheckRender "省略したときの値に、先に書いた値を使える", "{{param start: date}}{{param end: date = start}}{{ end }}", "start: 2027-01-01", "2027-01-01"
+    CheckRender "省略したときの値に、式を書ける", "{{param n: number}}{{param m = n > 1 ? 'a, b' : 'c'}}{{ m }}", "n: 2", "a, b"
+    CheckRender "省略したときの値の文字に、} を書ける", "{{param a: {b: string = '}'}}}{{ a.b }}", "", "}"
+    CheckRender "配列の中の値も省略できる", "{{param a: {name, memo = name}[]}}{{ a[0].memo }}", "a:" & vbLf & "  - name: p", "p"
+    CheckRenderProblem "省略したときの値も、種類を確かめる", "{{param n: number = 'p'}}{{ n }}", "", "p", "「n」は数値で"
+    CheckRenderProblem "省略したときの値に、ない名前を書くと、空にしてログに残す", "{{param a = naem}}[{{ a }}]", "", "[]", "「naem」の値がない"
+    CheckRender "? を付けると、省略しても空になるだけ", "{{param a?}}{{param b?: number}}{{param c?: {name, tel}}}{{param d?: {name}[]}}[{{ a }}{{ b }}]{{#if c}}1{{:else}}2{{/if}}{{ d.length }}", "", "[]20"
+    CheckRender "? を付けると、空を渡しても、省略したのと同じ", "{{param a?: string[]}}{{param b?: {name}}}{{ a.length }}{{#if b}}1{{:else}}2{{/if}}", "a: ''" & vbLf & "b:", "02"
+    CheckRender "種類を書かなければ、? を付けても、空の配列は配列のまま", "{{param a?}}{{ a.length }}", "a:", "0"
+
+    CheckRender "途中で改行できる", "{{param a: {" & vbLf & "  name," & vbLf & "  memo = ''," & vbLf & "}[]}}{{ a[0].name }}", "a:" & vbLf & "  - name: p", "p"
+    CheckRender "空の行を残さない", "<book>" & vbLf & "  {{param a}}" & vbLf & vbLf & "  {{param b}}" & vbLf & "  {{ a }}{{ b }}", "a: 1" & vbLf & "b: 2", "<book>" & vbLf & "  12"
+    CheckRender "YAML の param と import という値は、式の中で使える", "{{ param }}{{ param + 1 }}{{ param or a }}{{ import == 2 }}", "param: 1" & vbLf & "import: 2", "12truetrue"
+    CheckRenderError "ほかの {{ }} の後ろには書けない", "{{const a = 1}}{{param v}}", "v: 1", "一番初めに書いてください"
+    CheckRenderError "ほかのタグの後ろには書けない", "<book><sheet/>{{param v}}", "v: 1", "一番初めに書いてください"
+    CheckRenderError "{{#if}} の中には書けない", "{{#if v}}{{param v}}{{/if}}", "v: 1", "一番初めに書いてください"
+    CheckRenderError "名前がないとエラー", "{{param a: {: number}}}", "", "の形で書いてください"
+    CheckRenderError "同じ名前が2つあるとエラー", "{{param a}}{{param a}}", "a: 1", "もう使っています"
+    CheckRenderError "名前に true は使えない", "{{param true}}", "", "の形で書いてください"
+    CheckRenderError "名前に or は使えない", "{{param or}}", "", "の形で書いてください"
+    CheckRenderError "名前に and は使えない", "{{param and: string}}", "", "の形で書いてください"
+    CheckRenderError "? と = は、一緒に書けない", "{{param a? = 1}}", "", "の形で書いてください"
+    CheckRenderError "カッコが合わないとエラー", "{{param a: {name: string[}}}", "", "の形で書いてください"
+    CheckRenderError "[string] とは書けない", "{{param a: [string]}}", "", "の形で書いてください"
+    CheckRenderError "{{import}} のファイルの名前を囲まないとエラー", "{{import page-title.xml}}", "", "の形で書いてください"
+    CheckRenderError "コンポーネントの名前に - がないとエラー", "{{import title from 'page-title.xml'}}", "", "ハイフン(-)を入れてください"
+End Sub
+
 Private Sub TestLiteral()
     m_group = "const の配列"
     CheckRender "配列を書く", "{{const a = ['水', '土']}}{{ a.length }}{{#each a as x, i}}{{ i }}{{ x }}{{/each}}", "", "20水1土"
@@ -407,6 +461,8 @@ Private Sub TestMistakes()
     CheckRenderError "{{ }} を閉じないとエラー", "{{ list[0] }", "list:" & vbLf & "  - p" & vbLf & "  - q", "対応する「}}」がありません"
     CheckRenderError "{{const}} の名前に [ ] は使えない", "{{const a[0] = 1}}", "", "{{const 名前 = 式}}の形"
     CheckRenderError "{{const}} の名前に true は使えない", "{{const true = 1}}", "", "{{const 名前 = 式}}の形"
+    CheckRenderError "{{const}} の名前に and は使えない", "{{const and = 1}}", "", "{{const 名前 = 式}}の形"
+    CheckRenderError "{{const}} の名前に or は使えない", "{{const or=1}}", "", "{{const 名前 = 式}}の形"
     CheckRenderError "{{#each}} の名前に空白は使えない", "{{#each list as x i}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
     CheckRenderError "{{#each}} の名前は2つまで", "{{#each list as x, i, j}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
     CheckRenderError "{{#each}} の名前は数字で始められない", "{{#each list as 1}}{{/each}}", "list:" & vbLf & "  - p" & vbLf & "  - q", "{{#each 配列 as 名前}}の形"
@@ -1721,6 +1777,61 @@ Private Function DescribeSeries(target As Series) As String
     formulaText = Replace(Replace(Replace(target.Formula, "=SERIES(", ""), "$", ""), "a!", "")
     DescribeSeries = Left(formulaText, InStrRev(formulaText, ",") - 1)
 End Function
+
+Private Sub TestCallouts()
+    Dim sheet As Worksheet
+
+    m_group = "吹き出し"
+    CheckEqual "左のセルを指す", XmlToBook.MeasureTail(200, 100, 20, 80), -1.5
+    CheckEqual "右のセルを指す", XmlToBook.MeasureTail(0, 100, 150, 80), 1
+    CheckEqual "並んでいる向きには、まっすぐ伸ばす", XmlToBook.MeasureTail(0, 100, 0, 300), 0
+
+    Set sheet = BuildSheet( _
+        "<cell address='B2'>1</cell><cell address='B6' colspan='2'>1</cell>" & _
+        "<callout to='B2' class='bg-[#FFF2CC] border-[#C00000] text-[#000000] text-left font-bold text-10'>a<br/>b</callout>" & _
+        "<callout to='B2' address='E5' width='5' height='2'>a</callout>" & _
+        "<callout to='B6'>a</callout>" & _
+        "<callout to='B2' address='B+3'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='left' width='2'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='top'>a</callout>" & _
+        "<callout to='E12' gap='2' height='1' position='bottom'>a</callout>" & _
+        "<callout to='E12' max-width='4'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>" & _
+        "<callout to='E12' width='2'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>" & _
+        "<callout to='E12'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>" & _
+        "<callout to='E12' max-width='4'>a</callout>")
+    With sheet.Shapes(1)
+        CheckEqual "吹き出しになる", .AutoShapeType, msoShapeRectangularCallout
+        CheckEqual "address がなければ、指すセルの右に置く", Round(.Left, 1) & " " & Round(.Top, 1), Round(sheet.Range("C2").Left + 0.4 * 72 / 2.54, 1) & " " & Round(sheet.Range("B2").Top, 1)
+        CheckEqual "しっぽの先が、指すセルの右の縁", Round(.Left + .Width * (0.5 + .Adjustments(1))), Round(sheet.Range("C2").Left)
+        CheckEqual "文字と改行", Replace(Replace(Replace(.TextFrame2.TextRange.Text, vbCr, "|"), vbLf, "|"), vbVerticalTab, "|"), "a|b"
+        CheckEqual "背景の色", .Fill.ForeColor.RGB, RGB(255, 242, 204)
+        CheckEqual "線の色", .Line.ForeColor.RGB, RGB(192, 0, 0)
+        CheckEqual "文字の色", .TextFrame.Characters.Font.Color, RGB(0, 0, 0)
+        CheckEqual "太字と大きさ", .TextFrame.Characters.Font.Bold & " " & .TextFrame.Characters.Font.Size, "True 10"
+        CheckEqual "文字を左に寄せる", .TextFrame2.TextRange.ParagraphFormat.Alignment, msoAlignLeft
+    End With
+    With sheet.Shapes(2)
+        CheckEqual "address のセルの左上に置く", Round(.Left) & " " & Round(.Top), Round(sheet.Range("E5").Left) & " " & Round(sheet.Range("E5").Top)
+        CheckEqual "幅と高さは cm", Round(.Width / 72 * 2.54, 1) & " " & Round(.Height / 72 * 2.54, 1), "5 2"
+        CheckEqual "しっぽの先が、指すセルの右下の角", Round(.Left + .Width * (0.5 + .Adjustments(1))) & " " & Round(.Top + .Height * (0.5 + .Adjustments(2))), Round(sheet.Range("C3").Left) & " " & Round(sheet.Range("C3").Top)
+    End With
+    CheckEqual "結合したセルは、全体の右に置く", Round(sheet.Shapes(3).Left, 1), Round(sheet.Range("D6").Left + 0.4 * 72 / 2.54, 1)
+    CheckEqual "address に A+2 の形も使える", Round(sheet.Shapes(4).Top), Round(sheet.Range("B9").Top)
+    With sheet.Range("E12")
+        CheckEqual "gap は、右のセルの縁からの cm", Round((sheet.Shapes(5).Left - .Left - .Width) / 72 * 2.54, 1), 2
+        CheckEqual "position='left' は左に置く", Round((.Left - sheet.Shapes(6).Left - sheet.Shapes(6).Width) / 72 * 2.54, 1), 2
+        CheckEqual "position='top' は上に置く", Round((.Top - sheet.Shapes(7).Top - sheet.Shapes(7).Height) / 72 * 2.54, 1), 2
+        CheckEqual "position='bottom' は下に置く", Round((sheet.Shapes(8).Top - .Top - .Height) / 72 * 2.54, 1), 2
+    End With
+    CheckEqual "短い文字は、幅を文字に合わせる", sheet.Shapes(3).Width < 2 / 2.54 * 72, True
+    CheckEqual "max-width がなければ、長い文字も折り返さない", (sheet.Shapes(11).Width > 4 / 2.54 * 72) & " " & (sheet.Shapes(11).Height * 1.3 < sheet.Shapes(9).Height), "True True"
+    CheckEqual "max-width があっても、短い文字は、幅を文字に合わせる", Round(sheet.Shapes(12).Width - sheet.Shapes(3).Width), 0
+    CheckEqual "max-width より長い文字は、その幅で折り返す", Round(sheet.Shapes(9).Width / 72 * 2.54, 1), 4
+    CheckEqual "折り返した分だけ、高くなる（1行は " & Round(sheet.Shapes(3).Height) & "、折り返すと " & Round(sheet.Shapes(9).Height) & "）", sheet.Shapes(9).Height > sheet.Shapes(3).Height * 1.3, True
+    CheckEqual "width を書けば、その幅で折り返す", Round(sheet.Shapes(10).Width / 72 * 2.54, 1) & " " & (sheet.Shapes(10).Height > sheet.Shapes(9).Height), "2 True"
+    sheet.Parent.Close SaveChanges:=False
+End Sub
 
 Private Sub TestChartData()
     Dim sheet As Worksheet

@@ -4,7 +4,7 @@ excellent は、XML を読んで Excel のブックを作るマクロです。�
 
 ## 準備する {#setup}
 
-1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)のページの下のほうにある、`excellent-バージョン.zip`（例: `excellent-7.1.0.zip`）をダウンロードします。
+1. [最新のリリース](https://github.com/cat394/excellent/releases/latest)のページの下のほうにある、`excellent-バージョン.zip`（例: `excellent-7.2.0.zip`）をダウンロードします。
 
 2. ZIP を右クリックして「プロパティ」を開きます。「全般」タブの下に「許可する」があれば、チェックを入れて「OK」を押します。先に許可しないと、Windows がマクロを止めることがあります。
 
