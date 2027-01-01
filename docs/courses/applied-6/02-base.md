@@ -10,6 +10,27 @@ outline: 2
 
 1. デスクトップなどに、`応用⑥の練習` という名前のフォルダーを作ります。このコースで作るファイルは、全部ここに入れます。
 
+   準備が終わると、フォルダーの中は次のようになります。
+
+   ```text
+   応用⑥の練習
+   ├─ 今日の献立.xml
+   ├─ images
+   │  ├─ gohan.png
+   │  ├─ misoshiru.png
+   │  ├─ yakizake.png
+   │  ├─ nanohana.png
+   │  ├─ dashimaki.png
+   │  └─ no-picture.png
+   ├─ components
+   │  ├─ mark.png
+   │  ├─ page-title.xml
+   │  ├─ page-sheet.xml
+   │  └─ recipe-sheet.xml
+   └─ 献立
+      └─ 春の献立.yaml
+   ```
+
 2. 1章で使った `applied-6` フォルダーから、`images` フォルダーを `応用⑥の練習` フォルダーにコピーします。
 
 3. メモ帳に次のコードを貼り付けて、`応用⑥の練習` フォルダーに `今日の献立.xml` という名前で保存します。ファイルの種類は「すべてのファイル」、文字コードは「UTF-8」です。
@@ -336,28 +357,7 @@ memos:
 </component>
 ```
 
-7. フォルダーの中が、次のようになっていることを確かめます。
-
-   ```text
-   応用⑥の練習
-   ├─ 今日の献立.xml
-   ├─ images
-   │  ├─ gohan.png
-   │  ├─ misoshiru.png
-   │  ├─ yakizake.png
-   │  ├─ nanohana.png
-   │  ├─ dashimaki.png
-   │  └─ no-picture.png
-   ├─ components
-   │  ├─ mark.png
-   │  ├─ page-title.xml
-   │  ├─ page-sheet.xml
-   │  └─ recipe-sheet.xml
-   └─ 献立
-      └─ 春の献立.yaml
-   ```
-
-8. `excellent.xlsm` の「ブックを作る」を押し、`献立` フォルダーの **`春の献立.yaml`** を選びます。
+7. `excellent.xlsm` の「ブックを作る」を押し、`献立` フォルダーの **`春の献立.yaml`** を選びます。
 
 10枚のシートができました。
 
