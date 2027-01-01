@@ -1,0 +1,20 @@
+# コンポーネントの <rule> と <condition> を、中身が同じなら1つだけ作るかを確かめるためのデータ
+# CreateXml でこのファイルを選ぶと rule-share.rendered.xml ができるので、rule-share.expected.xml と比べる
+# 確かめること: 行ごとに使っても、同じ中身は1つになる。渡した値で中身が変わるものは、別に作る
+# ログの最後は「終了 …（問題 0 件）」になる
+template: rule-share.xml
+books:
+  - name: 料理の本
+    color: '#D9D9D9'
+    places:
+      - 台所
+      - 本棚
+  - name: 旅行の本
+    color: '#D9D9D9'
+    places:
+      - 台所
+      - 本棚
+  - name: 図書館の本
+    color: '#F8CBAD'
+    places:
+      - かばん

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 本の名前、置き場所、読んだかの行。置き場所の選択肢と、読んだ本の色は、渡した値で決まる -->
+<component>
+  <head>
+    <param name="name" />
+    <param name="color" />
+    <param name="places" type="array" />
+    <rule name="place" type="list">
+      {{#each places as place}}<option>{{ place }}</option>{{/each}}
+    </rule>
+    <rule name="state" type="list">
+      <option>未読</option>
+      <option>読んだ</option>
+    </rule>
+    <condition name="done">
+      <highlight match="読んだ" class="bg-[{{ color }}]" />
+    </condition>
+  </head>
+  <tr><td>{{ name }}</td><td rule="place">{{ places[0] }}</td><td rule="state" condition="done">読んだ</td></tr>
+</component>
