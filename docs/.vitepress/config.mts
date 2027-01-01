@@ -182,7 +182,8 @@ export default defineConfig({
             { text: '&lt;td&gt;', link: '/tags/td' },
             { text: '&lt;span&gt;', link: '/tags/span' },
             { text: '&lt;br&gt;', link: '/tags/br' },
-            { text: '&lt;img&gt;', link: '/tags/img' }
+            { text: '&lt;img&gt;', link: '/tags/img' },
+            { text: '&lt;callout&gt;', link: '/tags/callout' }
           ]
         },
         {
