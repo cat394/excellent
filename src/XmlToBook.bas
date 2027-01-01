@@ -2,7 +2,7 @@ Attribute VB_Name = "XmlToBook"
 Option Explicit
 
 Private Const POINTS_PER_CM As Double = 72 / 2.54
-Private Const CALLOUT_WIDTH As Double = 4      ' widthを書かない<callout>の幅（cm）
+Private Const CALLOUT_MAX_WIDTH As Double = 4  ' widthを書かない<callout>の、一番広い幅（cm）。長い文字は折り返す
 Private Const CALLOUT_GAP As Double = 0.4      ' gapを書かない<callout>と、指すセルの間（cm）
 Private Const MAX_COLUMN_WIDTH As Double = 255  ' 文字数
 Private Const MAX_ROW_HEIGHT As Double = 409    ' ポイント
@@ -2299,7 +2299,7 @@ Private Sub InsertCallouts()
 End Sub
 
 ' 吹き出しを置き、しっぽの先を、toのセルの縁の、吹き出しに一番近い所に合わせる。幅と高さはcm
-' placeがNothingなら、toのセルからgapだけ離して、positionの側（書かなければ、Excelのメモと同じ右）に置く。高さを書かなければ、文字に合わせる
+' placeがNothingなら、toのセルからgapだけ離して、positionの側（書かなければ、Excelのメモと同じ右）に置く。大きさを書かなければ、文字に合わせる
 Private Sub InsertCallout(ByVal sheet As Worksheet, ByVal place As Range, ByVal node As Object)
     Dim target As Range
     Dim calloutWidth As Double
@@ -2313,7 +2313,6 @@ Private Sub InsertCallout(ByVal sheet As Worksheet, ByVal place As Range, ByVal 
     Set target = sheet.Range(ReadAttribute(node, "to"))
     ' 結合したセルは、どのセルの番地で書いても、結合した範囲の全体を指す
     If target.CountLarge = 1 Then Set target = target.MergeArea
-    calloutWidth = CALLOUT_WIDTH
     If node.getAttribute("width") & "" <> "" Then calloutWidth = ReadNumber(node, "width")
     If node.getAttribute("height") & "" <> "" Then calloutHeight = ReadNumber(node, "height")
     position = node.getAttribute("position") & ""
@@ -2323,18 +2322,23 @@ Private Sub InsertCallout(ByVal sheet As Worksheet, ByVal place As Range, ByVal 
     If node.getAttribute("gap") & "" <> "" Then gap = ReadNumber(node, "gap")
     gap = gap * POINTS_PER_CM
 
-    Set newCallout = sheet.Shapes.AddShape(msoShapeRectangularCallout, 0, 0, calloutWidth * POINTS_PER_CM, POINTS_PER_CM)
-    newCallout.TextFrame2.WordWrap = msoTrue
+    Set newCallout = sheet.Shapes.AddShape(msoShapeRectangularCallout, 0, 0, IIf(calloutWidth > 0, calloutWidth, CALLOUT_MAX_WIDTH) * POINTS_PER_CM, POINTS_PER_CM)
     newCallout.TextFrame2.TextRange.Text = ReadCellText(node, New Collection)
     ApplyFontClass node, newCallout.TextFrame.Characters.Font
     ApplyCalloutClass newCallout, node
-    If calloutHeight > 0 Then
-        newCallout.Height = calloutHeight * POINTS_PER_CM
-    Else
+
+    ' 折り返すときは高さだけ、折り返さないときは幅と高さが、文字に合う
+    With newCallout.TextFrame2
+        .WordWrap = IIf(calloutWidth > 0, msoTrue, msoFalse)
+        .AutoSize = msoAutoSizeShapeToFitText
+        If calloutWidth = 0 And newCallout.Width > CALLOUT_MAX_WIDTH * POINTS_PER_CM Then
+            .WordWrap = msoTrue
+            newCallout.Width = CALLOUT_MAX_WIDTH * POINTS_PER_CM
+        End If
         ' 後で大きさが変わると、しっぽの先がずれるので、合わせた後は自動にしない
-        newCallout.TextFrame2.AutoSize = msoAutoSizeShapeToFitText
-        newCallout.TextFrame2.AutoSize = msoAutoSizeNone
-    End If
+        .AutoSize = msoAutoSizeNone
+    End With
+    If calloutHeight > 0 Then newCallout.Height = calloutHeight * POINTS_PER_CM
 
     If place Is Nothing Then
         newCallout.Left = target.Left

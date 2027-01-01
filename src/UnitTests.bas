@@ -1740,7 +1740,9 @@ Private Sub TestCallouts()
         "<callout to='E12' gap='2' height='1'>a</callout>" & _
         "<callout to='E12' gap='2' height='1' position='left' width='2'>a</callout>" & _
         "<callout to='E12' gap='2' height='1' position='top'>a</callout>" & _
-        "<callout to='E12' gap='2' height='1' position='bottom'>a</callout>")
+        "<callout to='E12' gap='2' height='1' position='bottom'>a</callout>" & _
+        "<callout to='E12'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>" & _
+        "<callout to='E12' width='2'>あいうえおかきくけこさしすせそたちつてとなにぬねの</callout>")
     With sheet.Shapes(1)
         CheckEqual "吹き出しになる", .AutoShapeType, msoShapeRectangularCallout
         CheckEqual "address がなければ、指すセルの右に置く", Round(.Left, 1) & " " & Round(.Top, 1), Round(sheet.Range("C2").Left + 0.4 * 72 / 2.54, 1) & " " & Round(sheet.Range("B2").Top, 1)
@@ -1765,6 +1767,10 @@ Private Sub TestCallouts()
         CheckEqual "position='top' は上に置く", Round((.Top - sheet.Shapes(7).Top - sheet.Shapes(7).Height) / 72 * 2.54, 1), 2
         CheckEqual "position='bottom' は下に置く", Round((sheet.Shapes(8).Top - .Top - .Height) / 72 * 2.54, 1), 2
     End With
+    CheckEqual "短い文字は、幅を文字に合わせる", sheet.Shapes(3).Width < 2 / 2.54 * 72, True
+    CheckEqual "長い文字は、4cm で折り返す", Round(sheet.Shapes(9).Width / 72 * 2.54, 1), 4
+    CheckEqual "折り返した分だけ、高くなる", sheet.Shapes(9).Height > sheet.Shapes(3).Height * 1.3, True
+    CheckEqual "width を書けば、その幅で折り返す", Round(sheet.Shapes(10).Width / 72 * 2.54, 1) & " " & (sheet.Shapes(10).Height > sheet.Shapes(9).Height), "2 True"
     sheet.Parent.Close SaveChanges:=False
 End Sub
 
