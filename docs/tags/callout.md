@@ -17,7 +17,8 @@
 | `position` | セルのどちら側に置くか。書かなければ `right` | `right`、`left`、`top`、`bottom` | いいえ |
 | `gap` | セルとの間。しっぽの長さになる。書かなければ 0.4 | [数](/attributes/values#number)（cm） | いいえ |
 | [`address`](/attributes/address) | 左上を合わせるセル。書くと、`position` と `gap` は使わない | [セルの番地](/attributes/values#cell)、[最終行からの番地](/attributes/address#below) | いいえ |
-| `width` | 幅 | [数](/attributes/values#number)（cm） | いいえ |
+| `max-width` | 一番広い幅。文字がこれより長いときだけ、折り返す | [数](/attributes/values#number)（cm） | いいえ |
+| `width` | 幅。文字の長さに関係なく、この幅にする | [数](/attributes/values#number)（cm） | いいえ |
 | `height` | 高さ | [数](/attributes/values#number)（cm） | いいえ |
 | [`class`](#class) | 見た目 | クラス | いいえ |
 
@@ -41,7 +42,9 @@
 
 ## メモ
 
-- `width` を書かなければ、幅を文字に合わせます。4cm より長い文字は、4cm で折り返します。
+- `max-width` も `width` も書かなければ、幅を文字に合わせます。折り返さないので、改行したい所に `<br/>` を書きます。
+- 長さの違うコメントをいくつも置くときは、`max-width` を書きます。短いコメントは小さいままです。
+- `width` を書くと、`max-width` は使いません。
 - `height` を書かなければ、高さを文字に合わせます。
 - いくつもの吹き出しを縦に揃えるときは、`address` に同じ列のセルを書きます。
 - しっぽは、`to` のセルの縁の、吹き出しに一番近い所に届きます。結合したセルでは、結合した範囲の全体を指します。
@@ -59,6 +62,6 @@
   <!-- cell1 の上に、1.5cm離して置く -->
   <callout to="C5" position="top" gap="1.5">comment1</callout>
   <!-- 左上を F9 に合わせる -->
-  <callout to="C9" address="F9" width="5" class="bg-[#FFF2CC] border-[#C00000] text-[#000000]">comment2</callout>
+  <callout to="C9" address="F9" max-width="5" class="bg-[#FFF2CC] border-[#C00000] text-[#000000]">comment2</callout>
 </sheet>
 ```

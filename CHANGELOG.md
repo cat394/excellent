@@ -16,10 +16,10 @@
 
 ### 追加
 
-- 吹き出しを置く `<callout>` を足しました。しっぽで、`to` のセルを指します。大きさは文字に合わせ、場所は `position` と `gap`、または `address` で決められます。
+- 吹き出しを置く `<callout>` を足しました。しっぽで、`to` のセルを指します。大きさは文字に合わせ、`max-width` を書くと、それより長い文字を折り返します。場所は `position` と `gap`、または `address` で決められます。
 
   ```xml
-  <callout to="D5" position="right" gap="1" class="bg-[#FFF2CC] border-[#C00000] text-[#000000]">数を確かめてください</callout>
+  <callout to="D5" position="right" gap="1" max-width="5" class="bg-[#FFF2CC] border-[#C00000] text-[#000000]">数を確かめてください</callout>
   ```
 
 ### 修正

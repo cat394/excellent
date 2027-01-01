@@ -35,11 +35,11 @@
     <callout to="D5" class="t-note">先月の数字のままです</callout>
 
     <cell address="A6" type="text" class="cell h-105">1-2</cell>
-    <cell address="B6" type="text" class="code">&lt;callout to="D6" class="t-note text-left"&gt;締め切りの後に3名の追加がありました。会場の定員を確かめてから、数字を直してください。&lt;/callout&gt;</cell>
-    <cell address="C6" type="text" class="cell">長い文字は折り返して、高さが合う</cell>
+    <cell address="B6" type="text" class="code">&lt;callout to="D6" max-width="4" class="t-note text-left"&gt;締め切りの後に3名の追加がありました。会場の定員を確かめてから、数字を直してください。&lt;/callout&gt;</cell>
+    <cell address="C6" type="text" class="cell">max-width より長い文字は折り返して、高さが合う</cell>
     <cell address="D6" class="border align-top">申込の人数</cell>
     <cell address="G6" type="text" class="cell">吹き出しの文字が全部見えて、枠からはみ出さない。下に大きな空きがない。幅は 4cm で、文字は左に揃う</cell>
-    <callout to="D6" class="t-note text-left">締め切りの後に3名の追加がありました。会場の定員を確かめてから、数字を直してください。</callout>
+    <callout to="D6" max-width="4" class="t-note text-left">締め切りの後に3名の追加がありました。会場の定員を確かめてから、数字を直してください。</callout>
 
     <cell address="A7" rowspan="3" type="text" class="cell h-45">1-3</cell>
     <cell address="B7" rowspan="3" type="text" class="code">&lt;callout to="D7" address="F9" width="3.5" height="1" class="t-note"&gt;正しい名前に&lt;/callout&gt;</cell>
