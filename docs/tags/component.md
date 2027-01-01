@@ -43,6 +43,26 @@
 - `{{#if}}`、`{{#each}}`、`{{const}}` は、属性には書けません。
 - YAML にない名前を渡すと、空を渡してログに残します。
 
+## 渡した値で見た目を変える {#head-value}
+
+コンポーネントの [`<class>`](/tags/class) と [`<var>`](/tags/var) の `value` に、渡した値を書けます。
+
+```xml
+<!-- components/title-cell.xml -->
+<component>
+  <head>
+    <param name="title" />
+    <param name="color" value="#E2EEDA" />
+    <class name="t-title" value="bg-[{{ color }}] font-bold" />
+  </head>
+  <cell address="A1" class="t-title">{{ title }}</cell>
+</component>
+```
+
+- 使うたびに、そのとき渡した値になります。`color` を渡さなければ、`<param>` の `value` を使います。
+- `{{ flag ? 'font-bold' : 'text-[#7F7F7F]' }}` のような[式](/template/expression)も書けます。
+- 使えるのは、属性で渡した値だけです。コンポーネントの中の `{{const}}` は使えません。
+
 ## 許可する内容
 
 - 1つの [`<head>`](/tags/head)（省略可）

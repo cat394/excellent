@@ -44,6 +44,7 @@ Option Explicit
 '                                            属性には {{名前}} や {{式}} を、文字と混ぜて書ける
 '   属性="{{ ['文字', 10] }}"                   属性に、配列をそのまま書いて渡す
 '   コンポーネントの<head>の<class>と<var>と<rule>と<condition>は、そのコンポーネントの中だけで使う（中で使ったコンポーネントには届かない）
+'                                            <class>と<var>のvalueにも、渡した値を {{名前}} や {{式}} で書ける
 '   中で使ったコンポーネントの<var>が value="--名前, #E2EEDA" のように名前を書いていれば、その名前の<var>の値を渡せる（近い外側を優先し、最後に<book>を見る）
 '   パスは、それを書いたファイルが基準。<img src>はその<img>を書いたファイル、<param type="path">の値はその値を書いたファイル（YAMLの値はYAMLのフォルダー）
 
@@ -86,6 +87,8 @@ Private m_scopedDefinitions As Object
 ' 値を決めたコンポーネントの<var>（<book>からそのファイルまでのパス → Array(変数, 中のコンポーネントに見せる変数)）
 ' 同じコンポーネントでも、どこで使うかで値が変わるので、パスのつながりごとに取っておく
 Private m_resolvedVariables As Object
+' 埋め込み中のファイルか、その外側のファイルの<var>に {{ }} があるか。使うたびに値が変わるので、m_resolvedVariables を使わない
+Private m_variablesChange As Boolean
 ' 読んだコンポーネントのファイル（ファイルのパス → Array(XML, <head>を除いた中身, <rule>と<condition>の元の名前, トークンの種類, トークンの文字, トークンの数)）
 ' 同じコンポーネントを{{#each}}の中などで何度も使うときに、ファイルを読み直さないため
 Private m_componentFiles As Object
@@ -427,6 +430,7 @@ Private Sub ResetState()
     Set m_visibleVariables = NewDictionary()
     Set m_scopedDefinitions = NewDictionary()
     Set m_resolvedVariables = NewDictionary()
+    m_variablesChange = False
     Set m_componentFiles = NewDictionary()
     Set m_componentTags = NewDictionary()
     Set m_dateLists = NewDictionary()
@@ -513,6 +517,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Dim savedOutputs As Collection
     Dim savedScope As Variant
     Dim savedVariables As Object
+    Dim savedChange As Boolean
     Dim classes As Object
     Dim variables As Object
     Dim rules As Object
@@ -540,6 +545,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
 
     fileFolder = Left(path, InStrRev(path, "\"))
     Set savedVariables = m_visibleVariables
+    savedChange = m_variablesChange
 
     If rootName = "component" Then
         If Not m_componentFiles.Exists(LCase(path)) Then m_componentFiles.Add LCase(path), ReadComponentFile(path, fileFolder)
@@ -561,9 +567,6 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         definitions = m_scopedDefinitions(LCase(path))
         Set classes = definitions(0)
         Set variables = definitions(1)
-        definitions = ResolveVariables(variables, Join(m_renderingPaths.Keys, "|") & "|" & LCase(path))
-        Set variables = definitions(0)
-        Set m_visibleVariables = definitions(1)
 
         ' <head>の<rule>と<condition>も、このコンポーネントの中だけで使う。使うたびに「名前@番号」の別の名前にする
         ' 名前がないものやスペースがあるものは、そのまま<book>に足し、XmlToBookでログに残す
@@ -604,6 +607,15 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
         ReadImports xml.selectNodes("/" & rootName & "/head/import"), path
     End If
 
+    ' <param>の value も使えるように、<param>を読んだ後に値を埋め込む
+    If rootName = "component" Then
+        If HasExpression(variables) Then m_variablesChange = True
+        Set classes = RenderDefinitions(classes, data)
+        definitions = ResolveVariables(RenderDefinitions(variables, data), Join(m_renderingPaths.Keys, "|") & "|" & LCase(path))
+        Set variables = definitions(0)
+        Set m_visibleVariables = definitions(1)
+    End If
+
     Set savedOutputs = m_componentOutputs
     If hasScope Then Set m_componentOutputs = New Collection Else Set m_componentOutputs = Nothing
     savedScope = m_fileScope
@@ -634,6 +646,7 @@ Private Function RenderFile(path As String, data As Object, rootName As String, 
     Set m_componentOutputs = savedOutputs
     m_fileScope = savedScope
     Set m_visibleVariables = savedVariables
+    m_variablesChange = savedChange
     Set m_imports = savedImports
     Exit Function
 
@@ -700,6 +713,23 @@ Private Sub ReadBookVariables(variableNodes As Object)
     Next
 End Sub
 
+' コンポーネントの<class>か<var>（名前 → 値）の値に、{{ }} があるか
+Private Function HasExpression(definitions As Object) As Boolean
+    HasExpression = InStr(Join(definitions.Items, " "), "{{") > 0
+End Function
+
+' コンポーネントの<class>か<var>（名前 → 値）の {{ }} に、渡した値を埋め込んで返す。{{ }} がなければ、そのまま返す
+Private Function RenderDefinitions(definitions As Object, data As Object) As Object
+    Dim definitionName As Variant
+
+    Set RenderDefinitions = definitions
+    If Not HasExpression(definitions) Then Exit Function
+    Set RenderDefinitions = NewDictionary()
+    For Each definitionName In definitions.Keys
+        RenderDefinitions.Add definitionName, Trim(UnescapeXml(Render(EscapeXml(CStr(definitions(definitionName))), data)))
+    Next
+End Function
+
 ' コンポーネントの<var>の値を決め、Array(変数, 中のコンポーネントに見せる変数) を返す
 ' カンマで並べた値のうち、最初に使えるものにする。--名前 は、外側のコンポーネントか<book>にあれば使える
 Private Function ResolveVariables(definitions As Object, pathKey As String) As Variant
@@ -709,7 +739,7 @@ Private Function ResolveVariables(definitions As Object, pathKey As String) As V
     Dim candidate As Variant
     Dim value As String
 
-    If Not m_resolvedVariables.Exists(pathKey) Then
+    If m_variablesChange Or Not m_resolvedVariables.Exists(pathKey) Then
         Set variables = NewDictionary()
         Set visible = NewDictionary()
         For Each variableName In m_visibleVariables.Keys
@@ -727,7 +757,7 @@ Private Function ResolveVariables(definitions As Object, pathKey As String) As V
             variables(variableName) = value
             visible(variableName) = value
         Next
-        m_resolvedVariables.Add pathKey, Array(variables, visible)
+        m_resolvedVariables(pathKey) = Array(variables, visible)
     End If
     ResolveVariables = m_resolvedVariables(pathKey)
 End Function
