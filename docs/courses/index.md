@@ -44,6 +44,12 @@ const courses = {
       link: '/courses/guide/names',
       make: '表の色やタイトルの大きさを、1か所で変えられるようにします。',
       learn: '<var>、<class>'
+    },
+    {
+      title: 'テーマ色を設定できるようにする',
+      link: '/courses/guide/theme',
+      make: 'ブック全体で使う色を、YAML の1行で決められるようにします。',
+      learn: '<var> に渡す値、YAML に書く色'
     }
   ],
   template: [
@@ -52,6 +58,26 @@ const courses = {
       link: '/courses/guide/number',
       make: 'くり返しで作った表の行に、1 から始まる番号を付けます。',
       learn: 'くり返しの番号'
+    },
+    {
+      title: '受け取る値を決める',
+      link: '/courses/guide/param',
+      make: 'YAML に合わない値を書いたときに、直す所が「ログ」シートで分かるようにします。',
+      learn: 'param宣言、オプションの値'
+    }
+  ],
+  component: [
+    {
+      title: 'コンポーネントを作る',
+      link: '/courses/guide/component',
+      make: 'シートのタイトルを1つのファイルに書いて、何枚ものシートで使います。',
+      learn: 'コンポーネント、コンポーネントに渡す値'
+    },
+    {
+      title: 'コンポーネントに中身を渡す',
+      link: '/courses/guide/slot',
+      make: 'シートの形を1つのファイルに書いて、表だけをシートごとに変えます。',
+      learn: '<slot/>'
     }
   ],
   applied: [
@@ -153,6 +179,14 @@ const courses = {
 ### テンプレート構文 {#template}
 
 <a v-for="course in courses.template" :key="course.link" class="course" :href="withBase(course.link)">
+  <span class="course-title">{{ course.title }}</span>
+  <span>{{ course.make }}</span>
+  <span class="course-learn">覚えること：{{ course.learn }}</span>
+</a>
+
+### コンポーネント {#component}
+
+<a v-for="course in courses.component" :key="course.link" class="course" :href="withBase(course.link)">
   <span class="course-title">{{ course.title }}</span>
   <span>{{ course.make }}</span>
   <span class="course-learn">覚えること：{{ course.learn }}</span>
