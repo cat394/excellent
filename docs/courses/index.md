@@ -41,13 +41,13 @@ const courses = {
   applied: [
     {
       title: '色と見た目に名前を付ける',
-      link: '/courses/names/01-names',
+      link: '/courses/guide/names',
       make: '表の色やタイトルの大きさを、1か所で変えられるようにします。',
       learn: '<var>、<class>'
     },
     {
       title: '行に番号を付ける',
-      link: '/courses/number/01-number',
+      link: '/courses/guide/number',
       make: 'くり返しで作った表の行に、1 から始まる番号を付けます。',
       learn: 'くり返しの番号'
     },
