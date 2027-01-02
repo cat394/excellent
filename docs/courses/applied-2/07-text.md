@@ -2,67 +2,58 @@
 outline: 2
 ---
 
-# 3. タイトルを別の XML ファイルに移す
+# 7. タイトルの文字を渡す
 
-タイトルの `<cell>` を書いた、新しい XML ファイルを1つ作ります。シートで使うのは、次の章からです。
+今の `page-title.xml` には、「買う物」と書いてあります。「一週間の予定」のシートで使っても、タイトルは「買う物」になってしまいます。
 
-## 4つのタイトルを見比べる {#compare}
+この章では、タイトルの文字を、`<page-title/>` を使うシートの側で決められるようにします。
 
-4つのタイトルを、もう一度見比べます。
+## タイトルの文字を受け取れるようにする {#step1}
 
-| シート | タイトルのセル |
-|---|---|
-| 今日の献立 | `<cell address="A1" colspan="3" class="t-title">{{ title }}</cell>` |
-| 買う物 | `<cell address="A1" colspan="5" class="t-title">買う物</cell>` |
-| 一週間の予定 | `<cell address="A1" colspan="2" class="t-title">一週間の予定</cell>` |
-| 料理の作り方 | `<cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>` |
-
-| 同じ所 | 違う所 |
-|---|---|
-| `<cell>` で書く | `colspan` の、広げる列の数 |
-| 場所は `A1` | タイトルの文字 |
-| 見た目は `t-title` | |
-
-違う所があるので、いきなり4つとも1つのファイルにはできません。まずは、「買う物」のタイトルの `<cell>` だけを、そのままファイルに書きます。違う所をどう書くかは、5章と6章で決めます。
-
-## フォルダーを作る {#folder}
-
-`応用②の練習` フォルダーの中に、`components` という名前のフォルダーを作ります。タイトルのファイルは、この中に入れます。
-
-## タイトルのファイルを作る {#step1}
-
-メモ帳で新しいファイルを作り、次のコードを貼り付けて、`components` フォルダーに `page-title.xml` という名前で保存します。ファイルの種類は「すべてのファイル」、文字コードは「UTF-8」です。
+`page-title.xml` の「買う物」を、`{{ text }}` に変えます。
 
 ```xml
-<!-- components/page-title.xml -->
 <component>
-  <cell address="A1" colspan="5" class="t-title">買う物</cell>
+  <cell address="A1" colspan="5" class="t-title">買う物</cell> // [!code --]
+  <cell address="A1" colspan="5" class="t-title">{{ text }}</cell> // [!code ++]
 </component>
 ```
 
-中の `<cell>` は、「買う物」のシートに書いてあるものと同じです。
+`text` は、タイトルの文字に付けた名前です。名前は自分で決めます。
 
-その `<cell>` を囲んでいる外側のタグは、`<component>` です。ブックの XML は、全体を `<book>` で囲みました。何度も使う形を書く XML は、全体を `<component>` で囲みます。
+`今日の献立.xml` に `{{ title }}` と書くと、YAML に書いた `title` の値が入りました。`page-title.xml` の `{{ text }}` には、`<page-title>` に書いた値が入ります。
 
-| ファイル | 外側のタグ | 中に書くもの |
-|---|---|---|
-| `今日の献立.xml` | `<book>` | ブックの全部 |
-| `page-title.xml` | `<component>` | 何度も使う形。ここではタイトルの `<cell>` |
+## タイトルの文字を渡す {#step2}
 
-このように、何度も使う XML を、別の `.xml` ファイルに移したものを、**コンポーネント**といいます。料理の名前や値段などの値は、今までどおり YAML に書きます。
+「買う物」のシートの `<page-title/>` に、`text` という属性を足します。
 
-ここまでで、フォルダーの中は、こうなりました。
-
-```text
-応用②の練習
-├─ 春の献立.yaml
-├─ 今日の献立.xml
-├─ images
-└─ components
-   └─ page-title.xml
+```xml
+</head>
+<page-title/> // [!code --]
+<page-title text="買う物"/> // [!code ++]
+<cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
 ```
 
-次は、「買う物」のシートで、[タイトルのファイルを使います](/courses/applied-2/04-use)。
+属性の名前は、`{{ }}` の中に書いた名前と同じにします。
+
+| 書いた場所 | 書いたもの |
+|---|---|
+| 使う側（`今日の献立.xml`） | `text="買う物"` |
+| 使われる側（`page-title.xml`） | `{{ text }}` |
+| 入る値 | `買う物` |
+
+このように、使う側に書いた値をコンポーネントの中で使えるようにすることを、「コンポーネントに値を渡す」といいます。
+
+## 遊んでみる {#play}
+
+今度は、`今日の献立.xml` のほうの `text="買う物"` を、`text="買い物メモ"` に変えてみましょう。`page-title.xml` を直さなくても、タイトルが変わります。
+
+```xml
+<page-title text="買う物"/> // [!code --]
+<page-title text="買い物メモ"/> // [!code ++]
+```
+
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[タイトルを広げる列の数も渡します](/courses/applied-2/08-columns)。
 
 ::: details ここまでのコード
 ```yaml
@@ -153,6 +144,8 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
@@ -169,6 +162,7 @@ items:
       <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
@@ -216,7 +210,7 @@ items:
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <page-title text="買う物"/>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
@@ -287,7 +281,7 @@ items:
 ```xml
 <!-- components/page-title.xml -->
 <component>
-  <cell address="A1" colspan="5" class="t-title">買う物</cell>
+  <cell address="A1" colspan="5" class="t-title">{{ text }}</cell>
 </component>
 ```
 :::

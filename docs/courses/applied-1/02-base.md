@@ -245,7 +245,7 @@ meal:
 
 試し終わったら、下の「ここまでのコード」に戻しておきます。
 
-次は、[色に名前を付けます](/courses/applied-1/03-var)。
+次は、[ごはんの作り方を YAML に書きます](/courses/applied-1/03-recipe)。
 
 ::: details ここまでのコード
 ```yaml

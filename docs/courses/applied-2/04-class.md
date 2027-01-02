@@ -4,7 +4,7 @@ outline: 2
 
 # 4. 見た目に名前を付ける
 
-タイトル、表、見出しの長い `class` を、`t-title`、`t-table`、`t-head` という短い名前で書けるようにします。このコースで足す作り方のシートでも、この名前を使います。
+タイトル、表、見出しの長い `class` を、`t-title`、`t-table`、`t-head` という短い名前で書けるようにします。
 
 今の見出しの `class` は、色に名前が付いても、まだ長いままです。
 
@@ -73,7 +73,7 @@ outline: 2
     <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
 ```
 
-「一週間の予定」のシートも変えます。
+「一週間の予定」のシートです。
 
 ```xml
 <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">一週間の予定</cell> // [!code --]
@@ -85,13 +85,26 @@ outline: 2
     <th>日付</th><th>おかず</th>
 ```
 
+「料理の作り方」のシートです。
+
+```xml
+<cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">{{ dish.name }}</cell> // [!code --]
+<cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell> // [!code ++]
+<cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
+<table address="A3" class="align-middle border"> // [!code --]
+  <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
+<table address="A3" class="t-table"> // [!code ++]
+  <tr class="t-head"> // [!code ++]
+    <th>順番</th><th>作り方</th>
+```
+
 これで、シートを足すときは、長い組み合わせを写さなくても、短い名前を書くだけで、ほかのシートと同じ見た目になります。
 
 ## 遊んでみる {#play}
 
-`t-head` の `h-24` を `h-30` に変えてみましょう。4つの表の見出しが、全部高くなります。
+`t-head` の `h-24` を `h-30` に変えてみましょう。8枚のシートの表の見出しが、全部高くなります。
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[ごはんの作り方を YAML に書きます](/courses/applied-1/05-recipe)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[タイトルを別の XML ファイルに移します](/courses/applied-2/05-file)。
 
 ::: details ここまでのコード
 ```yaml
@@ -125,18 +138,38 @@ dishes:
   - picture: images/gohan.png
     name: ごはん
     minutes: 60
+    recipe:
+      - 米を洗い、30分ほど水につける
+      - 沸くまで強火、沸いたら弱火で10分炊く
+      - 火を止めて、10分蒸らす
   - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
+    recipe:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
   - picture: images/yakizake.png
     name: 焼き鮭
     minutes: 20
+    recipe:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
   - picture: images/nanohana.png
     name: 菜の花のおひたし
     minutes: 10
+    recipe:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
   - picture: images/dashimaki.png
     name: だし巻き卵
     minutes: 15
+    recipe:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る
 items:
   - name: 豆腐
     price: 90
@@ -268,6 +301,28 @@ items:
       {{/each}}
     </table>
   </sheet>
+  {{#each dishes as dish}}
+  <sheet name="{{ dish.name }}">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each dish.recipe as step, i}}
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+  {{/each}}
 </book>
 ```
 :::

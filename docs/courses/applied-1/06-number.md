@@ -2,70 +2,70 @@
 outline: 2
 ---
 
-# 4. タイトルのファイルを使う
+# 6. ごはんの作り方に番号を付ける
 
-前の章で作った `page-title.xml` を、「買う物」のシートで使います。
+空けておいた「順番」の列に、1、2、3 と番号を入れます。
 
-「買う物」のタイトルの `<cell>` を消して、代わりに `page-title.xml` の `<cell>` を入れます。
-
-することは、次の2つです。
-
-1. `今日の献立.xml` に、`page-title.xml` を読み込む
-2. 「買う物」のシートに、`page-title.xml` の中身を入れる場所を書く
-
-## タイトルのファイルを読み込む {#step1}
-
-`<book>` のすぐ下に、次の1行を足します。`<head>` よりも前です。
-
-```xml
-<book>
-  {{import 'components/page-title.xml'}} // [!code ++]
-
-  <head>
-    <var name="--ink" value="#316745"/>
+```sheet 3
+| 順番 | 作り方 |
+| 1 | 米を洗い、30分ほど水につける |
+| 2 | 沸くまで強火、沸いたら弱火で10分炊く |
+| 3 | 火を止めて、10分蒸らす |
 ```
 
-`import` は、「コンポーネントのファイルを読み込みます」と、excellent に伝える言葉です。
+番号を YAML に書いておくと、途中に文を1つ足したとき、その下の番号を全部直すことになります。番号は、excellent に付けてもらいます。
 
-`' '` の中には、ファイルの場所を書きます。`今日の献立.xml` のあるフォルダーから見て、`components` フォルダーの中の `page-title.xml` です。
+## くり返しの番号を取り出す {#index}
 
-このようにファイルを読み込むと、**ファイルの名前が、そのままタグの名前になります**。`page-title.xml` を読み込んだので、`<page-title/>` というタグが使えるようになりました。
+#eachブロックは、値と一緒に、その値の番号も取り出せます。`as step` の後ろに、`,` と、番号に付ける名前を書きます。ここでは、`i` という名前にします。
 
-このように、これから使う名前を excellent に伝えておく書き方を、**宣言**といいます。上の1行は `import` で始まるので、**import宣言**と呼びます。
-
-タグの名前に `-` が入っているのは、`<table>` や `<cell>` のような、もとからあるタグと見分けるためです。コンポーネントのファイルの名前には、必ず `-` を入れます。
-
-## タイトルを「買う物」のシートに入れる {#step2}
-
-「買う物」のシートの、タイトルの `<cell>` を、`<page-title/>` に変えます。
+受け取った番号を、「順番」の列に書いてみましょう。
 
 ```xml
-</head>
-<cell address="A1" colspan="5" class="t-title">買う物</cell> // [!code --]
-<page-title/> // [!code ++]
-<cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
+{{#each dishes[0].recipe as step}} // [!code --]
+{{#each dishes[0].recipe as step, i}} // [!code ++]
+<tr class="h-24">
+  <td></td> // [!code --]
+  <td class="text-center">{{ i }}</td> // [!code ++]
+  <td>{{ step }}</td>
+</tr>
+{{/each}}
 ```
 
-ブックを作るとき、excellent は `<page-title/>` の場所に、`page-title.xml` の `<component>` の中身を入れます。
+ブックを作ってみると、番号が入りました。ただし、1、2、3 ではなく、0、1、2 です。`steps[0]` と書いたときと同じで、配列の番号は 0 から始まるからです。
 
-| `今日の献立.xml` に書いたもの | 入るもの |
-|---|---|
-| `<page-title/>` | `<cell address="A1" colspan="5" class="t-title">買う物</cell>` |
+## 番号を 1 から始める {#plus}
 
-`t-title` は、`今日の献立.xml` の `<head>` で付けた、見た目の名前です。`<book>` の `<head>` で付けた色と見た目の名前は、コンポーネントの中でも使えます。
+そこで、`i` に 1 を足します。`{{ }}` の中には、計算の式も書けます。
+
+```xml
+<td class="text-center">{{ i }}</td> // [!code --]
+<td class="text-center">{{ i + 1 }}</td> // [!code ++]
+```
+
+| | `i` | `{{ i + 1 }}` | `{{ step }}` |
+|---|---|---|---|
+| 1回目 | 0 | 1 | 米を洗い、30分ほど水につける |
+| 2回目 | 1 | 2 | 沸くまで強火、沸いたら弱火で10分炊く |
+| 3回目 | 2 | 3 | 火を止めて、10分蒸らす |
+
+ブックを作ってみると、「順番」の列に、1 から 3 までの番号が入ります。
 
 ## 遊んでみる {#play}
 
-`page-title.xml` の「買う物」を、「買い物メモ」に変えて、ブックを作り直してみましょう。`今日の献立.xml` を直さなくても、「買う物」のシートのタイトルが変わります。
+`春の献立.yaml` の、ごはんの作り方の途中に、文を1つ足してみましょう。
 
-```xml
-<component>
-  <cell address="A1" colspan="5" class="t-title">買う物</cell> // [!code --]
-  <cell address="A1" colspan="5" class="t-title">買い物メモ</cell> // [!code ++]
-</component>
+```yaml
+recipe:
+  - 米を洗い、30分ほど水につける
+  - 水を切って、鍋に入れる # [!code ++]
+  - 沸くまで強火、沸いたら弱火で10分炊く
+  - 火を止めて、10分蒸らす
 ```
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[タイトルの文字を渡します](/courses/applied-2/05-text)。
+行が4つになり、番号も 1 から 4 までになります。
+
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[ほかの料理の作り方も書きます](/courses/applied-1/07-others)。
 
 ::: details ここまでのコード
 ```yaml
@@ -106,31 +106,15 @@ dishes:
   - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
-    recipe:
-      - だしを温め、切った豆腐を入れる
-      - 火を止めて、味噌をとく
-      - 刻んだねぎを散らす
   - picture: images/yakizake.png
     name: 焼き鮭
     minutes: 20
-    recipe:
-      - 鮭に塩をふり、10分おく
-      - 出てきた水をふき取る
-      - 両面を、中に火が通るまで焼く
   - picture: images/nanohana.png
     name: 菜の花のおひたし
     minutes: 10
-    recipe:
-      - 菜の花を1分ゆでる
-      - 冷たい水にとり、水気をしぼる
-      - だしとしょうゆにひたす
   - picture: images/dashimaki.png
     name: だし巻き卵
     minutes: 15
-    recipe:
-      - 卵をとき、だしを混ぜる
-      - 3回に分けて焼きながら巻く
-      - 少し休ませてから切る
 items:
   - name: 豆腐
     price: 90
@@ -156,14 +140,7 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  {{import 'components/page-title.xml'}}
-
   <head>
-    <var name="--ink" value="#316745"/>
-    <var name="--main" value="#E2EEDA"/>
-    <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border"/>
-    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>
     </rule>
@@ -174,7 +151,6 @@ items:
       <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
-
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
@@ -186,10 +162,10 @@ items:
         </footer>
       </print>
     </head>
-    <cell address="A1" colspan="3" class="t-title">{{ title }}</cell>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
       {{#each dishes as dish}}
@@ -205,8 +181,8 @@ items:
         <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-    <table address="A+2" class="t-table">
-      <tr class="t-head">
+    <table address="A+2" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
@@ -222,10 +198,10 @@ items:
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <page-title/>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
       </tr>
       {{#each items as item}}
@@ -252,9 +228,9 @@ items:
       <column address="B" width="30"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">一週間の予定</cell>
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日付</th><th>おかず</th>
       </tr>
       {{#each dates(start, end) as day}}
@@ -265,20 +241,18 @@ items:
       {{/each}}
     </table>
   </sheet>
-  {{#each dishes as dish}}
-  <sheet name="{{ dish.name }}">
+  <sheet name="{{ dishes[0].name }}">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
-    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">{{ dishes[0].name }}</cell>
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>順番</th><th>作り方</th>
       </tr>
-      {{#each dish.recipe as step, i}}
+      {{#each dishes[0].recipe as step, i}}
       <tr class="h-24">
         <td class="text-center">{{ i + 1 }}</td>
         <td>{{ step }}</td>
@@ -286,14 +260,6 @@ items:
       {{/each}}
     </table>
   </sheet>
-  {{/each}}
 </book>
-```
-
-```xml
-<!-- components/page-title.xml -->
-<component>
-  <cell address="A1" colspan="5" class="t-title">買う物</cell>
-</component>
 ```
 :::

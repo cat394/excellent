@@ -2,86 +2,67 @@
 outline: 2
 ---
 
-# 9. ほかの料理の作り方も書く
+# 5. タイトルを別の XML ファイルに移す
 
-「ごはん」のシートができました。次の章で、同じシートを料理の数だけ増やします。
+タイトルの `<cell>` を書いた、新しい XML ファイルを1つ作ります。シートで使うのは、次の章からです。
 
-この章では、その準備として、残りの4つの料理の作り方を YAML に書きます。書き方は、5章のごはんと同じです。
+## 4つのタイトルを見比べる {#compare}
 
-## 4つの料理に作り方を足す {#step1}
+4つのタイトルを、もう一度見比べます。
 
-それぞれの料理の `minutes` の下に、`recipe` を足します。
+| シート | タイトルのセル |
+|---|---|
+| 今日の献立 | `<cell address="A1" colspan="3" class="t-title">{{ title }}</cell>` |
+| 買う物 | `<cell address="A1" colspan="5" class="t-title">買う物</cell>` |
+| 一週間の予定 | `<cell address="A1" colspan="2" class="t-title">一週間の予定</cell>` |
+| 料理の作り方 | `<cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>` |
 
-```yaml
-- picture: images/misoshiru.png
-  name: 豆腐の味噌汁
-  minutes: 15
-  recipe: # [!code ++]
-    - だしを温め、切った豆腐を入れる # [!code ++]
-    - 火を止めて、味噌をとく # [!code ++]
-    - 刻んだねぎを散らす # [!code ++]
-- picture: images/yakizake.png
-  name: 焼き鮭
-  minutes: 20
-  recipe: # [!code ++]
-    - 鮭に塩をふり、10分おく # [!code ++]
-    - 出てきた水をふき取る # [!code ++]
-    - 両面を、中に火が通るまで焼く # [!code ++]
-- picture: images/nanohana.png
-  name: 菜の花のおひたし
-  minutes: 10
-  recipe: # [!code ++]
-    - 菜の花を1分ゆでる # [!code ++]
-    - 冷たい水にとり、水気をしぼる # [!code ++]
-    - だしとしょうゆにひたす # [!code ++]
-- picture: images/dashimaki.png
-  name: だし巻き卵
-  minutes: 15
-  recipe: # [!code ++]
-    - 卵をとき、だしを混ぜる # [!code ++]
-    - 3回に分けて焼きながら巻く # [!code ++]
-    - 少し休ませてから切る # [!code ++]
-```
+| 同じ所 | 違う所 |
+|---|---|
+| `<cell>` で書く | `colspan` の、広げる列の数 |
+| 場所は `A1` | タイトルの文字 |
+| 見た目は `t-title` | |
 
-これで、5つの料理のどれにも、`recipe` というキーがあります。
+違う所があるので、いきなり4つとも1つのファイルにはできません。まずは、「買う物」のタイトルの `<cell>` だけを、そのままファイルに書きます。違う所をどう書くかは、7章と8章で決めます。
 
-## 遊んでみる {#play}
+## フォルダーを作る {#folder}
 
-今のシートは、`dishes[0]` のごはんのものです。番号を変えると、ほかの料理のシートになります。
+`応用②の練習` フォルダーの中に、`components` という名前のフォルダーを作ります。タイトルのファイルは、この中に入れます。
 
-`今日の献立.xml` の `dishes[0]` は、シートの名前、タイトル、作り方の3か所にあります。3か所とも `dishes[1]` に変えて、ブックを作り直してみましょう。
+## タイトルのファイルを作る {#step1}
+
+メモ帳で新しいファイルを作り、次のコードを貼り付けて、`components` フォルダーに `page-title.xml` という名前で保存します。ファイルの種類は「すべてのファイル」、文字コードは「UTF-8」です。
 
 ```xml
-<sheet name="{{ dishes[0].name }}"> // [!code --]
-<sheet name="{{ dishes[1].name }}"> // [!code ++]
-  <head>
-    <column address="A" width="8"/>
-    <column address="B" width="56"/>
-    <print paper="a4" fit-width="1" center="horizontal"/>
-  </head>
-  <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell> // [!code --]
-  <cell address="A1" colspan="2" class="t-title">{{ dishes[1].name }}</cell> // [!code ++]
-  <table address="A3" class="t-table">
-    <tr class="t-head">
-      <th>順番</th><th>作り方</th>
-    </tr>
-    {{#each dishes[0].recipe as step, i}} // [!code --]
-    {{#each dishes[1].recipe as step, i}} // [!code ++]
+<!-- components/page-title.xml -->
+<component>
+  <cell address="A1" colspan="5" class="t-title">買う物</cell>
+</component>
 ```
 
-4枚目が、「豆腐の味噌汁」のシートに変わります。
+中の `<cell>` は、「買う物」のシートに書いてあるものと同じです。
 
-| 番号 | できるシート |
-|---|---|
-| `dishes[0]` | ごはん |
-| `dishes[1]` | 豆腐の味噌汁 |
-| `dishes[2]` | 焼き鮭 |
-| `dishes[3]` | 菜の花のおひたし |
-| `dishes[4]` | だし巻き卵 |
+その `<cell>` を囲んでいる外側のタグは、`<component>` です。ブックの XML は、全体を `<book>` で囲みました。何度も使う形を書く XML は、全体を `<component>` で囲みます。
 
-シートの形は同じで、違うのは番号だけです。
+| ファイル | 外側のタグ | 中に書くもの |
+|---|---|---|
+| `今日の献立.xml` | `<book>` | ブックの全部 |
+| `page-title.xml` | `<component>` | 何度も使う形。ここではタイトルの `<cell>` |
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[料理の数だけシートを作ります](/courses/applied-1/10-sheets)。
+このように、何度も使う XML を、別の `.xml` ファイルに移したものを、**コンポーネント**といいます。料理の名前や値段などの値は、今までどおり YAML に書きます。
+
+ここまでで、フォルダーの中は、こうなりました。
+
+```text
+応用②の練習
+├─ 春の献立.yaml
+├─ 今日の献立.xml
+├─ images
+└─ components
+   └─ page-title.xml
+```
+
+次は、「買う物」のシートで、[タイトルのファイルを使います](/courses/applied-2/06-use)。
 
 ::: details ここまでのコード
 ```yaml
@@ -278,18 +259,20 @@ items:
       {{/each}}
     </table>
   </sheet>
-  <sheet name="{{ dishes[0].name }}">
+  {{#each dishes as dish}}
+  <sheet name="{{ dish.name }}">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
+    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>順番</th><th>作り方</th>
       </tr>
-      {{#each dishes[0].recipe as step, i}}
+      {{#each dish.recipe as step, i}}
       <tr class="h-24">
         <td class="text-center">{{ i + 1 }}</td>
         <td>{{ step }}</td>
@@ -297,6 +280,14 @@ items:
       {{/each}}
     </table>
   </sheet>
+  {{/each}}
 </book>
+```
+
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <cell address="A1" colspan="5" class="t-title">買う物</cell>
+</component>
 ```
 :::

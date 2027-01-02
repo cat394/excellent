@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 11. 料理にかかる時間を書く
+# 9. 料理にかかる時間を書く
 
 作り方のシートのタイトルの下に、「かかる時間 60分」のように、作るのにかかる時間を書きます。
 
@@ -15,9 +15,9 @@ outline: 2
 そこで、タイトルの `<cell>` の下に、A2 のセルを足します。
 
 ```xml
-<cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+<cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">{{ dish.name }}</cell>
 <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell> // [!code ++]
-<table address="A3" class="t-table">
+<table address="A3" class="align-middle border">
 ```
 
 ブックを作ってみると、5枚のシートの A2 に、それぞれの時間が入ります。
@@ -36,23 +36,21 @@ outline: 2
 
 **YAML に料理を1つ足すだけで、作り方のシートも1枚増えるブックになりました。**
 
-応用①で覚えたのは、次の5つです。
+応用①で覚えたのは、次の3つです。
 
 | | 書き方 | 章 |
 |---|---|---|
-| 色の名前 | `<var name="--main" …>` と、`bg-[--main]` | [3章](/courses/applied-1/03-var) |
-| 見た目の名前 | `<class name="t-head" …>` と、`class="t-head"` | [4章](/courses/applied-1/04-class) |
-| オブジェクトの中の配列 | `recipe:` の下に `- 米を洗う`。`dishes[0].recipe` で取り出す | [5章](/courses/applied-1/05-recipe)、[7章](/courses/applied-1/07-table) |
-| 番号の付くくり返し | `{{#each dish.recipe as step, i}}` と、`{{ i + 1 }}` | [8章](/courses/applied-1/08-number) |
-| シートのくり返し | `{{#each dishes as dish}}` で `<sheet>` を囲む | [10章](/courses/applied-1/10-sheets) |
+| オブジェクトの中の配列 | `recipe:` の下に `- 米を洗う`。`dishes[0].recipe` で取り出す | [3章](/courses/applied-1/03-recipe)、[5章](/courses/applied-1/05-table) |
+| 番号の付くくり返し | `{{#each dish.recipe as step, i}}` と、`{{ i + 1 }}` | [6章](/courses/applied-1/06-number) |
+| シートのくり返し | `{{#each dishes as dish}}` で `<sheet>` を囲む | [8章](/courses/applied-1/08-sheets) |
 
 忘れたら、この表から戻ってきてください。
 
 ## 次のコースで作るもの {#next}
 
-XML を見ると、タイトルの `<cell>` が、4つの `<sheet>` に1つずつあります。どれも同じ形なので、タイトルの見た目を変えるときは、4か所を直すことになります。
+XML を見ると、見出しの色が5つの表に、タイトルの `<cell>` が4つの `<sheet>` に書いてあります。どれも同じ形なのに、見た目を変えるときは、全部を直すことになってしまいます。
 
-そこで、[応用②](/courses/applied-2/01-open)では、このタイトルの形を1つのファイルに書いて、どのシートでも使えるようにします。
+そこで、[応用②](/courses/applied-2/01-open)では、色やタイトルの形を1か所に書いて、どのシートでも使えるようにします。
 
 ## 完成したコード {#full}
 
@@ -145,11 +143,6 @@ items:
 <!-- 今日の献立.xml -->
 <book>
   <head>
-    <var name="--ink" value="#316745"/>
-    <var name="--main" value="#E2EEDA"/>
-    <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border"/>
-    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>
     </rule>
@@ -171,10 +164,10 @@ items:
         </footer>
       </print>
     </head>
-    <cell address="A1" colspan="3" class="t-title">{{ title }}</cell>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
       {{#each dishes as dish}}
@@ -190,8 +183,8 @@ items:
         <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-    <table address="A+2" class="t-table">
-      <tr class="t-head">
+    <table address="A+2" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
@@ -207,10 +200,10 @@ items:
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
       </tr>
       {{#each items as item}}
@@ -237,9 +230,9 @@ items:
       <column address="B" width="30"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">一週間の予定</cell>
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日付</th><th>おかず</th>
       </tr>
       {{#each dates(start, end) as day}}
@@ -257,10 +250,10 @@ items:
       <column address="B" width="56"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">{{ dish.name }}</cell>
     <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>順番</th><th>作り方</th>
       </tr>
       {{#each dish.recipe as step, i}}

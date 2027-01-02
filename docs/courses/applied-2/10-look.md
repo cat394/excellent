@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 8. タイトルの見た目を変える
+# 10. タイトルの見た目を変える
 
 8枚のシートのタイトルを、緑の太字に変えます。タイトルの `<cell>` は1つだけになったので、直すのも1か所です。
 
@@ -19,7 +19,7 @@ outline: 2
 </component>
 ```
 
-`font-bold` は、文字を太くするクラスです。`--ink` は、[応用①の3章](/courses/applied-1/03-var)で名前を付けた、緑の色です。
+`font-bold` は、文字を太くするクラスです。`--ink` は、[3章](/courses/applied-2/03-var)で名前を付けた、緑の色です。
 
 ブックを作ってみると、8枚のシートのタイトルが、全部、緑の太字になります。`今日の献立.xml` は、どこも直していません。
 
@@ -31,15 +31,17 @@ outline: 2
 
 ## このコースのまとめ {#done}
 
-**8枚のシートのタイトルを、1つのファイルで決められるようになりました。**
+**表の見出しの色も、8枚のシートのタイトルも、1か所で決められるようになりました。**
 
-応用②で覚えたのは、次の3つです。
+応用②で覚えたのは、次の5つです。
 
 | | 書き方 | 章 |
 |---|---|---|
-| コンポーネントを作る | 何度も使う XML を、別の `.xml` ファイルに移して、`<component>` で囲む | [3章](/courses/applied-2/03-file) |
-| コンポーネントを使う | `{{import 'components/page-title.xml'}}` と、`<page-title/>` | [4章](/courses/applied-2/04-use) |
-| コンポーネントに値を渡す | 使う側に `text="買う物"`、使われる側に `{{ text }}` | [5章](/courses/applied-2/05-text)、[6章](/courses/applied-2/06-columns)、[7章](/courses/applied-2/07-all) |
+| 色の名前 | `<var name="--main" …>` と、`bg-[--main]` | [3章](/courses/applied-2/03-var) |
+| 見た目の名前 | `<class name="t-head" …>` と、`class="t-head"` | [4章](/courses/applied-2/04-class) |
+| コンポーネントを作る | 何度も使う XML を、別の `.xml` ファイルに移して、`<component>` で囲む | [5章](/courses/applied-2/05-file) |
+| コンポーネントを使う | `{{import 'components/page-title.xml'}}` と、`<page-title/>` | [6章](/courses/applied-2/06-use) |
+| コンポーネントに値を渡す | 使う側に `text="買う物"`、使われる側に `{{ text }}` | [7章](/courses/applied-2/07-text)、[8章](/courses/applied-2/08-columns)、[9章](/courses/applied-2/09-all) |
 
 忘れたら、この表から戻ってきてください。
 

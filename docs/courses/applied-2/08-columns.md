@@ -2,73 +2,52 @@
 outline: 2
 ---
 
-# 5. ごはんの作り方を YAML に書く
+# 8. タイトルを広げる列の数も渡す
 
-「ごはん」のシートに入れる、作り方の文を用意します。この章では、次の3つの文を YAML に書きます。
+タイトルのセルは、下の表の幅に合わせて広げています。「買う物」の表は5列、「一週間の予定」の表は2列です。広げる列の数も、シートごとに違います。
 
-1. 米を洗い、30分ほど水につける
-2. 沸くまで強火、沸いたら弱火で10分炊く
-3. 火を止めて、10分蒸らす
+この章では、前の章の `text` と同じように、広げる列の数を渡せるようにします。
 
-## ごはんの作り方を書く場所を決める {#where}
+## 列の数を受け取れるようにする {#step1}
 
-ごはんの値は、もう `dishes` の中にあります。
+`page-title.xml` の `colspan` の `5` を、`{{ columns }}` に変えます。
 
-```yaml
-- picture: images/gohan.png
-  name: ごはん
-  minutes: 60
+```xml
+<component>
+  <cell address="A1" colspan="5" class="t-title">{{ text }}</cell> // [!code --]
+  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell> // [!code ++]
+</component>
 ```
 
-絵、名前、時間の3つの値を持つ、1つのオブジェクトです。作り方も「ごはん」についての値なので、同じオブジェクトの中に書きます。キーの名前は、`recipe`（レシピ）にします。
+`columns` は、広げる列の数に付けた名前です。`{{ }}` は、`colspan` のような属性の中にも書けます。
 
-## ごはんの作り方を配列で書く {#array}
+## 列の数を渡す {#step2}
 
-`picture` や `name` には、値が1つだけありました。作り方の文は、3つあります。同じ種類の値を順番に並べるので、[配列](/courses/basics-4/05-array)にします。
+「買う物」の `<page-title>` に、`columns` という属性を足します。
 
-`minutes` の下に、次の4行を足します。
-
-```yaml
-- picture: images/gohan.png
-  name: ごはん
-  minutes: 60
-  recipe: # [!code ++]
-    - 米を洗い、30分ほど水につける # [!code ++]
-    - 沸くまで強火、沸いたら弱火で10分炊く # [!code ++]
-    - 火を止めて、10分蒸らす # [!code ++]
+```xml
+</head>
+<page-title text="買う物"/> // [!code --]
+<page-title text="買う物" columns="5"/> // [!code ++]
+<cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
 ```
 
-`recipe:` の書き始めは、`minutes` とそろえます。3つの文は、そこから半角スペース2つ分、右にずらします。右にずらしてあるので、3つの文が `recipe` の値だと分かります。
+渡す値が、2つになりました。
 
-## ごはんの値を見る {#shape}
-
-ごはんのオブジェクトは、次の形になりました。
-
-```js
-{
-  picture: 'images/gohan.png',
-  name: 'ごはん',
-  minutes: 60,
-  recipe: [
-    '米を洗い、30分ほど水につける',
-    '沸くまで強火、沸いたら弱火で10分炊く',
-    '火を止めて、10分蒸らす'
-  ]
-}
-```
-
-4つのキーと、その値を見比べます。
-
-| キー | 値 | 値の種類 |
+| 使う側に書いた属性 | `page-title.xml` の中 | 入る値 |
 |---|---|---|
-| `picture` | `'images/gohan.png'` | 文字 |
-| `name` | `'ごはん'` | 文字 |
-| `minutes` | `60` | 数 |
-| `recipe` | 3つの文を並べた `[ ]` | 配列 |
+| `text="買う物"` | `{{ text }}` | `買う物` |
+| `columns="5"` | `{{ columns }}` | `5` |
 
-キーは、値に付けた名前です。値には、文字や数のほかに、`recipe` のような配列も使えます。
+2つの値が入ると、`page-title.xml` の `<cell>` は、次のようになります。
 
-次は、[ごはんのシートを足します](/courses/applied-1/06-rice)。
+```xml
+<cell address="A1" colspan="5" class="t-title">買う物</cell>
+```
+
+はじめに「買う物」のシートに書いてあった `<cell>` と、同じものです。
+
+3章で見つけた、2つの違う所を、使う側で決められるようになりました。次は、タイトルを[タイトルのファイルを全部のシートで使います](/courses/applied-2/09-all)。
 
 ::: details ここまでのコード
 ```yaml
@@ -109,15 +88,31 @@ dishes:
   - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
+    recipe:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
   - picture: images/yakizake.png
     name: 焼き鮭
     minutes: 20
+    recipe:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
   - picture: images/nanohana.png
     name: 菜の花のおひたし
     minutes: 10
+    recipe:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
   - picture: images/dashimaki.png
     name: だし巻き卵
     minutes: 15
+    recipe:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る
 items:
   - name: 豆腐
     price: 90
@@ -143,6 +138,8 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
@@ -159,6 +156,7 @@ items:
       <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
@@ -206,7 +204,7 @@ items:
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <page-title text="買う物" columns="5"/>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
@@ -249,6 +247,35 @@ items:
       {{/each}}
     </table>
   </sheet>
+  {{#each dishes as dish}}
+  <sheet name="{{ dish.name }}">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each dish.recipe as step, i}}
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+  {{/each}}
 </book>
+```
+
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <cell address="A1" colspan="{{ columns }}" class="t-title">{{ text }}</cell>
+</component>
 ```
 :::

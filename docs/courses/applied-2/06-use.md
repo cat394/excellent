@@ -2,45 +2,70 @@
 outline: 2
 ---
 
-# 6. ごはんのシートを足す
+# 6. タイトルのファイルを使う
 
-4枚目のシートを足して、タイトルに「ごはん」と書きます。作り方の表は、次の章で足します。
+前の章で作った `page-title.xml` を、「買う物」のシートで使います。
 
-「ごはん」という文字は、XML に直接書かずに、YAML から取り出します。後の章で、ほかの料理のシートも、同じ書き方で作るためです。
+「買う物」のタイトルの `<cell>` を消して、代わりに `page-title.xml` の `<cell>` を入れます。
 
-## 料理の名前を取り出す {#pick}
+することは、次の2つです。
 
-`dishes` は、5つの料理を並べた配列です。ごはんは最初の料理で、番号は 0 から数えるので、`dishes[0]` です。
+1. `今日の献立.xml` に、`page-title.xml` を読み込む
+2. 「買う物」のシートに、`page-title.xml` の中身を入れる場所を書く
 
-その名前は、キーを付けて `dishes[0].name` と書きます。番号とキーで値を取り出す書き方は、[基礎②の7章](/courses/basics-2/07-dishes)で使いました。
+## タイトルのファイルを読み込む {#step1}
 
-| 書いたもの | 取り出す値 |
-|---|---|
-| `dishes[0]` | ごはんのオブジェクト |
-| `dishes[0].name` | `'ごはん'` |
-
-## ごはんのシートを足す {#step1}
-
-「一週間の予定」の `</sheet>` の下に、4つ目の `<sheet>` を足します。シートの名前と、A1 のタイトルの2か所に、`{{ dishes[0].name }}` と書きます。
+`<book>` のすぐ下に、次の1行を足します。`<head>` よりも前です。
 
 ```xml
-  </sheet>
-  <sheet name="{{ dishes[0].name }}"> // [!code ++]
-    <head> // [!code ++]
-      <column address="A" width="8"/> // [!code ++]
-      <column address="B" width="56"/> // [!code ++]
-      <print paper="a4" fit-width="1" center="horizontal"/> // [!code ++]
-    </head> // [!code ++]
-    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell> // [!code ++]
-  </sheet> // [!code ++]
-</book>
+<book>
+  {{import 'components/page-title.xml'}} // [!code ++]
+
+  <head>
+    <var name="--ink" value="#316745"/>
 ```
 
-タイトルには、[4章](/courses/applied-1/04-class)で名前を付けた `t-title` を使いました。
+`import` は、「コンポーネントのファイルを読み込みます」と、excellent に伝える言葉です。
 
-ブックを作ってみると、「一週間の予定」の右に、「ごはん」のシートができます。タイトルだけが入っています。次の章で、B 列に作り方の文を入れるので、B 列の幅は広くしておきました。
+`' '` の中には、ファイルの場所を書きます。`今日の献立.xml` のあるフォルダーから見て、`components` フォルダーの中の `page-title.xml` です。
 
-次は、[ごはんの作り方を表に並べます](/courses/applied-1/07-table)。
+このようにファイルを読み込むと、**ファイルの名前が、そのままタグの名前になります**。`page-title.xml` を読み込んだので、`<page-title/>` というタグが使えるようになりました。
+
+このように、これから使う名前を excellent に伝えておく書き方を、**宣言**といいます。上の1行は `import` で始まるので、**import宣言**と呼びます。
+
+タグの名前に `-` が入っているのは、`<table>` や `<cell>` のような、もとからあるタグと見分けるためです。コンポーネントのファイルの名前には、必ず `-` を入れます。
+
+## タイトルを「買う物」のシートに入れる {#step2}
+
+「買う物」のシートの、タイトルの `<cell>` を、`<page-title/>` に変えます。
+
+```xml
+</head>
+<cell address="A1" colspan="5" class="t-title">買う物</cell> // [!code --]
+<page-title/> // [!code ++]
+<cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
+```
+
+ブックを作るとき、excellent は `<page-title/>` の場所に、`page-title.xml` の `<component>` の中身を入れます。
+
+| `今日の献立.xml` に書いたもの | 入るもの |
+|---|---|
+| `<page-title/>` | `<cell address="A1" colspan="5" class="t-title">買う物</cell>` |
+
+`t-title` は、`今日の献立.xml` の `<head>` で付けた、見た目の名前です。`<book>` の `<head>` で付けた色と見た目の名前は、コンポーネントの中でも使えます。
+
+## 遊んでみる {#play}
+
+`page-title.xml` の「買う物」を、「買い物メモ」に変えて、ブックを作り直してみましょう。`今日の献立.xml` を直さなくても、「買う物」のシートのタイトルが変わります。
+
+```xml
+<component>
+  <cell address="A1" colspan="5" class="t-title">買う物</cell> // [!code --]
+  <cell address="A1" colspan="5" class="t-title">買い物メモ</cell> // [!code ++]
+</component>
+```
+
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[タイトルの文字を渡します](/courses/applied-2/07-text)。
 
 ::: details ここまでのコード
 ```yaml
@@ -81,15 +106,31 @@ dishes:
   - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
+    recipe:
+      - だしを温め、切った豆腐を入れる
+      - 火を止めて、味噌をとく
+      - 刻んだねぎを散らす
   - picture: images/yakizake.png
     name: 焼き鮭
     minutes: 20
+    recipe:
+      - 鮭に塩をふり、10分おく
+      - 出てきた水をふき取る
+      - 両面を、中に火が通るまで焼く
   - picture: images/nanohana.png
     name: 菜の花のおひたし
     minutes: 10
+    recipe:
+      - 菜の花を1分ゆでる
+      - 冷たい水にとり、水気をしぼる
+      - だしとしょうゆにひたす
   - picture: images/dashimaki.png
     name: だし巻き卵
     minutes: 15
+    recipe:
+      - 卵をとき、だしを混ぜる
+      - 3回に分けて焼きながら巻く
+      - 少し休ませてから切る
 items:
   - name: 豆腐
     price: 90
@@ -115,6 +156,8 @@ items:
 ```xml
 <!-- 今日の献立.xml -->
 <book>
+  {{import 'components/page-title.xml'}}
+
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
@@ -131,6 +174,7 @@ items:
       <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
+
   <sheet name="{{ title }}">
     <head>
       <column address="A" width="24"/>
@@ -178,7 +222,7 @@ items:
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <page-title/>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
@@ -221,14 +265,35 @@ items:
       {{/each}}
     </table>
   </sheet>
-  <sheet name="{{ dishes[0].name }}">
+  {{#each dishes as dish}}
+  <sheet name="{{ dish.name }}">
     <head>
       <column address="A" width="8"/>
       <column address="B" width="56"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
+    <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each dish.recipe as step, i}}
+      <tr class="h-24">
+        <td class="text-center">{{ i + 1 }}</td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
   </sheet>
+  {{/each}}
 </book>
+```
+
+```xml
+<!-- components/page-title.xml -->
+<component>
+  <cell address="A1" colspan="5" class="t-title">買う物</cell>
+</component>
 ```
 :::

@@ -2,70 +2,73 @@
 outline: 2
 ---
 
-# 8. ごはんの作り方に番号を付ける
+# 3. ごはんの作り方を YAML に書く
 
-空けておいた「順番」の列に、1、2、3 と番号を入れます。
+「ごはん」のシートに入れる、作り方の文を用意します。この章では、次の3つの文を YAML に書きます。
 
-```sheet 3
-| 順番 | 作り方 |
-| 1 | 米を洗い、30分ほど水につける |
-| 2 | 沸くまで強火、沸いたら弱火で10分炊く |
-| 3 | 火を止めて、10分蒸らす |
-```
+1. 米を洗い、30分ほど水につける
+2. 沸くまで強火、沸いたら弱火で10分炊く
+3. 火を止めて、10分蒸らす
 
-番号を YAML に書いておくと、途中に文を1つ足したとき、その下の番号を全部直すことになります。番号は、excellent に付けてもらいます。
+## ごはんの作り方を書く場所を決める {#where}
 
-## くり返しの番号を取り出す {#index}
-
-#eachブロックは、値と一緒に、その値の番号も取り出せます。`as step` の後ろに、`,` と、番号に付ける名前を書きます。ここでは、`i` という名前にします。
-
-受け取った番号を、「順番」の列に書いてみましょう。
-
-```xml
-{{#each dishes[0].recipe as step}} // [!code --]
-{{#each dishes[0].recipe as step, i}} // [!code ++]
-<tr class="h-24">
-  <td></td> // [!code --]
-  <td class="text-center">{{ i }}</td> // [!code ++]
-  <td>{{ step }}</td>
-</tr>
-{{/each}}
-```
-
-ブックを作ってみると、番号が入りました。ただし、1、2、3 ではなく、0、1、2 です。`steps[0]` と書いたときと同じで、配列の番号は 0 から始まるからです。
-
-## 番号を 1 から始める {#plus}
-
-そこで、`i` に 1 を足します。`{{ }}` の中には、計算の式も書けます。
-
-```xml
-<td class="text-center">{{ i }}</td> // [!code --]
-<td class="text-center">{{ i + 1 }}</td> // [!code ++]
-```
-
-| | `i` | `{{ i + 1 }}` | `{{ step }}` |
-|---|---|---|---|
-| 1回目 | 0 | 1 | 米を洗い、30分ほど水につける |
-| 2回目 | 1 | 2 | 沸くまで強火、沸いたら弱火で10分炊く |
-| 3回目 | 2 | 3 | 火を止めて、10分蒸らす |
-
-ブックを作ってみると、「順番」の列に、1 から 3 までの番号が入ります。
-
-## 遊んでみる {#play}
-
-`春の献立.yaml` の、ごはんの作り方の途中に、文を1つ足してみましょう。
+ごはんの値は、もう `dishes` の中にあります。
 
 ```yaml
-recipe:
-  - 米を洗い、30分ほど水につける
-  - 水を切って、鍋に入れる # [!code ++]
-  - 沸くまで強火、沸いたら弱火で10分炊く
-  - 火を止めて、10分蒸らす
+- picture: images/gohan.png
+  name: ごはん
+  minutes: 60
 ```
 
-行が4つになり、番号も 1 から 4 までになります。
+絵、名前、時間の3つの値を持つ、1つのオブジェクトです。作り方も「ごはん」についての値なので、同じオブジェクトの中に書きます。キーの名前は、`recipe`（レシピ）にします。
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[ほかの料理の作り方も書きます](/courses/applied-1/09-others)。
+## ごはんの作り方を配列で書く {#array}
+
+`picture` や `name` には、値が1つだけありました。作り方の文は、3つあります。同じ種類の値を順番に並べるので、[配列](/courses/basics-4/05-array)にします。
+
+`minutes` の下に、次の4行を足します。
+
+```yaml
+- picture: images/gohan.png
+  name: ごはん
+  minutes: 60
+  recipe: # [!code ++]
+    - 米を洗い、30分ほど水につける # [!code ++]
+    - 沸くまで強火、沸いたら弱火で10分炊く # [!code ++]
+    - 火を止めて、10分蒸らす # [!code ++]
+```
+
+`recipe:` の書き始めは、`minutes` とそろえます。3つの文は、そこから半角スペース2つ分、右にずらします。右にずらしてあるので、3つの文が `recipe` の値だと分かります。
+
+## ごはんの値を見る {#shape}
+
+ごはんのオブジェクトは、次の形になりました。
+
+```js
+{
+  picture: 'images/gohan.png',
+  name: 'ごはん',
+  minutes: 60,
+  recipe: [
+    '米を洗い、30分ほど水につける',
+    '沸くまで強火、沸いたら弱火で10分炊く',
+    '火を止めて、10分蒸らす'
+  ]
+}
+```
+
+4つのキーと、その値を見比べます。
+
+| キー | 値 | 値の種類 |
+|---|---|---|
+| `picture` | `'images/gohan.png'` | 文字 |
+| `name` | `'ごはん'` | 文字 |
+| `minutes` | `60` | 数 |
+| `recipe` | 3つの文を並べた `[ ]` | 配列 |
+
+キーは、値に付けた名前です。値には、文字や数のほかに、`recipe` のような配列も使えます。
+
+次は、[ごはんのシートを足します](/courses/applied-1/04-rice)。
 
 ::: details ここまでのコード
 ```yaml
@@ -141,11 +144,6 @@ items:
 <!-- 今日の献立.xml -->
 <book>
   <head>
-    <var name="--ink" value="#316745"/>
-    <var name="--main" value="#E2EEDA"/>
-    <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border"/>
-    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>
     </rule>
@@ -167,10 +165,10 @@ items:
         </footer>
       </print>
     </head>
-    <cell address="A1" colspan="3" class="t-title">{{ title }}</cell>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
       {{#each dishes as dish}}
@@ -186,8 +184,8 @@ items:
         <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-    <table address="A+2" class="t-table">
-      <tr class="t-head">
+    <table address="A+2" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
@@ -203,10 +201,10 @@ items:
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
       </tr>
       {{#each items as item}}
@@ -233,34 +231,15 @@ items:
       <column address="B" width="30"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">一週間の予定</cell>
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日付</th><th>おかず</th>
       </tr>
       {{#each dates(start, end) as day}}
       <tr class="h-24 text-center">
         <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
         <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
-      </tr>
-      {{/each}}
-    </table>
-  </sheet>
-  <sheet name="{{ dishes[0].name }}">
-    <head>
-      <column address="A" width="8"/>
-      <column address="B" width="56"/>
-      <print paper="a4" fit-width="1" center="horizontal"/>
-    </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>順番</th><th>作り方</th>
-      </tr>
-      {{#each dishes[0].recipe as step, i}}
-      <tr class="h-24">
-        <td class="text-center">{{ i + 1 }}</td>
-        <td>{{ step }}</td>
       </tr>
       {{/each}}
     </table>

@@ -273,11 +273,11 @@ items:
 
 | 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `<component>` | コンポーネントのファイルの、外側のタグ | [応用②の3章](/courses/applied-2/03-file) |
-| `{{import 'components/page-title.xml'}}` | コンポーネントのファイルを読み込む | [応用②の4章](/courses/applied-2/04-use) |
-| `<page-title …/>` | `page-title.xml` の中身を、ここに入れる | [応用②の4章](/courses/applied-2/04-use) |
-| `text="買う物"` と `{{ text }}` | タイトルの文字を渡す | [応用②の5章](/courses/applied-2/05-text) |
-| `columns="5"` と `{{ columns }}` | 広げる列の数を渡す | [応用②の6章](/courses/applied-2/06-columns) |
+| `<component>` | コンポーネントのファイルの、外側のタグ | [応用②の5章](/courses/applied-2/05-file) |
+| `{{import 'components/page-title.xml'}}` | コンポーネントのファイルを読み込む | [応用②の6章](/courses/applied-2/06-use) |
+| `<page-title …/>` | `page-title.xml` の中身を、ここに入れる | [応用②の6章](/courses/applied-2/06-use) |
+| `text="買う物"` と `{{ text }}` | タイトルの文字を渡す | [応用②の7章](/courses/applied-2/07-text) |
+| `columns="5"` と `{{ columns }}` | 広げる列の数を渡す | [応用②の8章](/courses/applied-2/08-columns) |
 
 シートのくり返しと、番号の付け方は、[応用②の2章](/courses/applied-2/02-base#remember)に表があります。
 
