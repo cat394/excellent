@@ -53,7 +53,7 @@ outline: 2
 <page-title text="買い物メモ"/> // [!code ++]
 ```
 
-試し終わったら、元に戻しておきます。次は、[列の数も渡します](/courses/applied-2/06-columns)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[列の数も渡します](/courses/applied-2/06-columns)。
 
 ::: details ここまでのコード
 ```yaml

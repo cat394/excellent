@@ -65,7 +65,7 @@ outline: 2
 </component>
 ```
 
-試し終わったら、元に戻しておきます。次は、[題名の文字を渡します](/courses/applied-2/05-text)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[題名の文字を渡します](/courses/applied-2/05-text)。
 
 ::: details ここまでのコード
 ```yaml
