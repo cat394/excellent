@@ -59,15 +59,17 @@ outline: 2
 
 ## この先の章 {#chapters}
 
-はじめに「ごはん」のシートを1枚だけ作り、最後に、同じシートを料理の数だけ増やします。
+はじめに、シートを足しやすいように、色と見た目に名前を付けます。次に「ごはん」のシートを1枚だけ作り、最後に、同じシートを料理の数だけ増やします。
 
 - [2. 基礎④のブックを用意する](/courses/applied-1/02-base)
-- [3. ごはんの作り方を YAML に書く](/courses/applied-1/03-recipe)
-- [4. ごはんのシートを足す](/courses/applied-1/04-rice)
-- [5. ごはんの作り方を表に並べる](/courses/applied-1/05-table)
-- [6. ごはんの作り方に番号を付ける](/courses/applied-1/06-number)
-- [7. ほかの料理の作り方も書く](/courses/applied-1/07-others)
-- [8. 料理の数だけシートを作る](/courses/applied-1/08-sheets)
-- [9. 料理にかかる時間を書く](/courses/applied-1/09-minutes)
+- [3. 色に名前を付ける](/courses/applied-1/03-var)
+- [4. 見た目に名前を付ける](/courses/applied-1/04-class)
+- [5. ごはんの作り方を YAML に書く](/courses/applied-1/05-recipe)
+- [6. ごはんのシートを足す](/courses/applied-1/06-rice)
+- [7. ごはんの作り方を表に並べる](/courses/applied-1/07-table)
+- [8. ごはんの作り方に番号を付ける](/courses/applied-1/08-number)
+- [9. ほかの料理の作り方も書く](/courses/applied-1/09-others)
+- [10. 料理の数だけシートを作る](/courses/applied-1/10-sheets)
+- [11. 料理にかかる時間を書く](/courses/applied-1/11-minutes)
 
 次は、[基礎④のブックを用意します](/courses/applied-1/02-base)。

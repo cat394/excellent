@@ -2,116 +2,45 @@
 outline: 2
 ---
 
-# 9. 一週間の日付を並べる
+# 6. ごはんのシートを足す
 
-3枚目のシート「一週間の予定」を足して、日付の表を作ります。次の表が、この章の完成イメージです。この章で入れるのは、日付だけです。空いている「おかず」の列には、次の章で料理の名前を入れます。
+4枚目のシートを足して、タイトルに「ごはん」と書きます。作り方の表は、次の章で足します。
 
-```sheet 3
-| 日付 | おかず |
-| 4/5(月) | |
-| 4/6(火) | |
-| 4/7(水) | |
-| 4/8(木) | |
-| 4/9(金) | |
-| 4/10(土) | |
-| 4/11(日) | |
-```
+「ごはん」という文字は、XML に直接書かずに、YAML から取り出します。後の章で、ほかの料理のシートも、同じ書き方で作るためです。
 
-日付は、1日ずつ手で書きません。最初の日と最後の日だけを書いて、間の日付は excellent に並べてもらいます。
+## 料理の名前を取り出す {#pick}
 
-## 最初の日と最後の日を書く {#step1}
+`dishes` は、5つの料理を並べた配列です。ごはんは最初の料理で、番号は 0 から数えるので、`dishes[0]` です。
 
-最初の日を `start`、最後の日を `end` という名前で、YAML に書きます。
+その名前は、キーを付けて `dishes[0].name` と書きます。番号とキーで値を取り出す書き方は、[基礎②の7章](/courses/basics-2/07-dishes)で使いました。
 
-```yaml
-title: 今日の献立
-start: 2027-04-05 # [!code ++]
-end: 2027-04-11 # [!code ++]
-meal:
-```
+| 書いたもの | 取り出す値 |
+|---|---|
+| `dishes[0]` | ごはんのオブジェクト |
+| `dishes[0].name` | `'ごはん'` |
 
-日付は、`2027-04-05` のように、月と日を2けたで書きます。
+## ごはんのシートを足す {#step1}
 
-## 一週間の予定のシートを足す {#step2}
-
-「買う物」の `</sheet>` の下に、3つ目の `<sheet>` を足します。列の幅、印刷の設定、タイトルと、見出しだけの表です。
+「一週間の予定」の `</sheet>` の下に、4つ目の `<sheet>` を足します。シートの名前と、A1 のタイトルの2か所に、`{{ dishes[0].name }}` と書きます。
 
 ```xml
-    </table>
   </sheet>
-  <sheet name="一週間の予定"> // [!code ++]
+  <sheet name="{{ dishes[0].name }}"> // [!code ++]
     <head> // [!code ++]
-      <column address="A" width="16"/> // [!code ++]
-      <column address="B" width="30"/> // [!code ++]
+      <column address="A" width="8"/> // [!code ++]
+      <column address="B" width="56"/> // [!code ++]
       <print paper="a4" fit-width="1" center="horizontal"/> // [!code ++]
     </head> // [!code ++]
-    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell> // [!code ++]
-    <table address="A3" class="t-table"> // [!code ++]
-      <tr class="t-head"> // [!code ++]
-        <th>日付</th><th>おかず</th> // [!code ++]
-      </tr> // [!code ++]
-    </table> // [!code ++]
+    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell> // [!code ++]
   </sheet> // [!code ++]
 </book>
 ```
 
-`t-title`、`t-table`、`t-head` は、前の章で付けた名前です。色や大きさをもう一度書かなくても、ほかのシートと同じ見た目になります。
+タイトルには、[4章](/courses/applied-1/04-class)で名前を付けた `t-title` を使いました。
 
-## 一週間の日付を並べる {#step3}
+ブックを作ってみると、「一週間の予定」の右に、「ごはん」のシートができます。タイトルだけが入っています。次の章で、B 列に作り方の文を入れるので、B 列の幅は広くしておきました。
 
-最初の日と最後の日を、`dates(start, end)` と書いて渡すと、excellent が間の日付を並べた配列にします。この配列から、#eachブロックで日付を1つずつ取り出して、見出しの下に、日付の行を作ります。
-
-```xml
-  <tr class="t-head">
-    <th>日付</th><th>おかず</th>
-  </tr>
-  {{#each dates(start, end) as day}} // [!code ++]
-  <tr class="h-24 text-center"> // [!code ++]
-    <td type="date">{{ day }}</td> // [!code ++]
-    <td></td> // [!code ++]
-  </tr> // [!code ++]
-  {{/each}} // [!code ++]
-</table>
-```
-
-ブックを作ってみると、`2027/4/5` から `2027/4/11` までの日付が並びました。YAML に書いたのは2日分なのに、7日分の行ができています。
-
-`dates(start, end)` のように、名前の後ろに `( )` が付いているものを、**関数**といいます。`( )` の中には、関数に使ってほしい値を書きます。これを、「値を渡す」といいます。関数は、渡された値を使って決まった仕事をし、結果を返します。
-
-`dates` は、最初の日と最後の日を渡すと、その間の日付を並べた配列を返します。今回は、`2027-04-05` と `2027-04-11` を渡したので、次の配列が返ってきます。
-
-```js
-[
-  '2027-04-05',
-  '2027-04-06',
-  '2027-04-07',
-  '2027-04-08',
-  '2027-04-09',
-  '2027-04-10',
-  '2027-04-11'
-]
-```
-
-`day` には、この日付が1つずつ入ります。セルの `type="date"` は、「日付として入れる」という意味です。
-
-## 曜日を表示する {#weekday}
-
-このままでは、何曜日なのかが分かりません。「4/5(月)」のように、曜日まで出してみましょう。見せ方を変えるには、`format` を使います。
-
-```xml
-<td type="date">{{ day }}</td> // [!code --]
-<td type="date" format="m/d([$-411]aaa)">{{ day }}</td> // [!code ++]
-```
-
-`m/d` が月と日、`[$-411]aaa` が日本語の曜日です。
-
-ブックを作り直すと、4/5(月) から 4/11(日) までが並びます。おかずは、まだ空です。
-
-## 遊んでみる {#play}
-
-`end` を `2027-04-18` に変えると、二週間分になります。
-
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[おかずを入れます](/courses/basics-4/10-plan)。
+次は、[ごはんの作り方を表に並べます](/courses/applied-1/07-table)。
 
 ::: details ここまでのコード
 ```yaml
@@ -120,6 +49,17 @@ template: 今日の献立.xml
 title: 今日の献立
 start: 2027-04-05
 end: 2027-04-11
+plan:
+  - date: 2027-04-05
+    dish: 焼き鮭
+  - date: 2027-04-06
+    dish: 菜の花のおひたし
+  - date: 2027-04-07
+    dish: だし巻き卵
+  - date: 2027-04-09
+    dish: 菜の花のおひたし
+  - date: 2027-04-10
+    dish: 焼き鮭
 meal:
   day: 4月5日
   people: 3
@@ -134,6 +74,10 @@ dishes:
   - picture: images/gohan.png
     name: ごはん
     minutes: 60
+    recipe:
+      - 米を洗い、30分ほど水につける
+      - 沸くまで強火、沸いたら弱火で10分炊く
+      - 火を止めて、10分蒸らす
   - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
@@ -182,6 +126,9 @@ items:
     </rule>
     <condition name="done">
       <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+    </condition>
+    <condition name="weekend">
+      <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">
@@ -268,11 +215,19 @@ items:
       </tr>
       {{#each dates(start, end) as day}}
       <tr class="h-24 text-center">
-        <td type="date" format="m/d([$-411]aaa)">{{ day }}</td>
-        <td></td>
+        <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
+        <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
       </tr>
       {{/each}}
     </table>
+  </sheet>
+  <sheet name="{{ dishes[0].name }}">
+    <head>
+      <column address="A" width="8"/>
+      <column address="B" width="56"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
   </sheet>
 </book>
 ```

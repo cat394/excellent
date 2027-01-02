@@ -364,9 +364,9 @@ memos:
 
 | 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `<var name="--main" value="#E2EEDA"/>` | 色に名前を付ける | [基礎④の7章](/courses/basics-4/07-var) |
-| `bg-[--main]` | 名前を付けた色を、背景に使う | [基礎④の7章](/courses/basics-4/07-var) |
-| `<class name="t-head" value="…"/>` | 見た目に名前を付ける | [基礎④の8章](/courses/basics-4/08-class) |
+| `<var name="--main" value="#E2EEDA"/>` | 色に名前を付ける | [応用①の3章](/courses/applied-1/03-var) |
+| `bg-[--main]` | 名前を付けた色を、背景に使う | [応用①の3章](/courses/applied-1/03-var) |
+| `<class name="t-head" value="…"/>` | 見た目に名前を付ける | [応用①の4章](/courses/applied-1/04-class) |
 | `<rule name="done" type="list">` と `<option>` | セルで選べる値に名前を付ける | [基礎③の8章](/courses/basics-3/08-rule) |
 
 絵の場所の書き方は、[応用⑤のまとめ](/courses/applied-5/07-default#done)に表があります。

@@ -2,123 +2,60 @@
 outline: 2
 ---
 
-# 8. 料理の数だけシートを作る
+# 11. 料理にかかる時間を書く
 
-「ごはん」のシートを、料理の数だけ増やします。この章が終わると、ブックのシートは8枚になります。
+作り方のシートのタイトルの下に、「かかる時間 60分」のように、作るのにかかる時間を書きます。
 
-| | シート |
+その時間は、`dishes` の `minutes` に、もう書いてあります。だから、YAML は直しません。
+
+## かかる時間をタイトルの下に書く {#step1}
+
+シートのくり返しの中では、`dish` に料理のオブジェクトが入っています。時間は、`dish.minutes` で取り出せます。
+
+そこで、タイトルの `<cell>` の下に、A2 のセルを足します。
+
+```xml
+<cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+<cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell> // [!code ++]
+<table address="A3" class="t-table">
+```
+
+ブックを作ってみると、5枚のシートの A2 に、それぞれの時間が入ります。
+
+| シート | A2 のセル |
 |---|---|
-| 1〜3枚目 | 今日の献立、買う物、一週間の予定 |
-| 4〜8枚目 | ごはん、豆腐の味噌汁、焼き鮭、菜の花のおひたし、だし巻き卵 |
+| ごはん | かかる時間 60分 |
+| 豆腐の味噌汁 | かかる時間 15分 |
+| 焼き鮭 | かかる時間 20分 |
+| 菜の花のおひたし | かかる時間 10分 |
+| だし巻き卵 | かかる時間 15分 |
 
-前の章で、`dishes[0]` の番号を変えると、ほかの料理のシートになりました。どのシートも形は同じで、違うのは番号だけです。そこで、`{{#each}}` で `dishes` から料理を1つずつ取り出して、シートを作ります。[基礎②の8章](/courses/basics-2/08-rows)で、献立の表の行を作ったときと同じ書き方です。
+足した `<cell>` は1つです。くり返しの中に書いたので、5枚のシート全部に入りました。
 
-ただし、料理を1つ取り出すたびに作るものが違います。
+## このコースのまとめ {#done}
 
-| | #eachブロックで囲むもの | 増えるもの |
+**YAML に料理を1つ足すだけで、作り方のシートも1枚増えるブックになりました。**
+
+応用①で覚えたのは、次の5つです。
+
+| | 書き方 | 章 |
 |---|---|---|
-| 基礎②の8章 | `<tr>` | 行 |
-| この章 | `<sheet>` | シート |
+| 色の名前 | `<var name="--main" …>` と、`bg-[--main]` | [3章](/courses/applied-1/03-var) |
+| 見た目の名前 | `<class name="t-head" …>` と、`class="t-head"` | [4章](/courses/applied-1/04-class) |
+| オブジェクトの中の配列 | `recipe:` の下に `- 米を洗う`。`dishes[0].recipe` で取り出す | [5章](/courses/applied-1/05-recipe)、[7章](/courses/applied-1/07-table) |
+| 番号の付くくり返し | `{{#each dish.recipe as step, i}}` と、`{{ i + 1 }}` | [8章](/courses/applied-1/08-number) |
+| シートのくり返し | `{{#each dishes as dish}}` で `<sheet>` を囲む | [10章](/courses/applied-1/10-sheets) |
 
-## シートをくり返しで囲む {#step1}
+忘れたら、この表から戻ってきてください。
 
-4つ目の `<sheet>` を、`{{#each dishes as dish}}` と `{{/each}}` で囲みます。
+## 次のコースで作るもの {#next}
 
-```xml
-  </sheet>
-  {{#each dishes as dish}} // [!code ++]
-  <sheet name="{{ dishes[0].name }}">
-    <head>
-      <column address="A" width="8"/>
-      <column address="B" width="56"/>
-      <print paper="a4" fit-width="1" center="horizontal"/>
-    </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>順番</th><th>作り方</th>
-      </tr>
-      {{#each dishes[0].recipe as step, i}}
-      <tr class="h-24">
-        <td class="text-center">{{ i + 1 }}</td>
-        <td>{{ step }}</td>
-      </tr>
-      {{/each}}
-    </table>
-  </sheet>
-  {{/each}} // [!code ++]
-</book>
-```
+XML を見ると、タイトルの `<cell>` が、4つの `<sheet>` に1つずつあります。どれも同じ形なので、タイトルの見た目を変えるときは、4か所を直すことになります。
 
-`dish` には、料理のオブジェクトが1つずつ入ります。
+そこで、[応用②](/courses/applied-2/01-open)では、このタイトルの形を1つのファイルに書いて、どのシートでも使えるようにします。
 
-## シートの値を料理ごとに変える {#step2}
+## 完成したコード {#full}
 
-囲んだ中の `dishes[0]` を、3か所とも `dish` に変えます。
-
-```xml
-{{#each dishes as dish}}
-<sheet name="{{ dishes[0].name }}"> // [!code --]
-<sheet name="{{ dish.name }}"> // [!code ++]
-  <head>
-    <column address="A" width="8"/>
-    <column address="B" width="56"/>
-    <print paper="a4" fit-width="1" center="horizontal"/>
-  </head>
-  <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell> // [!code --]
-  <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell> // [!code ++]
-  <table address="A3" class="t-table">
-    <tr class="t-head">
-      <th>順番</th><th>作り方</th>
-    </tr>
-    {{#each dishes[0].recipe as step, i}} // [!code --]
-    {{#each dish.recipe as step, i}} // [!code ++]
-    <tr class="h-24">
-      <td class="text-center">{{ i + 1 }}</td>
-      <td>{{ step }}</td>
-    </tr>
-    {{/each}}
-```
-
-中には、もう1つ #eachブロックがあります。[基礎④の10章](/courses/basics-4/10-plan)で使った、くり返しの中のくり返しです。
-
-| 書いたもの | 1つずつ取り出すもの | 作るもの |
-|---|---|---|
-| 外側の `{{#each dishes as dish}}` | 料理 | シート |
-| 内側の `{{#each dish.recipe as step, i}}` | その料理の作り方 | 行 |
-
-## シートができる流れを見る {#rounds}
-
-| | `dish.name` | できるシート | 1行目の作り方 |
-|---|---|---|---|
-| 1回目 | ごはん | ごはん | 米を洗い、30分ほど水につける |
-| 2回目 | 豆腐の味噌汁 | 豆腐の味噌汁 | だしを温め、切った豆腐を入れる |
-| 3回目 | 焼き鮭 | 焼き鮭 | 鮭に塩をふり、10分おく |
-| 4回目 | 菜の花のおひたし | 菜の花のおひたし | 菜の花を1分ゆでる |
-| 5回目 | だし巻き卵 | だし巻き卵 | 卵をとき、だしを混ぜる |
-
-ブックを作ってみると、「一週間の予定」の右に、5枚のシートが並びます。
-
-## 遊んでみる {#play}
-
-`春の献立.yaml` の、`items:` のすぐ上に、おにぎりを足してみましょう。絵は、ごはんのものを借ります。
-
-```yaml
-      - 少し休ませてから切る
-  - picture: images/gohan.png # [!code ++]
-    name: おにぎり # [!code ++]
-    minutes: 5 # [!code ++]
-    recipe: # [!code ++]
-      - ごはんに塩をふって握る # [!code ++]
-      - のりを巻く # [!code ++]
-items:
-```
-
-「今日の献立」の表に、おにぎりの行が増えます。「おにぎり」のシートも増えます。XML は、どこも直していません。
-
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[料理にかかる時間を書きます](/courses/applied-1/09-minutes)。
-
-::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
 template: 今日の献立.xml
@@ -321,6 +258,7 @@ items:
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
     <cell address="A1" colspan="2" class="t-title">{{ dish.name }}</cell>
+    <cell address="A2" colspan="2" class="text-center">かかる時間 {{ dish.minutes }}分</cell>
     <table address="A3" class="t-table">
       <tr class="t-head">
         <th>順番</th><th>作り方</th>
@@ -336,4 +274,3 @@ items:
   {{/each}}
 </book>
 ```
-:::

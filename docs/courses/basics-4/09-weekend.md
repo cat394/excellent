@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 11. 土曜と日曜に色を付ける
+# 9. 土曜と日曜に色を付ける
 
 一週間の予定表で、土曜と日曜の行に、薄いピンクの色を付けます。次の表が、この章の完成イメージです。ピンクの行が、この章で色が付く行です。日付を別の週に変えると、その週の土曜と日曜に色が付きます。
 
@@ -69,15 +69,13 @@ outline: 2
 
 **YAML の値を書き換えるだけで、新しい一週間のブックを作れるようになりました。**
 
-基礎④で覚えたのは、次の5つです。
+基礎④で覚えたのは、次の3つです。
 
 | | 書き方 | 章 |
 |---|---|---|
 | YAML | `title: 今日の献立`、`- ごはんを炊く` | [3章](/courses/basics-4/03-title)、[4章](/courses/basics-4/04-object)、[5章](/courses/basics-4/05-array)、[6章](/courses/basics-4/06-items) |
-| 色の名前 | `<var name="--main" …>` と、`bg-[--main]` | [7章](/courses/basics-4/07-var) |
-| 見た目の名前 | `<class name="t-head" …>` と、`class="t-head"` | [8章](/courses/basics-4/08-class) |
-| 日付を並べる関数 | `dates(start, end)` | [9章](/courses/basics-4/09-dates) |
-| くり返しの中のくり返し | #eachブロックの中の #eachブロック | [10章](/courses/basics-4/10-plan) |
+| 日付を並べる関数 | `dates(start, end)` | [7章](/courses/basics-4/07-dates) |
+| くり返しの中のくり返し | #eachブロックの中の #eachブロック | [8章](/courses/basics-4/08-plan) |
 
 忘れたら、この表から戻ってきてください。
 
@@ -158,11 +156,6 @@ items:
 <!-- 今日の献立.xml -->
 <book>
   <head>
-    <var name="--ink" value="#316745"/>
-    <var name="--main" value="#E2EEDA"/>
-    <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border"/>
-    <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>
     </rule>
@@ -184,10 +177,10 @@ items:
         </footer>
       </print>
     </head>
-    <cell address="A1" colspan="3" class="t-title">{{ title }}</cell>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
       {{#each dishes as dish}}
@@ -203,8 +196,8 @@ items:
         <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-    <table address="A+2" class="t-table">
-      <tr class="t-head">
+    <table address="A+2" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
@@ -220,10 +213,10 @@ items:
       <column address="B:E" width="12"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="5" class="t-title">買う物</cell>
+    <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
       </tr>
       {{#each items as item}}
@@ -250,9 +243,9 @@ items:
       <column address="B" width="30"/>
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
-    <cell address="A1" colspan="2" class="t-title">一週間の予定</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
+    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">一週間の予定</cell>
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日付</th><th>おかず</th>
       </tr>
       {{#each dates(start, end) as day}}

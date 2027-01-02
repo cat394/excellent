@@ -2,70 +2,96 @@
 outline: 2
 ---
 
-# 6. ごはんの作り方に番号を付ける
+# 4. 見た目に名前を付ける
 
-空けておいた「順番」の列に、1、2、3 と番号を入れます。
+タイトル、表、見出しの長い `class` を、`t-title`、`t-table`、`t-head` という短い名前で書けるようにします。このコースで足す作り方のシートでも、この名前を使います。
 
-```sheet 3
-| 順番 | 作り方 |
-| 1 | 米を洗い、30分ほど水につける |
-| 2 | 沸くまで強火、沸いたら弱火で10分炊く |
-| 3 | 火を止めて、10分蒸らす |
-```
-
-番号を YAML に書いておくと、途中に文を1つ足したとき、その下の番号を全部直すことになります。番号は、excellent に付けてもらいます。
-
-## くり返しの番号を取り出す {#index}
-
-#eachブロックは、値と一緒に、その値の番号も取り出せます。`as step` の後ろに、`,` と、番号に付ける名前を書きます。ここでは、`i` という名前にします。
-
-受け取った番号を、「順番」の列に書いてみましょう。
+今の見出しの `class` は、色に名前が付いても、まだ長いままです。
 
 ```xml
-{{#each dishes[0].recipe as step}} // [!code --]
-{{#each dishes[0].recipe as step, i}} // [!code ++]
-<tr class="h-24">
-  <td></td> // [!code --]
-  <td class="text-center">{{ i }}</td> // [!code ++]
-  <td>{{ step }}</td>
-</tr>
-{{/each}}
+<tr class="text-center h-24 text-[--ink] bg-[--main]">
 ```
 
-ブックを作ってみると、番号が入りました。ただし、1、2、3 ではなく、0、1、2 です。`steps[0]` と書いたときと同じで、配列の番号は 0 から始まるからです。
+このままでは、シートを足すたびに、この組み合わせを写すことになってしまいます。そこで、組み合わせにも名前を付けます。
 
-## 番号を 1 から始める {#plus}
+## クラスの組み合わせに名前を付ける {#step1}
 
-そこで、`i` に 1 を足します。`{{ }}` の中には、計算の式も書けます。
+クラスの組み合わせには、`<class>` で名前を付けます。`<var>` の下に、次の3行を足します。
 
 ```xml
-<td class="text-center">{{ i }}</td> // [!code --]
-<td class="text-center">{{ i + 1 }}</td> // [!code ++]
+<var name="--ink" value="#316745"/>
+<var name="--main" value="#E2EEDA"/>
+<class name="t-title" value="text-16 text-center align-middle h-45"/> // [!code ++]
+<class name="t-table" value="align-middle border"/> // [!code ++]
+<class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/> // [!code ++]
+<rule name="done" type="list">
 ```
 
-| | `i` | `{{ i + 1 }}` | `{{ step }}` |
-|---|---|---|---|
-| 1回目 | 0 | 1 | 米を洗い、30分ほど水につける |
-| 2回目 | 1 | 2 | 沸くまで強火、沸いたら弱火で10分炊く |
-| 3回目 | 2 | 3 | 火を止めて、10分蒸らす |
+| 名前 | 使う所 |
+|---|---|
+| `t-title` | シートのタイトル |
+| `t-table` | 表 |
+| `t-head` | 表の見出しの行 |
 
-ブックを作ってみると、「順番」の列に、1 から 3 までの番号が入ります。
+名前は自分で決めます。`text-center` のような、もとからあるクラスと見分けられるように、`t-` で始めました。
+
+`<class>` の中でも、`<var>` の名前を使えます。
+
+## 付けた名前を使う {#step2}
+
+長い組み合わせを書いていた所を、名前に変えます。まず、「今日の献立」のシートです。
+
+```xml
+<cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell> // [!code --]
+<cell address="A1" colspan="3" class="t-title">{{ title }}</cell> // [!code ++]
+<cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
+<table address="A3" class="align-middle border"> // [!code --]
+  <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
+<table address="A3" class="t-table"> // [!code ++]
+  <tr class="t-head"> // [!code ++]
+    <th>絵</th><th>料理</th><th>時間</th>
+```
+
+```xml
+<table address="A+2" class="align-middle border"> // [!code --]
+  <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
+<table address="A+2" class="t-table"> // [!code ++]
+  <tr class="t-head"> // [!code ++]
+    <th>料理を作る順番</th>
+```
+
+「買う物」のシートも、同じように変えます。
+
+```xml
+<cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell> // [!code --]
+<cell address="A1" colspan="5" class="t-title">買う物</cell> // [!code ++]
+<cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
+<table address="A3" class="align-middle border"> // [!code --]
+  <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
+<table address="A3" class="t-table"> // [!code ++]
+  <tr class="t-head"> // [!code ++]
+    <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
+```
+
+「一週間の予定」のシートも変えます。
+
+```xml
+<cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">一週間の予定</cell> // [!code --]
+<table address="A3" class="align-middle border"> // [!code --]
+  <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
+<cell address="A1" colspan="2" class="t-title">一週間の予定</cell> // [!code ++]
+<table address="A3" class="t-table"> // [!code ++]
+  <tr class="t-head"> // [!code ++]
+    <th>日付</th><th>おかず</th>
+```
+
+これで、シートを足すときは、長い組み合わせを写さなくても、短い名前を書くだけで、ほかのシートと同じ見た目になります。
 
 ## 遊んでみる {#play}
 
-`春の献立.yaml` の、ごはんの作り方の途中に、文を1つ足してみましょう。
+`t-head` の `h-24` を `h-30` に変えてみましょう。4つの表の見出しが、全部高くなります。
 
-```yaml
-recipe:
-  - 米を洗い、30分ほど水につける
-  - 水を切って、鍋に入れる # [!code ++]
-  - 沸くまで強火、沸いたら弱火で10分炊く
-  - 火を止めて、10分蒸らす
-```
-
-行が4つになり、番号も 1 から 4 までになります。
-
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[ほかの料理の作り方も書きます](/courses/applied-1/07-others)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[ごはんの作り方を YAML に書きます](/courses/applied-1/05-recipe)。
 
 ::: details ここまでのコード
 ```yaml
@@ -99,10 +125,6 @@ dishes:
   - picture: images/gohan.png
     name: ごはん
     minutes: 60
-    recipe:
-      - 米を洗い、30分ほど水につける
-      - 沸くまで強火、沸いたら弱火で10分炊く
-      - 火を止めて、10分蒸らす
   - picture: images/misoshiru.png
     name: 豆腐の味噌汁
     minutes: 15
@@ -242,25 +264,6 @@ items:
       <tr class="h-24 text-center">
         <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
         <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
-      </tr>
-      {{/each}}
-    </table>
-  </sheet>
-  <sheet name="{{ dishes[0].name }}">
-    <head>
-      <column address="A" width="8"/>
-      <column address="B" width="56"/>
-      <print paper="a4" fit-width="1" center="horizontal"/>
-    </head>
-    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
-    <table address="A3" class="t-table">
-      <tr class="t-head">
-        <th>順番</th><th>作り方</th>
-      </tr>
-      {{#each dishes[0].recipe as step, i}}
-      <tr class="h-24">
-        <td class="text-center">{{ i + 1 }}</td>
-        <td>{{ step }}</td>
       </tr>
       {{/each}}
     </table>

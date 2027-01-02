@@ -2,21 +2,21 @@
 outline: 2
 ---
 
-# 7. 色に名前を付ける
+# 3. 色に名前を付ける
 
-ここからは、後半です。3枚目のシート「一週間の予定」を作る前に、色と見た目を、どのシートでも短く書けるようにします。
-
-この章では、表に使っている2つの色に名前を付けます。終わると、1か所を直すだけで、全部の表の色が変わるようになります。
+4つの表の見出しに使っている、2つの色に名前を付けます。1か所を直すだけで、全部の表の色が変わるようになります。
 
 ## 同じ色を使っている所を見る {#same}
 
-今の XML には、表が3つあります。どの表の見出しにも、同じ色を書いています。
+今の XML には、表が4つあります。どの表の見出しにも、同じ色を書いています。
 
 ```xml
 <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
 ```
 
-緑を別の色に変えるには、3か所とも直すことになります。基礎②で、タイトルに名前を付けたときと同じです。
+このままでは、緑を別の色に変えるときに、4か所とも直すことになってしまいます。このコースで作り方のシートを足すと、直す所はさらに増えます。
+
+そこで、[基礎②の3章](/courses/basics-2/03-const)でタイトルの文字に名前を付けたように、色にも名前を付けます。
 
 ## 色に名前を付ける {#step1}
 
@@ -65,6 +65,17 @@ outline: 2
     <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
 ```
 
+「一週間の予定」のシートの表も変えます。
+
+```xml
+<table address="A3" class="align-middle border">
+  <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code --]
+  <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code ++]
+    <th>日付</th><th>おかず</th>
+```
+
+これで、見出しの色を変えるときは、`<head>` に書いた `<var>` の値を直すだけになりました。表がいくつに増えても、直す所は増えません。
+
 ## 遊んでみる {#play}
 
 2つの色を、桜のような色に変えてみましょう。
@@ -74,15 +85,28 @@ outline: 2
 <var name="--main" value="#F1E2E0"/>
 ```
 
-3つの表の色が、一度に変わります。
+4つの表の色が、一度に変わります。
 
-気に入った色があれば、そのまま進んでかまいません。次は、[見た目に名前を付けます](/courses/basics-4/08-class)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[見た目に名前を付けます](/courses/applied-1/04-class)。
 
 ::: details ここまでのコード
 ```yaml
 # 春の献立.yaml
 template: 今日の献立.xml
 title: 今日の献立
+start: 2027-04-05
+end: 2027-04-11
+plan:
+  - date: 2027-04-05
+    dish: 焼き鮭
+  - date: 2027-04-06
+    dish: 菜の花のおひたし
+  - date: 2027-04-07
+    dish: だし巻き卵
+  - date: 2027-04-09
+    dish: 菜の花のおひたし
+  - date: 2027-04-10
+    dish: 焼き鮭
 meal:
   day: 4月5日
   people: 3
@@ -142,6 +166,9 @@ items:
     </rule>
     <condition name="done">
       <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+    </condition>
+    <condition name="weekend">
+      <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">
@@ -213,6 +240,25 @@ items:
         <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
         <td></td>
       </tr>
+    </table>
+  </sheet>
+  <sheet name="一週間の予定">
+    <head>
+      <column address="A" width="16"/>
+      <column address="B" width="30"/>
+      <print paper="a4" fit-width="1" center="horizontal"/>
+    </head>
+    <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">一週間の予定</cell>
+    <table address="A3" class="align-middle border">
+      <tr class="text-center h-24 text-[--ink] bg-[--main]">
+        <th>日付</th><th>おかず</th>
+      </tr>
+      {{#each dates(start, end) as day}}
+      <tr class="h-24 text-center">
+        <td type="date" format="m/d([$-411]aaa)" condition="weekend">{{ day }}</td>
+        <td condition="weekend">{{#each plan as p}}{{#if p.date == day}}{{ p.dish }}{{/if}}{{/each}}</td>
+      </tr>
+      {{/each}}
     </table>
   </sheet>
 </book>

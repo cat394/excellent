@@ -173,11 +173,9 @@ export default defineConfig({
             { text: '4. YAML でオブジェクトを書く', link: '/courses/basics-4/04-object' },
             { text: '5. YAML で配列を書く', link: '/courses/basics-4/05-array' },
             { text: '6. YAML でオブジェクトの配列を書く', link: '/courses/basics-4/06-items' },
-            { text: '7. 色に名前を付ける', link: '/courses/basics-4/07-var' },
-            { text: '8. 見た目に名前を付ける', link: '/courses/basics-4/08-class' },
-            { text: '9. 一週間の日付を並べる', link: '/courses/basics-4/09-dates' },
-            { text: '10. 日ごとのおかずを入れる', link: '/courses/basics-4/10-plan' },
-            { text: '11. 土曜と日曜に色を付ける', link: '/courses/basics-4/11-weekend' }
+            { text: '7. 一週間の日付を並べる', link: '/courses/basics-4/07-dates' },
+            { text: '8. 日ごとのおかずを入れる', link: '/courses/basics-4/08-plan' },
+            { text: '9. 土曜と日曜に色を付ける', link: '/courses/basics-4/09-weekend' }
           ]
         }
       ],
@@ -187,13 +185,15 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/applied-1/01-open' },
             { text: '2. 基礎④のブックを用意する', link: '/courses/applied-1/02-base' },
-            { text: '3. ごはんの作り方を YAML に書く', link: '/courses/applied-1/03-recipe' },
-            { text: '4. ごはんのシートを足す', link: '/courses/applied-1/04-rice' },
-            { text: '5. ごはんの作り方を表に並べる', link: '/courses/applied-1/05-table' },
-            { text: '6. ごはんの作り方に番号を付ける', link: '/courses/applied-1/06-number' },
-            { text: '7. ほかの料理の作り方も書く', link: '/courses/applied-1/07-others' },
-            { text: '8. 料理の数だけシートを作る', link: '/courses/applied-1/08-sheets' },
-            { text: '9. 料理にかかる時間を書く', link: '/courses/applied-1/09-minutes' }
+            { text: '3. 色に名前を付ける', link: '/courses/applied-1/03-var' },
+            { text: '4. 見た目に名前を付ける', link: '/courses/applied-1/04-class' },
+            { text: '5. ごはんの作り方を YAML に書く', link: '/courses/applied-1/05-recipe' },
+            { text: '6. ごはんのシートを足す', link: '/courses/applied-1/06-rice' },
+            { text: '7. ごはんの作り方を表に並べる', link: '/courses/applied-1/07-table' },
+            { text: '8. ごはんの作り方に番号を付ける', link: '/courses/applied-1/08-number' },
+            { text: '9. ほかの料理の作り方も書く', link: '/courses/applied-1/09-others' },
+            { text: '10. 料理の数だけシートを作る', link: '/courses/applied-1/10-sheets' },
+            { text: '11. 料理にかかる時間を書く', link: '/courses/applied-1/11-minutes' }
           ]
         }
       ],

@@ -257,13 +257,15 @@ items:
 
 | 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `recipe:` の下の `- 米を洗い、…` | 作り方の文を並べた配列。料理のオブジェクトの中にある | [応用①の3章](/courses/applied-1/03-recipe) |
-| `{{#each dishes as dish}}` で囲んだ `<sheet>` | 料理の数だけ、シートを作る | [応用①の8章](/courses/applied-1/08-sheets) |
-| `{{#each dish.recipe as step, i}}` | 作り方の文を1つずつ取り出す。`i` には 0 からの番号が入る | [応用①の6章](/courses/applied-1/06-number) |
-| `{{ i + 1 }}` | 番号を 1 から始める | [応用①の6章](/courses/applied-1/06-number) |
-| `{{ dish.minutes }}分` | その料理にかかる時間 | [応用①の9章](/courses/applied-1/09-minutes) |
+| `<var name="--main" …>` と `bg-[--main]` | 色の名前 | [応用①の3章](/courses/applied-1/03-var) |
+| `<class name="t-title" …>` と `class="t-title"` | 見た目の名前 | [応用①の4章](/courses/applied-1/04-class) |
+| `recipe:` の下の `- 米を洗い、…` | 作り方の文を並べた配列。料理のオブジェクトの中にある | [応用①の5章](/courses/applied-1/05-recipe) |
+| `{{#each dishes as dish}}` で囲んだ `<sheet>` | 料理の数だけ、シートを作る | [応用①の10章](/courses/applied-1/10-sheets) |
+| `{{#each dish.recipe as step, i}}` | 作り方の文を1つずつ取り出す。`i` には 0 からの番号が入る | [応用①の8章](/courses/applied-1/08-number) |
+| `{{ i + 1 }}` | 番号を 1 から始める | [応用①の8章](/courses/applied-1/08-number) |
+| `{{ dish.minutes }}分` | その料理にかかる時間 | [応用①の11章](/courses/applied-1/11-minutes) |
 
-YAML と、色や見た目の名前は、[応用①の2章](/courses/applied-1/02-base#remember)に表があります。
+YAML の書き方は、[応用①の2章](/courses/applied-1/02-base#remember)に表があります。
 
 ## 遊んでみる {#play}
 

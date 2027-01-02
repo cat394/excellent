@@ -2,43 +2,61 @@
 outline: 2
 ---
 
-# 4. ごはんのシートを足す
+# 7. ごはんの作り方を表に並べる
 
-4枚目のシートを足して、タイトルに「ごはん」と書きます。作り方の表は、次の章で足します。
+「ごはん」のタイトルの下に、次の表を足します。
 
-「ごはん」という文字は、XML に直接書かずに、YAML から取り出します。後の章で、ほかの料理のシートも、同じ書き方で作るためです。
+```sheet 3
+| 順番 | 作り方 |
+|  | 米を洗い、30分ほど水につける |
+|  | 沸くまで強火、沸いたら弱火で10分炊く |
+|  | 火を止めて、10分蒸らす |
+```
 
-## 料理の名前を取り出す {#pick}
+この章では、作り方の文だけを入れます。左の「順番」の列は空けておいて、次の章で番号を入れます。
 
-`dishes` は、5つの料理を並べた配列です。ごはんは最初の料理で、番号は 0 から数えるので、`dishes[0]` です。
+## ごはんの作り方を取り出す {#pick}
 
-その名前は、キーを付けて `dishes[0].name` と書きます。番号とキーで値を取り出す書き方は、[基礎②の7章](/courses/basics-2/07-dishes)で使いました。
+5章で書いた `recipe` は、ごはんのオブジェクトの中にあります。名前と同じように、キーを付けて取り出します。
 
 | 書いたもの | 取り出す値 |
 |---|---|
-| `dishes[0]` | ごはんのオブジェクト |
 | `dishes[0].name` | `'ごはん'` |
+| `dishes[0].recipe` | `['米を洗い、30分ほど水につける', '沸くまで強火、沸いたら弱火で10分炊く', '火を止めて、10分蒸らす']` |
 
-## ごはんのシートを足す {#step1}
+`dishes[0].recipe` は配列なので、`steps` や `items` と同じように、#eachブロックで値を1つずつ取り出せます。
 
-「一週間の予定」の `</sheet>` の下に、4つ目の `<sheet>` を足します。シートの名前と、A1 のタイトルの2か所に、`{{ dishes[0].name }}` と書きます。
+## ごはんの作り方の表を足す {#step1}
+
+タイトルの `<cell>` の下に、`<table>` を足します。
 
 ```xml
-  </sheet>
-  <sheet name="{{ dishes[0].name }}"> // [!code ++]
-    <head> // [!code ++]
-      <column address="A" width="8"/> // [!code ++]
-      <column address="B" width="56"/> // [!code ++]
-      <print paper="a4" fit-width="1" center="horizontal"/> // [!code ++]
-    </head> // [!code ++]
-    <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell> // [!code ++]
-  </sheet> // [!code ++]
-</book>
+  <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
+  <table address="A3" class="t-table"> // [!code ++]
+    <tr class="t-head"> // [!code ++]
+      <th>順番</th><th>作り方</th> // [!code ++]
+    </tr> // [!code ++]
+    {{#each dishes[0].recipe as step}} // [!code ++]
+    <tr class="h-24"> // [!code ++]
+      <td></td> // [!code ++]
+      <td>{{ step }}</td> // [!code ++]
+    </tr> // [!code ++]
+    {{/each}} // [!code ++]
+  </table> // [!code ++]
+</sheet>
 ```
 
-ブックを作ってみると、「一週間の予定」の右に、「ごはん」のシートができます。タイトルだけが入っています。次の章で、B 列に作り方の文を入れるので、B 列の幅は広くしておきました。
+`{{#each dishes[0].recipe as step}}` は、「`dishes[0].recipe` の値を1つずつ取り出して、`step` という名前を付ける」という意味です。
 
-次は、[ごはんの作り方を表に並べます](/courses/applied-1/05-table)。
+| | `step` | できる行 |
+|---|---|---|
+| 1回目 | 米を洗い、30分ほど水につける | `<td></td><td>米を洗い、30分ほど水につける</td>` |
+| 2回目 | 沸くまで強火、沸いたら弱火で10分炊く | `<td></td><td>沸くまで強火、沸いたら弱火で10分炊く</td>` |
+| 3回目 | 火を止めて、10分蒸らす | `<td></td><td>火を止めて、10分蒸らす</td>` |
+
+ブックを作ってみると、「ごはん」のシートに、3行の表ができます。
+
+次は、[ごはんの作り方に番号を付けます](/courses/applied-1/08-number)。
 
 ::: details ここまでのコード
 ```yaml
@@ -226,6 +244,17 @@ items:
       <print paper="a4" fit-width="1" center="horizontal"/>
     </head>
     <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>
+    <table address="A3" class="t-table">
+      <tr class="t-head">
+        <th>順番</th><th>作り方</th>
+      </tr>
+      {{#each dishes[0].recipe as step}}
+      <tr class="h-24">
+        <td></td>
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
   </sheet>
 </book>
 ```

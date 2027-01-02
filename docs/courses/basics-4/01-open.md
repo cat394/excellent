@@ -61,10 +61,8 @@ outline: 2
 - [4. YAML でオブジェクトを書く](/courses/basics-4/04-object)
 - [5. YAML で配列を書く](/courses/basics-4/05-array)
 - [6. YAML でオブジェクトの配列を書く](/courses/basics-4/06-items)
-- [7. 色に名前を付ける](/courses/basics-4/07-var)
-- [8. 見た目に名前を付ける](/courses/basics-4/08-class)
-- [9. 一週間の日付を並べる](/courses/basics-4/09-dates)
-- [10. 日ごとのおかずを入れる](/courses/basics-4/10-plan)
-- [11. 土曜と日曜に色を付ける](/courses/basics-4/11-weekend)
+- [7. 一週間の日付を並べる](/courses/basics-4/07-dates)
+- [8. 日ごとのおかずを入れる](/courses/basics-4/08-plan)
+- [9. 土曜と日曜に色を付ける](/courses/basics-4/09-weekend)
 
 次は、[基礎③のブックを用意します](/courses/basics-4/02-base)。
