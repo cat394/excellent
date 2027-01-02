@@ -158,7 +158,7 @@ memos:
       <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
     </condition>
     <condition name="weekend">
-      <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
+      <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
 

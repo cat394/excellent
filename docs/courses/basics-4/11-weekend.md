@@ -4,7 +4,7 @@ outline: 2
 
 # 11. 土曜と日曜に色を付ける
 
-一週間の予定表で、土曜と日曜の行に色を付けます。次の表が、この章の完成イメージです。緑の行が、この章で色が付く行です。日付を別の週に変えると、その週の土曜と日曜に色が付きます。
+一週間の予定表で、土曜と日曜の行に、薄いピンクの色を付けます。次の表が、この章の完成イメージです。ピンクの行が、この章で色が付く行です。日付を別の週に変えると、その週の土曜と日曜に色が付きます。
 
 ```sheet 3
 | 日付 | おかず |
@@ -13,8 +13,8 @@ outline: 2
 | 4/7(水) | だし巻き卵 |
 | 4/8(木) |  |
 | 4/9(金) | 菜の花のおひたし |
-| <i class="added"></i>4/10(土) | 焼き鮭 |
-| <i class="added"></i>4/11(日) |  |
+| <i class="weekend"></i>4/10(土) | 焼き鮭 |
+| <i class="weekend"></i>4/11(日) |  |
 ```
 
 これで、基礎④のブックは完成です。
@@ -31,7 +31,7 @@ outline: 2
   <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
 </condition>
 <condition name="weekend"> // [!code ++]
-  <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/> // [!code ++]
+  <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/> // [!code ++]
 </condition> // [!code ++]
 ```
 
@@ -43,7 +43,7 @@ outline: 2
 | `WEEKDAY(RC1,2)` | 日付の曜日を、月曜の1から日曜の7までの番号にする、Excel の関数 |
 | `>5` | 5より大きいとき。土曜の6と、日曜の7 |
 
-`class` には、7章で名前を付けた `--main` の色を使いました。
+`class` に書いた `#F8E4E4` は、薄いピンクです。見出しの緑とは違う色にして、土曜と日曜の行だと分かるようにします。
 
 次に、この `weekend` を、日付とおかずの2つのセルで使います。
 
@@ -59,7 +59,7 @@ outline: 2
 </table>
 ```
 
-ブックを作ってみると、4/10(土) と 4/11(日) の行に、色が付きます。
+ブックを作ってみると、4/10(土) と 4/11(日) の行が、薄いピンクになります。
 
 ## 遊んでみる {#play}
 
@@ -170,7 +170,7 @@ items:
       <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
     </condition>
     <condition name="weekend">
-      <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
+      <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[#F8E4E4]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">

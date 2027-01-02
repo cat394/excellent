@@ -255,9 +255,14 @@ body {
   }
 }
 
-/* 表の中で、足す行や、色が付く行。コードで足す行と同じ色にする（行のどこかに <i class="added"></i> と書く） */
+/* 表の中で、足す行。見出しの緑と見分けられるように、黄色にする（行のどこかに <i class="added"></i> と書く） */
 .vp-doc tr:has(.added) td {
-  background-color: var(--vp-code-line-diff-add-color);
+  background-color: rgba(255, 214, 0, 0.24);
+}
+
+/* 表の中で、土曜と日曜の行（行のどこかに <i class="weekend"></i> と書く） */
+.vp-doc tr:has(.weekend) td {
+  background-color: rgba(226, 120, 120, 0.2);
 }
 
 /* Excel のシートに似せた表。列の A、B、C と、行の番号が付く（.vitepress/sheet.ts が作る） */
@@ -324,8 +329,8 @@ body {
   white-space: nowrap;
 }
 
-/* 見出しの色。足す行に色を付けた表では、見分けられるように付けない */
-.vp-doc .sheet table:not(:has(.added)) .head td:not(:empty) {
+/* 見出しの色 */
+.vp-doc .sheet .head td:not(:empty) {
   background: var(--vp-code-line-diff-add-color);
   color: var(--vp-code-line-diff-add-symbol-color);
 }
