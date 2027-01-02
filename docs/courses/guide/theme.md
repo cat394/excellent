@@ -116,6 +116,37 @@ color: '#F6E7CF'
 
 「ブックを作る」で `秋の献立.yaml` を選ぶと、背景が薄いオレンジのブックができます。これで、`献立.xml` を直さなくても、YAML の1行でブックの色を決められるようになりました。
 
+## 色を省略したときの値を決める {#default}
+
+このままでは、いつもの緑でよいブックの YAML にも、`color` を必ず書くことになってしまいます。
+
+そこで、`color` を省略したときに使う色を、`献立.xml` に書いておきます。`<book>` のすぐ下に、次の2行を足します。
+
+```xml
+<book>
+  {{param title: string}} // [!code ++]
+  {{param color: string = '#E2EEDA'}} // [!code ++]
+
+  <head>
+    <var name="--main" value="{{ color }}"/>
+```
+
+| 書いたもの | 意味 |
+|---|---|
+| `{{param title: string}}` | `title` という名前で、文字を受け取る |
+| `{{param color: string = '#E2EEDA'}}` | `color` という名前で、文字を受け取る。省略したときは `#E2EEDA` を使う |
+
+この書き方を使うときは、`title` のような、YAML に書くほかのキーも一緒に並べます。並べていないキーが YAML にあると、「ログ」シートに残ります。
+
+`春の献立.yaml` から `color` の行を消して、ブックを作ってみましょう。
+
+```yaml
+title: 春の献立
+color: '#F1E2E0' # [!code --]
+```
+
+背景が緑になります。`color` を書いた `秋の献立.yaml` では、前と同じ薄いオレンジのままです。これで、色を変えたいブックにだけ、`color` を書けばよくなりました。
+
 ## 遊んでみる {#play}
 
 `秋の献立.yaml` の `color` を、薄い青に変えてみましょう。
@@ -127,7 +158,7 @@ color: '#DDE7F3' # [!code ++]
 
 ブックを作り直すと、タイトルと見出しの背景が、一度に変わります。
 
-詳しい書き方は、[`<var>`](/tags/var)を参照してください。`color` を省略したときの色を決める方法は、[受け取る値を決める](/courses/guide/param)で紹介します。
+詳しい書き方は、[`<var>`](/tags/var)を参照してください。`{{param …}}` の書き方は、[受け取る値を決める](/courses/guide/param)で詳しく紹介します。
 
 ## 完成したコード {#full}
 
@@ -135,7 +166,6 @@ color: '#DDE7F3' # [!code ++]
 # 春の献立.yaml
 template: 献立.xml
 title: 春の献立
-color: '#F1E2E0'
 ```
 
 ```yaml
@@ -148,6 +178,9 @@ color: '#F6E7CF'
 ```xml
 <!-- 献立.xml -->
 <book>
+  {{param title: string}}
+  {{param color: string = '#E2EEDA'}}
+
   <head>
     <var name="--main" value="{{ color }}"/>
   </head>
