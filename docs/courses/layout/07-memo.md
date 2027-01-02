@@ -6,7 +6,7 @@ outline: 2
 
 右端に「メモ」の列を作り、気を付けることを書けるようにします。
 
-## 長いメモを折り返す {#step1}
+## メモの列を足す {#step1}
 
 YAML の、必要な予定にだけ `memo` を書きます。
 
@@ -96,18 +96,30 @@ XML に、5つ目の列を足します。
     <td>{{ plan.place }}</td>
     {{/if}}
     <td>{{#if plan.photo}}<img src="{{ plan.photo }}" height="2.6"/>{{/if}}</td>
-    <td class="wrap"> // [!code ++]
-      {{#if plan.memo}}{{ plan.memo }}{{/if}} // [!code ++]
-    </td> // [!code ++]
+    <td>{{#if plan.memo}}{{ plan.memo }}{{/if}}</td> // [!code ++]
   </tr>
   {{/each}}
   {{/each}}
 </table>
 ```
 
-`wrap` は、セルの幅に入りきらない文字を、折り返して見せるクラスです。清水寺のメモは長いので、2行になります。
-
 `{{#if plan.memo}}` は、「メモがあるなら」という意味です。メモのない予定にそのまま `{{ plan.memo }}` と書くと、書き忘れとみなされて、「ログ」シートに残ります。
+
+## 長いメモを折り返す {#wrap}
+
+作ってみると、清水寺のメモが、表の右にはみ出しています。文が長くて、セルの幅に入りきらないからです。
+
+幅に入りきらない文字を、セルの中で折り返すには、`wrap` というクラスを使います。
+
+```xml
+<!-- 旅のしおり.xml -->
+<td>{{#if plan.memo}}{{ plan.memo }}{{/if}}</td> // [!code --]
+<td class="wrap"> // [!code ++]
+  {{#if plan.memo}}{{ plan.memo }}{{/if}} // [!code ++]
+</td> // [!code ++]
+```
+
+作り直すと、清水寺のメモが、セルの中で2行になります。
 
 ## 「要予約」だけを赤くする {#step2}
 

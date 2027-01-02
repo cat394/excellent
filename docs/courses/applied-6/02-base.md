@@ -387,4 +387,4 @@ memos:
 | `done`（`<rule>`） | 「済」を選べるセル |
 | `done`、`weekend`（`<condition>`） | 値によって変わる見た目 |
 
-次は、[コンポーネントの中で使える名前を調べます](/courses/applied-6/03-reach)。
+次は、[色がどこまで変わるかを見ます](/courses/applied-6/03-reach)。

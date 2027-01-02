@@ -37,15 +37,9 @@ outline: 2
 
 ## 配列を、表にする {#step2}
 
-次は、表です。題名と日にちの下に、`A3` から始めます。
+次は、表です。行の書き方は、[基礎②の8章](/courses/basics-2/08-rows)で作った料理の表と同じです。`{{#each items as item}}` と書いて、取り出した1つの買う物に、`item` という名前を付けます。
 
-- 色と線の `class` は、献立の表と同じです。
-- 取り出した1つの買う物には、`item` という名前を付けます。
-- 行の高さは、`h-24` にします。
-- 値段の `format` は、`#,##0"円"` です。3桁ごとに `,` を入れて、「円」を足す見せ方です。
-- 数は、`text-center` で真ん中にそろえます。
-
-行の書き方は、[基礎②の8章](/courses/basics-2/08-rows)と同じです。
+題名と日にちの下に、`A3` から始まる表を足します。
 
 ```xml
   <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
@@ -65,6 +59,8 @@ outline: 2
 ```
 
 作ってみると、5つの買う物に、値段と数が並びます。
+
+値段が「90円」のように出るのは、`format='#,##0"円"'` と書いたからです。3桁ごとに `,` を入れて、後ろに「円」を付ける見せ方です。
 
 次は、[1行ずつ金額を計算します](/courses/basics-3/05-formula)。
 
@@ -133,7 +129,7 @@ outline: 2
   <sheet name="買う物">
     <head>
       <column address="A" width="24"/>
-      <column address="B:E" width="12"/>
+      <column address="B:C" width="12"/>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>

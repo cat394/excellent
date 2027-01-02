@@ -13,11 +13,44 @@ outline: 2
 | 3 | 火を止めて、10分蒸らす | 子 |
 ```
 
-選べる名前は、YAML に書いた「父」「母」「子」です。
+## 担当の列を足す {#column}
+
+表に列が1つ増えるので、題名や、下の写真のセルを広げる列の数も、2から3に変えます。
+
+```xml
+<page-sheet title="{{ name }}" columns="2"> // [!code --]
+<page-sheet title="{{ name }}" columns="3"> // [!code ++]
+  <head>
+    <column address="A" width="8"/>
+    <column address="B" width="56"/>
+    <column address="C" width="12"/> // [!code ++]
+    <print paper="a4" fit-width="1" center="horizontal"/>
+  </head>
+  <cell address="A2" colspan="2" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code --]
+  <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code ++]
+  <table address="A3" class="t-table">
+    <tr class="t-head">
+      <th>順番</th><th>作り方</th> // [!code --]
+      <th>順番</th><th>作り方</th><th>担当</th> // [!code ++]
+    </tr>
+    {{#each recipe as step, i}}
+    <tr class="h-24">
+      <td class="t-number">{{ i + 1 }}</td>
+      <td>{{ step }}</td>
+      <td class="text-center"></td> // [!code ++]
+    </tr>
+    {{/each}}
+  </table>
+  <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell> // [!code --]
+  <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell> // [!code ++]
+</page-sheet>
+```
+
+作ってみると、作り方のシートに、空の「担当」の列ができます。
 
 ## 名前を YAML に書く {#yaml}
 
-`春の献立.yaml` のいちばん下に、`members` という配列を足します。
+選べる名前は、「父」「母」「子」の3つです。`春の献立.yaml` のいちばん下に、`members` という配列を足します。
 
 ```yaml
 memos:
@@ -56,42 +89,9 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
 <head>
 ```
 
-## 担当の列を足す {#column}
-
-表に列が1つ増えるので、題名や、下の写真のセルを広げる列の数も、2から3に変えます。
-
-```xml
-<page-sheet title="{{ name }}" columns="2"> // [!code --]
-<page-sheet title="{{ name }}" columns="3"> // [!code ++]
-  <head>
-    <column address="A" width="8"/>
-    <column address="B" width="56"/>
-    <column address="C" width="12"/> // [!code ++]
-    <print paper="a4" fit-width="1" center="horizontal"/>
-  </head>
-  <cell address="A2" colspan="2" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code --]
-  <cell address="A2" colspan="3" class="text-center text-[--step]">かかる時間 {{ minutes }}分</cell> // [!code ++]
-  <table address="A3" class="t-table">
-    <tr class="t-head">
-      <th>順番</th><th>作り方</th> // [!code --]
-      <th>順番</th><th>作り方</th><th>担当</th> // [!code ++]
-    </tr>
-    {{#each recipe as step, i}}
-    <tr class="h-24">
-      <td class="t-number">{{ i + 1 }}</td>
-      <td>{{ step }}</td>
-      <td class="text-center"></td> // [!code ++]
-    </tr>
-    {{/each}}
-  </table>
-  <cell address="A+2" colspan="2"><img src="{{ picture }}" height="6"/></cell> // [!code --]
-  <cell address="A+2" colspan="3"><img src="{{ picture }}" height="6"/></cell> // [!code ++]
-</page-sheet>
-```
-
 ## 選べる値を書く {#rule}
 
-`<rule>` も、`<component>` の `<head>` に書けます。
+`<rule>` も、`<component>` の `<head>` に書けます。[基礎③の8章](/courses/basics-3/08-rule)では、`<option>` に「済」と直接書きました。今度は、#eachブロックを使って、渡した `members` の数だけ `<option>` を作ります。
 
 ```xml
   <class name="t-number" value="text-center font-bold text-[--step]"/>
@@ -102,10 +102,6 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
   </rule> // [!code ++]
 </head>
 ```
-
-[基礎③の8章](/courses/basics-3/08-rule)では、`<option>` に「済」と直接書きました。ここでは、#eachブロックを使って、渡した `members` の数だけ `<option>` を作ります。
-
-このように、コンポーネントの `<rule>` の中では、渡した値を使えます。
 
 次に、担当のセルに、`rule="person"` を足します。
 
@@ -128,7 +124,7 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
 
 | | 決まり | 章 |
 |---|---|---|
-| `<book>` から届く名前 | `<var>`、`<class>`、`<rule>`、`<condition>` は届く。値は、属性で渡す | [3章](/courses/applied-6/03-reach) |
+| `<book>` で付けた名前 | `<head>` で付けた色と見た目の名前は、コンポーネントの中でも使える | [3章](/courses/applied-6/03-reach) |
 | コンポーネントで付けた名前 | そのファイルの中だけで使える | [4章](/courses/applied-6/04-class)、[5章](/courses/applied-6/05-var)、[9章](/courses/applied-6/09-rule) |
 | 同じ名前があるとき | `<component>` のほうを使う。`<book>` の `<class>` の中の色も変わる | [6章](/courses/applied-6/06-same) |
 | 使う側から変えられる色 | `value="--title-color, #316745"` | [7章](/courses/applied-6/07-title) |

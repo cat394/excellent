@@ -21,10 +21,6 @@ outline: 2
 {{#each day.plans as plan, i}}
 <tr> // [!code --]
 <tr class="{{ plan.kind == '移動' ? 'bg-[#F7F6F1]' : '' }}"> // [!code ++]
-  {{#if i == 0}}
-  <td rowspan="{{ day.plans.length }}" class="text-center">{{ day.name }}</td> // [!code --]
-  <td rowspan="{{ day.plans.length }}" class="text-center bg-[#FFFFFF]">{{ day.name }}</td> // [!code ++]
-  {{/if}}
 ```
 
 `<tr>` には、次のように書かれます。
@@ -38,7 +34,21 @@ outline: 2
 
 `class="…"` の中なので、値は `" "` ではなく `' '` で囲みます。
 
-また、日にちのセルには、`bg-[#FFFFFF]` で白を付けました。4月9日の最初の行は移動なので、付けないと、縦に長い日にちのセルにも色が付くためです。行とセルの両方に背景があるときは、セルのほうが使われます。
+## 日にちのセルを白くする {#white}
+
+作ってみると、移動の行に色が付きました。ところが、4月9日の日にちのセルまで、4行分、全部に色が付いています。このセルは、移動の行から始まって、下まで伸びているからです。
+
+日にちのセルには、`bg-[#FFFFFF]` で、白を付けます。行とセルの両方に背景があるときは、セルのほうが使われます。
+
+```xml
+<!-- 旅のしおり.xml -->
+{{#if i == 0}}
+<td rowspan="{{ day.plans.length }}" class="text-center">{{ day.name }}</td> // [!code --]
+<td rowspan="{{ day.plans.length }}" class="text-center bg-[#FFFFFF]">{{ day.name }}</td> // [!code ++]
+{{/if}}
+```
+
+作り直すと、日にちのセルが白に戻ります。
 
 ## 宿の行にも付ける {#step2}
 

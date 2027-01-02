@@ -15,30 +15,15 @@ outline: 2
 | ねぎ | 120円 | 1 | **120円** |
 ```
 
-## どの行でも同じ式を書く {#step1}
+## 金額の列を足す {#step1}
 
-豆腐は4行目にあるので、金額は `=B4*C4` です。鮭は5行目なので、`=B5*C5` です。行ごとに、番地が変わります。
-
-でも、`<tr>` は1回しか書いていません。どの行でも使える、同じ式が要ります。
-
-そこで、合計の式で使った、「自分から見た場所」を思い出してください。`R[-1]C` は「1つ上の行の、同じ列」でした。今度は、左のセルを見ます。
-
-```text
-=RC[-2]*RC[-1]
-```
-
-| 書いたもの | 意味 | 金額の列から見ると |
-|---|---|---|
-| `RC[-2]` | 同じ行の、2つ左 | 値段 |
-| `RC[-1]` | 同じ行の、1つ左 | 数 |
-
-`R` の後ろに何も書かないと、自分のセルと同じ行になります。これなら、豆腐の行でも、鮭の行でも、同じ式で計算できます。
-
-## 金額の列を足す {#step2}
-
-`type` は、合計のときと同じ `formula-r1c1` です。
+豆腐は4行目にあるので、金額は `=B4*C4` です。まず、この式を書いた列を足してみましょう。
 
 ```xml
+  <column address="A" width="24"/>
+  <column address="B:C" width="12"/> // [!code --]
+  <column address="B:D" width="12"/> // [!code ++]
+</head>
 <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">買う物</cell> // [!code --]
 <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.shop }}</cell> // [!code --]
 <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">買う物</cell> // [!code ++]
@@ -53,15 +38,42 @@ outline: 2
     <td>{{ item.name }}</td>
     <td format='#,##0"円"'>{{ item.price }}</td>
     <td class="text-center">{{ item.amount }}</td>
-    <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td> // [!code ++]
+    <td type="formula" format='#,##0"円"'>=B4*C4</td> // [!code ++]
   </tr>
   {{/each}}
 </table>
 ```
 
-列が1つ増えたので、題名と日にちの `colspan` を4に変えました。
+列が1つ増えたので、題名と日にちの `colspan` を4に変えました。列の幅も、D 列まで決めています。
 
-作ってみると、豆腐は180円、鮭は660円と出ます。
+作ってみると、豆腐の金額は 180円になりました。ところが、鮭も、菜の花も、ほかの行も、全部 180円です。
+
+`<tr>` は1回しか書いていないので、くり返しでできた5つの行に、同じ式が入ります。どの行も、豆腐の値段と数をかけてしまっています。鮭は5行目なので、正しくは `=B5*C5` です。
+
+## どの行でも使える式にする {#step2}
+
+そこで、合計の式で使った、「自分から見た場所」を思い出してください。`R[-1]C` は「1つ上の行の、同じ列」でした。今度は、左のセルを見ます。
+
+```text
+=RC[-2]*RC[-1]
+```
+
+| 書いたもの | 意味 | 金額の列から見ると |
+|---|---|---|
+| `RC[-2]` | 同じ行の、2つ左 | 値段 |
+| `RC[-1]` | 同じ行の、1つ左 | 数 |
+
+`R` の後ろに何も書かないと、自分のセルと同じ行になります。これなら、豆腐の行でも、鮭の行でも、同じ式で計算できます。
+
+`type` は、合計のときと同じ `formula-r1c1` にします。
+
+```xml
+<td class="text-center">{{ item.amount }}</td>
+<td type="formula" format='#,##0"円"'>=B4*C4</td> // [!code --]
+<td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td> // [!code ++]
+```
+
+作ってみると、豆腐は 180円、鮭は 660円と、行ごとの金額になりました。
 
 ## 遊んでみる {#play}
 
@@ -134,7 +146,7 @@ outline: 2
   <sheet name="買う物">
     <head>
       <column address="A" width="24"/>
-      <column address="B:E" width="12"/>
+      <column address="B:D" width="12"/>
     </head>
     <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="4" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>

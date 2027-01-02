@@ -263,7 +263,7 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/applied-6/01-open' },
             { text: '2. 応用⑤のブックを用意する', link: '/courses/applied-6/02-base' },
-            { text: '3. コンポーネントの中で使える名前を調べる', link: '/courses/applied-6/03-reach' },
+            { text: '3. 色がどこまで変わるかを見る', link: '/courses/applied-6/03-reach' },
             { text: '4. 中だけで使う見た目を作る', link: '/courses/applied-6/04-class' },
             { text: '5. 中だけで使う色に名前を付ける', link: '/courses/applied-6/05-var' },
             { text: '6. 表の見出しの色を変える', link: '/courses/applied-6/06-same' },

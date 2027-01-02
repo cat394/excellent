@@ -16,30 +16,13 @@ outline: 2
 
 写真の場所は、YAML の `picture` に、もう書いてあります。名前や時間と同じように、`<recipe-sheet>` に渡します。
 
-## 自分のファイルから見た場所を渡したい {#path}
-
-`今日の献立.xml` を書いているときは、`今日の献立.xml` から見た場所を書けると、分かりやすくなります。渡す先の `recipe-sheet.xml` がどのフォルダーにあるかまで考えて、`../` を付け直すのは、手間がかかります。
-
-```text
-応用⑤の練習
-├─ 今日の献立.xml  ← 場所を渡すファイル
-├─ images
-│  └─ gohan.png  ← 入れたい写真
-└─ components
-   └─ recipe-sheet.xml  ← 場所を受け取るファイル
-```
-
-`今日の献立.xml` から見た写真の場所は、`images/gohan.png` です。YAML の `picture` に書いてあるのも、この場所です。これを、そのまま渡せるようにします。
-
-そこで、受け取る側の param宣言で、種類を `path` にすると、**渡した側のファイルから見た場所**になります。`path`（パス）は、ファイルの場所という意味です。
-
 ## 受け取る側を書く {#step1}
 
-`recipe-sheet.xml` に param宣言を足して、`src` を `{{ picture }}` に変えます。
+`recipe-sheet.xml` に param宣言を足して、`src` を `{{ picture }}` に変えます。YAML に書いてあるのは `images/gohan.png` という文字なので、種類は `string` にしてみます。
 
 ```xml
 {{param recipe: string[]}}
-{{param picture: path}} // [!code ++]
+{{param picture: string}} // [!code ++]
 ```
 
 ```xml
@@ -56,38 +39,47 @@ outline: 2
 <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/> // [!code ++]
 ```
 
-作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入ります。
+ところが、作ってみると、作り方のシートに写真が1枚も入りません。「ログ」シートには、「画像が見つかりません」という文と、探した場所が残っています。
 
-## 種類を path にしなかったとき {#without}
+## 写真が見つからない理由 {#path}
 
-`recipe-sheet.xml` の param宣言で、`picture` の種類を `string` にしたとします。
-
-```xml
-{{param picture: string}}
-```
-
-`picture` は、場所ではなく、ただの文字として渡ります。`<img>` の `src` には、渡した文字がそのまま入ります。
+`<img>` の `src` には、渡した文字がそのまま入ります。
 
 ```xml
 <img src="images/gohan.png" height="6"/>
 ```
 
-これは、`recipe-sheet.xml` に `images/gohan.png` と直接書いたのと同じです。3章と4章のとおり、`src` を書いた `recipe-sheet.xml` のある、`components` フォルダーから探します。
+これは、`recipe-sheet.xml` に `images/gohan.png` と直接書いたのと同じです。4章のとおり、`src` を書いた `recipe-sheet.xml` のある、`components` フォルダーから探します。
 
 ```text
 応用⑤の練習
+├─ 今日の献立.xml  ← 場所を渡すファイル
 ├─ images
 │  └─ gohan.png  ← 入れたい写真
 └─ components  ← この中で、images/gohan.png を探す
-   └─ recipe-sheet.xml  ← src を書いたファイル
+   └─ recipe-sheet.xml  ← 場所を受け取るファイル
 ```
 
-`components` フォルダーの中に、`images` フォルダーはありません。写真が見つからないので、作り方のシートに写真が入りません。「ログ」シートには、「画像が見つかりません」と、探した場所が残ります。
+`components` フォルダーの中に、`images` フォルダーはありません。だから、写真が見つからなかったのです。
+
+YAML の `picture` を `../images/gohan.png` に直すと、作り方のシートには入ります。でも、「今日の献立」のシートでも同じ `picture` を使っているので、今度はそちらの写真が見つからなくなってしまいます。
+
+## 種類を path にする {#type}
+
+そこで、param宣言の種類を `path` にします。`path`（パス）は、ファイルの場所という意味です。`path` で受け取ると、**渡した側のファイルがある位置を基準として**、写真を探します。
+
+```xml
+{{param recipe: string[]}}
+{{param picture: string}} // [!code --]
+{{param picture: path}} // [!code ++]
+```
+
+作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入りました。`今日の献立.xml` から見た場所を、そのまま渡せるようになっています。
 
 | `recipe-sheet.xml` の param宣言 | `images/gohan.png` を探し始める所 | 写真 |
 |---|---|---|
-| `{{param picture: path}}` | 渡した `今日の献立.xml` のあるフォルダー | 入る |
 | `{{param picture: string}}` | `recipe-sheet.xml` のある `components` フォルダー | 見つからない |
+| `{{param picture: path}}` | 渡した `今日の献立.xml` のあるフォルダー | 入る |
 
 渡した写真が見つからないときは、受け取る param宣言の種類が `path` かを確かめます。
 

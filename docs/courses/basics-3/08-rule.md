@@ -6,11 +6,54 @@ outline: 2
 
 右端に、「済み」の列を作ります。店で買った物に、「済」を付けるためです。
 
-ただ、手で打つと、「済み」や「OK」のように、書き方がばらばらになります。セルを選んだら、▼ から「済」を選べるようにします。
+## 「済み」の列を足す {#column}
+
+まず、空のセルが並んだ列を足します。
+
+```xml
+  <column address="A" width="24"/>
+  <column address="B:D" width="12"/> // [!code --]
+  <column address="B:E" width="12"/> // [!code ++]
+</head>
+<cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">買う物</cell> // [!code --]
+<cell address="A2" colspan="4" class="text-center">{{ meal.day }} {{ meal.shop }}</cell> // [!code --]
+<cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell> // [!code ++]
+<cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell> // [!code ++]
+<table address="A3" class="align-middle border border-[#CFCCC2]">
+  <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+    <th>買う物</th><th>値段</th><th>数</th><th>金額</th> // [!code --]
+    <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th> // [!code ++]
+  </tr>
+  {{#each items as item}}
+  <tr class="h-24">
+    <td>{{ item.name }}{{#if item.season}}（旬）{{/if}}</td>
+    <td format='#,##0"円"'>{{ item.price }}</td>
+    <td class="text-center">{{ item.amount }}</td>
+    <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
+    <td class="text-center"></td> // [!code ++]
+  </tr>
+  {{/each}}
+  <tr class="h-28 font-bold">
+    <td></td>
+    <td></td>
+    <td class="text-center">合計</td>
+    <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
+    <td></td> // [!code ++]
+  </tr>
+</table>
+```
+
+列がまた1つ増えたので、`colspan` を5に変えました。合計の行にも、空のセルを1つ足しています。
+
+作ってみて、豆腐の「済み」のセルに、「済」と打ってみましょう。
+
+これでも印は付けられますが、同じセルに「済み」や「OK」とも打ててしまいます。次の章で、「済」と書いた行に線を引くので、書き方がばらばらだと、線の引かれない行が出てきます。
 
 ## 決まりを作る {#step1}
 
-セルに入れてよい値の決まりを、`<rule>` で作ります。Excel の「データの入力規則」と同じものです。
+そこで、セルに入れてよい値の決まりを、`<rule>` で作ります。Excel の「データの入力規則」と同じものです。選べる値は、`<option>` で書きます。
+
+`<book>` のすぐ下の変数の下に、`<head>` を足します。
 
 ```xml
   {name: 'ねぎ', price: 120, amount: 1}
@@ -34,38 +77,12 @@ outline: 2
 
 ## セルで使う {#step2}
 
-「済み」の列を足して、買う物の行のセルに `rule="done"` と書きます。
+「済み」のセルに、`rule` で、決まりの名前を書きます。
 
 ```xml
-<cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">買う物</cell> // [!code --]
-<cell address="A2" colspan="4" class="text-center">{{ meal.day }} {{ meal.shop }}</cell> // [!code --]
-<cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell> // [!code ++]
-<cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell> // [!code ++]
-<table address="A3" class="align-middle border border-[#CFCCC2]">
-  <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-    <th>買う物</th><th>値段</th><th>数</th><th>金額</th> // [!code --]
-    <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th> // [!code ++]
-  </tr>
-  {{#each items as item}}
-  <tr class="h-24">
-    <td>{{ item.name }}{{#if item.season}}（旬）{{/if}}</td>
-    <td format='#,##0"円"'>{{ item.price }}</td>
-    <td class="text-center">{{ item.amount }}</td>
-    <td type="formula-r1c1" format='#,##0"円"'>=RC[-2]*RC[-1]</td>
-    <td class="text-center" rule="done"></td> // [!code ++]
-  </tr>
-  {{/each}}
-  <tr class="h-28 font-bold">
-    <td></td>
-    <td></td>
-    <td class="text-center">合計</td>
-    <td type="formula-r1c1" format='#,##0"円"'>=SUM(R4C:R[-1]C)</td>
-    <td></td> // [!code ++]
-  </tr>
-</table>
+<td class="text-center"></td> // [!code --]
+<td class="text-center" rule="done"></td> // [!code ++]
 ```
-
-列がまた1つ増えたので、`colspan` を5に変えました。合計の行にも、空のセルを1つ足しています。
 
 作ってみて、豆腐の「済み」のセルを選んでください。右に ▼ が出て、押すと `済` を選べます。Delete キーを押すと、空に戻ります。
 

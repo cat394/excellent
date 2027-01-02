@@ -50,7 +50,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`items` から、ねぎの1行を消してみてください。消すと卵が最後になるので、卵の行の終わりの `,` も消します。合計の行が1つ上がって、1,300円になります。
+`items` から、ねぎの1行を消してみましょう。消すと卵が最後になるので、卵の行の終わりの `,` も消します。合計の行が1つ上がって、1,300円になります。
 
 試し終わったら、元に戻しておきます。次は、[旬の物に印を付けます](/courses/basics-3/07-if)。
 
@@ -119,7 +119,7 @@ outline: 2
   <sheet name="買う物">
     <head>
       <column address="A" width="24"/>
-      <column address="B:E" width="12"/>
+      <column address="B:D" width="12"/>
     </head>
     <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="4" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>

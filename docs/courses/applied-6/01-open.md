@@ -51,7 +51,7 @@ outline: 2
 ## この先の章 {#chapters}
 
 - [2. 応用⑤のブックを用意する](/courses/applied-6/02-base)
-- [3. コンポーネントの中で使える名前を調べる](/courses/applied-6/03-reach)
+- [3. 色がどこまで変わるかを見る](/courses/applied-6/03-reach)
 - [4. 中だけで使う見た目を作る](/courses/applied-6/04-class)
 - [5. 中だけで使う色に名前を付ける](/courses/applied-6/05-var)
 - [6. 表の見出しの色を変える](/courses/applied-6/06-same)

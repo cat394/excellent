@@ -50,7 +50,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`page-sheet.xml` の `<sheet>` に、シートの見出しの色を足してみてください。
+`page-sheet.xml` の `<sheet>` に、シートの見出しの色を足してみましょう。
 
 ```xml
 </head>

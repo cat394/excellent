@@ -16,7 +16,7 @@ outline: 2
 
 ## いつ、どう変えるかを決める {#step1}
 
-使うのは、Excel の「条件付き書式」と同じ `<condition>` です。`<rule>` の下に書きます。
+使うのは、Excel の「条件付き書式」と同じ `<condition>` です。`<rule>` の下に書きます。中の `<highlight>` に、いつ変えるかの式と、そのときの見た目の `class` を書きます。
 
 ```xml
 <head>
@@ -28,8 +28,6 @@ outline: 2
   </condition> // [!code ++]
 </head>
 ```
-
-`<highlight>` に、いつ、どんな見た目にするかを書きます。
 
 | 書いたもの | 意味 |
 |---|---|
@@ -78,7 +76,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`<highlight>` の `class` を、`bg-[#EDEDEB]` に変えてみてください。線の代わりに、行の背景が灰色になります。
+`<highlight>` の `class` を、`bg-[#EDEDEB]` に変えてみましょう。線の代わりに、行の背景が灰色になります。
 
 試し終わったら、上のコードに戻しておきます。次は、[買う物を足して、印刷できるようにします](/courses/basics-3/10-print)。
 

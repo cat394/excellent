@@ -31,7 +31,7 @@ outline: 2
 `page-title.xml` の `<cell>` の中に、`<img>` を足します。
 
 ```xml
-  </head>
+  {{param columns: number}}
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">{{ text }}</cell> // [!code --]
   <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]"><img src="mark.png" height="1.2"/>{{ text }}</cell> // [!code ++]
 </component>
@@ -45,7 +45,7 @@ outline: 2
 
 ## components/ は付けない {#why}
 
-場所は、**`src` を書くファイルから見て**書きます。
+パス（ファイルの場所）は、常に**それを書いたファイルがある位置を基準として**書きます。
 
 ```text
 components

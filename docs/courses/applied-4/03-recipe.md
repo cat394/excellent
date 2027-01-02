@@ -84,7 +84,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`今日の献立.xml` の `<recipe-sheet>` から、`recipe` を消して作ってみてください。
+`今日の献立.xml` の `<recipe-sheet>` から、`recipe` を消して作ってみましょう。
 
 ```xml
 <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}"/> // [!code --]

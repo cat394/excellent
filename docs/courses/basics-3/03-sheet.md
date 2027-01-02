@@ -18,7 +18,7 @@ outline: 2
   <sheet name="買う物"> // [!code ++]
     <head> // [!code ++]
       <column address="A" width="24"/> // [!code ++]
-      <column address="B:E" width="12"/> // [!code ++]
+      <column address="B:C" width="12"/> // [!code ++]
     </head> // [!code ++]
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">買う物</cell> // [!code ++]
   </sheet> // [!code ++]
@@ -27,7 +27,7 @@ outline: 2
 
 `<book>` の中に、`<sheet>` を2つ並べました。書いた順に、シートも左から並びます。
 
-`address="B:E"` は、「B 列から E 列まで」です。4つの列の幅を、まとめて決めています。D 列と E 列は、後の章で使います。
+`address="B:C"` は、「B 列から C 列まで」です。2つの列の幅を、まとめて決めています。
 
 作ってみると、「今日の献立」の右に、「買う物」というシートができます。題名だけが入っています。
 
@@ -60,7 +60,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`day` を `'4月6日'` に変えて、作り直してみてください。2枚のシートの日にちが、両方とも変わります。
+`day` を `'4月6日'` に変えて、作り直してみましょう。2枚のシートの日にちが、両方とも変わります。
 
 試し終わったら、元に戻しておきます。次は、[買う物を並べます](/courses/basics-3/04-items)。
 
@@ -122,7 +122,7 @@ outline: 2
   <sheet name="買う物">
     <head>
       <column address="A" width="24"/>
-      <column address="B:E" width="12"/>
+      <column address="B:C" width="12"/>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>

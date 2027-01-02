@@ -25,7 +25,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 ## グラフを置く {#step2}
 
-表の下に、`<cell>` を足して、その中に `<chart>` を書きます。
+表の下に、`<cell>` を足して、その中に `<chart>` を書きます。`data` には使う表の名前を、中の `<bar>` の `header` には、棒にする列の見出しを書きます。
 
 ```xml
 <!-- 家計簿.xml -->

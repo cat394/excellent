@@ -24,9 +24,7 @@ outline: 2
 </component>
 ```
 
-`--title` は、`page-title.xml` の中だけで使う名前です。`--ink` のない別のブックで `<page-title>` を使っても、題名は緑になります。
-
-今のままでは、使う側から色を変えられません。
+`--title` は、`page-title.xml` の中だけで使う名前です。今のままでは、使う側から色を変えられません。
 
 ## 使う側から変えられるようにする {#step2}
 
@@ -60,7 +58,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`今日の献立.xml` に、`--title-color` を足して作ってみてください。
+`今日の献立.xml` に、`--title-color` を足して作ってみましょう。
 
 ```xml
 <var name="--main" value="#E2EEDA"/>
