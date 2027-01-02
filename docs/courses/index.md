@@ -49,7 +49,7 @@ const courses = {
       title: 'テーマ色を設定できるようにする',
       link: '/courses/guide/theme',
       make: 'ブック全体で使う色を、YAML の1行で決められるようにします。省略したときの色も決めます。',
-      learn: '<var> に渡す値、YAML に書く色'
+      learn: '<var> に渡す値、YAML に書く色、三項演算子'
     }
   ],
   template: [

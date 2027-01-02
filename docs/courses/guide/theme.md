@@ -120,23 +120,24 @@ color: '#F6E7CF'
 
 このままでは、いつもの緑でよいブックの YAML にも、`color` を必ず書くことになってしまいます。
 
-そこで、`color` を省略したときに使う色を、`献立.xml` に書いておきます。`<book>` のすぐ下に、次の2行を足します。
+そこで、`color` を省略したときは、緑になるようにします。`献立.xml` の `<var>` の値を、次のように書き換えます。
 
 ```xml
-<book>
-  {{param title: string}} // [!code ++]
-  {{param color: string = '#E2EEDA'}} // [!code ++]
-
-  <head>
-    <var name="--main" value="{{ color }}"/>
+<head>
+  <var name="--main" value="{{ color }}"/> // [!code --]
+  <var name="--main" value="{{ color ? color : '#E2EEDA' }}"/> // [!code ++]
+</head>
 ```
+
+`?` の前には条件を、後ろには2つの値を `:` で区切って書きます。
 
 | 書いたもの | 意味 |
 |---|---|
-| `{{param title: string}}` | `title` という名前で、文字を受け取る |
-| `{{param color: string = '#E2EEDA'}}` | `color` という名前で、文字を受け取る。省略したときは `#E2EEDA` を使う |
+| `color ?` | YAML に `color` があるか |
+| `color` | あるときに使う値 |
+| `'#E2EEDA'` | ないときに使う値 |
 
-この書き方を使うときは、`title` のような、YAML に書くほかのキーも一緒に並べます。並べていないキーが YAML にあると、「ログ」シートに残ります。
+この書き方を、**三項演算子**といいます。
 
 `春の献立.yaml` から `color` の行を消して、ブックを作ってみましょう。
 
@@ -158,7 +159,7 @@ color: '#DDE7F3' # [!code ++]
 
 ブックを作り直すと、タイトルと見出しの背景が、一度に変わります。
 
-詳しい書き方は、[`<var>`](/tags/var)を参照してください。`{{param …}}` の書き方は、[受け取る値を決める](/courses/guide/param)で詳しく紹介します。
+詳しい書き方は、[`<var>`](/tags/var)と[三項演算子](/template/ternary)を参照してください。
 
 ## 完成したコード {#full}
 
@@ -178,11 +179,8 @@ color: '#F6E7CF'
 ```xml
 <!-- 献立.xml -->
 <book>
-  {{param title: string}}
-  {{param color: string = '#E2EEDA'}}
-
   <head>
-    <var name="--main" value="{{ color }}"/>
+    <var name="--main" value="{{ color ? color : '#E2EEDA' }}"/>
   </head>
   <sheet name="{{ title }}">
     <cell address="A1" colspan="2" class="text-16 bg-[--main]">{{ title }}</cell>
