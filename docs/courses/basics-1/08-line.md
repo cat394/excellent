@@ -8,7 +8,11 @@ outline: 2
 
 ## 線を引く {#step1}
 
-行に付けた `class` は、その行のセル全部に効きました。`<table>` に付けると、表のセル全部に効きます。
+`<tr>` で付けた `class` は、その行のセル全部に効きました。`<table>` に付けると、表のセル全部に効きます。
+
+表全体に線を付けてみましょう。
+
+線を付けるには、`border` というクラスを使います。
 
 ```xml
 <!-- 今日の献立.xml -->
@@ -20,7 +24,7 @@ outline: 2
     </head>
     <cell address="A1" class="text-16">今日の献立</cell>
     <table address="A3"> // [!code --]
-    <table address="A3" class="border border-[#CFCCC2]"> // [!code ++]
+    <table address="A3" class="border"> // [!code ++]
       <tr class="text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
@@ -49,16 +53,11 @@ outline: 2
 </book>
 ```
 
-| 書いたもの | 意味 |
-|---|---|
-| `border` | 格子の線を付ける |
-| `border-[#CFCCC2]` | 線の色を、薄い灰色にする。書かないと、黒い線になる |
+表全体に線が付きました。
 
 ## 題名を、表の幅に広げる {#step2}
 
-題名のセルを、表と同じ3列分に広げます。セルをつなげるには、`colspan` を使います。`colspan="3"` と書くと、A1 が A 列から C 列まで広がります。
-
-C 列の幅も、ここで決めておきます。
+題名のセルを、表と同じ3列分に広げます。セルをつなげるには、`colspan` を使います。`colspan="3"` と書くと、`address` で設定しているセルのA1 が C 列まで広がります。
 
 ```xml
 <!-- 今日の献立.xml -->
@@ -67,11 +66,10 @@ C 列の幅も、ここで決めておきます。
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
-      <column address="C" width="12"/> // [!code ++]
     </head>
     <cell address="A1" class="text-16">今日の献立</cell> // [!code --]
     <cell address="A1" colspan="3" class="text-16">今日の献立</cell> // [!code ++]
-    <table address="A3" class="border border-[#CFCCC2]">
+    <table address="A3" class="border">
       <tr class="text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
@@ -119,7 +117,6 @@ C 列の幅も、ここで決めておきます。
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
-      <column address="C" width="12"/>
     </head>
     <cell address="A1" colspan="3" class="text-16">今日の献立</cell> // [!code --]
     <table address="A3" class="border border-[#CFCCC2]"> // [!code --]
