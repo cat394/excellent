@@ -294,7 +294,7 @@ YAML と、色や見た目の名前は、[応用①の2章](/courses/applied-1/0
 
 試し終わったら、下の「ここまでのコード」に戻しておきます。
 
-次は、[題名を別の XML ファイルに移します](/courses/applied-2/03-file)。
+次は、[タイトルを別の XML ファイルに移します](/courses/applied-2/03-file)。
 
 ::: details ここまでのコード
 ```yaml

@@ -22,7 +22,7 @@ outline: 2
 
 | 書いたもの | 値 |
 |---|---|
-| `dish.name` | 料理の名前。シートの名前と題名に使う |
+| `dish.name` | 料理の名前。シートの名前とタイトルに使う |
 | `dish.minutes` | かかる時間 |
 | `dish.recipe` | 作り方の文を並べた配列 |
 
@@ -75,7 +75,7 @@ outline: 2
 |---|---|---|
 | `recipe-sheet.xml` | 作り方のシート | `<page-sheet>` |
 | `page-sheet.xml` | シートの形 | `<page-title>` |
-| `page-title.xml` | 題名の形 | なし |
+| `page-title.xml` | タイトルの形 | なし |
 
 次は、[作り方の配列を渡します](/courses/applied-3/08-array)。
 

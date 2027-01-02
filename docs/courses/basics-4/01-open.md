@@ -57,7 +57,7 @@ outline: 2
 前半は値を YAML に移し、後半で一週間の予定を作ります。
 
 - [2. 基礎③のブックを用意する](/courses/basics-4/02-base)
-- [3. 題名を別のファイルに移す](/courses/basics-4/03-title)
+- [3. タイトルを別のファイルに移す](/courses/basics-4/03-title)
 - [4. 日にちと店を移す](/courses/basics-4/04-object)
 - [5. 作る順番を移す](/courses/basics-4/05-array)
 - [6. 料理と買う物を移す](/courses/basics-4/06-items)

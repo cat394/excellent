@@ -55,7 +55,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 また、グラフをセルの中に書くと、行の高さが、グラフに合わせて広がります。このすぐ下に、また別の表を置けます。
 
-次は、[グラフに題名と数字を付けます](/courses/chart/06-label)。
+次は、[グラフにタイトルと数字を付けます](/courses/chart/06-label)。
 
 ::: details ここまでのコード
 ```xml

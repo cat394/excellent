@@ -45,8 +45,8 @@ minutes: 十五分 # [!code ++]
 
 - [2. 応用③のブックを用意する](/courses/applied-4/02-base)
 - [3. 作り方のシートが受け取る値を書く](/courses/applied-4/03-recipe)
-- [4. 題名とシートの形が受け取る値を書く](/courses/applied-4/04-others)
-- [5. YAML の題名と日付の種類を書く](/courses/applied-4/05-book)
+- [4. タイトルとシートの形が受け取る値を書く](/courses/applied-4/04-others)
+- [5. YAML のタイトルと日付の種類を書く](/courses/applied-4/05-book)
 - [6. YAML のオブジェクトと配列の種類を書く](/courses/applied-4/06-object)
 - [7. YAML の予定と料理の種類を書く](/courses/applied-4/07-list)
 - [8. 書かなくてもよい値を決める](/courses/applied-4/08-default)

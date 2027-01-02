@@ -9,10 +9,10 @@
 | `basics-3` | `今日の献立.xml` | 献立と、買う物の2枚のシート。買った物に線を引けます。[基礎③](https://cat394.github.io/excellent/courses/basics-3/01-open)で作ります |
 | `basics-4` | `春の献立.yaml` | 値を YAML に分けた献立。一週間の予定のシートもあります。[基礎④](https://cat394.github.io/excellent/courses/basics-4/01-open)で作ります |
 | `applied-1` | `春の献立.yaml` | 料理の作り方のシートが5枚付いた、8枚のブック。[応用①](https://cat394.github.io/excellent/courses/applied-1/01-open)で作ります |
-| `applied-2` | `春の献立.yaml` | 題名をコンポーネントにした、8枚のブック。[応用②](https://cat394.github.io/excellent/courses/applied-2/01-open)で作ります |
+| `applied-2` | `春の献立.yaml` | タイトルをコンポーネントにした、8枚のブック。[応用②](https://cat394.github.io/excellent/courses/applied-2/01-open)で作ります |
 | `applied-3` | `春の献立.yaml` | シートの形もコンポーネントにした、9枚のブック。[応用③](https://cat394.github.io/excellent/courses/applied-3/01-open)で作ります |
 | `applied-4` | `春の献立.yaml` | YAML の書き間違いが分かるようにした、9枚のブック。[応用④](https://cat394.github.io/excellent/courses/applied-4/01-open)で作ります |
-| `applied-5` | `献立/春の献立.yaml` | 題名の印と料理の写真を入れた、10枚のブック。[応用⑤](https://cat394.github.io/excellent/courses/applied-5/01-open)で作ります |
+| `applied-5` | `献立/春の献立.yaml` | タイトルの印と料理の写真を入れた、10枚のブック。[応用⑤](https://cat394.github.io/excellent/courses/applied-5/01-open)で作ります |
 | `applied-6` | `献立/春の献立.yaml` | 作り方のシートだけ色を変えて、担当を選べるようにした、10枚のブック。[応用⑥](https://cat394.github.io/excellent/courses/applied-6/01-open)で作ります |
 | `household` | `4月の家計.yaml` | 分類ごとの合計と、3つのグラフの入った家計簿。[グラフ](https://cat394.github.io/excellent/courses/chart/01-open)で作ります |
 | `trip` | `春の京都.yaml` | 3日間の予定が写真と一緒に並ぶ、旅のしおり。行き先から地図を開けます。[見せ方](https://cat394.github.io/excellent/courses/layout/01-open)で作ります |

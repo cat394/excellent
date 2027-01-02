@@ -4,7 +4,7 @@ import SecondAxis from '../figures/SecondAxis.vue'
 
 # \<axis>
 
-グラフの軸に、題名と文字の見た目を付けます。`<chart>` の中に書きます。中の文字が、題名になります。
+グラフの軸に、タイトルと文字の見た目を付けます。`<chart>` の中に書きます。中の文字が、タイトルになります。
 
 何も付けないと数字の目盛り、`type="category"` を付けると、項目の名前が並ぶ軸です。
 
@@ -29,7 +29,7 @@ import SecondAxis from '../figures/SecondAxis.vue'
 | `min` | 数字の目盛りの最小。省略すると、Excel が決める | [数](/attributes/values#number) | いいえ |
 | `max` | 数字の目盛りの最大。省略すると、Excel が決める | [数](/attributes/values#number) | いいえ |
 | `position` | 数字の目盛りを反対側に出す。縦棒と折れ線では `right`、横棒では `top` | `right`、`top` | いいえ |
-| `class` | 題名と、並んでいる数字や項目の名前の見た目 | [文字のクラス](/attributes/class#text) | いいえ |
+| `class` | タイトルと、並んでいる数字や項目の名前の見た目 | [文字のクラス](/attributes/class#text) | いいえ |
 
 ## 許可する内容
 
@@ -57,7 +57,7 @@ import SecondAxis from '../figures/SecondAxis.vue'
 <sheet name="sheet1">
   <table address="A3" name="table1">…</table>
   <chart address="E3" data="table1">
-    <!-- 項目の名前を小さくする。題名は付けない -->
+    <!-- 項目の名前を小さくする。タイトルは付けない -->
     <axis type="category" class="text-8"/>
     <!-- 0から600まで -->
     <axis min="0" max="600">unit1</axis>

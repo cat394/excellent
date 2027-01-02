@@ -4,7 +4,7 @@ outline: 2
 
 # 5. 作り方を表に並べる
 
-「ごはん」の題名の下に、次の表を足します。
+「ごはん」のタイトルの下に、次の表を足します。
 
 ```sheet 3
 | 順番 | 作り方 |
@@ -28,7 +28,7 @@ outline: 2
 
 ## 作り方の表を足す {#step1}
 
-題名の `<cell>` の下に、`<table>` を足します。
+タイトルの `<cell>` の下に、`<table>` を足します。
 
 ```xml
   <cell address="A1" colspan="2" class="t-title">{{ dishes[0].name }}</cell>

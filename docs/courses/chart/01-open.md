@@ -46,7 +46,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 - [3. 長い表を見やすくする](/courses/chart/03-long)
 - [4. 分類ごとに合計する](/courses/chart/04-group)
 - [5. 棒グラフを作る](/courses/chart/05-bar)
-- [6. グラフに題名と数字を付ける](/courses/chart/06-label)
+- [6. グラフにタイトルと数字を付ける](/courses/chart/06-label)
 - [7. 予算の線を重ねる](/courses/chart/07-line)
 - [8. 割合を円グラフにする](/courses/chart/08-pie)
 - [9. 印刷する](/courses/chart/09-print)

@@ -26,7 +26,7 @@ const courseList = [
     text: '応用',
     items: [
       { text: '応用①：料理の数だけシートを作る', link: '/courses/applied-1/01-open' },
-      { text: '応用②：題名を1か所に書く', link: '/courses/applied-2/01-open' },
+      { text: '応用②：タイトルを1か所に書く', link: '/courses/applied-2/01-open' },
       { text: '応用③：シートの形を1か所に書く', link: '/courses/applied-3/01-open' },
       { text: '応用④：書き間違いに気づく', link: '/courses/applied-4/01-open' },
       { text: '応用⑤：絵を入れる', link: '/courses/applied-5/01-open' },
@@ -118,12 +118,12 @@ export default defineConfig({
           text: '基礎①：今日の献立',
           items: [
             { text: '1. できあがりを見る', link: '/courses/basics-1/01-open' },
-            { text: '2. 題名を書く', link: '/courses/basics-1/02-title' },
+            { text: '2. タイトルを書く', link: '/courses/basics-1/02-title' },
             { text: '3. 表を作る', link: '/courses/basics-1/03-table' },
             { text: '4. 列の幅を決める', link: '/courses/basics-1/04-width' },
             { text: '5. 絵を入れる', link: '/courses/basics-1/05-picture' },
             { text: '6. 合計の時間を計算する', link: '/courses/basics-1/06-total' },
-            { text: '7. 題名と見出しに色を付ける', link: '/courses/basics-1/07-color' },
+            { text: '7. タイトルと見出しに色を付ける', link: '/courses/basics-1/07-color' },
             { text: '8. 線を引いて整える', link: '/courses/basics-1/08-line' },
             { text: '9. 印刷する', link: '/courses/basics-1/09-print' }
           ]
@@ -169,7 +169,7 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/basics-4/01-open' },
             { text: '2. 基礎③のブックを用意する', link: '/courses/basics-4/02-base' },
-            { text: '3. 題名を別のファイルに移す', link: '/courses/basics-4/03-title' },
+            { text: '3. タイトルを別のファイルに移す', link: '/courses/basics-4/03-title' },
             { text: '4. 日にちと店を移す', link: '/courses/basics-4/04-object' },
             { text: '5. 作る順番を移す', link: '/courses/basics-4/05-array' },
             { text: '6. 料理と買う物を移す', link: '/courses/basics-4/06-items' },
@@ -199,16 +199,16 @@ export default defineConfig({
       ],
       '/courses/applied-2/': [
         {
-          text: '応用②：題名を1か所に書く',
+          text: '応用②：タイトルを1か所に書く',
           items: [
             { text: '1. できあがりを見る', link: '/courses/applied-2/01-open' },
             { text: '2. 応用①のブックを用意する', link: '/courses/applied-2/02-base' },
-            { text: '3. 題名を別の XML ファイルに移す', link: '/courses/applied-2/03-file' },
-            { text: '4. 題名のファイルを使う', link: '/courses/applied-2/04-use' },
-            { text: '5. 題名の文字を渡す', link: '/courses/applied-2/05-text' },
+            { text: '3. タイトルを別の XML ファイルに移す', link: '/courses/applied-2/03-file' },
+            { text: '4. タイトルのファイルを使う', link: '/courses/applied-2/04-use' },
+            { text: '5. タイトルの文字を渡す', link: '/courses/applied-2/05-text' },
             { text: '6. 列の数も渡す', link: '/courses/applied-2/06-columns' },
             { text: '7. 全部のシートで使う', link: '/courses/applied-2/07-all' },
-            { text: '8. 題名の見た目を変える', link: '/courses/applied-2/08-look' }
+            { text: '8. タイトルの見た目を変える', link: '/courses/applied-2/08-look' }
           ]
         }
       ],
@@ -235,8 +235,8 @@ export default defineConfig({
             { text: '1. できあがりを見る', link: '/courses/applied-4/01-open' },
             { text: '2. 応用③のブックを用意する', link: '/courses/applied-4/02-base' },
             { text: '3. 作り方のシートが受け取る値を書く', link: '/courses/applied-4/03-recipe' },
-            { text: '4. 題名とシートの形が受け取る値を書く', link: '/courses/applied-4/04-others' },
-            { text: '5. YAML の題名と日付の種類を書く', link: '/courses/applied-4/05-book' },
+            { text: '4. タイトルとシートの形が受け取る値を書く', link: '/courses/applied-4/04-others' },
+            { text: '5. YAML のタイトルと日付の種類を書く', link: '/courses/applied-4/05-book' },
             { text: '6. YAML のオブジェクトと配列の種類を書く', link: '/courses/applied-4/06-object' },
             { text: '7. YAML の予定と料理の種類を書く', link: '/courses/applied-4/07-list' },
             { text: '8. 書かなくてもよい値を決める', link: '/courses/applied-4/08-default' }
@@ -249,7 +249,7 @@ export default defineConfig({
           items: [
             { text: '1. できあがりを見る', link: '/courses/applied-5/01-open' },
             { text: '2. 応用④のブックを用意する', link: '/courses/applied-5/02-base' },
-            { text: '3. 題名に印を付ける', link: '/courses/applied-5/03-mark' },
+            { text: '3. タイトルに印を付ける', link: '/courses/applied-5/03-mark' },
             { text: '4. 作り方のシートに写真を入れる', link: '/courses/applied-5/04-photo' },
             { text: '5. 料理ごとに写真を変える', link: '/courses/applied-5/05-pass' },
             { text: '6. YAML を別のフォルダーに移す', link: '/courses/applied-5/06-folder' },
@@ -267,8 +267,8 @@ export default defineConfig({
             { text: '4. 作り方のシートだけで使う見た目を作る', link: '/courses/applied-6/04-class' },
             { text: '5. 作り方のシートだけで使う色に名前を付ける', link: '/courses/applied-6/05-var' },
             { text: '6. 表の見出しの色を変える', link: '/courses/applied-6/06-same' },
-            { text: '7. 題名の色を、使う側で変えられるようにする', link: '/courses/applied-6/07-title' },
-            { text: '8. 作り方の題名の色を変える', link: '/courses/applied-6/08-nest' },
+            { text: '7. タイトルの色を、使う側で変えられるようにする', link: '/courses/applied-6/07-title' },
+            { text: '8. 作り方のタイトルの色を変える', link: '/courses/applied-6/08-nest' },
             { text: '9. 担当を選べるようにする', link: '/courses/applied-6/09-rule' }
           ]
         }
@@ -303,7 +303,7 @@ export default defineConfig({
             { text: '3. 長い表を見やすくする', link: '/courses/chart/03-long' },
             { text: '4. 分類ごとに合計する', link: '/courses/chart/04-group' },
             { text: '5. 棒グラフを作る', link: '/courses/chart/05-bar' },
-            { text: '6. グラフに題名と数字を付ける', link: '/courses/chart/06-label' },
+            { text: '6. グラフにタイトルと数字を付ける', link: '/courses/chart/06-label' },
             { text: '7. 予算の線を重ねる', link: '/courses/chart/07-line' },
             { text: '8. 割合を円グラフにする', link: '/courses/chart/08-pie' },
             { text: '9. 印刷する', link: '/courses/chart/09-print' }

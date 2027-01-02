@@ -8,7 +8,7 @@ outline: 2
 
 ## 緑を茶色に変えてみる {#try}
 
-題名と、表の見出しの文字の緑は、`今日の献立.xml` で付けた `--ink` です。これを茶色に変えて、作ってみましょう。
+タイトルと、表の見出しの文字の緑は、`今日の献立.xml` で付けた `--ink` です。これを茶色に変えて、作ってみましょう。
 
 ```xml
 <var name="--ink" value="#316745"/> // [!code --]
@@ -22,7 +22,7 @@ outline: 2
 
 ## 全部のシートが変わった理由 {#look}
 
-題名は、`page-title.xml` に書いてあります。
+タイトルは、`page-title.xml` に書いてあります。
 
 ```xml
 <cell address="A1" colspan="{{ columns }}" class="t-title font-bold text-[--ink]">…</cell>

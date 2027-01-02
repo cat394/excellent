@@ -3,7 +3,7 @@ import type { MarkdownRenderer } from 'vitepress'
 // ```sheet 3 と書いた所を、列の A、B、C と行の番号が付いた、Excel のシートに似せた表にする
 // 数字は、1行目に出す行の番号。その後ろに書いた文は、表の説明になる
 //   | 名前 | 数 |  セルの並び。1つ目の行と、`-` のすぐ下の行は、表の見出しになる
-//   文字          横につなげた1つのセル。シートの1行目なら、題名になる
+//   文字          横につなげた1つのセル。シートの1行目なら、タイトルになる
 //   -             空の行
 export function renderSheet(md: MarkdownRenderer, info: string, content: string): string {
   const [, start, caption] = info.match(/^sheet (\d+) ?(.*)$/)!

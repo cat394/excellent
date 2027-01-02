@@ -277,7 +277,7 @@ items:
 | `<component>` | コンポーネントのファイルの、外側のタグ | [応用②の3章](/courses/applied-2/03-file) |
 | `{{import 'components/page-title.xml'}}` | コンポーネントのファイルを読み込む | [応用②の4章](/courses/applied-2/04-use) |
 | `<page-title …/>` | `page-title.xml` の中身を、ここに入れる | [応用②の4章](/courses/applied-2/04-use) |
-| `text="買う物"` と `{{ text }}` | 題名の文字を渡す | [応用②の5章](/courses/applied-2/05-text) |
+| `text="買う物"` と `{{ text }}` | タイトルの文字を渡す | [応用②の5章](/courses/applied-2/05-text) |
 | `columns="5"` と `{{ columns }}` | 広げる列の数を渡す | [応用②の6章](/courses/applied-2/06-columns) |
 
 シートのくり返しと、番号の付け方は、[応用②の2章](/courses/applied-2/02-base#remember)に表があります。
@@ -286,8 +286,8 @@ items:
 
 次の2つを、上から順に書き換えてみましょう。
 
-- `今日の献立.xml` で、「一週間の予定」の題名を「今週のおかず」に変える。
-- `page-title.xml` で、題名の背景に `--main` の色を付ける。8枚のシートの題名に、背景の色が付きます。
+- `今日の献立.xml` で、「一週間の予定」のタイトルを「今週のおかず」に変える。
+- `page-title.xml` で、タイトルの背景に `--main` の色を付ける。8枚のシートのタイトルに、背景の色が付きます。
 
 ::: details 書き換えるコード
 ```xml

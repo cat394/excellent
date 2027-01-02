@@ -35,7 +35,7 @@ const bars = rows.flatMap((row, r) =>
         </template>
       </div>
       <div class="arrow" aria-hidden="true">↓</div>
-      <svg :viewBox="`0 0 ${width} 180`" role="img" aria-label="item1 から item3 ごとに、data1 と data2 の棒を並べたグラフ。題名は title1、目盛りの単位は unit1">
+      <svg :viewBox="`0 0 ${width} 180`" role="img" aria-label="item1 から item3 ごとに、data1 と data2 の棒を並べたグラフ。タイトルは title1、目盛りの単位は unit1">
         <text class="unit" :x="width / 2" y="16">title1</text>
         <text class="left" x="0" y="34">unit1</text>
         <g v-for="tick in ticks" :key="tick">

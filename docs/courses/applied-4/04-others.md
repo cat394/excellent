@@ -2,13 +2,13 @@
 outline: 2
 ---
 
-# 4. 題名とシートの形が受け取る値を書く
+# 4. タイトルとシートの形が受け取る値を書く
 
 残りの2つのコンポーネント、`page-title.xml` と `page-sheet.xml` にも、どんな値を受け取るかを、param宣言で書きます。
 
-## 題名のファイルに書く {#title}
+## タイトルのファイルに書く {#title}
 
-`<page-title>` に渡しているのは、題名の文字 `text` と、広げる列の数 `columns` です。
+`<page-title>` に渡しているのは、タイトルの文字 `text` と、広げる列の数 `columns` です。
 
 `<component>` のすぐ下に、2行足します。
 
@@ -23,7 +23,7 @@ outline: 2
 
 ## シートの形のファイルに書く {#sheet}
 
-`<page-sheet>` に渡しているのは、シートの名前と題名に使う `title` と、広げる列の数 `columns` です。
+`<page-sheet>` に渡しているのは、シートの名前とタイトルに使う `title` と、広げる列の数 `columns` です。
 
 ```xml
 <component>
@@ -47,7 +47,7 @@ outline: 2
 
 どのコンポーネントも、ファイルの先頭を見れば、渡す値が分かるようになりました。
 
-次は、[YAML の題名と日付の種類を書きます](/courses/applied-4/05-book)。
+次は、[YAML のタイトルと日付の種類を書きます](/courses/applied-4/05-book)。
 
 ::: details ここまでのコード
 ```yaml
