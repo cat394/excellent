@@ -58,9 +58,9 @@ outline: 2
 
 - [2. 基礎③のブックを用意する](/courses/basics-4/02-base)
 - [3. タイトルを別のファイルに移す](/courses/basics-4/03-title)
-- [4. 日にちと店を移す](/courses/basics-4/04-object)
-- [5. 料理を作る順番を移す](/courses/basics-4/05-array)
-- [6. 料理と買う物を移す](/courses/basics-4/06-items)
+- [4. YAML でオブジェクトを書く](/courses/basics-4/04-object)
+- [5. YAML で配列を書く](/courses/basics-4/05-array)
+- [6. YAML でオブジェクトの配列を書く](/courses/basics-4/06-items)
 - [7. 色に名前を付ける](/courses/basics-4/07-var)
 - [8. 見た目に名前を付ける](/courses/basics-4/08-class)
 - [9. 一週間の日付を並べる](/courses/basics-4/09-dates)
