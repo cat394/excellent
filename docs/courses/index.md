@@ -52,6 +52,24 @@ const courses = {
       learn: 'くり返しの番号'
     },
     {
+      title: 'コンポーネントを作る',
+      link: '/courses/guide/component',
+      make: 'シートのタイトルを1つのファイルに書いて、何枚ものシートで使います。',
+      learn: 'コンポーネント、コンポーネントに渡す値'
+    },
+    {
+      title: 'コンポーネントに中身を渡す',
+      link: '/courses/guide/slot',
+      make: 'シートの形を1つのファイルに書いて、表だけをシートごとに変えます。',
+      learn: '<slot/>'
+    },
+    {
+      title: '受け取る値を決める',
+      link: '/courses/guide/param',
+      make: 'YAML の書き忘れや打ち間違いが、「ログ」シートで分かるようにします。',
+      learn: 'param宣言、オプションの値'
+    },
+    {
       level: '応用①',
       title: '料理の数だけシートを作る',
       link: '/courses/applied-1/01-open',
