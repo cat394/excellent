@@ -26,8 +26,8 @@ Private m_variables As Object
 ' <rule>で定義した入力規則の名前 → Array(種類, 比べ方, 値1, 値2, エラーのスタイル, エラーを出すか)
 Private m_rules As Object
 
-' <condition>で定義した条件付き書式の名前 → 強調表示のCollection
-' 強調表示の1つは Array(ReadHighlightの結果, スタイルのCollection（Array(設定の名前, 値)）, <highlight>のXML)
+' <condition>で定義した条件付き書式の名前 → <case>のCollection
+' <case>の1つは Array(ReadCaseの結果, スタイルのCollection（Array(設定の名前, 値)）, <case>のXML)
 Private m_conditions As Object
 
 ' 今のシートで、condition属性を書いたブロック: <condition>の名前 → ブロックのCollection
@@ -1780,7 +1780,7 @@ Private Sub LoadHeadDefinitions(rootNode As Object)
     For Each node In rootNode.selectNodes("head/rule")
         LoadRule node
     Next
-    ' <highlight>のclassで<class>と<var>を使うので、それらを読んだ後に読む
+    ' <case>のclassで<class>と<var>を使うので、それらを読んだ後に読む
     For Each node In rootNode.selectNodes("head/condition")
         LoadCondition node
     Next
@@ -1914,10 +1914,10 @@ Private Sub AddValidation(target As Range, rule As Variant)
     target.Validation.ShowError = rule(5)
 End Sub
 
-' <condition>を1つ読んで、m_conditionsに入れる。書き方の誤りがある<highlight>はログに残し、その<highlight>は使わない
+' <condition>を1つ読んで、m_conditionsに入れる。書き方の誤りがある<case>はログに残し、その<case>は使わない
 Private Sub LoadCondition(node As Object)
     Dim conditionName As String
-    Dim highlights As Collection
+    Dim caseList As Collection
     Dim childNode As Object
 
     conditionName = node.getAttribute("name") & ""
@@ -1927,31 +1927,31 @@ Private Sub LoadCondition(node As Object)
     End If
     If m_conditions.Exists(conditionName) Then Common.LogProblem "<condition>の「" & conditionName & "」が2回定義されています。後の定義を使います。", node.xml
 
-    Set highlights = New Collection
-    For Each childNode In node.selectNodes("highlight")
-        AddHighlight highlights, childNode
+    Set caseList = New Collection
+    For Each childNode In node.selectNodes("case")
+        AddCase caseList, childNode
     Next
-    Set m_conditions(conditionName) = highlights
+    Set m_conditions(conditionName) = caseList
 End Sub
 
-' <highlight>を1つ読んで、highlightsに足す。書き方に誤りがあればログに残し、足さない
-Private Sub AddHighlight(highlights As Collection, node As Object)
+' <case>を1つ読んで、caseListに足す。書き方に誤りがあればログに残し、足さない
+Private Sub AddCase(caseList As Collection, node As Object)
     Dim settings As Variant
 
     On Error GoTo Failed
-    settings = ReadHighlight(node)
-    highlights.Add Array(settings, ReadHighlightStyles(node), node.xml)
+    settings = ReadCase(node)
+    caseList.Add Array(settings, ReadCaseStyles(node), node.xml)
     Exit Sub
 
 Failed:
     Common.LogProblem Err.Description, node.xml
 End Sub
 
-' <highlight>を読み、条件付き書式の条件 Array(種類, 比べ方, 値1, 値2, 文字, 文字の比べ方) を返す。使わないものは空（単体テストからも使う）
+' <case>を読み、条件付き書式の条件 Array(種類, 比べ方, 値1, 値2, 文字, 文字の比べ方) を返す。使わないものは空（単体テストからも使う）
 ' match="OK" は等しい、"*OK*" は含む、"OK*" で始まる、"*OK" で終わる。* は前と後ろだけに書ける
 ' min と max は、<rule type="number">と同じく、以上・以下・その間
 ' formula-r1c1 は、R1C1形式の式（「数式を使用して、書式設定するセルを決定」）。式は Excel にそのまま渡す
-Public Function ReadHighlight(node As Object) As Variant
+Public Function ReadCase(node As Object) As Variant
     Dim matchValue As Variant
     Dim formulaValue As Variant
     Dim matchText As String
@@ -1971,22 +1971,22 @@ Public Function ReadHighlight(node As Object) As Variant
     ' 2つ以上書いたときは、formula-r1c1、match、minとmax の順に、先にあるものを使う
     If Not IsNull(formulaValue) Then
         If formulaValue = "" Then Err.Raise ERROR_INVALID_INPUT, , "formula-r1c1には式を書いてください。"
-        ReadHighlight = Array(xlExpression, "", CStr(formulaValue), "", "", "")
+        ReadCase = Array(xlExpression, "", CStr(formulaValue), "", "", "")
         Exit Function
     End If
 
     If IsNull(matchValue) Then
-        If minText = "" And maxText = "" Then Err.Raise ERROR_INVALID_INPUT, , "<highlight>にはmatchかminかmaxかformula-r1c1を書いてください。"
+        If minText = "" And maxText = "" Then Err.Raise ERROR_INVALID_INPUT, , "<case>にはmatchかminかmaxかformula-r1c1を書いてください。"
         If minText <> "" Then minValue = ReadLimit("number", "min", minText)
         If maxText <> "" Then maxValue = ReadLimit("number", "max", maxText)
         If minText = "" Then
-            ReadHighlight = Array(xlCellValue, xlLessEqual, CStr(maxValue), "", "", "")
+            ReadCase = Array(xlCellValue, xlLessEqual, CStr(maxValue), "", "", "")
         ElseIf maxText = "" Then
-            ReadHighlight = Array(xlCellValue, xlGreaterEqual, CStr(minValue), "", "", "")
+            ReadCase = Array(xlCellValue, xlGreaterEqual, CStr(minValue), "", "", "")
         ElseIf minValue > maxValue Then
             Err.Raise ERROR_INVALID_INPUT, , "minはmax以下にしてください。"
         Else
-            ReadHighlight = Array(xlCellValue, xlBetween, CStr(minValue), CStr(maxValue), "", "")
+            ReadCase = Array(xlCellValue, xlBetween, CStr(minValue), CStr(maxValue), "", "")
         End If
         Exit Function
     End If
@@ -2000,16 +2000,16 @@ Public Function ReadHighlight(node As Object) As Variant
     If InStr(matchText, "*") > 0 Then Err.Raise ERROR_INVALID_INPUT, , "matchの * は、前と後ろだけに書けます: " & matchValue
 
     If startsWithStar And endsWithStar Then
-        ReadHighlight = Array(xlTextString, "", "", "", matchText, xlContains)
+        ReadCase = Array(xlTextString, "", "", "", matchText, xlContains)
     ElseIf startsWithStar Then
-        ReadHighlight = Array(xlTextString, "", "", "", matchText, xlEndsWith)
+        ReadCase = Array(xlTextString, "", "", "", matchText, xlEndsWith)
     ElseIf endsWithStar Then
-        ReadHighlight = Array(xlTextString, "", "", "", matchText, xlBeginsWith)
+        ReadCase = Array(xlTextString, "", "", "", matchText, xlBeginsWith)
     ElseIf IsPlainNumber(matchText) Then
-        ReadHighlight = Array(xlCellValue, xlEqual, matchText, "", "", "")
+        ReadCase = Array(xlCellValue, xlEqual, matchText, "", "", "")
     Else
         ' 文字は ="OK" の形で渡す。中の " は "" にする
-        ReadHighlight = Array(xlCellValue, xlEqual, "=""" & Replace(matchText, """", """""") & """", "", "", "")
+        ReadCase = Array(xlCellValue, xlEqual, "=""" & Replace(matchText, """", """""") & """", "", "", "")
     End If
 End Function
 
@@ -2019,9 +2019,9 @@ Private Function IsPlainNumber(text As String) As Boolean
     IsPlainNumber = IsNumeric(text)
 End Function
 
-' <highlight>のclassを、条件付き書式の設定 Array(設定の名前, 値) のCollectionにする
+' <case>のclassを、条件付き書式の設定 Array(設定の名前, 値) のCollectionにする
 ' 使えるのは、Excelの条件付き書式で変えられるもの（文字の色・太さ・斜体・下線・取り消し線と、背景色）だけ
-Private Function ReadHighlightStyles(node As Object) As Collection
+Private Function ReadCaseStyles(node As Object) As Collection
     Dim styles As Collection
     Dim className As Variant
     Dim styleName As String
@@ -2038,7 +2038,7 @@ Private Function ReadHighlightStyles(node As Object) As Collection
             styles.Add Array(styleName, styleValue)
         End If
     Next
-    Set ReadHighlightStyles = styles
+    Set ReadCaseStyles = styles
     Exit Function
 
 Failed:
@@ -2061,12 +2061,12 @@ Private Sub KeepCondition(block As Variant)
 End Sub
 
 ' 覚えた条件付き書式を、<condition>ごとに、使ったセルをまとめた1つの範囲に付ける
-' <highlight>は書いた順に優先する（Excelの「ルールの管理」で、先に書いたものが上）
+' <case>は書いた順に優先する（Excelの「ルールの管理」で、先に書いたものが上）
 Private Sub ApplyConditions(sheet As Worksheet)
     Dim conditionName As Variant
     Dim target As Range
     Dim areaText As Variant
-    Dim highlight As Variant
+    Dim caseEntry As Variant
 
     For Each conditionName In m_conditionBlocks.Keys
         Set target = Nothing
@@ -2077,18 +2077,18 @@ Private Sub ApplyConditions(sheet As Worksheet)
                 Set target = Union(target, sheet.Range(areaText))
             End If
         Next
-        For Each highlight In m_conditions(conditionName)
-            AddFormatCondition target, highlight
+        For Each caseEntry In m_conditions(conditionName)
+            AddFormatCondition target, caseEntry
         Next
     Next
     m_conditionBlocks.RemoveAll
 End Sub
 
-' 条件付き書式を1つ、一番下の優先にして付ける。highlightは Array(ReadHighlightの結果, スタイルのCollection, <highlight>のXML)
+' 条件付き書式を1つ、一番下の優先にして付ける。caseEntryは Array(ReadCaseの結果, スタイルのCollection, <case>のXML)
 ' 「条件を満たす場合は停止」は、Excelの画面で足したときと同じくオフにする（当てはまるものの書式を重ねる）
 ' 式の条件は、ExcelをR1C1形式に切り替えてから足す。A1形式で足すと、相対の番地が、選んでいるセルから見た番地として読まれるため
 ' Excelが式を受け付けないときは、Excelのエラーの文ではなく、その式をログに残す
-Private Sub AddFormatCondition(target As Range, highlight As Variant)
+Private Sub AddFormatCondition(target As Range, caseEntry As Variant)
     Dim settings As Variant
     Dim added As Object
     Dim entry As Variant
@@ -2096,7 +2096,7 @@ Private Sub AddFormatCondition(target As Range, highlight As Variant)
 
     previousStyle = Application.ReferenceStyle
     On Error GoTo Failed
-    settings = highlight(0)
+    settings = caseEntry(0)
     If settings(0) = xlExpression Then
         Application.ReferenceStyle = xlR1C1
         Set added = target.FormatConditions.Add(Type:=xlExpression, Formula1:=settings(2))
@@ -2112,7 +2112,7 @@ Private Sub AddFormatCondition(target As Range, highlight As Variant)
     added.StopIfTrue = False
 
     ' 条件付き書式の色は、CallByNameで設定するとOverflowになるので、プロパティに直接書く
-    For Each entry In highlight(1)
+    For Each entry In caseEntry(1)
         Select Case entry(0)
             Case "Interior.Color"
                 added.Interior.Color = entry(1)
@@ -2134,11 +2134,11 @@ Failed:
     Application.ReferenceStyle = previousStyle
     If IsArray(settings) Then
         If settings(0) = xlExpression And added Is Nothing Then
-            Common.LogProblem "Excelが受け付けない式です: " & settings(2), CStr(highlight(2))
+            Common.LogProblem "Excelが受け付けない式です: " & settings(2), CStr(caseEntry(2))
             Exit Sub
         End If
     End If
-    Common.LogProblem Err.Description, CStr(highlight(2))
+    Common.LogProblem Err.Description, CStr(caseEntry(2))
 End Sub
 
 ' class属性に書かれた別名を、元のクラスに置き換える（別名の中の別名は置き換えない）

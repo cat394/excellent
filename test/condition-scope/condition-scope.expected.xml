@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book><head><condition name="status@1">
-      <highlight match="OK" class="bg-[#C6EFCE]"/><highlight match="済" class="bg-[#C6EFCE]"/>
+      <case match="OK" class="bg-[#C6EFCE]"/><case match="済" class="bg-[#C6EFCE]"/>
     </condition><condition name="rate@2">
-      <highlight min="0.9" class="bg-[#C6EFCE] font-bold"/>
+      <case min="0.9" class="bg-[#C6EFCE] font-bold"/>
     </condition></head>
   <head>
     <condition name="status">
-      <highlight match="book" class="font-bold" />
+      <case match="book" class="font-bold" />
     </condition>
   </head>
 

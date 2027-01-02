@@ -96,7 +96,7 @@ steps:
       <option>済</option>
     </rule>
     <condition name="done">
-      <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+      <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">

@@ -7,7 +7,7 @@
 
   <head>
     <condition name="status">
-      <highlight match="book" class="font-bold" />
+      <case match="book" class="font-bold" />
     </condition>
   </head>
 

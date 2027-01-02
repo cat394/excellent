@@ -14,7 +14,7 @@
       <option>読んだ</option>
     </rule>
     <condition name="done">
-      <highlight match="読んだ" class="bg-[{{ color }}]" />
+      <case match="読んだ" class="bg-[{{ color }}]" />
     </condition>
   </head>
 

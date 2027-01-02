@@ -16,7 +16,7 @@
       {{/each}}
     </rule>
     <condition name="choice">
-      <highlight match="{{ done }}" class="bg-[#E2EEDA]"/>
+      <case match="{{ done }}" class="bg-[#E2EEDA]"/>
     </condition>
   </head>
 

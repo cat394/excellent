@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <book><head><condition name="big@1">
-      <highlight match="10" class="bg-[#F8CBAD]"/>
+      <case match="10" class="bg-[#F8CBAD]"/>
     </condition><condition name="big@2">
-      <highlight match="10" class="bg-[#BDD7EE]"/>
+      <case match="10" class="bg-[#BDD7EE]"/>
     </condition><condition name="big@3">
-      <highlight match="10" class="bg-[--book-color]"/>
+      <case match="10" class="bg-[--book-color]"/>
     </condition><condition name="big@4">
-      <highlight match="10" class="bg-[#FFE699]"/>
+      <case match="10" class="bg-[#FFE699]"/>
     </condition></head>
   <head>
     <var name="--book-color" value="#C6E0B4" />

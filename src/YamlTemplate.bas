@@ -766,7 +766,7 @@ Private Sub AddScopedRules(ruleNodes As Object, data As Object, classes As Objec
     Set contents = NewDictionary()
     For Each node In ruleNodes
         content = Render(node.xml & "", data)
-        ' <condition>は<book>に移すので、<highlight>のclassは、ここでこのコンポーネントの<class>と<var>に置き換えておく
+        ' <condition>は<book>に移すので、<case>のclassは、ここでこのコンポーネントの<class>と<var>に置き換えておく
         If node.nodeName = "condition" Then content = ApplyScope(content, classes, variables, NewDictionary(), NewDictionary(), New Collection)
         ruleKey = node.nodeName & " " & node.getAttribute("name")
         contents(ruleKey) = contents(ruleKey) & content

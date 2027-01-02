@@ -1,4 +1,4 @@
-# \<highlight>
+# \<case>
 
 いつ、どう見た目を変えるかを決めます。[`<condition>`](/tags/condition) の中に書きます。
 
@@ -6,7 +6,7 @@
 <book>
   <head>
     <condition name="condition1">
-      <highlight match="NG" class="bg-[#FFC7CE] font-bold" />
+      <case match="NG" class="bg-[#FFC7CE] font-bold" />
     </condition>
   </head>
   <sheet name="sheet1">
@@ -66,7 +66,7 @@
 - `min` と `max` では、空のセルは0、文字はどの数よりも大きいとみなします。Excel の決まりです。`max="50"` は空のセルに、`min="80"` は文字のセルに当てはまります。数だけにするときは、`formula-r1c1="=AND(ISNUMBER(RC),50>=RC)"` のように書きます。
 - ガントチャートのように塗る例は、[`examples/gantt`](https://github.com/cat394/excellent/tree/main/examples/gantt) を参照してください。
 - 条件を2種類以上書くと、`formula-r1c1`、`match`、`min` と `max` の順に、先にあるものだけを使います。
-- 条件に誤りがあるときと、Excel が受け付けない式のときは、その `<highlight>` だけを使わずに、ログに残します。
+- 条件に誤りがあるときと、Excel が受け付けない式のときは、その `<case>` だけを使わずに、ログに残します。
 
 ## 例
 
@@ -75,11 +75,11 @@
   <head>
     <condition name="condition1">
       <!-- OK で始まる -->
-      <highlight match="OK*" class="bg-[#C6EFCE]" />
+      <case match="OK*" class="bg-[#C6EFCE]" />
     </condition>
     <condition name="condition2">
       <!-- 同じ行の2列目が、100より大きい -->
-      <highlight formula-r1c1="=RC2>100" class="font-bold" />
+      <case formula-r1c1="=RC2>100" class="font-bold" />
     </condition>
   </head>
   <sheet name="sheet1">

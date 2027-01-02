@@ -28,10 +28,10 @@ outline: 2
 ```xml
 </rule>
 <condition name="done">
-  <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+  <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
 </condition>
 <condition name="weekend"> // [!code ++]
-  <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/> // [!code ++]
+  <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/> // [!code ++]
 </condition> // [!code ++]
 ```
 
@@ -168,10 +168,10 @@ items:
       <option>済</option>
     </rule>
     <condition name="done">
-      <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+      <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
     </condition>
     <condition name="weekend">
-      <highlight formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
+      <case formula-r1c1="=WEEKDAY(RC1,2)>5" class="bg-[--main]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">

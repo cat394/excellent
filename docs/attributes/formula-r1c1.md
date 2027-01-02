@@ -34,7 +34,7 @@
 
 - Excel で開くと、`=A1*B1` のような、ふつうの式で表示されます。
 - 式の中の `<` と `&` の書き方は、[`formula`](/attributes/type#formula) と同じです。
-- 条件付き書式では、属性として書きます。[`<highlight>`](/tags/highlight#formula) を参照してください。
+- 条件付き書式では、属性として書きます。[`<case>`](/tags/case#formula) を参照してください。
 
 > [!WARNING] 注意
 > `=B4*C4` のような番地は書けません。`#NAME?` になるか、別のセルを指します。

@@ -6,8 +6,8 @@
 <book>
   <head>
     <condition name="condition1">
-      <highlight match="OK" class="bg-[#C6EFCE]" />
-      <highlight match="NG" class="bg-[#FFC7CE]" />
+      <case match="OK" class="bg-[#C6EFCE]" />
+      <case match="NG" class="bg-[#FFC7CE]" />
     </condition>
   </head>
   <sheet name="sheet1">
@@ -24,17 +24,17 @@
 
 ## 許可する内容
 
-- 0個以上の [`<highlight>`](/tags/highlight)
+- 0個以上の [`<case>`](/tags/case)
 
 ## メモ
 
 - [#ifブロック](/template/if)は、ブックを作るときに決まります。`<condition>` は、Excel で値を変えるたびに変わります。
-- 2つ以上に当てはまるときは、先に書いた `<highlight>` を優先します。背景と太字のように、違うものなら両方が付きます。
+- 2つ以上に当てはまるときは、先に書いた `<case>` を優先します。背景と太字のように、違うものなら両方が付きます。
 - セルの `class` より優先します。
 - 名前のスコープについては、[スコープ](/scope)を参照してください。
 - `<head>` にない名前を使ったセルは、ログに残します。
 - 同じ名前を2回書くと、後に書いたほうを使い、ログに残します。
-- `<highlight>` が1つもないと、見た目は変わりません。ログにも残しません。
+- `<case>` が1つもないと、見た目は変わりません。ログにも残しません。
 
 ## 例
 
@@ -43,9 +43,9 @@
   <head>
     <condition name="condition1">
       <!-- 80以上は緑 -->
-      <highlight min="80" class="bg-[#C6EFCE]" />
+      <case min="80" class="bg-[#C6EFCE]" />
       <!-- 50以下は赤の太字 -->
-      <highlight max="50" class="bg-[#FFC7CE] font-bold" />
+      <case max="50" class="bg-[#FFC7CE] font-bold" />
     </condition>
   </head>
   <sheet name="sheet1">

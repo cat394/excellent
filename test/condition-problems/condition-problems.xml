@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- <condition> と <highlight> と condition 属性のわざと間違えた書き方で、ログを確かめる。RunTests では condition-problems.expected.txt と比べる -->
+<!-- <condition> と <case> と condition 属性のわざと間違えた書き方で、ログを確かめる。RunTests では condition-problems.expected.txt と比べる -->
 <book>
   <head>
     <condition>
-      <highlight match="OK" />
+      <case match="OK" />
     </condition>
     <condition name="twice">
-      <highlight match="OK" />
+      <case match="OK" />
     </condition>
     <condition name="twice">
-      <highlight match="NG" />
+      <case match="NG" />
     </condition>
     <condition name="bad-formula">
-      <highlight formula-r1c1="=SUM(" class="font-bold" />
+      <case formula-r1c1="=SUM(" class="font-bold" />
     </condition>
     <condition name="wrong">
-      <highlight class="font-bold" />
-      <highlight match="*" />
-      <highlight match="A*B" />
-      <highlight min="x" />
-      <highlight min="10" max="1" />
-      <highlight formula-r1c1="" />
-      <highlight match="OK" class="text-12 font-[Meiryo] wrap bg-[red]" />
-      <highlight match="OK" class="bg-[--none]" />
+      <case class="font-bold" />
+      <case match="*" />
+      <case match="A*B" />
+      <case min="x" />
+      <case min="10" max="1" />
+      <case formula-r1c1="" />
+      <case match="OK" class="text-12 font-[Meiryo] wrap bg-[red]" />
+      <case match="OK" class="bg-[--none]" />
     </condition>
   </head>
   <sheet name="確認">

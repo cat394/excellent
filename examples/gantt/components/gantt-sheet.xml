@@ -11,16 +11,16 @@
   <head>
     <!-- 上に書いたものが優先されるので、土日は期間の中でも灰色になる -->
     <condition name="weekend">
-      <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
+      <case formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
     </condition>
     <condition name="period">
-      <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
-      <highlight formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
+      <case formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
+      <case formula-r1c1="=AND(R4C>=RC2,RC3>=R4C)" class="bg-[#9BC2E6]" />
     </condition>
     <!-- 同じ日に作業が2つ以上重なったら赤 -->
     <condition name="load">
-      <highlight formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
-      <highlight min="2" class="bg-[#FFC7CE]" />
+      <case formula-r1c1="=WEEKDAY(R4C,2)>5" class="bg-[#D9D9D9]" />
+      <case min="2" class="bg-[#FFC7CE]" />
     </condition>
   </head>
 

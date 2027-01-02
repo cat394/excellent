@@ -5,11 +5,11 @@
       <option>未読</option>
       <option>読んだ</option>
     </rule><condition name="done@3">
-      <highlight match="読んだ" class="bg-[#D9D9D9]"/>
+      <case match="読んだ" class="bg-[#D9D9D9]"/>
     </condition><rule name="place@4" type="list">
       <option>かばん</option>
     </rule><condition name="done@5">
-      <highlight match="読んだ" class="bg-[#F8CBAD]"/>
+      <case match="読んだ" class="bg-[#F8CBAD]"/>
     </condition></head>
   <sheet name="本の一覧">
     <table address="A1">

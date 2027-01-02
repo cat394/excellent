@@ -384,7 +384,7 @@ export default defineConfig({
             { text: '&lt;rule&gt;', link: '/tags/rule' },
             { text: '&lt;option&gt;', link: '/tags/option' },
             { text: '&lt;condition&gt;', link: '/tags/condition' },
-            { text: '&lt;highlight&gt;', link: '/tags/highlight' }
+            { text: '&lt;case&gt;', link: '/tags/case' }
           ]
         },
         {

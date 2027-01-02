@@ -7,7 +7,7 @@
   <head>
     <var name="--row-color" value="{{ color }}, #D9D9D9" />
     <condition name="big">
-      <highlight match="10" class="bg-[--row-color]" />
+      <case match="10" class="bg-[--row-color]" />
     </condition>
   </head>
 

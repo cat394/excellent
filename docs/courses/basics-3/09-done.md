@@ -16,7 +16,7 @@ outline: 2
 
 ## いつ、どう変えるかを決める {#step1}
 
-使うのは、Excel の「条件付き書式」と同じ `<condition>` です。`<rule>` の下に書きます。中の `<highlight>` に、いつ変えるかの式と、そのときの見た目の `class` を書きます。
+使うのは、Excel の「条件付き書式」と同じ `<condition>` です。`<rule>` の下に書きます。中の `<case>` に、いつ変えるかの式と、そのときの見た目の `class` を書きます。
 
 ```xml
 <head>
@@ -24,7 +24,7 @@ outline: 2
     <option>済</option>
   </rule>
   <condition name="done"> // [!code ++]
-    <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/> // [!code ++]
+    <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/> // [!code ++]
   </condition> // [!code ++]
 </head>
 ```
@@ -63,7 +63,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`<highlight>` の `class` を、`bg-[#EDEDEB]` に変えてみましょう。線の代わりに、行の背景が灰色になります。
+`<case>` の `class` を、`bg-[#EDEDEB]` に変えてみましょう。線の代わりに、行の背景が灰色になります。
 
 試し終わったら、上のコードに戻しておきます。次は、[買う物を足して、印刷できるようにします](/courses/basics-3/10-print)。
 
@@ -93,7 +93,7 @@ outline: 2
       <option>済</option>
     </rule>
     <condition name="done">
-      <highlight formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
+      <case formula-r1c1='=RC5="済"' class="line-through text-[#8C8C8C]"/>
     </condition>
   </head>
   <sheet name="{{ title }}">

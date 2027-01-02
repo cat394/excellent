@@ -11,10 +11,10 @@
     <class name="good" value="bg-[--good]" />
 
     <condition name="status">
-      {{#each marks as mark}}<highlight match="{{ mark }}" class="good" />{{/each}}
+      {{#each marks as mark}}<case match="{{ mark }}" class="good" />{{/each}}
     </condition>
     <condition name="rate">
-      <highlight min="0.9" class="good font-bold" />
+      <case min="0.9" class="good font-bold" />
     </condition>
   </head>
 

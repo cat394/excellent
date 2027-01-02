@@ -20,7 +20,7 @@
 
 クラスと変数に名前を付けます。入力規則と、条件付き書式も作ります。
 
-[`<class>`](/tags/class)、[`<var>`](/tags/var)、[`<rule>`](/tags/rule)、[`<option>`](/tags/option)、[`<condition>`](/tags/condition)、[`<highlight>`](/tags/highlight)
+[`<class>`](/tags/class)、[`<var>`](/tags/var)、[`<rule>`](/tags/rule)、[`<option>`](/tags/option)、[`<condition>`](/tags/condition)、[`<case>`](/tags/case)
 
 ### グラフ
 

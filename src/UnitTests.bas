@@ -13,7 +13,7 @@ Option Private Module
 '   CheckRenderError   名前, テンプレート, YAML, エラーの説明の一部
 '   CheckError         名前, エラーの説明, エラーの説明の一部（On Error Resume Next で呼んだ後に使う）
 '   CheckRuleError     名前, <rule>のXML, エラーの説明の一部
-'   CheckHighlightError 名前, <highlight>のXML, エラーの説明の一部
+'   CheckCaseError 名前, <case>のXML, エラーの説明の一部
 '   CheckPrintError    名前, <print>のXML, エラーの説明の一部
 '   CheckLines         名前, 範囲, 上, 下, 左, 右, 内側の線（線は LineText で書く）
 ' ブックを作って確かめるときは、BuildSheet に<sheet>の中のXMLを渡し、できたシートの値や書式を CheckEqual で比べる。属性は ' で囲むと書きやすい
@@ -45,7 +45,7 @@ Public Sub RunUnitTests()
     TestFontSize
     TestSizeText
     TestRule
-    TestHighlight
+    TestCase
     TestDefinitionOrder
     TestPrint
     TestAddresses
@@ -680,28 +680,28 @@ Private Sub TestRule()
     CheckRuleError "min が max より大きいとエラー", "<rule name='a' type='number' min='10' max='1'/>", "max以下"
 End Sub
 
-Private Sub TestHighlight()
+Private Sub TestCase()
     m_group = "条件付き書式"
-    CheckEqual "match に * がなければ、等しい", JoinHighlightText("<highlight match='OK'/>"), xlCellValue & "|" & xlEqual & "|=""OK""|||"
-    CheckEqual "数の match は、数として比べる", JoinHighlightText("<highlight match='-1.5'/>"), xlCellValue & "|" & xlEqual & "|-1.5|||"
-    CheckEqual "1,000 は、文字として比べる", JoinHighlightText("<highlight match='1,000'/>"), xlCellValue & "|" & xlEqual & "|=""1,000""|||"
-    CheckEqual "match の "" は、2つにして渡す", JoinHighlightText("<highlight match='a""b'/>"), xlCellValue & "|" & xlEqual & "|=""a""""b""|||"
-    CheckEqual "*OK* は、含む", JoinHighlightText("<highlight match='*OK*'/>"), xlTextString & "||||OK|" & xlContains
-    CheckEqual "OK* は、で始まる", JoinHighlightText("<highlight match='OK*'/>"), xlTextString & "||||OK|" & xlBeginsWith
-    CheckEqual "*OK は、で終わる", JoinHighlightText("<highlight match='*OK'/>"), xlTextString & "||||OK|" & xlEndsWith
-    CheckEqual "min だけで、それ以上", JoinHighlightText("<highlight min='0.9'/>"), xlCellValue & "|" & xlGreaterEqual & "|0.9|||"
-    CheckEqual "max だけで、それ以下", JoinHighlightText("<highlight max='20'/>"), xlCellValue & "|" & xlLessEqual & "|20|||"
-    CheckEqual "min と max で、その間", JoinHighlightText("<highlight min='0' max='100'/>"), xlCellValue & "|" & xlBetween & "|0|100||"
-    CheckEqual "formula-r1c1 は、式をそのまま渡す", JoinHighlightText("<highlight formula-r1c1='=TODAY()&gt;RC'/>"), xlExpression & "||=TODAY()>RC|||"
+    CheckEqual "match に * がなければ、等しい", JoinCaseText("<case match='OK'/>"), xlCellValue & "|" & xlEqual & "|=""OK""|||"
+    CheckEqual "数の match は、数として比べる", JoinCaseText("<case match='-1.5'/>"), xlCellValue & "|" & xlEqual & "|-1.5|||"
+    CheckEqual "1,000 は、文字として比べる", JoinCaseText("<case match='1,000'/>"), xlCellValue & "|" & xlEqual & "|=""1,000""|||"
+    CheckEqual "match の "" は、2つにして渡す", JoinCaseText("<case match='a""b'/>"), xlCellValue & "|" & xlEqual & "|=""a""""b""|||"
+    CheckEqual "*OK* は、含む", JoinCaseText("<case match='*OK*'/>"), xlTextString & "||||OK|" & xlContains
+    CheckEqual "OK* は、で始まる", JoinCaseText("<case match='OK*'/>"), xlTextString & "||||OK|" & xlBeginsWith
+    CheckEqual "*OK は、で終わる", JoinCaseText("<case match='*OK'/>"), xlTextString & "||||OK|" & xlEndsWith
+    CheckEqual "min だけで、それ以上", JoinCaseText("<case min='0.9'/>"), xlCellValue & "|" & xlGreaterEqual & "|0.9|||"
+    CheckEqual "max だけで、それ以下", JoinCaseText("<case max='20'/>"), xlCellValue & "|" & xlLessEqual & "|20|||"
+    CheckEqual "min と max で、その間", JoinCaseText("<case min='0' max='100'/>"), xlCellValue & "|" & xlBetween & "|0|100||"
+    CheckEqual "formula-r1c1 は、式をそのまま渡す", JoinCaseText("<case formula-r1c1='=TODAY()&gt;RC'/>"), xlExpression & "||=TODAY()>RC|||"
 
-    CheckHighlightError "空の formula-r1c1 はエラー", "<highlight formula-r1c1=''/>", "式を書いて"
-    CheckHighlightError "条件がないとエラー", "<highlight class='font-bold'/>", "matchかminかmax"
-    CheckHighlightError "空の match はエラー", "<highlight match=''/>", "比べる文字を書いて"
-    CheckHighlightError "* だけの match はエラー", "<highlight match='*'/>", "比べる文字を書いて"
-    CheckHighlightError "** の match はエラー", "<highlight match='**'/>", "比べる文字を書いて"
-    CheckHighlightError "真ん中の * はエラー", "<highlight match='A*B'/>", "前と後ろだけ"
-    CheckHighlightError "数値でない min はエラー", "<highlight min='x'/>", "minは数値"
-    CheckHighlightError "min が max より大きいとエラー", "<highlight min='10' max='1'/>", "max以下"
+    CheckCaseError "空の formula-r1c1 はエラー", "<case formula-r1c1=''/>", "式を書いて"
+    CheckCaseError "条件がないとエラー", "<case class='font-bold'/>", "matchかminかmax"
+    CheckCaseError "空の match はエラー", "<case match=''/>", "比べる文字を書いて"
+    CheckCaseError "* だけの match はエラー", "<case match='*'/>", "比べる文字を書いて"
+    CheckCaseError "** の match はエラー", "<case match='**'/>", "比べる文字を書いて"
+    CheckCaseError "真ん中の * はエラー", "<case match='A*B'/>", "前と後ろだけ"
+    CheckCaseError "数値でない min はエラー", "<case min='x'/>", "minは数値"
+    CheckCaseError "min が max より大きいとエラー", "<case min='10' max='1'/>", "max以下"
 End Sub
 
 ' 同じ名前の定義が2つあるときに、後に書いたほうを使うか。テストフォルダーに一時的なフォルダーを作り、実際にブックを作って確かめる
@@ -716,8 +716,8 @@ Private Sub TestDefinitionOrder()
         "<class name=""a"" value=""bg-[#FF0000]""/><class name=""a"" value=""bg-[#0000FF]""/>" & _
         "<var name=""--b"" value=""#FF0000""/><var name=""--b"" value=""#0000FF""/>" & _
         "<rule name=""c"" type=""number"" min=""1""/><rule name=""c"" type=""number"" min=""2""/>" & _
-        "<condition name=""d""><highlight min=""1"" class=""font-bold""/></condition>" & _
-        "<condition name=""d""><highlight min=""2"" class=""font-bold""/></condition>" & _
+        "<condition name=""d""><case min=""1"" class=""font-bold""/></condition>" & _
+        "<condition name=""d""><case min=""2"" class=""font-bold""/></condition>" & _
         "</head><sheet name=""a"">" & _
         "<cell address=""A1"" class=""a"">1</cell><cell address=""A2"" class=""bg-[--b]"">1</cell>" & _
         "<cell address=""A3"" rule=""c"">2</cell><cell address=""A4"" condition=""d"">2</cell>" & _
@@ -1532,18 +1532,18 @@ Private Sub TestConditions()
         "<cell address='A14' condition='overdue' type='formula'>=TODAY()-1</cell><cell address='A15' condition='overdue' type='formula'>=TODAY()+1</cell>" & _
         "<cell address='A16' condition='title'>a</cell><cell address='A17' condition='not-done'>対応中</cell>", , _
         "<var name='--warn' value='#FFEB9C'/><class name='warn' value='bg-[--warn]'/>" & _
-        "<condition name='result'><highlight match='OK' class='bg-[#C6EFCE] text-[#006100]'/><highlight match='NG*' class='bg-[#FFC7CE] text-[#9C0006]'/></condition>" & _
-        "<condition name='error'><highlight match='*エラー*' class='warn'/></condition>" & _
-        "<condition name='done'><highlight match='*済' class='text-[#7F7F7F] line-through'/></condition>" & _
-        "<condition name='full'><highlight match='100' class='font-bold'/></condition>" & _
-        "<condition name='rate'><highlight min='0.9' class='bg-[#C6EFCE]'/><highlight min='0.5' max='0.9' class='bg-[#FFEB9C]'/><highlight max='0.5' class='bg-[#FFC7CE]'/></condition>" & _
-        "<condition name='overdue'><highlight formula-r1c1='=TODAY()&gt;RC' class='bg-[#FFC7CE]'/></condition>" & _
-        "<condition name='title'><highlight formula-r1c1='=R1C1=""OK""' class='font-bold'/></condition>" & _
-        "<condition name='not-done'><highlight formula-r1c1='=NOT(RC=""完了"")' class='bg-[#FFEB9C]'/></condition>" & _
-        "<condition name='overlap'><highlight match='OK' class='font-bold text-[#006100]'/><highlight match='O*' class='bg-[#FFEB9C] text-[#9C0006]'/></condition>")
+        "<condition name='result'><case match='OK' class='bg-[#C6EFCE] text-[#006100]'/><case match='NG*' class='bg-[#FFC7CE] text-[#9C0006]'/></condition>" & _
+        "<condition name='error'><case match='*エラー*' class='warn'/></condition>" & _
+        "<condition name='done'><case match='*済' class='text-[#7F7F7F] line-through'/></condition>" & _
+        "<condition name='full'><case match='100' class='font-bold'/></condition>" & _
+        "<condition name='rate'><case min='0.9' class='bg-[#C6EFCE]'/><case min='0.5' max='0.9' class='bg-[#FFEB9C]'/><case max='0.5' class='bg-[#FFC7CE]'/></condition>" & _
+        "<condition name='overdue'><case formula-r1c1='=TODAY()&gt;RC' class='bg-[#FFC7CE]'/></condition>" & _
+        "<condition name='title'><case formula-r1c1='=R1C1=""OK""' class='font-bold'/></condition>" & _
+        "<condition name='not-done'><case formula-r1c1='=NOT(RC=""完了"")' class='bg-[#FFEB9C]'/></condition>" & _
+        "<condition name='overlap'><case match='OK' class='font-bold text-[#006100]'/><case match='O*' class='bg-[#FFEB9C] text-[#9C0006]'/></condition>")
     With sheet
         CheckEqual "同じ condition のセルは、1つのルールにまとめる", .Range("A1").FormatConditions(1).AppliesTo.Address, "$A$1:$A$3,$A$12"
-        CheckEqual "ルールの数は、<highlight> の数", .Range("A1").FormatConditions.Count, 2
+        CheckEqual "ルールの数は、<case> の数", .Range("A1").FormatConditions.Count, 2
         CheckEqual "match に等しい", .Range("A1").DisplayFormat.Interior.Color, green
         CheckEqual "文字の色も変わる", .Range("A1").DisplayFormat.Font.Color, RGB(0, &H61, 0)
         CheckEqual "NG* は、で始まる", .Range("A2").DisplayFormat.Interior.Color, red
@@ -1554,7 +1554,7 @@ Private Sub TestConditions()
         CheckEqual "min 以上", .Range("A7").DisplayFormat.Interior.Color, green
         CheckEqual "min と max の間", .Range("A8").DisplayFormat.Interior.Color, yellow
         CheckEqual "max 以下", .Range("A9").DisplayFormat.Interior.Color, red
-        CheckEqual "境目の値は、上に書いた <highlight> を優先する", .Range("A10").DisplayFormat.Interior.Color, green
+        CheckEqual "境目の値は、上に書いた <case> を優先する", .Range("A10").DisplayFormat.Interior.Color, green
         CheckEqual "表のセルに付ける", .Range("A12").DisplayFormat.Interior.Color, red
         CheckEqual "2つ当てはまると、書式を重ねる", .Range("A13").DisplayFormat.Font.Bold & " " & .Range("A13").DisplayFormat.Interior.Color, "True " & yellow
         CheckEqual "ぶつかる所は、上を優先する", .Range("A13").DisplayFormat.Font.Color, RGB(0, &H61, 0)
@@ -1728,8 +1728,8 @@ Private Sub TestDateCells()
         "<table address='A4'><tr><th>作業</th><th>開始</th><th>終了</th>{{#each days as day}}<th type='date' condition='period'>{{ day }}</th>{{/each}}</tr>" & _
         "<tr><td>設計</td><td type='date'>2027-01-28</td><td type='date'>2027-02-03</td>{{#each days as day}}<td condition='period'/>{{/each}}</tr>" & _
         "<tr><td>実装</td><td type='date'>2027-02-04</td><td type='date'>2027-02-08</td>{{#each days as day}}<td condition='period'/>{{/each}}</tr></table>", ""), , _
-        "<condition name='period'><highlight formula-r1c1='=WEEKDAY(R4C,2)&gt;5' class='bg-[#D9D9D9]'/>" & _
-        "<highlight formula-r1c1='=AND(R4C&gt;=RC2,RC3&gt;=R4C)' class='bg-[#9BC2E6]'/></condition>")
+        "<condition name='period'><case formula-r1c1='=WEEKDAY(R4C,2)&gt;5' class='bg-[#D9D9D9]'/>" & _
+        "<case formula-r1c1='=AND(R4C&gt;=RC2,RC3&gt;=R4C)' class='bg-[#9BC2E6]'/></condition>")
     With sheet
         CheckEqual "日付を横に並べる", .Range("D4").Value & " " & .Range("P4").Value, DateSerial(2027, 1, 28) & " " & DateSerial(2027, 2, 9)
         CheckEqual "見出しの土日を灰色にする", DescribeColors(.Range("D4:P4")), "--灰灰-----灰灰--"
@@ -2325,25 +2325,25 @@ Private Function ReadRuleText(xmlText As String) As Variant
     ReadRuleText = XmlToBook.ReadRule(node)
 End Function
 
-' <highlight>のXMLを読み、XmlToBook.ReadHighlight の結果を | でつないで返す
-Private Function JoinHighlightText(xmlText As String) As String
+' <case>のXMLを読み、XmlToBook.ReadCase の結果を | でつないで返す
+Private Function JoinCaseText(xmlText As String) As String
     Dim settings As Variant
     Dim index As Long
     Dim result As String
 
-    settings = XmlToBook.ReadHighlight(Common.ParseXml(xmlText).documentElement)
+    settings = XmlToBook.ReadCase(Common.ParseXml(xmlText).documentElement)
     For index = 0 To UBound(settings)
         result = result & "|" & settings(index)
     Next
-    JoinHighlightText = Mid(result, 2)
+    JoinCaseText = Mid(result, 2)
 End Function
 
-' <highlight>のXMLを読むと、エラーの説明に reasonPart が含まれるエラーになるかを確かめる
-Private Sub CheckHighlightError(testName As String, xmlText As String, reasonPart As String)
+' <case>のXMLを読むと、エラーの説明に reasonPart が含まれるエラーになるかを確かめる
+Private Sub CheckCaseError(testName As String, xmlText As String, reasonPart As String)
     Dim reason As String
 
     On Error Resume Next
-    JoinHighlightText xmlText
+    JoinCaseText xmlText
     reason = Err.Description
     On Error GoTo 0
     CheckError testName, reason, reasonPart
