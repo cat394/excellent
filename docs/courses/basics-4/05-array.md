@@ -31,7 +31,7 @@ steps: # [!code ++]
 
 `[ ]` も `,` も要りません。値を足すときは、1行増やすだけです。
 
-## XML から、作る順番の値を消す {#step2}
+## XML から作る順番の値を消す {#step2}
 
 ```xml
   {picture: 'images/dashimaki.png', name: 'だし巻き卵', minutes: 15}

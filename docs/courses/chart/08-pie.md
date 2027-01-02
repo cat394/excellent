@@ -10,7 +10,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 分類の表を使って、支出の割合を円グラフにします。
 
-## 表の横に、円グラフを置く {#step1}
+## 円グラフを置く {#step1}
 
 「まとめ」シートの分類の表のすぐ後に、`<chart>` を足します。
 
@@ -39,7 +39,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 表の横のセルの中に書くと、隣の表の行まで高くなります。直接書けば、表の形はそのままです。
 
-## 円グラフに割合を出す {#step2}
+## 割合を表示する {#step2}
 
 扇の横に割合を出し、凡例を右に移します。
 

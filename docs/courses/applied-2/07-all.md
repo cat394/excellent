@@ -45,7 +45,7 @@ outline: 2
 
 `dish.name` は、`{{#each dishes as dish}}` で取り出した料理の名前です。くり返しの中の値も、同じように渡せます。
 
-## 8枚のシートに渡した値を見る {#rounds}
+## シートごとに渡した値を見る {#rounds}
 
 8枚のシートの題名は、どれも `page-title.xml` から作られます。
 
