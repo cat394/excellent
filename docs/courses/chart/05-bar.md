@@ -10,7 +10,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 「まとめ」シートの表の下に、棒グラフを置きます。
 
-## 表に名前を付ける {#step1}
+## グラフにする表に名前を付ける {#step1}
 
 グラフは、表の数字から作ります。どの表を使うかを書けるように、`<table>` に `name` で名前を付けます。
 
@@ -23,7 +23,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 </table>
 ```
 
-## グラフを置く {#step2}
+## 表の下に、棒グラフを置く {#step2}
 
 表の下に、`<cell>` を足して、その中に `<chart>` を書きます。`data` には使う表の名前を、中の `<bar>` の `header` には、棒にする列の見出しを書きます。
 

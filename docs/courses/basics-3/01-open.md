@@ -50,7 +50,7 @@ outline: 2
 - [3. 2枚目のシートを足す](/courses/basics-3/03-sheet)
 - [4. 買う物を並べる](/courses/basics-3/04-items)
 - [5. 1行ずつ金額を計算する](/courses/basics-3/05-formula)
-- [6. 合計を出す](/courses/basics-3/06-total)
+- [6. 買う物の合計を出す](/courses/basics-3/06-total)
 - [7. 旬の物に印を付ける](/courses/basics-3/07-if)
 - [8. 「済」を選べるようにする](/courses/basics-3/08-rule)
 - [9. 買った物に線を引く](/courses/basics-3/09-done)

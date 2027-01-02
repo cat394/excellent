@@ -8,7 +8,7 @@ outline: 2
 
 移すのは、`steps` です。5つの文字が並んだ、配列です。YAML では、配列をどう書くかを覚えます。
 
-## 配列を YAML に書く {#step1}
+## 作る順番を YAML に書く {#step1}
 
 YAML では、値の前に `-` を付けて、縦に並べます。
 
@@ -31,7 +31,7 @@ steps: # [!code ++]
 
 `[ ]` も `,` も要りません。値を足すときは、1行増やすだけです。
 
-## XML から消す {#step2}
+## XML から、作る順番の値を消す {#step2}
 
 ```xml
   {picture: 'images/dashimaki.png', name: 'だし巻き卵', minutes: 15}

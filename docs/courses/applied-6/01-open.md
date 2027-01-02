@@ -52,8 +52,8 @@ outline: 2
 
 - [2. 応用⑤のブックを用意する](/courses/applied-6/02-base)
 - [3. 色がどこまで変わるかを見る](/courses/applied-6/03-reach)
-- [4. 中だけで使う見た目を作る](/courses/applied-6/04-class)
-- [5. 中だけで使う色に名前を付ける](/courses/applied-6/05-var)
+- [4. 作り方のシートだけで使う見た目を作る](/courses/applied-6/04-class)
+- [5. 作り方のシートだけで使う色に名前を付ける](/courses/applied-6/05-var)
 - [6. 表の見出しの色を変える](/courses/applied-6/06-same)
 - [7. 題名の色を、使う側で変えられるようにする](/courses/applied-6/07-title)
 - [8. 作り方の題名の色を変える](/courses/applied-6/08-nest)

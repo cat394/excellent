@@ -6,11 +6,11 @@ outline: 2
 import HouseholdChart from '../../figures/HouseholdChart.vue'
 </script>
 
-# 6. 題名と数字を付ける
+# 6. グラフに題名と数字を付ける
 
 前の章のグラフに、題名と、読むのに要る数字を足します。
 
-## 題名と色を付ける {#step1}
+## グラフに題名を付けて、棒の色を変える {#step1}
 
 題名は、`<chart>` の中に `<title>` で書きます。棒の色は、`<bar>` の `class` に、セルと同じ `bg-[…]` で書きます。
 
@@ -25,7 +25,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 グラフの上に「分類ごとの支出」と出て、棒が、表の見出しの文字と同じ緑になります。
 
-## 棒に数字を付ける {#step2}
+## 棒の上に金額を出す {#step2}
 
 棒の上に金額を出すときは、`<bar>` の中に `<label/>` を書きます。`<bar … />` を、`<bar …>` と `</bar>` に分けて、間に入れます。
 
@@ -42,7 +42,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 表と同じ `33,180` の形で、棒の上に金額が出ます。
 
-## 単位を付けて、凡例を消す {#step3}
+## 目盛りに「円」を付けて、グラフの下の「金額」を消す {#step3}
 
 左の目盛りには、`<axis>` で単位を付けます。
 

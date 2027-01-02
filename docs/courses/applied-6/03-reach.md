@@ -20,7 +20,7 @@ outline: 2
 
 `--ink` は、元の緑に戻しておきます。
 
-## 全部のシートが変わる理由 {#look}
+## 全部のシートの色が変わった理由 {#look}
 
 題名は、`page-title.xml` に書いてあります。
 
@@ -41,7 +41,7 @@ outline: 2
 
 作り方のシートだけを変えるには、`recipe-sheet.xml` の中で、色や見た目を決めます。
 
-次は、[中だけで使う見た目を作ります](/courses/applied-6/04-class)。
+次は、[作り方のシートだけで使う見た目を作ります](/courses/applied-6/04-class)。
 
 ::: details ここまでのコード
 ```yaml

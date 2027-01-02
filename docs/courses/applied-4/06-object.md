@@ -2,11 +2,11 @@
 outline: 2
 ---
 
-# 6. YAML のオブジェクトと配列を書く
+# 6. YAML のオブジェクトと配列の種類を書く
 
 `steps`、`memos`、`meal` の3つを、param宣言に書きます。終わると、「ログ」シートに残る文は、6つから3つに減ります。
 
-## steps と memos を書く {#steps}
+## steps と memos の種類を書く {#steps}
 
 `steps` と `memos` は、3章で書いた `recipe` と同じ、文字を並べた配列です。
 
@@ -23,7 +23,7 @@ outline: 2
 | `{{param steps: string[]}}` | `steps` という名前で、文字を並べた配列を受け取る |
 | `{{param memos: string[]}}` | `memos` という名前で、文字を並べた配列を受け取る |
 
-## meal を書く {#meal}
+## meal の種類を書く {#meal}
 
 `meal` は、3つのキーを持つオブジェクトです。
 
@@ -54,7 +54,7 @@ meal:
 | `people: number` | `people` というキーの値は、数 |
 | `shop: string` | `shop` というキーの値は、文字 |
 
-## ログを見る {#log}
+## 残りの値を「ログ」シートで見る {#log}
 
 作ってみると、「ログ」シートに残る文は、次の3つになります。
 
@@ -62,7 +62,7 @@ meal:
 - `「dishes」は、テンプレートの{{param}}にありません。`
 - `「items」は、テンプレートの{{param}}にありません。`
 
-次は、[YAML の予定と料理を書きます](/courses/applied-4/07-list)。
+次は、[YAML の予定と料理の種類を書きます](/courses/applied-4/07-list)。
 
 ::: details ここまでのコード
 ```yaml

@@ -6,7 +6,7 @@ outline: 2
 
 作り方のシートの題名だけを、茶色に変えます。ほかの4枚の題名は、緑のままです。
 
-## recipe-sheet.xml に書く {#step1}
+## 作り方のシートの題名を茶色にする {#step1}
 
 前の章で決めた `--title-color` を、`recipe-sheet.xml` に書きます。
 
@@ -18,7 +18,7 @@ outline: 2
 
 作ってみると、作り方の6枚のシートの題名が、茶色になります。
 
-## 色が届く順番 {#order}
+## 茶色が題名まで届く流れを見る {#order}
 
 `recipe-sheet.xml` の中に、`<page-title>` はありません。`<page-title>` を使っているのは、`page-sheet.xml` です。4つのファイルは、次のように重なっています。
 
@@ -43,7 +43,7 @@ outline: 2
 | 今日の献立、買う物、一週間の予定、メモ | `今日の献立.xml` → `page-sheet.xml` → `page-title.xml` | 緑 |
 | 作り方の6枚 | `今日の献立.xml` → `recipe-sheet.xml` → `page-sheet.xml` → `page-title.xml` | 茶色 |
 
-## 前の章までの色との違い {#difference}
+## 6章で題名の色が変わらなかった理由 {#difference}
 
 6章で、`recipe-sheet.xml` に `--ink` を書いても、`page-title.xml` には届きませんでした。`--title-color` は届きます。
 

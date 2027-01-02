@@ -66,10 +66,10 @@ outline: 2
 ## この先の章 {#chapters}
 
 - [2. 基礎①の献立を用意する](/courses/basics-2/02-base)
-- [3. 共有する文字に名前を付ける](/courses/basics-2/03-const)
+- [3. 同じ文字に名前を付けて使う](/courses/basics-2/03-const)
 - [4. 作る順番を並べる](/courses/basics-2/04-array)
 - [5. 作る順番をくり返しで書く](/courses/basics-2/05-each)
-- [6. 日にちと人数をまとめる](/courses/basics-2/06-object)
+- [6. 日にちと人数を書く](/courses/basics-2/06-object)
 - [7. 料理を並べる](/courses/basics-2/07-dishes)
 - [8. 料理の表をくり返しで書く](/courses/basics-2/08-rows)
 - [9. 料理が増えても直さない合計にする](/courses/basics-2/09-total)
