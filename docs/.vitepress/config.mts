@@ -25,7 +25,7 @@ const courseList = [
   {
     text: '応用',
     items: [
-      { text: '色と見た目に名前を付ける', link: '/courses/names/01-var' },
+      { text: '色と見た目に名前を付ける', link: '/courses/names/01-names' },
       { text: '行に番号を付ける', link: '/courses/number/01-number' },
       { text: '応用①：料理の数だけシートを作る', link: '/courses/applied-1/01-open' },
       { text: '応用②：タイトルを1か所に書く', link: '/courses/applied-2/01-open' },
@@ -185,8 +185,7 @@ export default defineConfig({
         {
           text: '色と見た目に名前を付ける',
           items: [
-            { text: '1. 色に名前を付ける', link: '/courses/names/01-var' },
-            { text: '2. 見た目に名前を付ける', link: '/courses/names/02-class' }
+            { text: '色と見た目に名前を付ける', link: '/courses/names/01-names' }
           ]
         }
       ],
