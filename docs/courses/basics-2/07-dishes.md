@@ -105,7 +105,7 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 
 どちらも、上の配列だけを直せば、表が変わります。
 
-試し終わったら、元に戻しておきます。次は、[この表をくり返しで書きます](/courses/basics-2/08-rows)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[この表をくり返しで書きます](/courses/basics-2/08-rows)。
 
 ::: details ここまでのコード
 ```xml

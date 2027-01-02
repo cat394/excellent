@@ -38,4 +38,24 @@ outline: 2
 
 `width` の数を 10 や 40 に変えて、どう変わるか見てください。変えた値は、さっきと同じように、列の見出し「A」を右クリックして「列の幅」を選ぶと確かめられます。
 
-試し終わったら、24 に戻しておきます。次は、[絵を入れます](/courses/basics-1/05-picture)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[絵を入れます](/courses/basics-1/05-picture)。
+
+::: details ここまでのコード
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <sheet name="献立">
+    <head>
+      <column address="A" width="24"/>
+    </head>
+    <cell address="A1">今日の献立</cell>
+    <table address="A3">
+      <tr><th>料理</th><th>時間</th></tr>
+      <tr><td>ごはん</td><td>60</td></tr>
+      <tr><td>豆腐の味噌汁</td><td>15</td></tr>
+      <tr><td>焼き鮭</td><td>20</td></tr>
+    </table>
+  </sheet>
+</book>
+```
+:::

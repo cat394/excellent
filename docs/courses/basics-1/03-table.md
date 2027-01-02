@@ -107,4 +107,21 @@ A4 と B4 は、もうごはんが使っています。だから、ごはんを 
 
 **下の行は、自動でずれました。** `address` は、1か所も直していません。
 
-試し終わったら、足した行は消しておきます。次は、[列の幅を決めます](/courses/basics-1/04-width)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[列の幅を決めます](/courses/basics-1/04-width)。
+
+::: details ここまでのコード
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <sheet name="献立">
+    <cell address="A1">今日の献立</cell>
+    <table address="A3">
+      <tr><th>料理</th><th>時間</th></tr>
+      <tr><td>ごはん</td><td>60</td></tr>
+      <tr><td>豆腐の味噌汁</td><td>15</td></tr>
+      <tr><td>焼き鮭</td><td>20</td></tr>
+    </table>
+  </sheet>
+</book>
+```
+:::

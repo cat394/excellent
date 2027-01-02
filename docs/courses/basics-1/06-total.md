@@ -110,4 +110,44 @@ outline: 2
 - ごはんの `60` を `90` に変える。合計が「125分」になります。
 - `0"分"` を `0" min"` に変える。「60 min」のように見えます。
 
-試し終わったら、上のコードに戻しておきます。次は、[題名と見出しに色を付けます](/courses/basics-1/07-color)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[題名と見出しに色を付けます](/courses/basics-1/07-color)。
+
+::: details ここまでのコード
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <sheet name="献立">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+    </head>
+    <cell address="A1">今日の献立</cell>
+    <table address="A3">
+      <tr>
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      <tr>
+        <td><img src="images/gohan.png" height="3.3"/></td>
+        <td>ごはん</td>
+        <td format='0"分"'>60</td>
+      </tr>
+      <tr>
+        <td><img src="images/misoshiru.png" height="3.3"/></td>
+        <td>豆腐の味噌汁</td>
+        <td format='0"分"'>15</td>
+      </tr>
+      <tr>
+        <td><img src="images/yakizake.png" height="3.3"/></td>
+        <td>焼き鮭</td>
+        <td format='0"分"'>20</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>合計</td>
+        <td type="formula" format='0"分"'>=SUM(C4:C6)</td>
+      </tr>
+    </table>
+  </sheet>
+</book>
+```
+:::

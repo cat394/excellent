@@ -116,4 +116,39 @@ outline: 2
 - `height` を `2` や `5` に変える。大きくしすぎると、絵が A 列からはみ出します。そのときは、A 列の `width` も大きくします。
 - 自分で撮った料理の写真を `images` フォルダーに入れて、その名前を `src` に書く。
 
-試し終わったら、`height` と `src` を元に戻しておきます。次は、[合計の時間を計算します](/courses/basics-1/06-total)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[合計の時間を計算します](/courses/basics-1/06-total)。
+
+::: details ここまでのコード
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <sheet name="献立">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+    </head>
+    <cell address="A1">今日の献立</cell>
+    <table address="A3">
+      <tr>
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      <tr>
+        <td><img src="images/gohan.png" height="3.3"/></td>
+        <td>ごはん</td>
+        <td>60</td>
+      </tr>
+      <tr>
+        <td><img src="images/misoshiru.png" height="3.3"/></td>
+        <td>豆腐の味噌汁</td>
+        <td>15</td>
+      </tr>
+      <tr>
+        <td><img src="images/yakizake.png" height="3.3"/></td>
+        <td>焼き鮭</td>
+        <td>20</td>
+      </tr>
+    </table>
+  </sheet>
+</book>
+```
+:::

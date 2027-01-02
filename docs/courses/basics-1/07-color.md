@@ -108,3 +108,43 @@ outline: 2
 - 題名の `text-16` を `text-16 font-bold` に変える。題名が太字になります。
 
 気に入った色があれば、そのまま進んでかまいません。次は、[線を引いて整えます](/courses/basics-1/08-line)。
+
+::: details ここまでのコード
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  <sheet name="献立">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+    </head>
+    <cell address="A1" class="text-16">今日の献立</cell>
+    <table address="A3">
+      <tr class="text-[#316745] bg-[#E2EEDA]">
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      <tr>
+        <td><img src="images/gohan.png" height="3.3"/></td>
+        <td>ごはん</td>
+        <td format='0"分"'>60</td>
+      </tr>
+      <tr>
+        <td><img src="images/misoshiru.png" height="3.3"/></td>
+        <td>豆腐の味噌汁</td>
+        <td format='0"分"'>15</td>
+      </tr>
+      <tr>
+        <td><img src="images/yakizake.png" height="3.3"/></td>
+        <td>焼き鮭</td>
+        <td format='0"分"'>20</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>合計</td>
+        <td type="formula" format='0"分"'>=SUM(C4:C6)</td>
+      </tr>
+    </table>
+  </sheet>
+</book>
+```
+:::

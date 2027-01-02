@@ -133,6 +133,65 @@ outline: 2
 ```
 :::
 
-試し終わったら、上のコードに戻しておきます。
+試し終わったら、下の「ここまでのコード」に戻しておきます。
 
 次は、[2枚目のシートを足します](/courses/basics-3/03-sheet)。
+
+::: details ここまでのコード
+```xml
+<!-- 今日の献立.xml -->
+<book>
+  {{const title = '今日の献立'}}
+  {{const meal = {day: '4月5日', people: 3} }}
+  {{const dishes = [
+    {picture: 'images/gohan.png', name: 'ごはん', minutes: 60},
+    {picture: 'images/misoshiru.png', name: '豆腐の味噌汁', minutes: 15},
+    {picture: 'images/yakizake.png', name: '焼き鮭', minutes: 20},
+    {picture: 'images/nanohana.png', name: '菜の花のおひたし', minutes: 10},
+    {picture: 'images/dashimaki.png', name: 'だし巻き卵', minutes: 15}
+  ]}}
+  {{const steps = ['ごはんを炊く', '味噌汁を作る', '鮭を焼く', '菜の花をゆでる', '卵を焼く']}}
+  <sheet name="{{ title }}">
+    <head>
+      <column address="A" width="24"/>
+      <column address="B" width="24"/>
+      <column address="C" width="12"/>
+      <print paper="a4" fit-width="1" center="horizontal">
+        <footer>
+          <center>いただきます</center>
+        </footer>
+      </print>
+    </head>
+    <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
+    <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
+    <table address="A3" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>絵</th><th>料理</th><th>時間</th>
+      </tr>
+      {{#each dishes as dish}}
+      <tr>
+        <td><img src="{{ dish.picture }}" height="2.5"/></td>
+        <td>{{ dish.name }}</td>
+        <td format='0"分"'>{{ dish.minutes }}</td>
+      </tr>
+      {{/each}}
+      <tr class="h-24">
+        <td></td>
+        <td>合計</td>
+        <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
+      </tr>
+    </table>
+    <table address="A+2" class="align-middle border border-[#CFCCC2]">
+      <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
+        <th>作る順番</th>
+      </tr>
+      {{#each steps as step}}
+      <tr class="h-24">
+        <td>{{ step }}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </sheet>
+</book>
+```
+:::
