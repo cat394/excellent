@@ -22,7 +22,7 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 </tr>
 ```
 
-画像の場所、料理の名前、できるまでにかかる時間といった関連する値を、1つの変数にまとめます。使うのは、4章の配列と、6章のオブジェクトだけです。
+画像の場所、料理の名前、できるまでにかかる時間といった関連する値を、オブジェクトと配列を組み合わせて、まとめます。
 
 ## 1つの行を、オブジェクトにする {#step1}
 
@@ -57,8 +57,9 @@ import RowsAndObjects from '../../figures/RowsAndObjects.vue'
 | 書いたもの | 取り出せる値 |
 |---|---|
 | `dishes[0]` | `{picture: 'images/gohan.png', name: 'ごはん', minutes: 60}` |
+| `dishes[0].picture` | `'images/gohan.png'` |
 | `dishes[0].name` | `'ごはん'` |
-| `dishes[1].minutes` | `15` |
+| `dishes[0].minutes` | `60` |
 
 表の値を、全部これに書き換えます。
 
