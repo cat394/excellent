@@ -1,6 +1,6 @@
 # リファレンス
 
-タグ、属性、テンプレートの書き方を、1つずつ調べるページです。
+タグ、属性、テンプレート構文を、1つずつ調べるページです。
 
 ## タグ
 
@@ -46,21 +46,20 @@
 
 [値の種類](/attributes/values)、[`address`](/attributes/address)、[`class`](/attributes/class)、[`type`](/attributes/type)、[`format`](/attributes/format)、[`formula-r1c1`](/attributes/formula-r1c1)、[`colspan`](/attributes/colspan)、[`rowspan`](/attributes/rowspan)、[`name`](/attributes/name)、[`link`](/attributes/link)、[`src`](/attributes/src)
 
-## テンプレート
+## テンプレート構文
 
 `{{ }}` で、YAML の値を XML に入れたり、コンポーネントを読み込んだりします。
 
 - 式：値や計算の結果を出す。[式](/template/expression)、[三項演算子](/template/ternary)
 - 宣言：これから使う名前を、excellent に伝えておく。[`const`](/template/const)、[`param`](/template/param)、[`import`](/template/import)
 - ブロック：囲んだ中身を、出すか決めたり、くり返したりする。`{{/if}}` や `{{/each}}` で閉じる。[`#if`](/template/if)、[`#each`](/template/each)
-- 値を書くファイル：[YAMLファイル](/template/yaml)
 
 ## 関数
 
-テンプレートの式の中で使います。
+テンプレート構文の式の中で使います。
 
 [`dates`](/functions/dates)、[`group`](/functions/group)
 
 ## そのほか
 
-[スコープ](/scope)、[注意点](/caveats)、[開発](/development)、[開発備忘録](/notes/)、[謝辞](/acknowledgements)
+[YAMLファイル](/template/yaml)、[スコープ](/scope)、[注意点](/caveats)、[開発](/development)、[開発備忘録](/notes/)、[謝辞](/acknowledgements)

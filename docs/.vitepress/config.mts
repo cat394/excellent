@@ -25,8 +25,8 @@ const courseList = [
   {
     text: '応用',
     items: [
-      { text: '色と見た目に名前を付ける', link: '/courses/guide/names' },
-      { text: '行に番号を付ける', link: '/courses/guide/number' },
+      { text: 'スタイリング', items: [{ text: '色と見た目に名前を付ける', link: '/courses/guide/names' }] },
+      { text: 'テンプレート構文', items: [{ text: '行に番号を付ける', link: '/courses/guide/number' }] },
       { text: '応用①：料理の数だけシートを作る', link: '/courses/applied-1/01-open' },
       { text: '応用②：タイトルを1か所に書く', link: '/courses/applied-2/01-open' },
       { text: '応用③：シートの形を1か所に書く', link: '/courses/applied-3/01-open' },
@@ -181,15 +181,10 @@ export default defineConfig({
           ]
         }
       ],
-      // 応用のガイドは、1つが1ページ。どのページにも、応用の一覧を出す
+      // 応用のガイドは、1つが1ページ。どのページにも、全部のガイドを出す
       '/courses/guide/': [
-        {
-          text: '応用',
-          items: [
-            { text: '色と見た目に名前を付ける', link: '/courses/guide/names' },
-            { text: '行に番号を付ける', link: '/courses/guide/number' }
-          ]
-        }
+        { text: 'スタイリング', items: [{ text: '色と見た目に名前を付ける', link: '/courses/guide/names' }] },
+        { text: 'テンプレート構文', items: [{ text: '行に番号を付ける', link: '/courses/guide/number' }] }
       ],
       '/courses/applied-1/': [
         {
@@ -458,7 +453,7 @@ export default defineConfig({
           ]
         },
         {
-          text: 'テンプレート',
+          text: 'テンプレート構文',
           collapsed: true,
           items: [
             { text: '式', link: '/template/expression' },
@@ -467,8 +462,7 @@ export default defineConfig({
             { text: '#each', link: '/template/each' },
             { text: 'const', link: '/template/const' },
             { text: 'param', link: '/template/param' },
-            { text: 'import', link: '/template/import' },
-            { text: 'YAMLファイル', link: '/template/yaml' }
+            { text: 'import', link: '/template/import' }
           ]
         },
         {
@@ -483,6 +477,7 @@ export default defineConfig({
           text: 'そのほか',
           collapsed: true,
           items: [
+            { text: 'YAMLファイル', link: '/template/yaml' },
             { text: 'スコープ', link: '/scope' },
             { text: '注意点', link: '/caveats' },
             { text: '開発', link: '/development' },

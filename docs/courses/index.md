@@ -38,19 +38,23 @@ const courses = {
       learn: 'YAML、日付の関数、くり返しの中のくり返し'
     }
   ],
-  applied: [
+  styling: [
     {
       title: '色と見た目に名前を付ける',
       link: '/courses/guide/names',
       make: '表の色やタイトルの大きさを、1か所で変えられるようにします。',
       learn: '<var>、<class>'
-    },
+    }
+  ],
+  template: [
     {
       title: '行に番号を付ける',
       link: '/courses/guide/number',
       make: 'くり返しで作った表の行に、1 から始まる番号を付けます。',
       learn: 'くり返しの番号'
-    },
+    }
+  ],
+  applied: [
     {
       level: '応用①',
       title: '料理の数だけシートを作る',
@@ -138,10 +142,28 @@ const courses = {
 
 ## 応用 {#applied}
 
+### スタイリング {#styling}
+
+<a v-for="course in courses.styling" :key="course.link" class="course" :href="withBase(course.link)">
+  <span class="course-title">{{ course.title }}</span>
+  <span>{{ course.make }}</span>
+  <span class="course-learn">覚えること：{{ course.learn }}</span>
+</a>
+
+### テンプレート構文 {#template}
+
+<a v-for="course in courses.template" :key="course.link" class="course" :href="withBase(course.link)">
+  <span class="course-title">{{ course.title }}</span>
+  <span>{{ course.make }}</span>
+  <span class="course-learn">覚えること：{{ course.learn }}</span>
+</a>
+
+### 応用①〜⑥ {#story}
+
 基礎④の続きです。応用①から順に進んでください。
 
 <a v-for="course in courses.applied" :key="course.link" class="course" :href="withBase(course.link)">
-  <span class="course-title">{{ course.level ? course.level + '：' : '' }}{{ course.title }}</span>
+  <span class="course-title">{{ course.level }}：{{ course.title }}</span>
   <span>{{ course.make }}</span>
   <span class="course-learn">覚えること：{{ course.learn }}</span>
 </a>
