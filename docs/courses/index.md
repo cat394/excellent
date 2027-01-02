@@ -40,6 +40,18 @@ const courses = {
   ],
   applied: [
     {
+      title: '色と見た目に名前を付ける',
+      link: '/courses/names/01-var',
+      make: '表の色やタイトルの大きさを、1か所で変えられるようにします。',
+      learn: '<var>、<class>'
+    },
+    {
+      title: '行に番号を付ける',
+      link: '/courses/number/01-number',
+      make: '「料理を作る順番」の表に、1 から始まる番号の列を足します。',
+      learn: 'くり返しの番号'
+    },
+    {
       level: '応用①',
       title: '料理の数だけシートを作る',
       link: '/courses/applied-1/01-open',
@@ -129,7 +141,7 @@ const courses = {
 基礎④の続きです。応用①から順に進んでください。
 
 <a v-for="course in courses.applied" :key="course.link" class="course" :href="withBase(course.link)">
-  <span class="course-title">{{ course.level }}：{{ course.title }}</span>
+  <span class="course-title">{{ course.level ? course.level + '：' : '' }}{{ course.title }}</span>
   <span>{{ course.make }}</span>
   <span class="course-learn">覚えること：{{ course.learn }}</span>
 </a>
