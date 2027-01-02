@@ -4,7 +4,7 @@ outline: 2
 
 # 2. 基礎③のブックを用意する
 
-これから育てていく、基礎③のブックを用意します。一緒に、基礎③で使った書き方を思い出します。
+これから育てていく、基礎③のブックを用意します。一緒に、基礎③で使った書き方をおさらいします。
 
 ## 準備 {#ready}
 
@@ -134,15 +134,15 @@ outline: 2
 
 「今日の献立」と「買う物」の、2枚のシートができました。
 
-## 基礎③を思い出す {#remember}
+## 前回のおさらい {#remember}
 
-| 書いたもの | 意味 | 基礎③の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| 2つ目の `<sheet>` | 2枚目のシート。`<book>` のすぐ下の変数は、どのシートでも使える | [3章](/courses/basics-3/03-sheet) |
-| `=RC[-2]*RC[-1]` | 同じ行の、2つ左と1つ左をかける | [5章](/courses/basics-3/05-formula) |
-| `{{#if item.season}}` … `{{/if}}` | `season` が `true` のときだけ、間にあるものをセルに書く | [7章](/courses/basics-3/07-if) |
-| `<rule>` と `rule="done"` | ▼ から「済」を選べる | [8章](/courses/basics-3/08-rule) |
-| `<condition>` と `condition="done"` | 「済」のとき、線を引く | [9章](/courses/basics-3/09-done) |
+| 2つ目の `<sheet>` | 2枚目のシート。`<book>` のすぐ下の変数は、どのシートでも使える | [基礎③の3章](/courses/basics-3/03-sheet) |
+| `=RC[-2]*RC[-1]` | 同じ行の、2つ左と1つ左をかける | [基礎③の5章](/courses/basics-3/05-formula) |
+| `{{#if item.season}}` … `{{/if}}` | `season` が `true` のときだけ、間にあるものをセルに書く | [基礎③の7章](/courses/basics-3/07-if) |
+| `<rule>` と `rule="done"` | ▼ から「済」を選べる | [基礎③の8章](/courses/basics-3/08-rule) |
+| `<condition>` と `condition="done"` | 「済」のとき、線を引く | [基礎③の9章](/courses/basics-3/09-done) |
 
 変数、配列、くり返し、オブジェクトは、[基礎③の2章](/courses/basics-3/02-base#remember)に表があります。
 

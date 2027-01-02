@@ -75,22 +75,22 @@ outline: 2
 
 ごはん、豆腐の味噌汁、焼き鮭の入った献立ができました。次の章からは、保存して **Ctrl+Shift+R** を押すだけで、作り直せます。
 
-## タグを思い出す {#remember}
+## 前回のおさらい {#remember}
 
-上のコードで使っているものです。忘れているものがあれば、右の章で思い出せます。
+上のコードで使っているものです。忘れているものがあれば、「参照」の章を開いてください。
 
-| 書いたもの | 意味 | 基礎①の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `<sheet name="献立">` | シートと、その名前 | [2章](/courses/basics-1/02-title) |
-| `<cell address="A1">` | A1 のセル | [2章](/courses/basics-1/02-title) |
-| `<table address="A3">` | A3 から始まる表 | [3章](/courses/basics-1/03-table) |
-| `<tr>`、`<th>`、`<td>` | 表の1行、見出しのセル、ふつうのセル | [3章](/courses/basics-1/03-table) |
-| `<column address="A" width="24"/>` | A 列の幅 | [4章](/courses/basics-1/04-width) |
-| `<img src="…" height="3.3"/>` | 絵と、その高さ | [5章](/courses/basics-1/05-picture) |
-| `type="formula"` | 式 | [6章](/courses/basics-1/06-total) |
-| `format='0"分"'` | 数の後ろに「分」を付ける | [6章](/courses/basics-1/06-total) |
-| `class="…"` | 文字の大きさ、色、線、位置 | [7章](/courses/basics-1/07-color)、[8章](/courses/basics-1/08-line) |
-| `<print>` | 印刷の設定 | [9章](/courses/basics-1/09-print) |
+| `<sheet name="献立">` | シートと、その名前 | [基礎①の2章](/courses/basics-1/02-title) |
+| `<cell address="A1">` | A1 のセル | [基礎①の2章](/courses/basics-1/02-title) |
+| `<table address="A3">` | A3 から始まる表 | [基礎①の3章](/courses/basics-1/03-table) |
+| `<tr>`、`<th>`、`<td>` | 表の1行、見出しのセル、ふつうのセル | [基礎①の3章](/courses/basics-1/03-table) |
+| `<column address="A" width="24"/>` | A 列の幅 | [基礎①の4章](/courses/basics-1/04-width) |
+| `<img src="…" height="3.3"/>` | 絵と、その高さ | [基礎①の5章](/courses/basics-1/05-picture) |
+| `type="formula"` | 式 | [基礎①の6章](/courses/basics-1/06-total) |
+| `format='0"分"'` | 数の後ろに「分」を付ける | [基礎①の6章](/courses/basics-1/06-total) |
+| `class="…"` | 文字の大きさ、色、線、位置 | [基礎①の7章](/courses/basics-1/07-color)、[8章](/courses/basics-1/08-line) |
+| `<print>` | 印刷の設定 | [基礎①の9章](/courses/basics-1/09-print) |
 
 ## 遊んでみる {#play}
 

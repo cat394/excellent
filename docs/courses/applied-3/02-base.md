@@ -4,7 +4,7 @@ outline: 2
 
 # 2. 応用②のブックを用意する
 
-これから書き換えていく、応用②のブックを用意します。一緒に、応用②で使った書き方を思い出します。
+これから書き換えていく、応用②のブックを用意します。一緒に、応用②で使った書き方をおさらいします。
 
 ## 準備 {#ready}
 
@@ -270,15 +270,15 @@ items:
 
 8枚のシートができました。
 
-## 応用②を思い出す {#remember}
+## 前回のおさらい {#remember}
 
-| 書いたもの | 意味 | 応用②の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `<component>` | コンポーネントのファイルの、外側のタグ | [3章](/courses/applied-2/03-file) |
-| `{{import 'components/page-title.xml'}}` | コンポーネントのファイルを読み込む | [4章](/courses/applied-2/04-use) |
-| `<page-title …/>` | `page-title.xml` の中身を、ここに入れる | [4章](/courses/applied-2/04-use) |
-| `text="買う物"` と `{{ text }}` | 題名の文字を渡す | [5章](/courses/applied-2/05-text) |
-| `columns="5"` と `{{ columns }}` | 広げる列の数を渡す | [6章](/courses/applied-2/06-columns) |
+| `<component>` | コンポーネントのファイルの、外側のタグ | [応用②の3章](/courses/applied-2/03-file) |
+| `{{import 'components/page-title.xml'}}` | コンポーネントのファイルを読み込む | [応用②の4章](/courses/applied-2/04-use) |
+| `<page-title …/>` | `page-title.xml` の中身を、ここに入れる | [応用②の4章](/courses/applied-2/04-use) |
+| `text="買う物"` と `{{ text }}` | 題名の文字を渡す | [応用②の5章](/courses/applied-2/05-text) |
+| `columns="5"` と `{{ columns }}` | 広げる列の数を渡す | [応用②の6章](/courses/applied-2/06-columns) |
 
 シートのくり返しと、番号の付け方は、[応用②の2章](/courses/applied-2/02-base#remember)に表があります。
 

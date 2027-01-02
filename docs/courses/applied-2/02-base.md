@@ -4,7 +4,7 @@ outline: 2
 
 # 2. 応用①のブックを用意する
 
-これから書き換えていく、応用①のブックを用意します。一緒に、応用①で使った書き方を思い出します。
+これから書き換えていく、応用①のブックを用意します。一緒に、応用①で使った書き方をおさらいします。
 
 ## 準備 {#ready}
 
@@ -254,15 +254,15 @@ items:
 
 8枚のシートができました。
 
-## 応用①を思い出す {#remember}
+## 前回のおさらい {#remember}
 
-| 書いたもの | 意味 | 応用①の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `recipe:` の下の `- 米を洗い、…` | 作り方の文を並べた配列。料理のオブジェクトの中にある | [3章](/courses/applied-1/03-recipe) |
-| `{{#each dishes as dish}}` で囲んだ `<sheet>` | 料理の数だけ、シートを作る | [8章](/courses/applied-1/08-sheets) |
-| `{{#each dish.recipe as step, i}}` | 作り方の文を1つずつ取り出す。`i` には 0 からの番号が入る | [6章](/courses/applied-1/06-number) |
-| `{{ i + 1 }}` | 番号を 1 から始める | [6章](/courses/applied-1/06-number) |
-| `{{ dish.minutes }}分` | その料理にかかる時間 | [9章](/courses/applied-1/09-minutes) |
+| `recipe:` の下の `- 米を洗い、…` | 作り方の文を並べた配列。料理のオブジェクトの中にある | [応用①の3章](/courses/applied-1/03-recipe) |
+| `{{#each dishes as dish}}` で囲んだ `<sheet>` | 料理の数だけ、シートを作る | [応用①の8章](/courses/applied-1/08-sheets) |
+| `{{#each dish.recipe as step, i}}` | 作り方の文を1つずつ取り出す。`i` には 0 からの番号が入る | [応用①の6章](/courses/applied-1/06-number) |
+| `{{ i + 1 }}` | 番号を 1 から始める | [応用①の6章](/courses/applied-1/06-number) |
+| `{{ dish.minutes }}分` | その料理にかかる時間 | [応用①の9章](/courses/applied-1/09-minutes) |
 
 YAML と、色や見た目の名前は、[応用①の2章](/courses/applied-1/02-base#remember)に表があります。
 

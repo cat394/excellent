@@ -88,23 +88,23 @@ outline: 2
 
 料理が5品並んだ、献立ができました。次の章からは、保存して **Ctrl+Shift+R** を押すだけで、作り直せます。
 
-## 基礎②を思い出す {#remember}
+## 前回のおさらい {#remember}
 
 `<sheet>` から上に、値が4つ並んでいます。
 
-| 名前 | 中身 | 取り出し方 | 基礎②の章 |
+| 名前 | 中身 | 取り出し方 | 参照 |
 |---|---|---|---|
-| `title` | 文字 | `{{ title }}` | [3章](/courses/basics-2/03-const) |
-| `steps` | 配列 | 番号で `steps[0]` | [4章](/courses/basics-2/04-array) |
-| `meal` | オブジェクト | キーで `meal.day` | [6章](/courses/basics-2/06-object) |
-| `dishes` | オブジェクトの配列 | 番号とキーで `dishes[0].name` | [7章](/courses/basics-2/07-dishes) |
+| `title` | 文字 | `{{ title }}` | [基礎②の3章](/courses/basics-2/03-const) |
+| `steps` | 配列 | 番号で `steps[0]` | [基礎②の4章](/courses/basics-2/04-array) |
+| `meal` | オブジェクト | キーで `meal.day` | [基礎②の6章](/courses/basics-2/06-object) |
+| `dishes` | オブジェクトの配列 | 番号とキーで `dishes[0].name` | [基礎②の7章](/courses/basics-2/07-dishes) |
 
 `<sheet>` の中では、次の2つを使っています。
 
-| 書いたもの | 意味 | 基礎②の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `{{#each dishes as dish}}` … `{{/each}}` | 料理の数だけ、間の行をくり返す | [5章](/courses/basics-2/05-each)、[8章](/courses/basics-2/08-rows) |
-| `=SUM(R4C:R[-1]C)` | 4行目から、1つ上の行までの合計 | [9章](/courses/basics-2/09-total) |
+| `{{#each dishes as dish}}` … `{{/each}}` | 料理の数だけ、間の行をくり返す | [基礎②の5章](/courses/basics-2/05-each)、[8章](/courses/basics-2/08-rows) |
+| `=SUM(R4C:R[-1]C)` | 4行目から、1つ上の行までの合計 | [基礎②の9章](/courses/basics-2/09-total) |
 
 `<table>` や `class` を忘れているときは、[基礎②の2章](/courses/basics-2/02-base#remember)に、タグの表があります。
 

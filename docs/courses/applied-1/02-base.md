@@ -4,7 +4,7 @@ outline: 2
 
 # 2. 基礎④のブックを用意する
 
-これから育てていく、基礎④のブックを用意します。一緒に、基礎④で使った書き方を思い出します。
+これから育てていく、基礎④のブックを用意します。一緒に、基礎④で使った書き方をおさらいします。
 
 ## 準備 {#ready}
 
@@ -212,17 +212,17 @@ items:
 
 「今日の献立」「買う物」「一週間の予定」の、3枚のシートができました。
 
-## 基礎④を思い出す {#remember}
+## 前回のおさらい {#remember}
 
-| 書いたもの | 意味 | 基礎④の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `template: 今日の献立.xml` | この YAML の値を使う、XML のファイル | [3章](/courses/basics-4/03-title) |
-| `meal:` の下の `day: 4月5日` | オブジェクト。`{{ meal.day }}` で値を取り出す | [4章](/courses/basics-4/04-object) |
-| `steps:` の下の `- ごはんを炊く` | 配列。`{{#each steps as step}}` で値を1つずつ取り出す | [5章](/courses/basics-4/05-array) |
-| `<var name="--main" …>` と `bg-[--main]` | 色の名前 | [7章](/courses/basics-4/07-var) |
-| `<class name="t-title" …>` と `class="t-title"` | 見た目の名前 | [8章](/courses/basics-4/08-class) |
-| `dates(start, end)` | 最初の日から最後の日までの日付を並べた配列を返す | [9章](/courses/basics-4/09-dates) |
-| `{{#if p.date == day}}` | 日付が同じときだけ、間にあるものをセルに書く | [10章](/courses/basics-4/10-plan) |
+| `template: 今日の献立.xml` | この YAML の値を使う、XML のファイル | [基礎④の3章](/courses/basics-4/03-title) |
+| `meal:` の下の `day: 4月5日` | オブジェクト。`{{ meal.day }}` で値を取り出す | [基礎④の4章](/courses/basics-4/04-object) |
+| `steps:` の下の `- ごはんを炊く` | 配列。`{{#each steps as step}}` で値を1つずつ取り出す | [基礎④の5章](/courses/basics-4/05-array) |
+| `<var name="--main" …>` と `bg-[--main]` | 色の名前 | [基礎④の7章](/courses/basics-4/07-var) |
+| `<class name="t-title" …>` と `class="t-title"` | 見た目の名前 | [基礎④の8章](/courses/basics-4/08-class) |
+| `dates(start, end)` | 最初の日から最後の日までの日付を並べた配列を返す | [基礎④の9章](/courses/basics-4/09-dates) |
+| `{{#if p.date == day}}` | 日付が同じときだけ、間にあるものをセルに書く | [基礎④の10章](/courses/basics-4/10-plan) |
 
 シート、計算、`<rule>`、`<condition>` は、[基礎④の2章](/courses/basics-4/02-base#remember)に表があります。
 

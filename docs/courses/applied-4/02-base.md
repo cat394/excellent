@@ -4,7 +4,7 @@ outline: 2
 
 # 2. 応用③のブックを用意する
 
-これから書き足していく、応用③のブックを用意します。一緒に、応用③で使った書き方を思い出します。
+これから書き足していく、応用③のブックを用意します。一緒に、応用③で使った書き方をおさらいします。
 
 ## 準備 {#ready}
 
@@ -314,14 +314,14 @@ memos:
 
 9枚のシートができました。
 
-## 応用③を思い出す {#remember}
+## 前回のおさらい {#remember}
 
-| 書いたもの | 意味 | 応用③の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `<slot/>` | 使う側で囲んだタグを、ここに入れる | [3章](/courses/applied-3/03-file) |
-| `<page-sheet title="…" columns="…">` と `</page-sheet>` | 間に書いたタグを、`<slot/>` の場所に渡す | [4章](/courses/applied-3/04-week) |
-| `page-sheet.xml` の中の `{{import 'page-title.xml'}}` | コンポーネントの中で、ほかのコンポーネントを使う | [3章](/courses/applied-3/03-file) |
-| `recipe="{{ dish.recipe }}"` | コンポーネントに配列を渡す | [8章](/courses/applied-3/08-array) |
+| `<slot/>` | 使う側で囲んだタグを、ここに入れる | [応用③の3章](/courses/applied-3/03-file) |
+| `<page-sheet title="…" columns="…">` と `</page-sheet>` | 間に書いたタグを、`<slot/>` の場所に渡す | [応用③の4章](/courses/applied-3/04-week) |
+| `page-sheet.xml` の中の `{{import 'page-title.xml'}}` | コンポーネントの中で、ほかのコンポーネントを使う | [応用③の3章](/courses/applied-3/03-file) |
+| `recipe="{{ dish.recipe }}"` | コンポーネントに配列を渡す | [応用③の8章](/courses/applied-3/08-array) |
 
 コンポーネントの作り方と、`text="買う物"` のような値の渡し方は、[応用③の2章](/courses/applied-3/02-base#remember)に表があります。
 

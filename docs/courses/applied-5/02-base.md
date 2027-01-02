@@ -4,7 +4,7 @@ outline: 2
 
 # 2. 応用④のブックを用意する
 
-これから絵を足していく、応用④のブックを用意します。一緒に、応用④で使った書き方を思い出します。
+これから絵を足していく、応用④のブックを用意します。一緒に、応用④で使った書き方をおさらいします。
 
 ## 準備 {#ready}
 
@@ -349,14 +349,14 @@ memos:
 
 9枚のシートができました。
 
-## 応用④を思い出す {#remember}
+## 前回のおさらい {#remember}
 
-| 書いたもの | 意味 | 応用④の章 |
+| 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `<component>` の `{{param recipe: string[]}}` | コンポーネントに渡す値の、名前と種類 | [3章](/courses/applied-4/03-recipe) |
-| `<book>` の `{{param start: date}}` | YAML に書く値の、名前と種類 | [5章](/courses/applied-4/05-book) |
-| `{{param plan: { … }[]}}` の、`{ }` の中 | 配列の中の、1つのオブジェクトが持つキー | [7章](/courses/applied-4/07-list) |
-| `season: boolean = false` | オプションの値。書かなかったときは `false` になる | [8章](/courses/applied-4/08-default) |
+| `<component>` の `{{param recipe: string[]}}` | コンポーネントに渡す値の、名前と種類 | [応用④の3章](/courses/applied-4/03-recipe) |
+| `<book>` の `{{param start: date}}` | YAML に書く値の、名前と種類 | [応用④の5章](/courses/applied-4/05-book) |
+| `{{param plan: { … }[]}}` の、`{ }` の中 | 配列の中の、1つのオブジェクトが持つキー | [応用④の7章](/courses/applied-4/07-list) |
+| `season: boolean = false` | オプションの値。書かなかったときは `false` になる | [応用④の8章](/courses/applied-4/08-default) |
 
 コンポーネントの作り方は[応用②](/courses/applied-2/08-look#done)、`<slot/>` は[応用③](/courses/applied-3/09-memo#done)のまとめに、表があります。
 
