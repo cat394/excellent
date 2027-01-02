@@ -13,7 +13,7 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <cell address="A1">今日の献立</cell>
     <cell address="A3">料理</cell> // [!code ++]
     <cell address="B3">時間</cell> // [!code ++]
@@ -34,7 +34,7 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <cell address="A1">今日の献立</cell>
     <cell address="A3">料理</cell>
     <cell address="B3">時間</cell>
@@ -58,7 +58,7 @@ A4 と B4 は、もうごはんが使っています。だから、ごはんを 
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <cell address="A1">今日の献立</cell>
     <cell address="A3">料理</cell> // [!code --]
     <cell address="B3">時間</cell> // [!code --]
@@ -113,7 +113,7 @@ A4 と B4 は、もうごはんが使っています。だから、ごはんを 
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <cell address="A1">今日の献立</cell>
     <table address="A3">
       <tr><th>料理</th><th>時間</th></tr>

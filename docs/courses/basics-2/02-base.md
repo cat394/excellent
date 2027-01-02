@@ -30,7 +30,7 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
@@ -81,7 +81,7 @@ outline: 2
 
 | 書いたもの | 意味 | 参照 |
 |---|---|---|
-| `<sheet name="献立">` | シートと、その名前 | [基礎①の2章](/courses/basics-1/02-title) |
+| `<sheet name="今日の献立">` | シートと、その名前 | [基礎①の2章](/courses/basics-1/02-title) |
 | `<cell address="A1">` | A1 のセル | [基礎①の2章](/courses/basics-1/02-title) |
 | `<table address="A3">` | A3 から始まる表 | [基礎①の3章](/courses/basics-1/03-table) |
 | `<tr>`、`<th>`、`<td>` | 表の1行、見出しのセル、ふつうのセル | [基礎①の3章](/courses/basics-1/03-table) |
@@ -126,7 +126,7 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>

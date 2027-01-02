@@ -13,7 +13,7 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
@@ -62,7 +62,7 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
@@ -116,7 +116,7 @@ outline: 2
 ```xml
 <!-- 今日の献立.xml -->
 <book>
-  <sheet name="献立">
+  <sheet name="今日の献立">
     <head>
       <column address="A" width="24"/>
       <column address="B" width="24"/>
