@@ -66,7 +66,7 @@ outline: 2
 | 配列 | `['ごはんを炊く', '味噌汁を作る']`、`{{ steps[0] }}` | [4章](/courses/basics-2/04-array) |
 | くり返し | `{{#each steps as step}}` … `{{/each}}` | [5章](/courses/basics-2/05-each) |
 | オブジェクト | `{day: '4月5日', people: 3}`、`{{ meal.day }}` | [6章](/courses/basics-2/06-object) |
-| 自分から見た場所で書く式 | `=SUM(R4C:R[-1]C)` | [9章](/courses/basics-2/09-total) |
+| 行と列で場所を書く式 | `=SUM(R4C:R[-1]C)` | [9章](/courses/basics-2/09-total) |
 
 忘れたら、この表から戻ってきてください。
 
