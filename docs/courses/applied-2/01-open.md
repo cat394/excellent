@@ -44,7 +44,7 @@ outline: 2
 </component>
 ```
 
-保存して `春の献立.yaml` から作り直すと、8枚のシートのタイトルに、全部、背景の色が付きます。
+保存して `春の献立.yaml` からブックを作り直すと、8枚のシートのタイトルに、全部、背景の色が付きます。
 
 ## この先の章 {#chapters}
 
@@ -52,8 +52,8 @@ outline: 2
 - [3. タイトルを別の XML ファイルに移す](/courses/applied-2/03-file)
 - [4. タイトルのファイルを使う](/courses/applied-2/04-use)
 - [5. タイトルの文字を渡す](/courses/applied-2/05-text)
-- [6. 列の数も渡す](/courses/applied-2/06-columns)
-- [7. 全部のシートで使う](/courses/applied-2/07-all)
+- [6. タイトルを広げる列の数も渡す](/courses/applied-2/06-columns)
+- [7. タイトルのファイルを全部のシートで使う](/courses/applied-2/07-all)
 - [8. タイトルの見た目を変える](/courses/applied-2/08-look)
 
 次は、[応用①のブックを用意します](/courses/applied-2/02-base)。

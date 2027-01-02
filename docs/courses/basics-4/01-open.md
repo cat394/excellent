@@ -50,7 +50,7 @@ outline: 2
   dish: 菜の花のおひたし
 ```
 
-保存して作り直すと、4/8(木) に焼き鮭が入ります。
+保存してブックを作り直すと、4/8(木) に焼き鮭が入ります。
 
 ## この先の章 {#chapters}
 
@@ -59,7 +59,7 @@ outline: 2
 - [2. 基礎③のブックを用意する](/courses/basics-4/02-base)
 - [3. タイトルを別のファイルに移す](/courses/basics-4/03-title)
 - [4. 日にちと店を移す](/courses/basics-4/04-object)
-- [5. 作る順番を移す](/courses/basics-4/05-array)
+- [5. 料理を作る順番を移す](/courses/basics-4/05-array)
 - [6. 料理と買う物を移す](/courses/basics-4/06-items)
 - [7. 色に名前を付ける](/courses/basics-4/07-var)
 - [8. 見た目に名前を付ける](/courses/basics-4/08-class)

@@ -59,7 +59,7 @@ outline: 2
 </table>
 ```
 
-作ってみると、4/10(土) と 4/11(日) の行に、色が付きます。
+ブックを作ってみると、4/10(土) と 4/11(日) の行に、色が付きます。
 
 ## 遊んでみる {#play}
 
@@ -205,7 +205,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

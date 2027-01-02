@@ -20,7 +20,7 @@ outline: 2
 | | 合計 | 120分 |
 ```
 
-前の章と同じで、書き足すのは `dishes` と `steps` です。絵は `images/dashimaki.png` を使い、作る順番の最後には「卵を焼く」を足します。
+前の章と同じで、書き足すのは `dishes` と `steps` です。絵は `images/dashimaki.png` を使い、料理を作る順番の最後には「卵を焼く」を足します。
 
 ::: details 書き換えるコード
 ```xml
@@ -121,7 +121,7 @@ outline: 2
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

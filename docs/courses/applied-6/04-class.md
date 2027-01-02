@@ -36,7 +36,7 @@ outline: 2
 {{/each}}
 ```
 
-作ってみると、作り方の6枚のシートの番号が、茶色の太字になります。
+ブックを作ってみると、作り方の6枚のシートの番号が、茶色の太字になります。
 
 ## 名前を使える範囲 {#scope}
 
@@ -230,7 +230,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -296,7 +296,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

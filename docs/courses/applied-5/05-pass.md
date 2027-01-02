@@ -39,7 +39,7 @@ outline: 2
 <recipe-sheet name="{{ dish.name }}" minutes="{{ dish.minutes }}" recipe="{{ dish.recipe }}" picture="{{ dish.picture }}"/> // [!code ++]
 ```
 
-ところが、作ってみると、作り方のシートに写真が1枚も入りません。「ログ」シートには、「画像が見つかりません」という文と、探した場所が残っています。
+ところが、ブックを作ってみると、作り方のシートに写真が1枚も入りません。「ログ」シートには、「画像が見つかりません」という文と、探した場所が残っています。
 
 ## 写真が入らない理由 {#path}
 
@@ -74,7 +74,7 @@ YAML の `picture` を `../images/gohan.png` に直すと、作り方のシー�
 {{param picture: path}} // [!code ++]
 ```
 
-作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入りました。`今日の献立.xml` から見た場所を、そのまま渡せるようになっています。
+ブックを作ってみると、5枚の作り方のシートに、それぞれの料理の写真が入りました。`今日の献立.xml` から見た場所を、そのまま渡せるようになっています。
 
 | `recipe-sheet.xml` の param宣言 | `images/gohan.png` を探し始める所 | 写真 |
 |---|---|---|
@@ -255,7 +255,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -321,7 +321,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

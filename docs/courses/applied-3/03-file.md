@@ -74,7 +74,7 @@ outline: 2
    └─ page-sheet.xml
 ```
 
-次は、このファイルを[「一週間の予定」で使います](/courses/applied-3/04-week)。
+次は、このファイルを[シートの形を「一週間の予定」で使います](/courses/applied-3/04-week)。
 
 ::: details ここまでのコード
 ```yaml
@@ -216,7 +216,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

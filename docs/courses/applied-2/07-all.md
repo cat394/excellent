@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 7. 全部のシートで使う
+# 7. タイトルのファイルを全部のシートで使う
 
 残りの3か所のタイトルも、`<page-title>` に変えます。終わると、タイトルの `<cell>` は、`page-title.xml` に書いた1つだけになります。
 
@@ -202,7 +202,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

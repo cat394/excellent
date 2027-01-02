@@ -39,7 +39,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 表の横のセルの中に書くと、隣の表の行まで高くなります。直接書けば、表の形はそのままです。
 
-## 割合を表示する {#step2}
+## 分類ごとの割合を表示する {#step2}
 
 扇の横に割合を出し、凡例を右に移します。
 

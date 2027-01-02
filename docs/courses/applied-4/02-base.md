@@ -177,7 +177,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -243,7 +243,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">
@@ -491,7 +491,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -557,7 +557,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 4. 「一週間の予定」で使う
+# 4. シートの形を「一週間の予定」で使う
 
 前の章で作った `page-sheet.xml` を、「一週間の予定」のシートで使います。
 
@@ -82,7 +82,7 @@ outline: 2
 | `columns="2"` | `columns="{{ columns }}"` |
 | 囲んだ `<head>` と `<table>` | `<slot/>` |
 
-次は、[「今日の献立」と「買う物」でも使います](/courses/applied-3/05-two)。
+次は、[シートの形を「今日の献立」と「買う物」でも使います](/courses/applied-3/05-two)。
 
 ::: details ここまでのコード
 ```yaml
@@ -225,7 +225,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

@@ -41,9 +41,9 @@ meal: # [!code ++]
 
 ## 遊んでみる {#play}
 
-`people` を `4` に変えて、作り直してみましょう。「今日の献立」のタイトルの下が、「4月5日 4人分」になります。
+`people` を `4` に変えて、ブックを作り直してみましょう。「今日の献立」のタイトルの下が、「4月5日 4人分」になります。
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[作る順番を移します](/courses/basics-4/05-array)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[料理を作る順番を移します](/courses/basics-4/05-array)。
 
 ::: details ここまでのコード
 ```yaml
@@ -115,7 +115,7 @@ meal:
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

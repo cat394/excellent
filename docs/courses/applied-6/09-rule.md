@@ -46,9 +46,9 @@ outline: 2
 </page-sheet>
 ```
 
-作ってみると、作り方のシートに、空の「担当」の列ができます。
+ブックを作ってみると、作り方のシートに、空の「担当」の列ができます。
 
-## 名前を YAML に書く {#yaml}
+## 担当の名前を YAML に書く {#yaml}
 
 選べる名前は、「父」「母」「子」の3つです。`春の献立.yaml` のいちばん下に、`members` という配列を足します。
 
@@ -71,7 +71,7 @@ members: # [!code ++]
 {{param meal: {
 ```
 
-## 名前を作り方のシートに渡す {#pass}
+## 担当の名前を作り方のシートに渡す {#pass}
 
 YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>` に渡します。
 
@@ -89,7 +89,7 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
 <head>
 ```
 
-## セルで名前を選べるようにする {#rule}
+## 担当の名前をセルで選べるようにする {#rule}
 
 `<rule>` も、`<component>` の `<head>` に書けます。[基礎③の8章](/courses/basics-3/08-rule)では、`<option>` に「済」と直接書きました。今度は、#eachブロックを使って、渡した `members` の数だけ `<option>` を作ります。
 
@@ -112,7 +112,7 @@ YAML の値は、コンポーネントの中に届きません。`<recipe-sheet>
 </tr>
 ```
 
-作ってみると、作り方の6枚のシートで、担当のセルを選ぶと ▼ が出て、父、母、子から選べます。
+ブックを作ってみると、作り方の6枚のシートで、担当のセルを選ぶと ▼ が出て、父、母、子から選べます。
 
 `person` という名前を使えるのは、`recipe-sheet.xml` の中だけです。
 
@@ -318,7 +318,7 @@ members:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -384,7 +384,7 @@ members:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

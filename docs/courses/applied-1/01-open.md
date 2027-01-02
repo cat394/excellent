@@ -55,7 +55,7 @@ outline: 2
     - しゃもじで、底から返す # [!code ++]
 ```
 
-保存して作り直すと、「ごはん」のシートに、4番目の行が増えます。
+保存してブックを作り直すと、「ごはん」のシートに、4番目の行が増えます。
 
 ## この先の章 {#chapters}
 
@@ -64,10 +64,10 @@ outline: 2
 - [2. 基礎④のブックを用意する](/courses/applied-1/02-base)
 - [3. ごはんの作り方を YAML に書く](/courses/applied-1/03-recipe)
 - [4. ごはんのシートを足す](/courses/applied-1/04-rice)
-- [5. 作り方を表に並べる](/courses/applied-1/05-table)
-- [6. 作り方に番号を付ける](/courses/applied-1/06-number)
+- [5. ごはんの作り方を表に並べる](/courses/applied-1/05-table)
+- [6. ごはんの作り方に番号を付ける](/courses/applied-1/06-number)
 - [7. ほかの料理の作り方も書く](/courses/applied-1/07-others)
 - [8. 料理の数だけシートを作る](/courses/applied-1/08-sheets)
-- [9. かかる時間を書く](/courses/applied-1/09-minutes)
+- [9. 料理にかかる時間を書く](/courses/applied-1/09-minutes)
 
 次は、[基礎④のブックを用意します](/courses/applied-1/02-base)。

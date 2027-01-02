@@ -53,7 +53,7 @@ outline: 2
 <page-title text="買い物メモ"/> // [!code ++]
 ```
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[列の数も渡します](/courses/applied-2/06-columns)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[タイトルを広げる列の数も渡します](/courses/applied-2/06-columns)。
 
 ::: details ここまでのコード
 ```yaml
@@ -195,7 +195,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

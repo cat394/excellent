@@ -58,7 +58,7 @@ outline: 2
 </sheet>
 ```
 
-作ってみると、5つの買う物に、値段と数が並びます。
+ブックを作ってみると、5つの買う物に、値段と数が並びます。
 
 値段が「90円」のように出るのは、`format='#,##0"円"'` と書いたからです。3桁ごとに `,` を入れて、後ろに「円」を付ける見せ方です。
 
@@ -117,7 +117,7 @@ outline: 2
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

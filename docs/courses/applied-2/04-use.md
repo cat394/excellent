@@ -56,7 +56,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`page-title.xml` の「買う物」を、「買い物メモ」に変えて、作り直してみましょう。`今日の献立.xml` を直さなくても、「買う物」のシートのタイトルが変わります。
+`page-title.xml` の「買う物」を、「買い物メモ」に変えて、ブックを作り直してみましょう。`今日の献立.xml` を直さなくても、「買う物」のシートのタイトルが変わります。
 
 ```xml
 <component>
@@ -207,7 +207,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 6. 作り方のシートで使う
+# 6. シートの形を作り方のシートで使う
 
 最後に、作り方のシートも `<page-sheet>` に変えます。終わると、8枚のシート全部が、`page-sheet.xml` の形になります。
 
@@ -202,7 +202,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

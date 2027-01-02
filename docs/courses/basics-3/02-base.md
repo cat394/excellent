@@ -72,7 +72,7 @@ outline: 2
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -114,7 +114,7 @@ outline: 2
 
 - 人数を、3人から4人に変える。
 - ごはんの時間を、`60` から `50` に変える。合計が「110分」になります。
-- 作る順番の最後に、「お茶をいれる」を足す。
+- 料理を作る順番の最後に、「お茶をいれる」を足す。
 
 ::: details 書き換えるコード
 ```xml
@@ -183,7 +183,7 @@ outline: 2
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

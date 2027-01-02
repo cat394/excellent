@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 8. 作り方の配列を渡す
+# 8. 料理の作り方の配列を渡す
 
 前の章で作った `recipe-sheet.xml` を使って、作り方のシートを作ります。料理の名前と時間のほかに、作り方の文を並べた配列も渡します。
 
@@ -19,7 +19,7 @@ outline: 2
     <var name="--ink" value="#316745"/>
 ```
 
-## 作り方を渡す {#step2}
+## 料理の作り方を渡す {#step2}
 
 くり返しの中の `<page-sheet>` を消して、代わりに `<recipe-sheet>` を書きます。
 
@@ -205,7 +205,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

@@ -48,7 +48,7 @@ outline: 2
 - [5. 絵を入れる](/courses/basics-1/05-picture)
 - [6. 合計の時間を計算する](/courses/basics-1/06-total)
 - [7. タイトルと見出しに色を付ける](/courses/basics-1/07-color)
-- [8. 線を引いて整える](/courses/basics-1/08-line)
-- [9. 印刷する](/courses/basics-1/09-print)
+- [8. 表に線を引いて整える](/courses/basics-1/08-line)
+- [9. 献立を印刷する](/courses/basics-1/09-print)
 
 次は、[セルにタイトルを入れます](/courses/basics-1/02-title)。

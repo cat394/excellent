@@ -59,9 +59,9 @@ outline: 2
 | `address="A+2"` | 上の表の終わりから2行下。作り方の行が増えても、写真は表に重ならない |
 | `height="6"` | 写真の高さ。6cm になる |
 
-作ってみると、5枚の作り方のシートに、ごはんの写真が入ります。
+ブックを作ってみると、5枚の作り方のシートに、ごはんの写真が入ります。
 
-## ファイルごとの書き方を比べる {#compare}
+## 写真の場所の書き方を比べる {#compare}
 
 ごはんの写真の場所は、書くファイルによって変わります。
 
@@ -242,7 +242,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -308,7 +308,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

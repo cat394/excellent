@@ -33,7 +33,7 @@ outline: 2
 | `amount: number` | `amount` というキーの値は、数 |
 | `season: boolean` | `season` というキーの値は、真偽値 |
 
-このまま作ると、「ログ」シートに、次の5つの文が残ります。
+このままブックを作ると、「ログ」シートに、次の5つの文が残ります。
 
 - `「items」の1番目の「season」がYAMLにありません。`
 - `「items」の2番目の「season」がYAMLにありません。`
@@ -43,7 +43,7 @@ outline: 2
 
 `season` は、旬の物にだけ書くキーです。菜の花にだけ書いてあって、ほかの5つの買う物にはありません。param宣言に書いたキーが YAML にないと、excellent は、書き忘れだとみなします。
 
-## 書かなかったときの値を決める {#value}
+## season を書かなかったときの値を決める {#value}
 
 `season` の種類の後ろに、`= false` を足します。
 
@@ -65,7 +65,7 @@ outline: 2
 | ねぎ | なし | `false` |
 | りんご | なし | `false` |
 
-作ってみると、「問題が ◯ 件ありました」というメッセージは、もう出ません。
+ブックを作ってみると、「問題が ◯ 件ありました」というメッセージは、もう出ません。
 
 ## 書かなくてもよい値の書き方 {#optional}
 
@@ -80,7 +80,7 @@ YAML に書く9つのキーを、全部 param宣言に書きました。
 
 ## 遊んでみる {#play}
 
-`春の献立.yaml` で、菜の花の `season` を `seasn` に変えて、作り直してみましょう。「（旬）」が消えて、「ログ」シートに次の文が残ります。
+`春の献立.yaml` で、菜の花の `season` を `seasn` に変えて、ブックを作り直してみましょう。「（旬）」が消えて、「ログ」シートに次の文が残ります。
 
 - `「items」の3番目の「seasn」は、テンプレートの{{param}}にありません。`
 
@@ -189,7 +189,7 @@ YAML に書く9つのキーを、全部 param宣言に書きました。
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -255,7 +255,7 @@ YAML に書く9つのキーを、全部 param宣言に書きました。
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

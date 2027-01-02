@@ -44,11 +44,11 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 - [2. もとになるブックを用意する](/courses/chart/02-base)
 - [3. 長い表を見やすくする](/courses/chart/03-long)
-- [4. 分類ごとに合計する](/courses/chart/04-group)
+- [4. 支出を分類ごとに合計する](/courses/chart/04-group)
 - [5. 棒グラフを作る](/courses/chart/05-bar)
 - [6. グラフにタイトルと数字を付ける](/courses/chart/06-label)
 - [7. 予算の線を重ねる](/courses/chart/07-line)
 - [8. 割合を円グラフにする](/courses/chart/08-pie)
-- [9. 印刷する](/courses/chart/09-print)
+- [9. 家計簿を印刷する](/courses/chart/09-print)
 
 次は、[もとになるブックを用意します](/courses/chart/02-base)。

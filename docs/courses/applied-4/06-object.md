@@ -56,7 +56,7 @@ meal:
 
 ## 残りの値を「ログ」シートで見る {#log}
 
-作ってみると、「ログ」シートに残る文は、次の3つになります。
+ブックを作ってみると、「ログ」シートに残る文は、次の3つになります。
 
 - `「plan」は、テンプレートの{{param}}にありません。`
 - `「dishes」は、テンプレートの{{param}}にありません。`
@@ -218,7 +218,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -284,7 +284,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

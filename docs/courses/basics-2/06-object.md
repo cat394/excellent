@@ -8,7 +8,7 @@ outline: 2
 
 ## 日にちと人数に名前を付ける {#key}
 
-書きたい値は、`4月5日` と `3` の2つです。まず、作る順番と同じように、配列にするとどうなるかを見てみます。
+書きたい値は、`4月5日` と `3` の2つです。まず、料理を作る順番と同じように、配列にするとどうなるかを見てみます。
 
 ```xml
 {{const meal = ['4月5日', 3]}}
@@ -51,7 +51,7 @@ outline: 2
 <table address="A3" class="align-middle border">
 ```
 
-作ってみると、タイトルの下に「4月5日 3人分」と出ます。
+ブックを作ってみると、タイトルの下に「4月5日 3人分」と出ます。
 
 `{{ }}` は、文の途中にも書けます。`人分` のような決まった文字は、そのまま続けて書きます。
 
@@ -117,7 +117,7 @@ outline: 2
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

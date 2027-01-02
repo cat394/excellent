@@ -65,13 +65,13 @@ outline: 2
 {{/each}}
 ```
 
-作ってみて、豆腐の「済み」で `済` を選んでください。豆腐の行に、線が引かれます。Delete キーで「済」を消すと、線も消えます。
+ブックを作ってみて、豆腐の「済み」で `済` を選んでください。豆腐の行に、線が引かれます。Delete キーで「済」を消すと、線も消えます。
 
 ## 遊んでみる {#play}
 
 `<case>` の `class` を、`bg-[#EDEDEB]` に変えてみましょう。線の代わりに、行の背景が灰色になります。
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[買う物を足して、印刷できるようにします](/courses/basics-3/10-print)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[買う物を足して、表を印刷できるようにします](/courses/basics-3/10-print)。
 
 ::: details ここまでのコード
 ```xml
@@ -134,7 +134,7 @@ outline: 2
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

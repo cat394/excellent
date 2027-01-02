@@ -44,7 +44,7 @@ param宣言は、`<book>` にも書けます。`<component>` に書いたとき�
 
 ## 残りの値を「ログ」シートで見る {#log}
 
-作ってみると、「問題が 6 件ありました」というメッセージが出て、「ログ」シートに、次の6つの文が残ります。
+ブックを作ってみると、「問題が 6 件ありました」というメッセージが出て、「ログ」シートに、次の6つの文が残ります。
 
 - `「plan」は、テンプレートの{{param}}にありません。`
 - `「meal」は、テンプレートの{{param}}にありません。`
@@ -204,7 +204,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -270,7 +270,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

@@ -49,7 +49,7 @@ outline: 2
 
 ## 遊んでみる {#play}
 
-`今日の献立.xml` に、`--title-color` を足して作ってみましょう。
+`今日の献立.xml` に、`--title-color` を足して、ブックを作ってみましょう。
 
 ```xml
 <var name="--main" value="#E2EEDA"/>
@@ -58,7 +58,7 @@ outline: 2
 
 10枚のシートのタイトルが、全部青になります。
 
-試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[作り方のタイトルの色を変えます](/courses/applied-6/08-nest)。
+試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[作り方のシートのタイトルの色を変えます](/courses/applied-6/08-nest)。
 
 ::: details ここまでのコード
 ```yaml
@@ -236,7 +236,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -302,7 +302,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

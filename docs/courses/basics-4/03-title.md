@@ -76,7 +76,7 @@ title: 今日の献立
 
 ## 遊んでみる {#play}
 
-YAML の `title` を、`わが家の献立` に変えて、作り直してみましょう。XML を開かずに、タイトルとシートの見出しが変わります。
+YAML の `title` を、`わが家の献立` に変えて、ブックを作り直してみましょう。XML を開かずに、タイトルとシートの見出しが変わります。
 
 試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[日にちと店を移します](/courses/basics-4/04-object)。
 
@@ -147,7 +147,7 @@ title: 今日の献立
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

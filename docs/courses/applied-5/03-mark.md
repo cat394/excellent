@@ -39,7 +39,7 @@ outline: 2
 
 `src` には、絵のファイルの場所を書きます。`mark.png` は `page-title.xml` の隣にあるので、ファイルの名前だけを書きます。
 
-作ってみると、9枚のシートのタイトルに、おわんの印が入ります。
+ブックを作ってみると、9枚のシートのタイトルに、おわんの印が入ります。
 
 ## 絵の場所の書き方 {#why}
 
@@ -225,7 +225,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -291,7 +291,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

@@ -64,11 +64,11 @@ outline: 2
 - [2. もとになるブックを用意する](/courses/layout/02-base)
 - [3. 1日の予定を並べる](/courses/layout/03-plans)
 - [4. 日にちのセルをつなげる](/courses/layout/04-rowspan)
-- [5. 種類によって書き方を変える](/courses/layout/05-else)
+- [5. 予定の書き方を種類によって変える](/courses/layout/05-else)
 - [6. 移動と宿の行に色を付ける](/courses/layout/06-choose)
 - [7. メモを読みやすくする](/courses/layout/07-memo)
 - [8. 宿と持ち物のシートを足す](/courses/layout/08-sheets)
-- [9. リンクを付ける](/courses/layout/09-link)
-- [10. 横向きに印刷する](/courses/layout/10-print)
+- [9. セルにリンクを付ける](/courses/layout/09-link)
+- [10. しおりを横向きに印刷する](/courses/layout/10-print)
 
 次は、[もとになるブックを用意します](/courses/layout/02-base)。

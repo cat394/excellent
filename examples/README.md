@@ -5,7 +5,7 @@
 | フォルダー | 選ぶファイル | できるもの |
 |---|---|---|
 | `basics-1` | `今日の献立.xml` | 絵と時間の入った、1枚の献立。[基礎①](https://cat394.github.io/excellent/courses/basics-1/01-open)で作ります |
-| `basics-2` | `今日の献立.xml` | 日にちと作る順番も入った献立。料理を1行書くだけで、表と合計が増えます。[基礎②](https://cat394.github.io/excellent/courses/basics-2/01-open)で作ります |
+| `basics-2` | `今日の献立.xml` | 日にちと料理を作る順番も入った献立。料理を1行書くだけで、表と合計が増えます。[基礎②](https://cat394.github.io/excellent/courses/basics-2/01-open)で作ります |
 | `basics-3` | `今日の献立.xml` | 献立と、買う物の2枚のシート。買った物に線を引けます。[基礎③](https://cat394.github.io/excellent/courses/basics-3/01-open)で作ります |
 | `basics-4` | `春の献立.yaml` | 値を YAML に分けた献立。一週間の予定のシートもあります。[基礎④](https://cat394.github.io/excellent/courses/basics-4/01-open)で作ります |
 | `applied-1` | `春の献立.yaml` | 料理の作り方のシートが5枚付いた、8枚のブック。[応用①](https://cat394.github.io/excellent/courses/applied-1/01-open)で作ります |

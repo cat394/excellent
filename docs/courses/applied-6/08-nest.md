@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 8. 作り方のタイトルの色を変える
+# 8. 作り方のシートのタイトルの色を変える
 
 作り方のシートのタイトルだけを、茶色に変えます。ほかの4枚のタイトルは、緑のままです。
 
@@ -16,7 +16,7 @@ outline: 2
 <class name="t-number" value="text-center font-bold text-[--step]"/>
 ```
 
-作ってみると、作り方の6枚のシートのタイトルが、茶色になります。
+ブックを作ってみると、作り方の6枚のシートのタイトルが、茶色になります。
 
 ## 色が届く流れを見る {#order}
 
@@ -34,7 +34,7 @@ outline: 2
 1. `page-sheet.xml` を見る。`--title-color` はないので、その外側に進む
 2. `recipe-sheet.xml` を見る。茶色があるので、これを使う
 
-間の `page-sheet.xml` には、何も書かなくても届きます。
+間の `page-sheet.xml` には、何も書かなくても、色が届きます。
 
 「買う物」のシートでは、`今日の献立.xml` が直接 `<page-sheet>` を使っています。どこにも `--title-color` がないので、タイトルは緑になります。
 
@@ -227,7 +227,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -293,7 +293,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

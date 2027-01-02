@@ -77,7 +77,7 @@ outline: 2
 | `page-sheet.xml` | シートの形 | `<page-title>` |
 | `page-title.xml` | タイトルの形 | なし |
 
-次は、[作り方の配列を渡します](/courses/applied-3/08-array)。
+次は、[料理の作り方の配列を渡します](/courses/applied-3/08-array)。
 
 ::: details ここまでのコード
 ```yaml
@@ -218,7 +218,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

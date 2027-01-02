@@ -2,7 +2,7 @@
 outline: 2
 ---
 
-# 5. 「今日の献立」と「買う物」で使う
+# 5. シートの形を「今日の献立」と「買う物」で使う
 
 「一週間の予定」と同じように、「今日の献立」と「買う物」のシートも `<page-sheet>` に変えます。
 
@@ -65,7 +65,7 @@ import宣言は、もう書いてあるので、足しません。直すのは�
 <page-sheet title="一週間の予定" columns="2">
 ```
 
-残っているのは、作り方のシートだけです。次は、[作り方のシートで使います](/courses/applied-3/06-recipe)。
+残っているのは、作り方のシートだけです。次は、[シートの形を作り方のシートでも使います](/courses/applied-3/06-recipe)。
 
 ::: details ここまでのコード
 ```yaml
@@ -207,7 +207,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

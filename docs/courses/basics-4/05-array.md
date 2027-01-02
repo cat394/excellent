@@ -2,13 +2,13 @@
 outline: 2
 ---
 
-# 5. 作る順番を移す
+# 5. 料理を作る順番を移す
 
-献立の下にある「作る順番」の値を、YAML に移します。
+献立の下にある「料理を作る順番」の値を、YAML に移します。
 
 移すのは、`steps` です。5つの文字が並んだ、配列です。YAML では、配列をどう書くかを覚えます。
 
-## 作る順番を YAML に書く {#step1}
+## 料理を作る順番を YAML に書く {#step1}
 
 YAML では、値の前に `-` を付けて、縦に並べます。
 
@@ -31,7 +31,7 @@ steps: # [!code ++]
 
 `[ ]` も `,` も要りません。値を足すときは、1行増やすだけです。
 
-## XML から作る順番の値を消す {#step2}
+## XML から料理を作る順番の値を消す {#step2}
 
 ```xml
   {picture: 'images/dashimaki.png', name: 'だし巻き卵', minutes: 15}
@@ -52,7 +52,7 @@ steps: # [!code ++]
   - お茶をいれる # [!code ++]
 ```
 
-作る順番が、6つになります。
+料理を作る順番が、6つになります。
 
 試し終わったら、下の「ここまでのコード」に戻しておきます。次は、[料理と買う物を移します](/courses/basics-4/06-items)。
 
@@ -131,7 +131,7 @@ steps:
     </table>
     <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

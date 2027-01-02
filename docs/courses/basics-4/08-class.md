@@ -57,7 +57,7 @@ outline: 2
   <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
 <table address="A+2" class="t-table"> // [!code ++]
   <tr class="t-head"> // [!code ++]
-    <th>作る順番</th>
+    <th>料理を作る順番</th>
 ```
 
 「買う物」のシートも、同じように変えます。
@@ -180,7 +180,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

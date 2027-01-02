@@ -39,7 +39,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 </cell> // [!code ++]
 ```
 
-作ってみると、次のグラフができます。
+ブックを作ってみると、次のグラフができます。
 
 <HouseholdChart kind="plain" />
 

@@ -49,7 +49,7 @@ outline: 2
 
 今のシートは、`dishes[0]` のごはんのものです。番号を変えると、ほかの料理のシートになります。
 
-`今日の献立.xml` の `dishes[0]` は、シートの名前、タイトル、作り方の3か所にあります。3か所とも `dishes[1]` に変えて、作り直してみましょう。
+`今日の献立.xml` の `dishes[0]` は、シートの名前、タイトル、作り方の3か所にあります。3か所とも `dishes[1]` に変えて、ブックを作り直してみましょう。
 
 ```xml
 <sheet name="{{ dishes[0].name }}"> // [!code --]
@@ -220,7 +220,7 @@ items:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">

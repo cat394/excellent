@@ -56,7 +56,7 @@ title: 今日の献立
 - picture: ../images/dashimaki.png # [!code ++]
 ```
 
-「ブックを作る」を押し、`献立` フォルダーの `春の献立.yaml` を選んで、作ってみましょう。
+「ブックを作る」を押し、`献立` フォルダーの `春の献立.yaml` を選んで、ブックを作ってみましょう。
 
 すると、料理の写真が、どのシートにも入りません。`今日の献立.xml` は、`picture` を文字として受け取っています。5章と同じように、`今日の献立.xml` のあるフォルダーから `../images/gohan.png` を探してしまうので、見つからないのです。
 
@@ -76,7 +76,7 @@ title: 今日の献立
 
 ## 写真が入ったかを確かめる {#make}
 
-もう一度作ってみましょう。できる `春の献立.xlsx` は、YAML と同じ `献立` フォルダーに入ります。
+もう一度ブックを作ってみましょう。できる `春の献立.xlsx` は、YAML と同じ `献立` フォルダーに入ります。
 
 「今日の献立」のシートにも、作り方のシートにも、写真が入っています。
 
@@ -252,7 +252,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -318,7 +318,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

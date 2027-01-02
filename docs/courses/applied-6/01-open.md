@@ -46,7 +46,7 @@ outline: 2
 <class name="t-number" value="text-center font-bold text-[--step]"/>
 ```
 
-保存して作り直すと、作り方の6枚の、表の見出しだけが水色になります。ほかの4枚は、緑のままです。
+保存してブックを作り直すと、作り方の6枚の、表の見出しだけが水色になります。ほかの4枚は、緑のままです。
 
 ## この先の章 {#chapters}
 
@@ -56,7 +56,7 @@ outline: 2
 - [5. 作り方のシートだけで使う色に名前を付ける](/courses/applied-6/05-var)
 - [6. 表の見出しの色を変える](/courses/applied-6/06-same)
 - [7. タイトルの色を、使う側で変えられるようにする](/courses/applied-6/07-title)
-- [8. 作り方のタイトルの色を変える](/courses/applied-6/08-nest)
+- [8. 作り方のシートのタイトルの色を変える](/courses/applied-6/08-nest)
 - [9. 担当を選べるようにする](/courses/applied-6/09-rule)
 
 次は、[応用⑤のブックを用意します](/courses/applied-6/02-base)。

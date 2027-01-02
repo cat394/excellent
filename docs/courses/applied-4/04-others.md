@@ -6,7 +6,7 @@ outline: 2
 
 残りの2つのコンポーネント、`page-title.xml` と `page-sheet.xml` にも、どんな値を受け取るかを、param宣言で書きます。
 
-## タイトルのファイルに書く {#title}
+## 受け取る値をタイトルのファイルに書く {#title}
 
 `<page-title>` に渡しているのは、タイトルの文字 `text` と、広げる列の数 `columns` です。
 
@@ -21,7 +21,7 @@ outline: 2
 </component>
 ```
 
-## シートの形のファイルに書く {#sheet}
+## 受け取る値をシートの形のファイルに書く {#sheet}
 
 `<page-sheet>` に渡しているのは、シートの名前とタイトルに使う `title` と、広げる列の数 `columns` です。
 
@@ -193,7 +193,7 @@ memos:
     </table>
     <table address="A+2" class="t-table">
       <tr class="t-head">
-        <th>作る順番</th>
+        <th>料理を作る順番</th>
       </tr>
       {{#each steps as step}}
       <tr class="h-24">
@@ -259,7 +259,7 @@ memos:
     </head>
     <table address="A3" class="t-table">
       <tr class="t-head">
-        <th>次に作るときのために</th>
+        <th>次に料理を作るときのために</th>
       </tr>
       {{#each memos as memo}}
       <tr class="h-24">

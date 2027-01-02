@@ -32,7 +32,7 @@ outline: 2
 | シート | 中身 |
 |---|---|
 | 今日の献立、買う物、一週間の予定、ごはん、豆腐の味噌汁、焼き鮭、菜の花のおひたし、だし巻き卵 | 応用②のまま |
-| メモ | 次に作るときのために、気づいたことを書いた表 |
+| メモ | 次に料理を作るときのために、気づいたことを書いた表 |
 
 ## 始める前に {#before}
 
@@ -57,17 +57,17 @@ outline: 2
   <page-title text="{{ title }}" columns="{{ columns }}"/>
 ```
 
-保存して `春の献立.yaml` から作り直すと、9枚のシートの見出しが、全部、緑になります。
+保存して `春の献立.yaml` からブックを作り直すと、9枚のシートの見出しが、全部、緑になります。
 
 ## この先の章 {#chapters}
 
 - [2. 応用②のブックを用意する](/courses/applied-3/02-base)
 - [3. シートの形を別の XML ファイルに移す](/courses/applied-3/03-file)
-- [4. 「一週間の予定」で使う](/courses/applied-3/04-week)
-- [5. 「今日の献立」と「買う物」で使う](/courses/applied-3/05-two)
-- [6. 作り方のシートで使う](/courses/applied-3/06-recipe)
+- [4. シートの形を「一週間の予定」で使う](/courses/applied-3/04-week)
+- [5. シートの形を「今日の献立」と「買う物」で使う](/courses/applied-3/05-two)
+- [6. シートの形を作り方のシートで使う](/courses/applied-3/06-recipe)
 - [7. 作り方のシートを別の XML ファイルに移す](/courses/applied-3/07-recipe-file)
-- [8. 作り方の配列を渡す](/courses/applied-3/08-array)
+- [8. 料理の作り方の配列を渡す](/courses/applied-3/08-array)
 - [9. メモのシートを足す](/courses/applied-3/09-memo)
 
 次は、[応用②のブックを用意します](/courses/applied-3/02-base)。
