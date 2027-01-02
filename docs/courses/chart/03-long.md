@@ -55,7 +55,7 @@ outline: 2
       <column address="C:D" width="14"/>
     </head>
     <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]" filter="true">
         <th>日付</th><th>内容</th><th>分類</th><th>金額</th>
       </tr>

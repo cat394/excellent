@@ -36,7 +36,7 @@ outline: 2
       <column address="B" width="30"/>
     </head>
     <cell address="A1" colspan="2" class="text-16 text-center align-middle h-45">{{ title }}</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日にち</th><th>行き先</th>
       </tr>

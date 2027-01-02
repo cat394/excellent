@@ -48,7 +48,7 @@ outline: 2
 ```xml
 <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
 <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell> // [!code ++]
-<table address="A3" class="align-middle border border-[#CFCCC2]">
+<table address="A3" class="align-middle border">
 ```
 
 作ってみると、タイトルの下に「4月5日 3人分」と出ます。
@@ -90,7 +90,7 @@ outline: 2
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
@@ -115,7 +115,7 @@ outline: 2
         <td type="formula" format='0"分"'>=SUM(C4:C6)</td>
       </tr>
     </table>
-    <table address="A+2" class="align-middle border border-[#CFCCC2]">
+    <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>作る順番</th>
       </tr>

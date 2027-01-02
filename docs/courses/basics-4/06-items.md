@@ -197,7 +197,7 @@ items:
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
@@ -214,7 +214,7 @@ items:
         <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-    <table address="A+2" class="align-middle border border-[#CFCCC2]">
+    <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>作る順番</th>
       </tr>
@@ -233,7 +233,7 @@ items:
     </head>
     <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
       </tr>

@@ -48,7 +48,7 @@ bags:
       <column address="C" width="30"/> // [!code ++]
     </head> // [!code ++]
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">宿</cell> // [!code ++]
-    <table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code ++]
+    <table address="A3" class="align-middle border"> // [!code ++]
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code ++]
         <th>名前</th><th>電話</th><th>時間</th> // [!code ++]
       </tr> // [!code ++]
@@ -66,7 +66,7 @@ bags:
       <column address="C" width="10"/> // [!code ++]
     </head> // [!code ++]
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">持ち物</cell> // [!code ++]
-    <table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code ++]
+    <table address="A3" class="align-middle border"> // [!code ++]
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code ++]
         <th>種類</th><th>持ち物</th><th>確認</th> // [!code ++]
       </tr> // [!code ++]
@@ -129,7 +129,7 @@ bags:
       <column address="E" width="40"/>
     </head>
     <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th>
       </tr>
@@ -166,7 +166,7 @@ bags:
       <column address="C" width="30"/>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">宿</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>名前</th><th>電話</th><th>時間</th>
       </tr>
@@ -184,7 +184,7 @@ bags:
       <column address="C" width="10"/>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">持ち物</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>種類</th><th>持ち物</th><th>確認</th>
       </tr>

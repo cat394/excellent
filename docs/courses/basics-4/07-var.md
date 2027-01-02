@@ -6,7 +6,7 @@ outline: 2
 
 ここからは、後半です。3枚目のシート「一週間の予定」を作る前に、色と見た目を、どのシートでも短く書けるようにします。
 
-この章では、表に使っている3つの色に名前を付けます。終わると、1か所を直すだけで、全部の表の色が変わるようになります。
+この章では、表に使っている2つの色に名前を付けます。終わると、1か所を直すだけで、全部の表の色が変わるようになります。
 
 ## 同じ色を使っている所を見る {#same}
 
@@ -20,13 +20,12 @@ outline: 2
 
 ## 色に名前を付ける {#step1}
 
-`class` に書く色には、`<var>` で名前を付けます。`<book>` のすぐ下の `<head>` に、次の3行を足します。
+`class` に書く色には、`<var>` で名前を付けます。`<book>` のすぐ下の `<head>` に、次の2行を足します。
 
 ```xml
 <head>
   <var name="--ink" value="#316745"/> // [!code ++]
   <var name="--main" value="#E2EEDA"/> // [!code ++]
-  <var name="--line" value="#CFCCC2"/> // [!code ++]
   <rule name="done" type="list">
 ```
 
@@ -34,7 +33,6 @@ outline: 2
 |---|---|
 | `--ink` | 見出しの文字 |
 | `--main` | 見出しの背景 |
-| `--line` | 表の線 |
 
 名前は自分で決めます。`<var>` の名前は、`--` で始めます。
 
@@ -45,17 +43,15 @@ outline: 2
 「今日の献立」のシートにある、2つの表です。
 
 ```xml
-<table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code --]
+<table address="A3" class="align-middle border">
   <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code --]
-<table address="A3" class="align-middle border border-[--line]"> // [!code ++]
   <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code ++]
     <th>絵</th><th>料理</th><th>時間</th>
 ```
 
 ```xml
-<table address="A+2" class="align-middle border border-[#CFCCC2]"> // [!code --]
+<table address="A+2" class="align-middle border">
   <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code --]
-<table address="A+2" class="align-middle border border-[--line]"> // [!code ++]
   <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code ++]
     <th>作る順番</th>
 ```
@@ -63,21 +59,19 @@ outline: 2
 「買う物」のシートの表も、同じように変えます。
 
 ```xml
-<table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code --]
+<table address="A3" class="align-middle border">
   <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code --]
-<table address="A3" class="align-middle border border-[--line]"> // [!code ++]
   <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code ++]
     <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
 ```
 
 ## 遊んでみる {#play}
 
-3つの色を、桜のような色に変えてみましょう。
+2つの色を、桜のような色に変えてみましょう。
 
 ```xml
 <var name="--ink" value="#9E3D3F"/>
 <var name="--main" value="#F1E2E0"/>
-<var name="--line" value="#DDD0CC"/>
 ```
 
 3つの表の色が、一度に変わります。
@@ -143,7 +137,6 @@ items:
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
-    <var name="--line" value="#CFCCC2"/>
     <rule name="done" type="list">
       <option>済</option>
     </rule>
@@ -164,7 +157,7 @@ items:
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell>
     <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-    <table address="A3" class="align-middle border border-[--line]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[--ink] bg-[--main]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
@@ -181,7 +174,7 @@ items:
         <td type="formula-r1c1" format='0"分"'>=SUM(R4C:R[-1]C)</td>
       </tr>
     </table>
-    <table address="A+2" class="align-middle border border-[--line]">
+    <table address="A+2" class="align-middle border">
       <tr class="text-center h-24 text-[--ink] bg-[--main]">
         <th>作る順番</th>
       </tr>
@@ -200,7 +193,7 @@ items:
     </head>
     <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell>
     <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
-    <table address="A3" class="align-middle border border-[--line]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[--ink] bg-[--main]">
         <th>買う物</th><th>値段</th><th>数</th><th>金額</th><th>済み</th>
       </tr>

@@ -21,9 +21,8 @@ outline: 2
 ```xml
 <var name="--ink" value="#316745"/>
 <var name="--main" value="#E2EEDA"/>
-<var name="--line" value="#CFCCC2"/>
 <class name="t-title" value="text-16 text-center align-middle h-45"/> // [!code ++]
-<class name="t-table" value="align-middle border border-[--line]"/> // [!code ++]
+<class name="t-table" value="align-middle border"/> // [!code ++]
 <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/> // [!code ++]
 <rule name="done" type="list">
 ```
@@ -46,7 +45,7 @@ outline: 2
 <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}</cell> // [!code --]
 <cell address="A1" colspan="3" class="t-title">{{ title }}</cell> // [!code ++]
 <cell address="A2" colspan="3" class="text-center">{{ meal.day }} {{ meal.people }}人分</cell>
-<table address="A3" class="align-middle border border-[--line]"> // [!code --]
+<table address="A3" class="align-middle border"> // [!code --]
   <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
 <table address="A3" class="t-table"> // [!code ++]
   <tr class="t-head"> // [!code ++]
@@ -54,7 +53,7 @@ outline: 2
 ```
 
 ```xml
-<table address="A+2" class="align-middle border border-[--line]"> // [!code --]
+<table address="A+2" class="align-middle border"> // [!code --]
   <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
 <table address="A+2" class="t-table"> // [!code ++]
   <tr class="t-head"> // [!code ++]
@@ -67,7 +66,7 @@ outline: 2
 <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">買う物</cell> // [!code --]
 <cell address="A1" colspan="5" class="t-title">買う物</cell> // [!code ++]
 <cell address="A2" colspan="5" class="text-center">{{ meal.day }} {{ meal.shop }}</cell>
-<table address="A3" class="align-middle border border-[--line]"> // [!code --]
+<table address="A3" class="align-middle border"> // [!code --]
   <tr class="text-center h-24 text-[--ink] bg-[--main]"> // [!code --]
 <table address="A3" class="t-table"> // [!code ++]
   <tr class="t-head"> // [!code ++]
@@ -139,9 +138,8 @@ items:
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
-    <var name="--line" value="#CFCCC2"/>
     <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border border-[--line]"/>
+    <class name="t-table" value="align-middle border"/>
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>

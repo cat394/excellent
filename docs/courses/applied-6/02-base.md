@@ -70,9 +70,8 @@ outline: 2
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
-    <var name="--line" value="#CFCCC2"/>
     <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border border-[--line]"/>
+    <class name="t-table" value="align-middle border"/>
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>
@@ -380,7 +379,6 @@ memos:
 |---|---|
 | `--ink` | 緑。タイトルと、表の見出しの文字の色 |
 | `--main` | うすい緑。表の見出しの背景の色 |
-| `--line` | 灰色。表の線の色 |
 | `t-title` | タイトルの見た目 |
 | `t-table` | 表の見た目 |
 | `t-head` | 表の見出しの見た目 |
@@ -425,9 +423,8 @@ memos:
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
-    <var name="--line" value="#CFCCC2"/>
     <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border border-[--line]"/>
+    <class name="t-table" value="align-middle border"/>
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>

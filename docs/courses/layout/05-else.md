@@ -129,7 +129,7 @@ days:
       <column address="D" width="20"/>
     </head>
     <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th>
       </tr>

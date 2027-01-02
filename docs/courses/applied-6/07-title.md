@@ -54,7 +54,6 @@ outline: 2
 ```xml
 <var name="--main" value="#E2EEDA"/>
 <var name="--title-color" value="#2F5D8A"/> // [!code ++]
-<var name="--line" value="#CFCCC2"/>
 ```
 
 10枚のシートのタイトルが、全部青になります。
@@ -192,9 +191,8 @@ memos:
   <head>
     <var name="--ink" value="#316745"/>
     <var name="--main" value="#E2EEDA"/>
-    <var name="--line" value="#CFCCC2"/>
     <class name="t-title" value="text-16 text-center align-middle h-45"/>
-    <class name="t-table" value="align-middle border border-[--line]"/>
+    <class name="t-table" value="align-middle border"/>
     <class name="t-head" value="text-center h-24 text-[--ink] bg-[--main]"/>
     <rule name="done" type="list">
       <option>済</option>

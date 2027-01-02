@@ -16,7 +16,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 ```xml
 <!-- 家計簿.xml -->
-<table address="A3" name="spending" class="align-middle border border-[#CFCCC2]">
+<table address="A3" name="spending" class="align-middle border">
   <!-- … -->
 </table>
 <chart address="E3" data="spending" width="8" height="7"> // [!code ++]
@@ -75,7 +75,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
       <column address="C:D" width="14"/>
     </head>
     <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]" filter="true">
         <th>日付</th><th>内容</th><th>分類</th><th>金額</th>
       </tr>
@@ -95,7 +95,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">{{ title }}のまとめ</cell>
     {{const categories = group(records, 'category')}}
-    <table address="A3" name="spending" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" name="spending" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>分類</th><th>回数</th><th>金額</th>
       </tr>
@@ -124,7 +124,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
         </bar>
       </chart>
     </cell>
-    <table address="A+2" name="monthly" class="align-middle border border-[#CFCCC2]">
+    <table address="A+2" name="monthly" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>月</th><th>合計</th><th>予算</th>
       </tr>

@@ -76,7 +76,7 @@ XML に、5つ目の列を足します。
 </head>
 <cell address="A1" colspan="4" class="text-16 text-center align-middle h-45">{{ title }}</cell> // [!code --]
 <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell> // [!code ++]
-<table address="A3" class="align-middle border border-[#CFCCC2]">
+<table address="A3" class="align-middle border">
   <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
     <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th> // [!code --]
     <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th> // [!code ++]
@@ -181,7 +181,7 @@ XML のファイルの中で改行しても、セルの中では改行になり�
       <column address="E" width="40"/>
     </head>
     <cell address="A1" colspan="5" class="text-16 text-center align-middle h-45">{{ title }}</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>日にち</th><th>時間</th><th>行き先</th><th>写真</th><th>メモ</th>
       </tr>

@@ -100,14 +100,13 @@ outline: 2
 
 ## 文字の位置と行の高さを整える {#step3}
 
-最後に、文字の位置、行の高さ、線の色を整えます。
+最後に、文字の位置と、行の高さを整えます。
 
 | 書くもの | 意味 |
 |---|---|
 | `text-center` | 横の中央にそろえる |
 | `align-middle` | 縦の中央にそろえる |
 | `h-24` | 行の高さを 24 ポイントにする |
-| `border-[#CFCCC2]` | 線の色を、薄い灰色にする。書かないと、黒い線になる |
 
 時間の列も、少し広げます。`<head>` に、C 列の幅を足します。
 
@@ -124,7 +123,7 @@ outline: 2
     <table address="A3" class="border"> // [!code --]
       <tr class="text-[#316745] bg-[#E2EEDA]"> // [!code --]
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">今日の献立</cell> // [!code ++]
-    <table address="A3" class="align-middle border border-[#CFCCC2]"> // [!code ++]
+    <table address="A3" class="align-middle border"> // [!code ++]
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]"> // [!code ++]
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
@@ -154,7 +153,7 @@ outline: 2
 </book>
 ```
 
-タイトルが表の真ん中に来て、料理の名前も、絵の真ん中の高さにそろいました。線も、薄い灰色になりました。
+タイトルが表の真ん中に来て、料理の名前も、絵の真ん中の高さにそろいました。
 
 使えるクラスは、ほかにも[たくさんあります](/attributes/class)。
 
@@ -171,7 +170,7 @@ outline: 2
       <column address="C" width="12"/>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">今日の献立</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>

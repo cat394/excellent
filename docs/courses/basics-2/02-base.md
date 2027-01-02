@@ -42,7 +42,7 @@ outline: 2
       </print>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">今日の献立</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
@@ -138,7 +138,7 @@ outline: 2
       </print>
     </head>
     <cell address="A1" colspan="3" class="text-16 text-center align-middle h-45">今日の献立</cell>
-    <table address="A3" class="align-middle border border-[#CFCCC2]">
+    <table address="A3" class="align-middle border">
       <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
         <th>絵</th><th>料理</th><th>時間</th>
       </tr>
