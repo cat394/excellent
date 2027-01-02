@@ -39,8 +39,6 @@ outline: 2
 
 `src` には、絵のファイルの場所を書きます。`mark.png` は `page-title.xml` の隣にあるので、ファイルの名前だけを書きます。
 
-なお、題名は真ん中にそろえてあるので、左の印とは重なりません。
-
 作ってみると、9枚のシートの題名に、おわんの印が入ります。
 
 ## components/ は付けない {#why}
@@ -54,8 +52,6 @@ components
 ```
 
 `mark.png` は、`page-title.xml` と同じフォルダーにあります。だから、`components/` を付けずに、`mark.png` とだけ書きます。
-
-`page-sheet.xml` の `{{import 'page-title.xml'}}` に `components/` を付けていないのも、同じ理由です。
 
 次は、[作り方のシートに写真を入れます](/courses/applied-5/04-photo)。
 

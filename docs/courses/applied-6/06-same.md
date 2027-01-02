@@ -38,8 +38,6 @@ outline: 2
 
 **同じ名前が `<book>` と `<component>` の両方にあるときは、そのファイルの中では、`<component>` のほうを使います。** ほかのファイルでは、`<book>` のほうを使います。
 
-`<class>`、`<rule>`、`<condition>` も同じです。
-
 ## book の class の中の色も変わる {#inside}
 
 `t-head` を書いたのは `今日の献立.xml` です。それでも、`recipe-sheet.xml` の中で使うと、`t-head` の中の `--ink` と `--main` は、`recipe-sheet.xml` の色になります。

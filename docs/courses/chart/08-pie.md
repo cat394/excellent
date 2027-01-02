@@ -59,7 +59,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 <HouseholdChart kind="pie" />
 
-食費が、全体の半分ほどだと分かります。扇の色は、Excel が決めます。
+食費が、全体の半分ほどだと分かります。
 
 次は、最後の章です。[印刷の設定をします](/courses/chart/09-print)。
 
