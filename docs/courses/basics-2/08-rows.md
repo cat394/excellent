@@ -12,7 +12,7 @@ outline: 2
 
 [5章](/courses/basics-2/05-each)と同じように、行の形を1回だけ書いて、`{{#each}}` と `{{/each}}` で囲みます。
 
-くり返す配列は、`dishes` です。`{{#each dishes as dish}}` と書いて、取り出した1つの料理に、`dish` という名前を付けます。すると、料理の名前は、番号を使わずに `{{ dish.name }}` と書けます。
+値を取り出す配列は、`dishes` です。`{{#each dishes as dish}}` と書いて、取り出した1つの料理に、`dish` という名前を付けます。すると、料理の名前は、番号を使わずに `{{ dish.name }}` と書けます。
 
 ```xml
 <tr class="text-center h-24 text-[#316745] bg-[#E2EEDA]">
