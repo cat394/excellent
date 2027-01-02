@@ -27,7 +27,7 @@ import HouseholdChart from '../../figures/HouseholdChart.vue'
 
 前のコースで作ったファイルは使いません。
 
-## 完成品を作ってみる {#start}
+## 完成したブックを作ってみる {#start}
 
 1. ダウンロードした ZIP の `examples` フォルダーから、`household` フォルダーをデスクトップなどにコピーします。
 
